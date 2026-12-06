@@ -25,7 +25,8 @@ concurrency:
   group: pages
   cancel-in-progress: false
 
-# Gated off: both jobs run only when the repository variable PAGES_ENABLED is "true".
+# Both jobs run only when the repository variable PAGES_ENABLED is "true" (a switch to turn the
+# deployment off without editing the workflow).
 jobs:
   build:
     if: ${{ vars.PAGES_ENABLED == 'true' }}

@@ -16,6 +16,7 @@ jobs:
   check:
     name: check (node ${{ matrix.node }})
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
     strategy:
@@ -45,7 +46,7 @@ jobs:
   cli:
     name: cli (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 20
+    timeout-minutes: 30
     permissions:
       contents: read
     strategy:
@@ -89,6 +90,7 @@ jobs:
   # run in security.yml is the blocking one and opens an issue.
   audit:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     continue-on-error: true
     permissions:
       contents: read
@@ -106,6 +108,7 @@ jobs:
 
   docs:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
     steps:
@@ -180,6 +183,7 @@ jobs:
     if: always()
     needs: [check, cli, e2e, docs, compat, pack]
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions: {}
     steps:
       - env:
