@@ -162,19 +162,27 @@ describe('external editor', () => {
     chmodSync(file, 0o755);
     return file;
   };
-  it('writes the text to a file, runs the editor and returns what was saved', () => {
-    const marker = join(root, 'seen.txt');
-    const editor = script('ed1', `cp "$1" "${marker}"\nprintf 'edited' > "$1"`);
-    const t = proc({ env: { EDITOR: editor } });
-    expect(t.ports.io.editExternally('draft')).toBe('edited');
-    expect(readFileSync(marker, 'utf8')).toBe('draft');
-    expect(t.stdin.raw).toEqual([false, true]);
-  });
-  it('prefers VISUAL over EDITOR and passes editor arguments', () => {
-    const marker = join(root, 'args.txt');
-    const visual = script('ed2', `printf '%s' "$1" > "${marker}"\nprintf 'v' > "$2"`);
-    const t = proc({ env: { VISUAL: `${visual} --wait`, EDITOR: '/nonexistent' } });
-    expect(t.ports.io.editExternally('x')).toBe('v');
-    expect(readFileSync(marker, 'utf8')).toBe('--wait');
-  });
+  // The editor fixtures are POSIX shell scripts, which Windows cannot run as EDITOR.
+  it.skipIf(process.platform === 'win32')(
+    'writes the text to a file, runs the editor and returns what was saved',
+    () => {
+      const marker = join(root, 'seen.txt');
+      const editor = script('ed1', `cp "$1" "${marker}"\nprintf 'edited' > "$1"`);
+      const t = proc({ env: { EDITOR: editor } });
+      expect(t.ports.io.editExternally('draft')).toBe('edited');
+      expect(readFileSync(marker, 'utf8')).toBe('draft');
+      expect(t.stdin.raw).toEqual([false, true]);
+    },
+  );
+  // Same POSIX shell script fixture as above.
+  it.skipIf(process.platform === 'win32')(
+    'prefers VISUAL over EDITOR and passes editor arguments',
+    () => {
+      const marker = join(root, 'args.txt');
+      const visual = script('ed2', `printf '%s' "$1" > "${marker}"\nprintf 'v' > "$2"`);
+      const t = proc({ env: { VISUAL: `${visual} --wait`, EDITOR: '/nonexistent' } });
+      expect(t.ports.io.editExternally('x')).toBe('v');
+      expect(readFileSync(marker, 'utf8')).toBe('--wait');
+    },
+  );
 });

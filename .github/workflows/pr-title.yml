@@ -7,12 +7,17 @@ on:
 
 permissions: {}
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   conventional:
     # The promotion pull request from next to main is rebase-merged, so its title never becomes a
     # commit. Every other pull request into main or next is checked.
     if: ${{ !(github.base_ref == 'main' && github.head_ref == 'next') }}
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       pull-requests: read
     steps:

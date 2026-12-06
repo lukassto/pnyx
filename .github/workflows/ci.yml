@@ -16,6 +16,7 @@ jobs:
   check:
     name: check (node ${{ matrix.node }})
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
     strategy:
@@ -36,23 +37,18 @@ jobs:
         run: |
           pnpm install --lockfile-only
           git diff --exit-code -- pnpm-lock.yaml
-      - run: pnpm lint
-      - run: pnpm config:check
-      - run: pnpm format
-      - run: pnpm typecheck
-      - run: pnpm test
-      - run: pnpm build
-      - run: pnpm publint
-      - run: pnpm attw
-      - run: pnpm size
-      - run: pnpm knip
-      - run: pnpm docs:drift
+      # The same script as local development, so CI and a developer's machine cannot drift: build
+      # first (typed ESLint needs the dist types of the packages), then lint, checks, tests,
+      # package checks, size, knip, docs and the compat snapshots.
+      # The lint, diagram and example tests drive a real Chromium.
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm check
       - run: node scripts/spdx.mjs --check
 
   cli:
     name: cli (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 20
+    timeout-minutes: 30
     permissions:
       contents: read
     strategy:
@@ -70,8 +66,10 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
+      # The lint, diagram and example tests drive a real Chromium.
+      - run: pnpm exec playwright install --with-deps chromium
       # Paths and line endings differ on Windows, so the CLI tests run on all three systems.
-      - run: pnpm exec vitest run --project pnyx
+      - run: pnpm exec vitest run --project @pnyx/cli
 
   e2e:
     runs-on: ubuntu-latest
@@ -96,6 +94,7 @@ jobs:
   # run in security.yml is the blocking one and opens an issue.
   audit:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     continue-on-error: true
     permissions:
       contents: read
@@ -113,18 +112,22 @@ jobs:
 
   docs:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      # The script has no dependencies and skips LICENSES (verbatim third-party texts) and
+      # Dashes.yml (the rule that names the dash), so one script is the single source.
       - name: No em dashes and no spaced en dashes
-        run: |
-          if LC_ALL=C grep -rnP '\xe2\x80\x94|\s\xe2\x80\x93\s' --include='*.md' --include='*.txt' --include='*.yml' --include='*.json' --exclude=CHANGELOG.md --exclude=LICENSE --exclude-dir=node_modules --exclude-dir=.git .; then
-            echo "Use a colon or a comma instead." >&2
-            exit 1
-          fi
+        run: node scripts/check-dashes.mjs
+
       - name: Prose style (Vale)
         uses: vale-cli/vale-action@518a9136acc6e6668ce7c00d367051e0941e87ff # v3.0.0
         with:
@@ -184,6 +187,7 @@ jobs:
     if: always()
     needs: [check, cli, e2e, docs, compat, pack]
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions: {}
     steps:
       - env:

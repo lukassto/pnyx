@@ -7,5 +7,7 @@ export default function setup(): void {
     execFileSync('pnpm', ['exec', 'tsdown'], {
       cwd: path.resolve(import.meta.dirname, dir),
       stdio: 'ignore',
+      // pnpm is a .cmd shim on Windows, which needs a shell to start.
+      shell: process.platform === 'win32',
     });
 }
