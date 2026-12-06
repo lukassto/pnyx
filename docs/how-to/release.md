@@ -10,7 +10,7 @@ The model is in [ADR 0059](../adr/0059-next-and-main-branches-and-hand-releases.
 2. Testing, freeze, rehearsal and upgrade tests happen on `next`. `main` holds the last release.
 3. When the release criteria are met, one pull request moves `next` into `main`, see [promote next to main](#promote-next-to-main).
 4. On every push to `main`, `release.yml` runs release-please with the default token. It opens or updates one release pull request that bumps the publishable packages and their changelogs.
-5. You close and reopen the release pull request, merge it, and approve the `release` environment. The merge creates the tags and a GitHub release.
+5. You start the checks of the release pull request, merge it, and approve the `release` environment. The merge creates the tags and a GitHub release.
 6. The `publish` job runs only when the repository variable `PUBLISH_ENABLED` is `true`. After approval it runs `pnpm check` and publishes every package under `packages/` with provenance. Without the variable the job is skipped, which is the state of a sandbox repository.
 
 The packages `@pnyx/core`, `@pnyx/runtime`, `@pnyx/render`, `@pnyx/lint`, `@pnyx/app`, `@pnyx/cli` and `@pnyx/mcp` share one version through the release-please `linked-versions` plugin. The site and the e2e tests are private and are never published. Before 1.0, `feat` bumps the minor version and `fix` the patch (`bump-minor-pre-major`). A `!` or a `BREAKING CHANGE` footer marks a breaking change.
@@ -23,9 +23,9 @@ The packages `@pnyx/core`, `@pnyx/runtime`, `@pnyx/render`, `@pnyx/lint`, `@pnyx
 
 ## Cut the release
 
-release-please opens the release pull request with the default token, and pull requests created that way start no workflows. The required `gate` check would stay pending, so:
+release-please opens the release pull request with the default token. Since June 2026 the workflow runs of a pull request that `github-actions[bot]` opens or updates wait in the state `action_required` until someone with write access approves them, so the required `gate` check stays pending. Start the checks as yourself:
 
-1. Close the release pull request and reopen it as yourself. The checks start.
+1. Update the branch of the release pull request with `gh pr update-branch <number>` (or the Update branch button). The new head commit comes from you, so the checks start without an approval. Approving the waiting runs in the Actions tab works as well.
 2. When `gate` is green, merge it with Merge pull request, the only method `main` allows. release-please creates the tags and the GitHub release.
 3. Open the `publish` job in the Actions tab and approve the `release` environment.
 
@@ -117,7 +117,7 @@ Follow the [maintainer checklist](repository-settings.md).
 ## What if a release fails?
 
 - `ENEEDAUTH` at publish: the workflow file name, owner, repository or environment on npm does not match. Fix the entry on npm and re-run the job.
-- The release pull request shows no checks: that is expected, because it was opened with the default token. Close and reopen it.
+- The release pull request shows runs in the state `action_required` or no checks: that is expected, because the bot opened it. Update its branch as described in [cut the release](#cut-the-release).
 - release-please cannot open the pull request: enable "Allow GitHub Actions to create and approve pull requests" in Settings, then Actions, then General.
 - The publish job finished but the version is not on npm yet: the package may hold the publish for approval. Approve it with `npm stage approve <stage-id>` or on npmjs.com.
 - The tag exists but nothing is on npm: re-run the `publish` job from the Actions tab. Do not delete the tag.
