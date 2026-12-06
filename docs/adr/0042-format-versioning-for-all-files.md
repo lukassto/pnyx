@@ -6,7 +6,7 @@ Related: Extends [0013](0013-schema-version-policy.md).
 
 ## Context
 
-0013 versions the deck. Other files change too: the config, themes, templates, layouts, the marks file. They outlive the package version just as decks do, and an old file next to a new tool needs a defined result.
+0013 versions the deck. Other files change too: the config, themes, templates, layouts, the marks file. They outlive the package version like decks do, and an old file next to a new tool needs a defined result.
 
 ## Decision
 

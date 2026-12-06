@@ -1,6 +1,6 @@
 # What we do not stop
 
-pnyx limits what a deck and an agent can do. This page lists where the limits end, so nobody relies on more than is there. The promises are in [guarantees](../reference/guarantees.md), the model in the [threat model](threat-model.md).
+pnyx limits what a deck and an agent can do. This page lists where the limits end, so nobody relies on more than is there. The promises are in [the reference page](../reference/guarantees.md), the model in the [threat model](threat-model.md).
 
 ## Safe rendering
 

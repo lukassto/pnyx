@@ -40,6 +40,8 @@ jobs:
       # The same script as local development, so CI and a developer's machine cannot drift: build
       # first (typed ESLint needs the dist types of the packages), then lint, checks, tests,
       # package checks, size, knip, docs and the compat snapshots.
+      # The lint, diagram and example tests drive a real Chromium.
+      - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm check
       - run: node scripts/spdx.mjs --check
 
@@ -64,6 +66,8 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
+      # The lint, diagram and example tests drive a real Chromium.
+      - run: pnpm exec playwright install --with-deps chromium
       # Paths and line endings differ on Windows, so the CLI tests run on all three systems.
       - run: pnpm exec vitest run --project @pnyx/cli
 
