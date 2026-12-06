@@ -146,7 +146,8 @@ const freePort = (): Promise<number> =>
   });
 
 describe('serve on the built package', () => {
-  it('serves the build on loopback and stops cleanly on SIGINT', async () => {
+  // child.kill('SIGINT') ends the process at once on Windows, without running its handlers.
+  it.skipIf(process.platform === 'win32')('serves the build on loopback and stops cleanly on SIGINT', async () => {
     const dir = path.join(work, 'talk');
     const port = await freePort();
     const child = spawn(

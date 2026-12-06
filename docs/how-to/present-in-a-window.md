@@ -45,7 +45,7 @@ npx @pnyx/cli present --fullscreen --position 1920,0
 
 Size and position work with Chrome, Edge and Brave. The other browsers ignore them and say so.
 
-## Profile: own or shared
+## Own or shared profile
 
 `--profile temp` is the default. The browser starts with a throw-away profile in the temporary folder of the system, made for this run and removed when it ends. That is what makes the window options apply even when the browser is already running, and what lets `present` stop the browser it started. The profile has no logins, no extensions and no history, and a first start can be a little slower.
 

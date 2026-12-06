@@ -53,3 +53,23 @@ exceptions:
   - layout.pnyx
   - Renovate
   - Conventional Commits
+  - Node
+  - KB
+  - UX
+  - PowerPoint
+  - Claude Code
+  - Claude Desktop
+  - OpenAI Codex
+  - VS Code
+  - GitHub Copilot
+  - Hermes Agent
+  - OpenCode
+  - JetBrains AI Assistant
+  - Junie
+  - Qwen Code
+  - Droid
+  - Factory
+  - Roo Code
+  - pdf-lib
+  - node:util
+  - parseArgs
