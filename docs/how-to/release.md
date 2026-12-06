@@ -19,24 +19,28 @@ The packages `@pnyx/core`, `@pnyx/runtime`, `@pnyx/render`, `@pnyx/lint`, `@pnyx
 
 1. Rehearse on `next`: `pnpm check`, `pnpm pack:test` and `pnpm e2e` pass, the `gate` check is green on all platforms, and an upgrade from the previous release works, see [update pnyx](update.md).
 2. Open one pull request from `next` into `main` with `?template=promote.md` appended to the compare URL, which loads the promotion template. The title is free, for example `chore: release next`. The `pr-title` check skips this pull request because the title never becomes a commit.
-3. Merge it with Rebase and merge, never Squash. `main` then holds one commit per feature, and release-please builds the changelog and counts the commit types from them.
+3. Merge it with Merge pull request, never Squash or Rebase. The squash commits of `next` stay in the history of `main` through the second parent of the merge commit, and release-please builds the changelog and counts the commit types from them. A rebase merge would give them new SHAs, so `next` and `main` would diverge.
 
 ## Cut the release
 
 release-please opens the release pull request with the default token, and pull requests created that way start no workflows. The required `gate` check would stay pending, so:
 
 1. Close the release pull request and reopen it as yourself. The checks start.
-2. When `gate` is green, merge it (rebase merge, the only method `main` allows). release-please creates the tags and the GitHub release.
+2. When `gate` is green, merge it with Merge pull request, the only method `main` allows. release-please creates the tags and the GitHub release.
 3. Open the `publish` job in the Actions tab and approve the `release` environment.
 
 ## After the release
 
-The rebase merge gives the promoted commits new SHAs, and the release commit exists only on `main`. Bring `next` back to `main` so the next promotion contains only new work:
+The release commit exists only on `main`. Move `next` to `main` so the next promotion contains only new work. After a merge commit promotion `next` is an ancestor of `main`, so this is a fast-forward and needs no force push:
 
-1. In Settings, then Rules, set the ruleset `next` to disabled.
-2. Run `git push --force-with-lease origin main:next`.
-3. Set the ruleset back to active (`node scripts/apply-rulesets.mjs --repo lukassto/pnyx --apply`).
-4. Pull requests into `next` that were open need a rebase onto the new `next`.
+```sh
+git fetch origin
+git merge-base --is-ancestor origin/next origin/main && git push origin origin/main:next
+```
+
+The first command fails quietly when `next` is not an ancestor of `main`, and then the push does not run. The `next` ruleset lets the admin role bypass `always`, so the push passes without a pull request. A ruleset cannot restrict a bypass to fast-forwards: the `non_fast_forward` rule still blocks everyone else, but the admin could force push. Never add `--force` or `--force-with-lease`.
+
+If `next` has moved on since the promotion, a pull request was merged into it, so it is no longer an ancestor of `main` and the push is not a fast-forward. Do not force. Open a pull request from `main` into `next` and merge it with a merge commit, which the admin can do through the bypass although `next` allows only squash. Squash would not make `main` an ancestor of `next`. It brings the release commit into `next`, and the next promotion then lists only new commits. Pull requests into `next` that are still open need no rebase after a fast-forward unless they conflict.
 
 ## Proving where a release came from
 

@@ -1,7 +1,7 @@
 <!--
 For the one pull request that moves `next` into `main`. Open it with ?template=promote.md.
-Merge it with "Rebase and merge", never squash: main keeps one commit per feature and release-please
-builds the changelog from them.
+Merge it with "Merge pull request", never squash or rebase: the feature commits of `next` stay in the
+history of `main` and release-please builds the changelog from them.
 -->
 
 ## Release candidate
@@ -18,4 +18,4 @@ builds the changelog from them.
 
 ## Merge
 
-- [ ] I use "Rebase and merge"
+- [ ] I use "Merge pull request"
