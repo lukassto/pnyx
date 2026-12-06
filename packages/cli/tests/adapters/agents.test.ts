@@ -19,20 +19,24 @@ const env = (over: Partial<Parameters<typeof createAgents>[0]> = {}) => ({
 });
 
 describe('finding programs', () => {
-  it('finds a file on PATH and ignores plain files, directories and a missing PATH', () => {
-    const bin = join(root, 'bin');
-    mkdirSync(bin);
-    writeFileSync(join(bin, 'tool'), '#!/bin/sh\n');
-    chmodSync(join(bin, 'tool'), 0o755);
-    writeFileSync(join(bin, 'plain'), 'x');
-    chmodSync(join(bin, 'plain'), 0o644);
-    mkdirSync(join(bin, 'dir'));
-    const e = env({ path: bin });
-    expect(onPath('tool', e)).toBe(true);
-    expect(onPath('plain', e)).toBe(false);
-    expect(onPath('dir', e)).toBe(false);
-    expect(onPath('tool', env())).toBe(false);
-  });
+  // The executable bit does not exist on Windows. The PATHEXT rules are tested below.
+  it.skipIf(process.platform === 'win32')(
+    'finds a file on PATH and ignores plain files, directories and a missing PATH',
+    () => {
+      const bin = join(root, 'bin');
+      mkdirSync(bin);
+      writeFileSync(join(bin, 'tool'), '#!/bin/sh\n');
+      chmodSync(join(bin, 'tool'), 0o755);
+      writeFileSync(join(bin, 'plain'), 'x');
+      chmodSync(join(bin, 'plain'), 0o644);
+      mkdirSync(join(bin, 'dir'));
+      const e = env({ path: bin });
+      expect(onPath('tool', e)).toBe(true);
+      expect(onPath('plain', e)).toBe(false);
+      expect(onPath('dir', e)).toBe(false);
+      expect(onPath('tool', env())).toBe(false);
+    },
+  );
   it('uses the semicolon and PATHEXT on Windows', () => {
     const seen = new Set(['C:\\bin\\code.CMD']);
     const e = env({ platform: 'win32', path: 'C:\\x;C:\\bin\\', pathExt: '.EXE;.CMD' });

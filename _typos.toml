@@ -7,6 +7,10 @@ extend-exclude = [
   "CHANGELOG.md",
   "coverage/",
   "dist/",
+  # Content in other languages: German and Russian message catalogs and example decks.
+  "packages/runtime/src/messages/de*.ts",
+  "examples/intro-de/",
+  "examples/intro-ru/",
 ]
 
 [default.extend-words]
@@ -17,3 +21,24 @@ Diataxis = "Diataxis"
 Slidev = "Slidev"
 presenterm = "presenterm"
 impress = "impress"
+
+# Words that are correct here: the Paeth PNG filter, PNG and IIF acronyms, the German words in the
+# wizard language list and the test decks, and typos that the CLI tests type on purpose to test
+# suggestions ("biuld", "singel", "valdate"). Each is matched as a whole word.
+paeth = "paeth"
+temporar = "temporar"
+seeked = "seeked"
+ein = "ein"
+Ein = "Ein"
+ist = "ist"
+Diagramm = "Diagramm"
+PN = "PN"
+BA = "BA"
+IIF = "IIF"
+targt = "targt"
+subtilte = "subtilte"
+singel = "singel"
+valdate = "valdate"
+validte = "validte"
+chek = "chek"
+biuld = "biuld"
