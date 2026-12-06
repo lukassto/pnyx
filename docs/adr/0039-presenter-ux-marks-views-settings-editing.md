@@ -1,4 +1,4 @@
-# 0039: Presenter UX: views, marks, settings and dev editing
+# 0039: Presenter UX with views, marks, settings and dev editing
 
 Status: Accepted
 

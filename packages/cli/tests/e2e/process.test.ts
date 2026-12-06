@@ -104,7 +104,8 @@ const freePort = (): Promise<number> =>
   });
 
 describe('interrupts', () => {
-  it('says Interrupted. once and leaves at once on a second Ctrl+C', async () => {
+  // child.kill('SIGINT') ends the process at once on Windows, without running its handlers.
+  it.skipIf(process.platform === 'win32')('says Interrupted. once and leaves at once on a second Ctrl+C', async () => {
     pnyx(['new', 'live', '--yes', '--quiet']);
     const cwd = path.join(work, 'live');
     pnyx(['build', '--quiet', '--no-lint'], clean());

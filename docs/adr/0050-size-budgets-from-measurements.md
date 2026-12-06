@@ -24,7 +24,7 @@ Reasons for the two new figures:
 - `core` carries `zod` and `yaml`, which are bundled into `dist/index.js`. They make up most of the size.
 - `render` embeds nine font families as base64 woff2 subsets (about 450 KB of source, already compressed) and the icon subset (about 20 KB). The fonts are what the themes need, so they are not trimmed. The icon subset holds only the names in `packages/render/scripts/icon-names.txt`.
 
-## Amendment: core budget 102 KB
+## Amendment of the core budget to 102 KB
 
 `core` measures 92.7 KB (gzip, with `zod` and `yaml` bundled), so its budget goes from 84 KB to 102 KB, about 10 percent above the measurement. The growth comes from the schemas and code that arrived since the first measurement: the chart, diagram, icon and frame schemas, the SVG sanitizer for diagrams, and the `.pnyx` design files (theme, template and layout kinds, the YAML body reader and the header edit). No other budget was lowered.
 

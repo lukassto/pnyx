@@ -49,7 +49,7 @@ pnyx renders agent-written decks to self-contained HTML with a synced speaker-no
 - [Error codes](reference/error-codes.md) (generated) and [lint rules](reference/lint-rules.md) (generated)
 - [Keyboard](reference/keyboard.md), [presenter settings](reference/presenter-settings.md), [runtime contract](reference/runtime-contract.md) and [sync protocol](reference/sync-protocol.md)
 - [Render API](reference/render-api.md)
-- [Compatibility](reference/compatibility.md), [versions](reference/versions.md) and [guarantees by setup](reference/guarantees.md)
+- [Compatibility](reference/compatibility.md), [versions](reference/versions.md) and [what holds by setup](reference/guarantees.md)
 
 ## Explanation
 

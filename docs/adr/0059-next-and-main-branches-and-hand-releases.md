@@ -13,14 +13,19 @@ Every change needs review and CI, partial work must be testable together before 
 - Nobody pushes to `main` or `next`. Every change is a pull request.
 - Partial pull requests target `next` and are squash-merged. The PR title is a Conventional Commit and becomes the commit.
 - Testing, freeze, rehearsal and upgrade tests happen on `next`. `main` holds the last release.
-- When the release criteria are met, one pull request moves `next` into `main` with a rebase merge. `main` gets one commit per feature, which release-please reads.
+- When the release criteria are met, one pull request moves `next` into `main` with a merge commit. The feature commits of `next` stay in the history of `main`, which release-please reads.
 - release-please runs on every push to `main` with the default `GITHUB_TOKEN` and opens the release pull request. The maintainer closes and reopens it to start the checks, merges it, and approves the `release` environment. The publish job uses npm trusted publishing and no token.
 - Rulesets in `.github/rulesets/` hold the branch and tag rules. `scripts/apply-rulesets.mjs` applies them.
-- The promotion pull request is exempt from the PR title check, because a rebase merge keeps the feature commits and drops the title.
+- The promotion pull request is exempt from the PR title check, because a merge commit drops the title.
 
 ## Consequences
 
 - Fast, small pull requests, and a release that is a deliberate act.
 - Releases need the maintainer at two points: reopening the release pull request and approving the environment.
-- A rebase merge gives the promoted commits new SHAs, so `next` and `main` diverge in history after each release. After a release, `next` is reset to `main`, see [how releases work](../how-to/release.md#after-the-release).
-- The tag ruleset does not restrict who creates tags, because release-please creates them with the default token.
+- - The tag ruleset does not restrict who creates tags, because release-please creates them with the default token.
+
+## Update, 2026-12-06: merge commit and fast-forward instead of rebase
+
+The promotion pull request uses a merge commit, not a rebase merge. A rebase merge gives the commits new SHAs on `main`, so `next` and `main` diverge and promoted commits reappear in the next promotion pull request. With a merge commit the squash commits of `next` are reachable from `main` through the second parent, release-please still counts them, and `next` stays an ancestor of `main`.
+
+After a release, the repository admin moves `next` to `main` with a fast-forward push, without `--force`. The `next` ruleset lets the admin role bypass `always`, because a push to `next` is otherwise blocked. A ruleset cannot limit a bypass to fast-forwards, so that rule is a convention, see [how releases work](../how-to/release.md#after-the-release). The `main` ruleset no longer requires linear history, which forbids merge commits.

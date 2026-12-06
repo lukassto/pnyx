@@ -7,6 +7,8 @@ export default function setup(): void {
   execFileSync('pnpm', ['exec', 'tsdown', '--config', 'tsdown.bundles.config.ts'], {
     cwd,
     stdio: 'pipe',
+    // pnpm is a .cmd shim on Windows, which needs a shell to start.
+    shell: process.platform === 'win32',
   });
   execFileSync('node', ['scripts/emit-strings.mjs'], { cwd, stdio: 'pipe' });
 }

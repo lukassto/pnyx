@@ -9,6 +9,7 @@ permissions: {}
 jobs:
   release-please:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: write
       pull-requests: write
@@ -33,6 +34,7 @@ jobs:
     needs: release-please
     if: ${{ vars.PUBLISH_ENABLED == 'true' && needs.release-please.outputs.releases_created == 'true' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     environment: release
     permissions:
       contents: read
