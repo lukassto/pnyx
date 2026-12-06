@@ -21,7 +21,7 @@ interface Ruleset {
   enforcement: string;
   conditions: { ref_name: { include: string[] } };
   rules: Rule[];
-  bypass_actors: { bypass_mode: string }[];
+  bypass_actors: { actor_id: number; actor_type: string; bypass_mode: string }[];
 }
 const load = (name: string): Ruleset =>
   JSON.parse(text(resolve(github, 'rulesets', name))) as Ruleset;
@@ -72,15 +72,19 @@ describe('rulesets', () => {
     expect(pullRequest(set)).toHaveProperty('allowed_merge_methods');
   });
 
-  it('main allows rebase merge only and keeps history linear', () => {
+  it('main allows merge commits only and does not require linear history', () => {
     const set = load('main.json');
-    expect(pullRequest(set).allowed_merge_methods).toEqual(['rebase']);
-    expect(types(set)).toContain('required_linear_history');
+    expect(pullRequest(set).allowed_merge_methods).toEqual(['merge']);
+    expect(types(set)).not.toContain('required_linear_history');
     expect(set.bypass_actors.every((a) => a.bypass_mode === 'pull_request')).toBe(true);
   });
 
-  it('next allows squash merge only', () => {
-    expect(pullRequest(load('next.json')).allowed_merge_methods).toEqual(['squash']);
+  it('next allows squash merge only and lets the admin role bypass always', () => {
+    const set = load('next.json');
+    expect(pullRequest(set).allowed_merge_methods).toEqual(['squash']);
+    expect(set.bypass_actors).toEqual([
+      { actor_id: 5, actor_type: 'RepositoryRole', bypass_mode: 'always' },
+    ]);
   });
 
   it('tags protect v tags from update and deletion', () => {
