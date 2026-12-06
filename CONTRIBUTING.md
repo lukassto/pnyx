@@ -42,7 +42,7 @@ pnpm colours:check   # no literal colour in a stylesheet outside the token files
 pnpm check           # everything CI runs for one Node version
 ```
 
-`pnpm check` runs what CI runs for one Node version: lint, the config check, the colour check, format, typecheck, unit tests, build, size budgets, knip and the dash check. CI adds a Node matrix, the browser tests, a `pnpm audit` that only reports on pull requests (the daily run blocks and opens an issue), spelling, links and the prose rules.
+`pnpm check` runs what CI runs for one Node version: build, the contract compat check, lint, the config check, the colour check, format, typecheck, unit tests, package checks, size budgets, knip, the dash check and the docs drift check. CI adds a Node matrix, the browser tests, a `pnpm audit` that only reports on pull requests (the daily run blocks and opens an issue), spelling, links and the prose rules.
 
 ## Rules
 

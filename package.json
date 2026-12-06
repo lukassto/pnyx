@@ -24,7 +24,7 @@
     "e2e": "playwright test",
     "shots": "playwright test -c scripts/shots/playwright.config.ts",
     "site:build": "pnpm --filter ./site... build",
-    "check": "pnpm build && pnpm lint && pnpm config:check && pnpm colours:check && pnpm format && pnpm typecheck && pnpm test && pnpm publint && pnpm attw && pnpm size && pnpm knip && pnpm docs:check && pnpm docs:drift",
+    "check": "pnpm build && pnpm compat && pnpm lint && pnpm config:check && pnpm colours:check && pnpm format && pnpm typecheck && pnpm test && pnpm publint && pnpm attw && pnpm size && pnpm knip && pnpm docs:check && pnpm docs:drift",
     "publint": "pnpm -r --filter './packages/*' exec publint --strict",
     "attw": "pnpm -r --filter './packages/*' exec attw --pack . --profile esm-only",
     "docs:generate": "pnpm --filter @pnyx/cli run docs:generate && pnpm --filter @pnyx/lint run docs:generate && pnpm --filter @pnyx/mcp run docs:generate && node scripts/llms-agents.mjs",

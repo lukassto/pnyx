@@ -53,7 +53,7 @@ Dependencies point down only: `core` imports nothing of ours, `render` imports `
 
 ## Workflow
 
-- `pnpm check` runs build, lint, the config check, the colour check, format, typecheck, tests, publint, attw, size, knip, the dash check and the docs drift check. It must pass before a commit.
+- `pnpm check` runs build, the compat check against `contracts/`, lint, the config check, the colour check, format, typecheck, tests, publint, attw, size, knip, the dash check and the docs drift check. It must pass before a commit.
 - Individual scripts: `pnpm lint`, `pnpm config:check`, `pnpm colours:check`, `pnpm format`, `pnpm typecheck`, `pnpm test`, `pnpm build`, `pnpm publint`, `pnpm attw`, `pnpm size`, `pnpm knip`, `pnpm docs:check`, `pnpm docs:drift`, `pnpm docs:links`, `pnpm e2e`, `pnpm site:build`.
 - Never push to `main` or `next`. Open a pull request into `next` from a branch of its own. It is squash-merged, so the PR title is the commit message. `next` goes into `main` with one rebase-merged pull request, and the maintainer does that and the release by hand, see [how releases work](docs/how-to/release.md) and [ADR 0059](docs/adr/0059-next-and-main-branches-and-hand-releases.md).
 - pnpm only, with the committed lockfile. Do not add npm or yarn lockfiles.
