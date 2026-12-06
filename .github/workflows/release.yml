@@ -1,0 +1,62 @@
+name: release
+
+on:
+  push:
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    outputs:
+      releases_created: ${{ steps.rp.outputs.releases_created }}
+    steps:
+      - id: rp
+        uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+        with:
+          # The default token opens the release pull request, and pull requests it creates start
+          # no workflows. The maintainer closes and reopens the PR to run the checks, see
+          # docs/how-to/release.md.
+          token: ${{ secrets.GITHUB_TOKEN }}
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+  # Gated off: the job runs only when the repository variable PUBLISH_ENABLED is "true".
+  # Set it only after the npm trusted publishers are configured. The publish job is the only one with id-token: write. It runs in
+  # the `release` environment, and each npm trusted publisher is bound to this file name and
+  # that environment name, see docs/how-to/release.md.
+  publish:
+    needs: release-please
+    if: ${{ vars.PUBLISH_ENABLED == 'true' && needs.release-please.outputs.releases_created == 'true' }}
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false # release builds must not read caches written by other runs
+      - name: npm supports trusted publishing
+        run: |
+          npm --version
+          node -e 'const [a,b,c]=require("child_process").execSync("npm --version").toString().trim().split(".").map(Number); if (a<11||(a===11&&(b<5||(b===5&&c<1)))) { console.error("npm 11.5.1 or newer is required"); process.exit(1); }'
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      # No token is set. npm exchanges the workflow identity for a short-lived
+      # publish credential and records provenance automatically.
+      - name: Publish
+        run: pnpm --filter './packages/*' publish --access public --no-git-checks

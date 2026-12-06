@@ -1,0 +1,45 @@
+---
+import { href } from '../../config/site.ts';
+import { THEMES } from '../../data/themes.ts';
+
+interface Props {
+  /** Real renderings in iframes (the themes page) instead of swatches only. */
+  preview?: boolean;
+}
+
+const { preview = false } = Astro.props;
+---
+
+<ul class="themes">
+  {THEMES.map((t) => (
+    <li>
+      {preview && <iframe title={`${t.label} theme, rendered deck`} data-calm src={href(`/live/${t.liveId}/index.html?mode=deck#three-ideas`)} loading="lazy"></iframe>}
+      <div class="meta">
+        <b>{t.label}</b>
+        <code>{t.id}</code>
+        <span>{t.mood}, {t.mode} mode</span>
+        <ul class="swatches" aria-label={`${t.label} colours`}>
+          {t.swatches.map((s) => (
+            <li style={`--c:${s.value}`} title={`${s.name} ${s.value}`}><span class="sr-only">{s.name} {s.value}</span></li>
+          ))}
+        </ul>
+      </div>
+    </li>
+  ))}
+</ul>
+
+<script>
+  import { calmAll } from '../../lib/calm-frames.ts';
+  calmAll();
+</script>
+
+<style>
+  .themes { display: grid; grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); gap: var(--space-5); margin: 0; padding: 0; list-style: none; }
+  .themes > li { display: grid; gap: var(--space-3); align-content: start; }
+  iframe { inline-size: 100%; aspect-ratio: 16 / 9; border: 1px solid var(--border-default); border-radius: var(--radius-lg); background: var(--bg-sunken); }
+  .meta { display: grid; gap: 0.25rem; font-size: var(--text-sm); color: var(--text-tertiary); }
+  .meta b { font-size: var(--text-md); color: var(--text-primary); }
+  .meta code { font-size: var(--text-xs); }
+  .swatches { display: flex; gap: 0.375rem; margin: 0.25rem 0 0; padding: 0; list-style: none; }
+  .swatches li { inline-size: 1.5rem; block-size: 1.5rem; border-radius: 50%; background: var(--c); border: 1px solid var(--border-strong); }
+</style>

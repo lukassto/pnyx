@@ -1,0 +1,27 @@
+---
+import { Code } from '@astrojs/starlight/components';
+import { href } from '../../config/site.ts';
+import { SAMPLE_SLIDE_ID, sampleSource } from '../../data/format-sample.ts';
+import Section from './Section.astro';
+
+const dir = href('/live/preview-cyan-mint');
+---
+
+<Section id="format" eyebrow="Format" title="One file, typed blocks, notes beside the slide." lead="Each slide is a typed block with fields, followed by its speaker notes. The type decides the layout, so the agent chooses content and never CSS. The slide on the right was rendered from the text on the left." layout="stack">
+  <a slot="aside" class="text-link" href={href('/docs/reference/format/')}>Format reference</a>
+  <div class="pair">
+    <Code code={sampleSource()} lang="yaml" title="deck.md" />
+    <iframe title="The rendered slide" data-calm src={`${dir}/index.html?mode=deck#${SAMPLE_SLIDE_ID}`} loading="lazy"></iframe>
+  </div>
+</Section>
+
+<script>
+  import { calmAll } from '../../lib/calm-frames.ts';
+  calmAll();
+</script>
+
+<style>
+  .pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-5); align-items: center; }
+  iframe { inline-size: 100%; aspect-ratio: 16 / 9; border: 1px solid var(--border-default); border-radius: var(--radius-lg); background: var(--bg-sunken); }
+  @media (max-width: 50rem) { .pair { grid-template-columns: minmax(0, 1fr); } }
+</style>

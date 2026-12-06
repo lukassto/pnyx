@@ -1,0 +1,32 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.lukassto/pnyx",
+  "title": "pnyx",
+  "description": "Make slide decks from structured data: a validated deck.md, an HTML deck and speaker notes.",
+  "version": "0.0.0",
+  "repository": { "url": "https://github.com/lukassto/pnyx", "source": "github" },
+  "websiteUrl": "https://github.com/lukassto/pnyx",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@pnyx/cli",
+      "version": "0.0.0",
+      "runtimeHint": "npx",
+      "transport": { "type": "stdio" },
+      "packageArguments": [{ "type": "positional", "value": "mcp" }],
+      "environmentVariables": [
+        {
+          "name": "PNYX_MCP_ROOT",
+          "description": "Workspace folder. Every path is confined to it. Default: the folder the client starts the server in.",
+          "isRequired": false
+        },
+        {
+          "name": "PNYX_MCP_MAX_TRUST",
+          "description": "Highest trust level an agent can reach: strict, extended or custom.",
+          "isRequired": false,
+          "default": "strict"
+        }
+      ]
+    }
+  ]
+}

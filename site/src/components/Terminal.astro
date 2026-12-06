@@ -1,0 +1,42 @@
+---
+import type { Line } from '../data/agent-loop.ts';
+import Icon from './Icon.astro';
+
+interface Props {
+  title: string;
+  lines: readonly Line[];
+}
+
+const { title, lines } = Astro.props;
+const commands = lines.filter((l) => l.kind === 'prompt').map((l) => l.text).join('\n');
+---
+
+<figure class="term" data-commands={commands}>
+  <figcaption>
+    <span>{title}</span>
+    <button type="button" class="icon-button" aria-label="Copy the commands" data-copy-commands>
+      <Icon name="copy" />
+    </button>
+  </figcaption>
+  <pre><code>{lines.map((l) => <span class="line" data-kind={l.kind}>{l.text}{'\n'}</span>)}</code></pre>
+</figure>
+
+<style>
+  .term { margin: 0; border: 1px solid var(--border-default); border-radius: var(--radius-lg); background: var(--code-bg); overflow: hidden; }
+  figcaption { display: flex; align-items: center; justify-content: space-between; padding: 0.25rem 0.5rem 0.25rem 1rem; border-bottom: 1px solid var(--border-subtle); font: 500 var(--text-xs) var(--font-mono); color: var(--text-tertiary); }
+  pre { margin: 0; padding: 1rem 1.125rem; overflow-x: auto; font: 400 var(--text-sm) / 1.7 var(--font-mono); }
+  .line[data-kind='prompt']::before { content: '$ '; color: var(--accent-text); }
+  .line[data-kind='error'] { color: var(--danger); }
+  .line[data-kind='ok'] { color: var(--success); }
+  .line[data-kind='out'], .line[data-kind='fix'] { color: var(--text-secondary); }
+</style>
+
+<script>
+  import { copyText } from '../lib/toast.ts';
+
+  document.querySelectorAll<HTMLElement>('.term').forEach((term) => {
+    term.querySelector('[data-copy-commands]')?.addEventListener('click', () => {
+      void copyText(term.dataset['commands'] ?? '', 'Commands');
+    });
+  });
+</script>

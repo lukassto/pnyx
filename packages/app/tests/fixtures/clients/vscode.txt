@@ -1,0 +1,31 @@
+## Workspace file
+.vscode/mcp.json in the workspace
+
+{
+  "servers": {
+    "pnyx": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@pnyx/cli",
+        "mcp"
+      ]
+    }
+  }
+}
+
+## Command
+Run in a terminal. Adds the server to your user profile.
+
+code --add-mcp '{"name":"pnyx","type":"stdio","command":"npx","args":["-y","@pnyx/cli","mcp"]}'
+
+## Install link
+Opens the install page in VS Code.
+
+vscode:mcp/install?%7B%22name%22%3A%22pnyx%22%2C%22type%22%3A%22stdio%22%2C%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22-y%22%2C%22%40pnyx%2Fcli%22%2C%22mcp%22%5D%7D
+
+## README badge
+For a README. The image address is a shields.io badge, not an official asset.
+
+[![Install in VS Code](https://img.shields.io/badge/VS_Code-Install_pnyx-0098FF?style=flat-square&logo=visualstudiocode&logoColor=white)](https://vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522pnyx%2522%252C%2522type%2522%253A%2522stdio%2522%252C%2522command%2522%253A%2522npx%2522%252C%2522args%2522%253A%255B%2522-y%2522%252C%2522%2540pnyx%252Fcli%2522%252C%2522mcp%2522%255D%257D)

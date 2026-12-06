@@ -1,0 +1,5 @@
+pnyx: template
+v: 1
+name: talk
+title: Talk
+deck: deck.md

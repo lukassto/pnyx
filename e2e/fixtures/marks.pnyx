@@ -1,0 +1,34 @@
+{
+  "pnyx": "marks",
+  "v": 1,
+  "deck": "example",
+  "title": "Example deck",
+  "marks": [
+    {
+      "id": "m1",
+      "n": 1,
+      "kind": "pin",
+      "slideId": "intro",
+      "x": 0.3,
+      "y": 0.4,
+      "x2": 0.3,
+      "y2": 0.4,
+      "text": "",
+      "done": false,
+      "ref": ""
+    },
+    {
+      "id": "m2",
+      "n": 2,
+      "kind": "box",
+      "slideId": "intro",
+      "x": 0.5,
+      "y": 0.55,
+      "x2": 0.8,
+      "y2": 0.85,
+      "text": "",
+      "done": true,
+      "ref": ""
+    }
+  ]
+}

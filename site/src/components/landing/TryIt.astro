@@ -1,0 +1,20 @@
+---
+import LiveDemo from '../LiveDemo.astro';
+import ThemeLab from '../ThemeLab.astro';
+import Section from './Section.astro';
+---
+
+<Section id="try" eyebrow="Try it" title="The real output, in your browser." lead="Two real pages of one rendered deck. Use the presenter view on the left and the deck on the right follows, as it does on a second screen." layout="stack">
+  <LiveDemo id="hero-demo" />
+  <div class="lab-panel">
+    <h3 class="lab-title">Edit the theme live</h3>
+    <p class="lab-lead">Change colours, fonts and corner radius, check contrast, and take the result as a <code>theme.pnyx</code> that the CLI applies.</p>
+    <ThemeLab target="hero-demo" />
+  </div>
+</Section>
+
+<style>
+  .lab-panel { display: grid; gap: var(--space-3); margin-top: var(--space-7); padding-top: var(--space-6); border-top: 1px solid var(--border-subtle); }
+  .lab-title { margin: 0; font-size: var(--text-xl); font-weight: 620; letter-spacing: -0.025em; color: var(--text-primary); }
+  .lab-lead { margin: 0 0 var(--space-2); max-width: 44rem; font-size: var(--text-md); line-height: 1.6; color: var(--text-secondary); }
+</style>

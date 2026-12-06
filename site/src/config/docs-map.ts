@@ -1,0 +1,74 @@
+/**
+ * Which files of the repository's docs/ folder are published on the site, and where.
+ * docs/ stays the single source of truth: scripts/sync-docs.ts copies these files into the
+ * generated content collection and rewrites their links. A source that is missing is skipped
+ * with a warning, so the site still builds.
+ */
+export interface DocPage {
+  /** Path relative to the repository root. */
+  source: string;
+  /** Site slug below the base path, without slashes at the ends. */
+  slug: string;
+  group: DocGroup;
+  /** Page title when it differs from the level 1 heading of the source. */
+  title?: string;
+  /** Headings whose whole section is left out of the site. */
+  omitSections?: readonly string[];
+  /** Listed under "Optional" in llms.txt: useful, but skippable for a short context. */
+  optional?: boolean;
+  /** The HTML page gets a short note about llms.txt and the Markdown copies. */
+  llmsNote?: boolean;
+}
+
+export type DocGroup = 'Tutorials' | 'How-to' | 'Reference' | 'Concepts' | 'Agents' | 'Licence' | 'Project';
+
+export const DOC_GROUPS: readonly DocGroup[] = ['Tutorials', 'How-to', 'Reference', 'Concepts', 'Agents', 'Licence'];
+
+const page = (source: string, slug: string, group: DocGroup, extra: Partial<DocPage> = {}): DocPage => ({ source, slug, group, ...extra });
+const doc = (group: DocGroup, folder: string, name: string, slugFolder = folder): DocPage =>
+  page(`docs/${folder}/${name}.md`, `docs/${slugFolder}/${name}`, group);
+
+export const DOC_PAGES: readonly DocPage[] = [
+  doc('Tutorials', 'tutorials', 'first-deck'),
+  doc('How-to', 'how-to', 'install'),
+  doc('How-to', 'how-to', 'use-with-agents'),
+  doc('How-to', 'how-to', 'build-a-deck'),
+  doc('How-to', 'how-to', 'edit-a-deck'),
+  doc('How-to', 'how-to', 'prompts-for-agents'),
+  doc('How-to', 'how-to', 'restyle-a-deck'),
+  doc('How-to', 'how-to', 'add-animations'),
+  doc('How-to', 'how-to', 'add-icons'),
+  doc('How-to', 'how-to', 'mark-up-slides'),
+  doc('How-to', 'how-to', 'present'),
+  doc('How-to', 'how-to', 'export'),
+  doc('How-to', 'how-to', 'lint-a-deck'),
+  doc('How-to', 'how-to', 'trust-levels'),
+  doc('How-to', 'how-to', 'write-a-layout'),
+  doc('Reference', 'reference', 'format'),
+  doc('Reference', 'reference', 'slide-types'),
+  doc('Reference', 'reference', 'themes'),
+  doc('Reference', 'reference', 'theme-schema'),
+  doc('Reference', 'reference', 'cli'),
+  doc('Reference', 'reference', 'mcp-tools'),
+  doc('Reference', 'reference', 'keyboard'),
+  doc('Reference', 'reference', 'lint-rules'),
+  doc('Reference', 'reference', 'error-codes'),
+  doc('Reference', 'reference', 'dev-server'),
+  doc('Reference', 'reference', 'sync-protocol'),
+  doc('Concepts', 'explanation', 'why-pnyx', 'concepts'),
+  doc('Concepts', 'explanation', 'comparison', 'concepts'),
+  doc('Concepts', 'explanation', 'threat-model', 'concepts'),
+  doc('Concepts', 'explanation', 'architecture', 'concepts'),
+  page('docs/agents/README.md', 'docs/agents', 'Agents', { llmsNote: true }),
+  page('docs/explanation/licensing.md', 'docs/licence/licensing', 'Licence'),
+  page('docs/how-to/support-pnyx.md', 'docs/licence/support', 'Licence'),
+  page('CHANGELOG.md', 'changelog', 'Project', { optional: true }),
+];
+
+/** Custom pages that sit in the docs sidebar next to the synced ones. */
+export const EXTRA_SIDEBAR: Readonly<Partial<Record<DocGroup, readonly { label: string; slug: string }[]>>> = {
+  Concepts: [
+    { label: 'Themes', slug: 'themes' },
+    { label: 'About the name', slug: 'docs/about-the-name' },
+  ],
+};

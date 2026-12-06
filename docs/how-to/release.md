@@ -1,0 +1,125 @@
+# How releases work and how to set them up
+
+This page explains the release flow, why it uses release-please, and the one-time manual steps that cannot live in the repository: the npm packages, the trusted publishers, the `release` environment and the repository settings.
+
+## What is the flow?
+
+The model is in [ADR 0059](../adr/0059-next-and-main-branches-and-hand-releases.md). Nobody pushes to `main` or `next`.
+
+1. Every change is a pull request into `next`, squash-merged. The PR title is a [Conventional Commit](https://www.conventionalcommits.org/) and becomes the commit. The `pr-title` workflow checks it.
+2. Testing, freeze, rehearsal and upgrade tests happen on `next`. `main` holds the last release.
+3. When the release criteria are met, one pull request moves `next` into `main`, see [promote next to main](#promote-next-to-main).
+4. On every push to `main`, `release.yml` runs release-please with the default token. It opens or updates one release pull request that bumps the publishable packages and their changelogs.
+5. You close and reopen the release pull request, merge it, and approve the `release` environment. The merge creates the tags and a GitHub release.
+6. The `publish` job runs only when the repository variable `PUBLISH_ENABLED` is `true`. After approval it runs `pnpm check` and publishes every package under `packages/` with provenance. Without the variable the job is skipped, which is the state of a sandbox repository.
+
+The packages `@pnyx/core`, `@pnyx/runtime`, `@pnyx/render`, `@pnyx/lint`, `@pnyx/app`, `@pnyx/cli` and `@pnyx/mcp` share one version through the release-please `linked-versions` plugin. The site and the e2e tests are private and are never published. Before 1.0, `feat` bumps the minor version and `fix` the patch (`bump-minor-pre-major`). A `!` or a `BREAKING CHANGE` footer marks a breaking change.
+
+## Promote next to main
+
+1. Rehearse on `next`: `pnpm check`, `pnpm pack:test` and `pnpm e2e` pass, the `gate` check is green on all platforms, and an upgrade from the previous release works, see [update pnyx](update.md).
+2. Open one pull request from `next` into `main` with `?template=promote.md` appended to the compare URL, which loads the promotion template. The title is free, for example `chore: release next`. The `pr-title` check skips this pull request because the title never becomes a commit.
+3. Merge it with Rebase and merge, never Squash. `main` then holds one commit per feature, and release-please builds the changelog and counts the commit types from them.
+
+## Cut the release
+
+release-please opens the release pull request with the default token, and pull requests created that way start no workflows. The required `gate` check would stay pending, so:
+
+1. Close the release pull request and reopen it as yourself. The checks start.
+2. When `gate` is green, merge it (rebase merge, the only method `main` allows). release-please creates the tags and the GitHub release.
+3. Open the `publish` job in the Actions tab and approve the `release` environment.
+
+## After the release
+
+The rebase merge gives the promoted commits new SHAs, and the release commit exists only on `main`. Bring `next` back to `main` so the next promotion contains only new work:
+
+1. In Settings, then Rules, set the ruleset `next` to disabled.
+2. Run `git push --force-with-lease origin main:next`.
+3. Set the ruleset back to active (`node scripts/apply-rulesets.mjs --repo lukassto/pnyx --apply`).
+4. Pull requests into `next` that were open need a rebase onto the new `next`.
+
+## Proving where a release came from
+
+These steps give identification and evidence. They do not prevent copying, see [licensing](../explanation/licensing.md#identification).
+
+1. **Sign the tag.** Use SSH-signed tags (`git config gpg.format ssh`, then `git tag -s`) or Sigstore gitsign. Publish the public key or identity in the repository settings.
+2. **Publish with provenance.** The publish job already does. Users can run `npm audit signatures`.
+3. **Software Heritage.** Ask Software Heritage to archive the repository (the "save code now" form) and write the SWHID of the release in the release notes.
+4. **Optional: OpenTimestamps.** Stamp the signed tag with `ots stamp` and keep the `.ots` file as a release asset.
+5. **Licence text pin.** `LICENSE.pin.json` and its test must stay green. A changed licence text fails the build.
+
+## Why release-please and not semantic-release?
+
+- **A review step.** release-please puts the versions and changelogs into a pull request first. A human sees what will be published and can edit the changelog. semantic-release publishes on every qualifying push.
+- **Manifest mode.** The manifest records the last released version of each package in a file, so the state is visible in git.
+- **Less to maintain around it.** The release PR approach fits the squash-merge and Conventional Commit rules the project uses anyway, and it needs no plugin chain.
+
+## One-time setup
+
+### 1. Check the package names
+
+```sh
+npm view pnyx
+npm view @pnyx/core
+```
+
+A 404 means the name is free. npm can still reject a name that is too similar to an existing one, so try `npm publish --dry-run` early. The `@pnyx` scope must belong to you.
+
+### 2. Create the packages on npm
+
+A trusted publisher is configured per package. If npm does not let you configure one before the package exists, publish a placeholder once by hand for each package (for example `0.0.1`, with your 2FA), because release-please starts at `0.1.0`. A manual publish carries no provenance, which is fine for the placeholder.
+
+### 3. Configure the trusted publisher
+
+Do this once for every published package. On npmjs.com open the package, then Settings, then Trusted Publisher, and enter:
+
+| Field | Value |
+| --- | --- |
+| Provider | GitHub Actions |
+| Owner | `lukassto` |
+| Repository | `pnyx` |
+| Workflow filename | `release.yml`, exactly, with the extension |
+| Environment | `release` |
+
+npm does not validate the entry when you save it, so a typo only shows up as an authentication error (`ENEEDAUTH`) at publish time. All fields are case-sensitive. The `npm trust` command sets the same configuration from the terminal, see the [npm documentation](https://docs.npmjs.com/trusted-publishers). Since npm 12 it needs a permission flag, so this loop configures all seven packages:
+
+```sh
+for n in core runtime render lint cli mcp app; do
+  npm trust github "@pnyx/$n" --file release.yml --repo lukassto/pnyx --env release --allow-publish -y
+done
+```
+
+`--allow-publish` lets the workflow publish directly. `--allow-stage-publish` lets it stage a publish instead, see below. Check each package with `npm trust list @pnyx/<name>`.
+
+Also:
+
+- `repository.url` in every published `package.json` must match the GitHub repository exactly, `git+https://github.com/lukassto/pnyx.git`.
+- Trusted publishing needs GitHub-hosted runners, npm 11.5.1 or newer and Node 22.14 or newer. The publish job uses Node 24 and checks the npm version. `npm stage` needs npm 11.15 or newer, and npm 12 is recommended.
+- Staged publishing holds a publish from CI until you approve it with `npm stage approve <stage-id>` or on npmjs.com. It applies only to packages whose trust entry allows staging.
+- In the package settings, set publishing access to require two-factor authentication and disallow tokens.
+
+### 4. Create the `release` environment
+
+In Settings, then Environments, create `release`. Add yourself as a required reviewer and limit deployment branches to `main`. The publish job is the only job that can reach the npm trust relationship, and it pauses here until you approve.
+
+### 5. Enable publishing
+
+Set the repository variable `PUBLISH_ENABLED` to `true` in Settings, then Secrets and variables, then Actions. Remove it to switch publishing off again.
+
+### 6. Set the repository settings
+
+Follow the [maintainer checklist](repository-settings.md).
+
+## What if a release fails?
+
+- `ENEEDAUTH` at publish: the workflow file name, owner, repository or environment on npm does not match. Fix the entry on npm and re-run the job.
+- The release pull request shows no checks: that is expected, because it was opened with the default token. Close and reopen it.
+- release-please cannot open the pull request: enable "Allow GitHub Actions to create and approve pull requests" in Settings, then Actions, then General.
+- The publish job finished but the version is not on npm yet: the package may hold the publish for approval. Approve it with `npm stage approve <stage-id>` or on npmjs.com.
+- The tag exists but nothing is on npm: re-run the `publish` job from the Actions tab. Do not delete the tag.
+
+## How do I roll back a release?
+
+- Do not delete the tag or the GitHub release. The tag ruleset blocks it.
+- A bad version on npm cannot be replaced. Fix forward: merge a `fix` into `next`, promote and release the next patch version. Run `npm deprecate "@pnyx/<name>@<version>" "<reason>"` for each package of the bad version, and `npm unpublish` only inside the window npm allows.
+- Users go back to an older version as described in [roll back](roll-back.md).

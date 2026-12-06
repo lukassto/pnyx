@@ -1,0 +1,99 @@
+import { describe, expect, it } from 'vitest';
+import * as main from '../src/index';
+import * as schema from '../src/schema/index';
+
+describe('public entry points', () => {
+  it('@pnyx/core exports', () => {
+    expect(Object.keys(main).sort()).toMatchInlineSnapshot(`
+      [
+        "CATALOG",
+        "DEFAULTS",
+        "DESIGN_KINDS",
+        "EXTENDED_SLIDE_TYPES",
+        "FILE_KINDS",
+        "ISSUE_CODES",
+        "KINDS",
+        "MarksPayload",
+        "SLIDE_TYPES",
+        "SessionPayload",
+        "SettingsPayload",
+        "addPnyxHeader",
+        "applyOperations",
+        "chartLabel",
+        "chartNumber",
+        "chartSeries",
+        "checkDiagramSource",
+        "checkLayoutData",
+        "commonSlideFields",
+        "describeSlideTypes",
+        "errorIssue",
+        "escapeHtml",
+        "expandComponentTags",
+        "fail",
+        "findPlaceholder",
+        "generateJsonSchemas",
+        "hasErrors",
+        "hasPnyxHeader",
+        "highestLine",
+        "inlineToPlain",
+        "instantiateTemplate",
+        "isLocalRef",
+        "isSafeUrl",
+        "limitLines",
+        "migrateFrontmatter",
+        "ok",
+        "operationIssues",
+        "parseBackground",
+        "parseDeck",
+        "parseDeckPartial",
+        "parseHighlightSpec",
+        "parseInline",
+        "parsePnyxFile",
+        "parseTemplate",
+        "renderErrorCodesDoc",
+        "renderTemplate",
+        "resolveHighlight",
+        "resolveLook",
+        "sanitizeHtml",
+        "sanitizeSvg",
+        "scopeCss",
+        "serializeDeck",
+        "serializePnyxFile",
+        "stepsOfLine",
+        "trustIssues",
+        "trustOf",
+        "trustRank",
+        "validateDeck",
+        "validateDeckInput",
+        "validateLayoutDef",
+        "validateTemplate",
+        "validateTheme",
+        "warningIssue",
+      ]
+    `);
+  });
+
+  it('@pnyx/core/schema exports', () => {
+    expect(Object.keys(schema).sort()).toMatchInlineSnapshot(`
+      [
+        "BatchSchema",
+        "ComponentDefSchema",
+        "DeckMetaSchema",
+        "DeckSchema",
+        "LayoutDefSchema",
+        "OperationSchema",
+        "SLIDE_SHAPES",
+        "SLIDE_TYPES",
+        "SlideSchema",
+        "THEME_COLOR_KEYS",
+        "TemplateSchema",
+        "ThemeSchema",
+        "VariableValuesSchema",
+        "classList",
+        "generateJsonSchemas",
+        "slideKeyOrder",
+        "slideStyle",
+      ]
+    `);
+  });
+});

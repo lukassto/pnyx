@@ -1,0 +1,78 @@
+---
+import { Code } from '@astrojs/starlight/components';
+import { href } from '../../config/site.ts';
+import { DIFF_EXAMPLE, EDIT_LINKS, LOOK_COMMANDS, PROMPTS, WAYS } from '../../data/edit-ways.ts';
+import { pieces } from '../../lib/prompt-gallery.ts';
+import Section from './Section.astro';
+---
+
+<Section id="edit" eyebrow="Edit it your way" title="Change anything, in the way you like." lead="A deck is one text file, so there are three ways to change it and they mix freely. Every change ends in the same validation, with the slide, the field and a fix when a limit is broken." layout="stack">
+  <a slot="aside" class="text-link" href={href(EDIT_LINKS.edit)}>Edit a deck, the full guide</a>
+  <div class="ways">
+    {WAYS.map((w, i) => <div class="way"><b><span>{i + 1}</span>{w.title}</b><p>{w.text}</p></div>)}
+  </div>
+  <div class="how">
+    <div class="how-code">
+      <p class="how-label">Edit by hand, six lines</p>
+      <Code code={DIFF_EXAMPLE} lang="diff" title="deck.md" />
+    </div>
+    <div class="how-code">
+      <p class="how-label">Change the look from the terminal</p>
+      <Code code={LOOK_COMMANDS} lang="sh" title="terminal" />
+      <p class="how-note">Or <a class="text-link" href="#hero-demo">use the theme editor at the top of this page</a> and copy the theme file it exports.</p>
+    </div>
+  </div>
+  <prompt-gallery class="gallery">
+    <div class="gallery-head">
+      <h3>Ten prompts to copy</h3>
+      <a class="text-link" href={href(EDIT_LINKS.prompts)}>Prompts for agents</a>
+    </div>
+    <ul>
+      {PROMPTS.map((p) => (
+        <li>
+          <b>{p.title}</b>
+          <p class="prompt">{p.prompt}</p>
+          <p class="leads">Leads to: {pieces(p.leadsTo).map((x) => (x.code ? <code>{x.text}</code> : x.text))}</p>
+          <button type="button" class="button" data-size="sm" data-copy={p.prompt} data-title={p.title}>Copy prompt</button>
+        </li>
+      ))}
+    </ul>
+  </prompt-gallery>
+</Section>
+
+<script>
+  import { copyText } from '../../lib/toast.ts';
+  class PromptGallery extends HTMLElement {
+    connectedCallback(): void {
+      this.addEventListener('click', (event) => {
+        const button = (event.target as HTMLElement).closest<HTMLButtonElement>('button[data-copy]');
+        if (button) void copyText(button.dataset.copy ?? '', `Prompt "${button.dataset.title ?? ''}"`);
+      });
+    }
+  }
+  if (!customElements.get('prompt-gallery')) customElements.define('prompt-gallery', PromptGallery);
+</script>
+
+<style>
+  .ways { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-5); }
+  .way { display: grid; align-content: start; gap: var(--space-2); padding-top: var(--space-3); border-top: 1px solid var(--border-default); }
+  .way b { display: flex; align-items: baseline; gap: var(--space-2); font-size: var(--text-md); color: var(--text-primary); }
+  .way b span { font: 500 var(--text-sm) var(--font-mono); color: var(--accent-text); }
+  .way p { margin: 0; font-size: var(--text-base); line-height: 1.6; color: var(--text-secondary); }
+  .how { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5); margin-top: var(--space-6); align-items: start; }
+  .how-code { display: grid; gap: var(--space-2); min-width: 0; }
+  .how-label { margin: 0; font-size: var(--text-sm); font-weight: 550; color: var(--text-primary); }
+  .how-note { margin: 0; font-size: var(--text-sm); color: var(--text-tertiary); }
+  .gallery { display: grid; gap: var(--space-4); margin-top: var(--space-7); }
+  .gallery-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-3); }
+  .gallery h3 { margin: 0; font-size: var(--text-xl); letter-spacing: -0.02em; color: var(--text-primary); }
+  .gallery ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
+  .gallery li { display: grid; align-content: start; justify-items: start; gap: var(--space-2); padding: var(--space-4); border: 1px solid var(--border-default); border-radius: var(--radius-lg); background: var(--bg-surface); }
+  .gallery li b { color: var(--text-primary); }
+  .prompt { margin: 0; font-size: var(--text-base); line-height: 1.55; color: var(--text-secondary); }
+  .leads { margin: 0; font-size: var(--text-sm); line-height: 1.6; color: var(--text-tertiary); }
+  .leads code { font-size: 0.92em; }
+  @media (max-width: 52rem) {
+    .ways, .how, .gallery ul { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

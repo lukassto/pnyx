@@ -1,0 +1,16 @@
+{
+  "name": "pnyx",
+  "owner": { "name": "pnyx contributors" },
+  "metadata": {
+    "description": "The pnyx skill and MCP server for making slide decks with an agent."
+  },
+  "plugins": [
+    {
+      "name": "pnyx",
+      "source": "./",
+      "description": "Slide decks from structured data: the pnyx skill and the pnyx MCP server.",
+      "category": "productivity",
+      "tags": ["slides", "presentation", "mcp"]
+    }
+  ]
+}

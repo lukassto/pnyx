@@ -1,0 +1,218 @@
+// SPDX-FileCopyrightText: 2026 Lukas Stoll
+// SPDX-License-Identifier: MIT
+
+/**
+ * The one place for every default value and limit. Schemas, validators and docs read from here,
+ * so a limit changes in exactly one line. Limits exist so that layouts cannot overflow.
+ */
+export const DEFAULTS = {
+  deck: {
+    schemaVersion: 1,
+    maxSlides: 60,
+    maxSourceBytes: 1_000_000,
+    maxDurationMinutes: 480,
+    lang: 'en',
+    /** Share of the planned duration that the slide timings may differ by before a warning. */
+    timingTolerance: 0.15,
+  },
+  slide: {
+    maxIdLength: 48,
+    maxNotesLength: 4000,
+    minTimingSeconds: 5,
+    maxTimingSeconds: 3600,
+    maxMarks: 6,
+  },
+  text: {
+    title: 80,
+    subtitle: 160,
+    kicker: 40,
+    statement: 200,
+    paragraph: 280,
+    cardText: 160,
+    listItem: 120,
+    cell: 60,
+    stepTitle: 30,
+    label: 40,
+    short: 24,
+    note: 100,
+    caption: 120,
+    meta: 80,
+    quote: 240,
+    author: 60,
+    url: 300,
+    path: 200,
+    code: 1200,
+    codeLines: 14,
+    codeLineLength: 60,
+    statValue: 6,
+    alt: 160,
+    templateValue: 200,
+  },
+  /** Word limits from the design system. They keep text legible at presentation distance. */
+  words: {
+    title: 10,
+    subtitle: 18,
+    statement: 18,
+    statLabel: 8,
+    quote: 30,
+    cardHeading: 5,
+    cardBody: 20,
+    cardBodyWithFour: 8,
+    compareItem: 10,
+    stepLabel: 4,
+    stepDescription: 14,
+    tableCell: 6,
+    caption: 20,
+    closingHeadline: 6,
+    agendaItem: 8,
+    short: 6,
+  },
+  items: {
+    cards: { min: 2, max: 4 },
+    compareItems: { min: 1, max: 5 },
+    steps: { min: 3, max: 5 },
+    tableColumns: { min: 2, max: 5 },
+    tableRows: { min: 1, max: 6 },
+    timeline: { min: 4, max: 6 },
+    agenda: { min: 3, max: 6 },
+    images: { min: 1, max: 3 },
+    links: { min: 2, max: 8 },
+    highlightLines: 14,
+  },
+  /** Charts, diagrams, image frames, step highlighting and per-slide language. */
+  visuals: {
+    chart: {
+      kinds: ['bar', 'line', 'donut'],
+      maxLabels: 12,
+      maxSeries: 5,
+      /** Bars of all series together: more are too thin to read from a distance. */
+      maxBars: 24,
+      /** Segments of a donut: more than eight cannot be told apart or labelled directly. */
+      maxSegments: 8,
+      minLabels: 2,
+      labelLength: 18,
+      seriesName: 24,
+      unit: 8,
+      valueLength: 14,
+    },
+    diagram: {
+      maxSource: 1500,
+      maxLines: 60,
+      maxNodes: 40,
+      kinds: [
+        'flowchart',
+        'sequenceDiagram',
+        'stateDiagram-v2',
+        'erDiagram',
+        'classDiagram',
+        'gantt',
+        'journey',
+        'pie',
+        'quadrantChart',
+        'timeline',
+        'mindmap',
+      ],
+      /** Largest SVG that the sanitizer accepts from a diagram renderer, in characters. */
+      maxSvg: 400_000,
+      /** The sanitizer allows a deeper tree for diagrams than for authored HTML. */
+      maxSvgDepth: 40,
+    },
+    frames: ['none', 'browser', 'device', 'shadow', 'round'],
+    effects: ['none', 'duotone'],
+    /** Highlight steps of a code slide: `1-3|5|7-9` has three. */
+    maxHighlightSteps: 8,
+    maxIconName: 40,
+    maxLang: 35,
+  },
+  theme: {
+    builtIn: [
+      'cyan-mint',
+      'clean-light',
+      'warm-editorial',
+      'mono-terminal',
+      'bold-gradient',
+      'mono-bw',
+    ],
+    aspectRatios: ['16:9', '16:10', '4:3'],
+    maxColors: 24,
+    maxFontFiles: 8,
+    minScale: 0.6,
+    maxScale: 1.6,
+    maxLength: 64,
+  },
+  template: {
+    maxVariables: 24,
+    maxPlaceholders: 200,
+  },
+  ops: {
+    maxOperations: 100,
+  },
+  /**
+   * Phrases that starter templates and agents leave behind. A slide that still says one of them is
+   * not finished. Matched as whole words, ignoring case, in display text and in notes.
+   */
+  placeholders: [
+    'the one thing to remember goes here',
+    'your name',
+    'your title here',
+    'explain the first idea in one line',
+    'explain the second idea in one line',
+    'explain the third idea in one line',
+    'add your text here',
+    'click to edit',
+    'insert title',
+    'lorem ipsum',
+    'todo',
+    'tbd',
+    'placeholder',
+  ],
+  /** Extensibility: trust levels, per-slide look fields, custom slides, sanitizer and template limits. */
+  extend: {
+    trust: ['strict', 'extended', 'custom'],
+    transitions: ['fade', 'slide-left', 'slide-right', 'slide-up', 'slide-down', 'zoom', 'none'],
+    densities: ['compact', 'normal', 'spacious'],
+    aligns: ['left', 'center'],
+    buildModes: ['none', 'items'],
+    applies: ['this', 'following'],
+    styleColors: ['accent', 'bg', 'ink', 'muted', 'surface'],
+    backgroundPresets: ['aurora', 'dusk', 'ocean', 'ember', 'mono', 'mesh', 'noise', 'grid'],
+    /** Class names that the renderer owns. Authors cannot use them in `class` or in HTML. */
+    reservedPrefixes: ['pnx-', 's-'],
+    /** Renderer classes that authors may use in HTML and layouts: stable styling hooks. */
+    publicClasses: [
+      'pnx-ico',
+      'pnx-icon-chip',
+      'pnx-heading',
+      'pnx-hero',
+      'pnx-kicker',
+      'pnx-lead',
+    ],
+    maxHtml: 6000,
+    maxClassNames: 4,
+    maxBackground: 200,
+    maxCustomKeys: 24,
+    maxCustomItems: 12,
+    maxCustomText: 400,
+    maxBrandText: 400,
+    /** The person's own words at the start of a deck: what it is about, and how it should look. */
+    maxBriefRequest: 4000,
+    maxBriefLook: 400,
+  },
+  sanitize: {
+    maxInput: 40_000,
+    maxDepth: 24,
+    maxAttrValue: 400,
+    maxStyleDeclarations: 24,
+    maxSvgPoints: 4000,
+  },
+  css: { maxBytes: 20_000, maxRules: 300, maxDeclarations: 2000, maxDepth: 3 },
+  /** Limits of the logic-free layout template language. */
+  layoutLang: {
+    maxSource: 20_000,
+    maxNodes: 2000,
+    maxDepth: 8,
+    maxIterations: 400,
+    maxOutput: 120_000,
+    maxPartialDepth: 4,
+  },
+} as const;

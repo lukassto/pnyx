@@ -1,0 +1,83 @@
+// SPDX-FileCopyrightText: 2026 Lukas Stoll
+// SPDX-License-Identifier: MIT
+
+import { DEFAULTS } from '../config/defaults';
+import type { KeyAction } from '../logic/keys';
+import { blankMode } from '../logic/presenter';
+import { toggleFullscreen } from '../dom/wake';
+import type { Ctx } from './ctx';
+import type { PopoverHost } from './popover';
+import type { Tabs } from './tabs';
+import type { DrawState } from './draw';
+import type { Toolbar } from './toolbar';
+import type { Panel } from './panel';
+import type { DevApi } from './host';
+import type { Goto } from '../dom/goto';
+import type { Overview } from '../dom/overview';
+
+/** The parts that key actions drive. */
+export interface KeyTargets {
+  readonly ctx: Ctx;
+  readonly draw: DrawState;
+  readonly bar: Toolbar;
+  readonly panel: Panel;
+  readonly tabs: Tabs;
+  readonly pops: PopoverHost;
+  readonly help: { toggle(force?: boolean): boolean; isOpen(): boolean };
+  readonly dev: () => DevApi | null;
+  readonly cycleView: () => void;
+  readonly togglePins: () => boolean;
+  readonly goto: Goto;
+  readonly marksel: { clear(): boolean; removeSelected(): boolean };
+  readonly overview: Overview;
+}
+
+type Handlers = { [K in KeyAction['t']]?: (a: Extract<KeyAction, { t: K }>) => void };
+
+/** What each key does on the speaker page. Escape closes the topmost layer first. */
+export function createKeyActions(k: KeyTargets): (a: KeyAction) => void {
+  const { ctx, bar, goto, overview } = k;
+  const { session, env, t, toast } = ctx;
+  const digit = (d: number): void => {
+    if (!overview.isOpen()) goto.digit(d);
+  };
+  const handlers: Handlers = {
+    digit: (a) => digit(a.d),
+    color: (a) => {
+      // Pen colours own 1 to 4 only while a pen is in hand and no number is being typed.
+      const pen = k.draw.tool === 'pen' || k.draw.tool === 'highlighter';
+      if (pen && !goto.active()) bar.setColor(a.index);
+      else digit(a.index + 1);
+    },
+    overview: () => (overview.isOpen() ? overview.close() : overview.open(session.nav().slide)),
+    nav: (a) => {
+      if (overview.isOpen()) return;
+      if (a.via === 'enter' && goto.commit()) return;
+      if (a.via === 'backspace' && goto.backspace()) return;
+      goto.cancel();
+      session.go({ t: a.to });
+    },
+    tool: (a) => bar.setTool(a.tool),
+    undo: () => bar.undo(),
+    redo: () => bar.redo(),
+    clear: () => bar.clear(),
+    unmark: () => void k.marksel.removeSelected(),
+    help: () => void k.help.toggle(),
+    blackout: (a) => session.blackout(blankMode(a.mode, ctx.settings.get('blackout'))),
+    fullscreen: () => void toggleFullscreen(env),
+    font: (a) => k.panel.font(a.dir),
+    timer: (a) => session.timer(a.op),
+    view: () => k.cycleView(),
+    tab: (a) => k.tabs.select(DEFAULTS.tabs[a.index] ?? 'notes', true),
+    edit: () => k.dev()?.toggleEdit(),
+    pins: () => toast.show(t(k.togglePins() ? 'marks.pinsShown' : 'marks.pinsHidden')),
+    escape: () => {
+      if (goto.cancel() || k.marksel.clear()) return;
+      if (overview.isOpen()) return overview.close();
+      if (k.pops.closeTop()) return;
+      if (k.help.isOpen()) k.help.toggle(false);
+      else bar.leave();
+    },
+  };
+  return (a) => (handlers[a.t] as ((a: KeyAction) => void) | undefined)?.(a);
+}

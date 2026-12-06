@@ -1,0 +1,12 @@
+## Config file
+~/.hermes/config.yaml. Run /reload mcp in a running session.
+
+mcp_servers:
+  pnyx:
+    command: "npx"
+    args: ["-y", "@pnyx/cli", "mcp"]
+
+## Command
+Run in a terminal. Composed from the command reference and not run.
+
+hermes mcp add pnyx --command npx --args -y @pnyx/cli mcp

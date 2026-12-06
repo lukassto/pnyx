@@ -1,0 +1,238 @@
+# Layouts
+
+Generated from the schema and the render data. Do not edit by hand, run `pnpm --filter @pnyx/mcp docs:generate`.
+
+A deck has at most 60 slides. Every slide has an `id`, `notes` and a `type`. Call `deck_catalog` or `pnyx layout list --json` for project layouts and the exact fields.
+
+Text has a character limit and a word limit, and both apply. A statement of 30 words fails the word limit even when it is short in characters.
+
+| Type | Use it for | Fields | Limits |
+| --- | --- | --- | --- |
+| `title` | The opening slide. One per deck, first. | `title`, `subtitle`, `kicker`, `author`, `date` | title 10 words, subtitle 18 words |
+| `section` | A divider between parts of a longer talk. | `title`, `kicker`, `text` | title 10 words |
+| `agenda` | After the title in talks over ten minutes. | `title`, `items` | 3 to 6 items of 8 words |
+| `statement` | One sentence that carries the point of a part. | `text`, `kicker` | 18 words |
+| `stat` | One number that matters, with a label. | `value`, `label`, `kicker` | value 6 characters, label 8 words |
+| `cards` | Two to four parallel points, optionally with icons. | `title`, `cards` | 2 to 4 cards, heading 5 words, body 20 words (8 with four) |
+| `compare` | Two options side by side, such as before and after. | `title`, `left`, `right` | 1 to 5 items per side of 10 words |
+| `steps` | A process in order. | `title`, `steps`, `loop` | 3 to 5 steps, label 4 words, description 14 words |
+| `table` | A small comparison of facts. | `title`, `columns`, `rows`, `highlight` | 2 to 5 columns, up to 6 rows, cells 6 words |
+| `timeline` | Dated events in order. | `title`, `events` | 4 to 6 events |
+| `quote` | A real quotation with its author. Never invent one. | `text`, `author`, `source` | 30 words |
+| `code` | A short code sample. | `title`, `language`, `code`, `caption`, `highlight` | 14 lines of 60 characters |
+| `image` | One to three local images with alt text. A `frame` (browser, device, shadow, round) and an `effect` (duotone) are optional. | `title`, `images`, `frame`, `effect` | 1 to 3 images, caption 20 words |
+| `chart` | A number story. One highlighted point. | `kind`, `title`, `labels`, `series`, `highlight`, `unit`, `caption` | 2 to 12 labels, 1 to 5 series, 8 donut segments, 24 bars |
+| `diagram` | A process or structure as a Mermaid diagram. Needs Playwright and mermaid at build time. | `title`, `source`, `caption` | 1500 characters, about 40 nodes, 11 kinds |
+| `links` | Resources for the audience, usually near the end. | `title`, `links` | 2 to 8 links |
+| `qr` | A link the audience scans. | `title`, `url`, `caption` | one https address |
+| `closing` | The last slide: thanks and one call to action. | `title`, `text`, `url`, `qr` | headline 6 words |
+
+## Field shapes and examples
+
+A trailing `?` marks an optional field. Every example is a valid slide. Put `notes` inside the slide object.
+
+### `title`
+
+- `title`: string (max 80 chars, max 10 words)
+- `subtitle?`: string (max 160 chars, max 18 words)
+- `kicker?`: string (max 40 chars)
+- `author?`: string (max 60 chars)
+- `date?`: string (max 24 chars)
+
+```json
+{"type":"title","title":"Builds take four minutes"}
+```
+
+### `section`
+
+- `title`: string (max 80 chars, max 10 words)
+- `kicker?`: string (max 40 chars)
+- `text?`: string (max 160 chars, max 18 words)
+
+```json
+{"type":"section","title":"Builds take four minutes"}
+```
+
+### `agenda`
+
+- `title?`: string (max 80 chars, max 10 words)
+- `items`: array of string (max 80 chars, max 8 words) (3 to 6 items)
+
+```json
+{"type":"agenda","items":["Short text","Short text","Short text"]}
+```
+
+### `statement`
+
+- `text`: string (max 200 chars, max 18 words)
+- `kicker?`: string (max 40 chars)
+
+```json
+{"type":"statement","text":"One clear sentence"}
+```
+
+### `stat`
+
+- `value`: string (max 6 chars)
+- `label`: string (max 80 chars, max 8 words)
+- `kicker?`: string (max 40 chars)
+
+```json
+{"type":"stat","value":"92%","label":"Build time"}
+```
+
+### `cards`
+
+- `title?`: string (max 80 chars, max 10 words)
+- `cards`: array of { title: string (max 40 chars, max 5 words), text: string (max 160 chars, max 20 words), icon?: string (max 24 chars), tone?: "neutral" | "accent" | "good" | "bad" } (2 to 4 items)
+
+```json
+{"type":"cards","cards":[{"title":"Builds take four minutes","text":"One clear sentence"},{"title":"Builds take four minutes","text":"One clear sentence"}]}
+```
+
+### `compare`
+
+- `title?`: string (max 80 chars, max 10 words)
+- `left`: { title: string (max 40 chars, max 5 words), items: array of string (max 120 chars, max 10 words) (1 to 5 items), tone?: "neutral" | "accent" | "good" | "bad" }
+- `right`: { title: string (max 40 chars, max 5 words), items: array of string (max 120 chars, max 10 words) (1 to 5 items), tone?: "neutral" | "accent" | "good" | "bad" }
+
+```json
+{"type":"compare","left":{"title":"Builds take four minutes","items":["Short text"]},"right":{"title":"Builds take four minutes","items":["Short text"]}}
+```
+
+### `steps`
+
+- `title?`: string (max 80 chars, max 10 words)
+- `steps`: array of { title: string (max 30 chars, max 4 words), text?: string (max 100 chars, max 14 words) } (3 to 5 items)
+- `loop?`: boolean
+
+```json
+{"type":"steps","steps":[{"title":"Builds take four minutes"},{"title":"Builds take four minutes"},{"title":"Builds take four minutes"}]}
+```
+
+### `table`
+
+- `title?`: string (max 80 chars, max 10 words)
+- `columns`: array of string (max 40 chars, max 6 words) (2 to 5 items)
+- `rows`: array of array of string (max 60 chars, max 6 words) (1 to 6 items)
+- `highlight?`: integer 1 to 5
+
+```json
+{"type":"table","columns":["Option","Cost"],"rows":[["Small","10"],["Large","40"]]}
+```
+
+### `timeline`
+
+- `title?`: string (max 80 chars, max 10 words)
+- `events`: array of { label: string (max 24 chars), title: string (max 40 chars, max 5 words), text?: string (max 100 chars, max 14 words) } (4 to 6 items)
+
+```json
+{"type":"timeline","events":[{"label":"Build time","title":"Builds take four minutes"},{"label":"Build time","title":"Builds take four minutes"},{"label":"Build time","title":"Builds take four minutes"},{"label":"Build time","title":"Builds take four minutes"}]}
+```
+
+### `quote`
+
+- `text`: string (max 240 chars, max 30 words)
+- `author?`: string (max 60 chars)
+- `source?`: string (max 80 chars)
+
+```json
+{"type":"quote","text":"One clear sentence"}
+```
+
+### `code`
+
+- `title?`: string (max 80 chars, max 10 words)
+- `language`: string
+- `code`: string (max 1200 chars)
+- `caption?`: string (max 120 chars, max 20 words)
+- `highlight?`: array of integer 1 to (at most 14 items) or string (max 60 chars)
+
+```json
+{"type":"code","language":"ts","code":"const total = 1 + 2;"}
+```
+
+### `image`
+
+- `title?`: string (max 80 chars, max 10 words)
+- `images`: array of { src: string (max 200 chars), alt: string (max 160 chars), caption?: string (max 120 chars, max 20 words), frame?: "none" | "browser" | "device" | "shadow" | "round", effect?: "none" | "duotone" } (1 to 3 items)
+- `frame?`: "none" | "browser" | "device" | "shadow" | "round"
+- `effect?`: "none" | "duotone"
+
+```json
+{"type":"image","images":[{"src":"images/photo.png","alt":"A short description of the image"}]}
+```
+
+### `chart`
+
+- `kind`: "bar" | "line" | "donut"
+- `title?`: string (max 80 chars, max 10 words)
+- `labels`: array of number or string (max 18 chars) (2 to 12 items)
+- `series`: array of { name?: number or string (max 24 chars), values: array of number or string (max 14 chars) (2 to 12 items) } (1 to 5 items)
+- `highlight?`: integer 1 to 12 or string (max 24 chars)
+- `unit?`: string (max 8 chars)
+- `caption?`: string (max 120 chars, max 20 words)
+
+```json
+{"type":"chart","kind":"bar","labels":[1,1],"series":[{"values":[1,1]}]}
+```
+
+### `diagram`
+
+- `title?`: string (max 80 chars, max 10 words)
+- `source`: string (max 1500 chars)
+- `caption?`: string (max 120 chars, max 20 words)
+
+```json
+{"type":"diagram","source":"flowchart LR\n  A[Write] --> B[Build]"}
+```
+
+### `links`
+
+- `title?`: string (max 80 chars, max 10 words)
+- `links`: array of { label: string (max 40 chars, max 6 words), url: string (max 300 chars), note?: string (max 100 chars, max 14 words) } (2 to 8 items)
+
+```json
+{"type":"links","links":[{"label":"Build time","url":"https://example.org"},{"label":"Build time","url":"https://example.org"}]}
+```
+
+### `qr`
+
+- `title?`: string (max 80 chars, max 10 words)
+- `url`: string (max 300 chars)
+- `caption?`: string (max 120 chars, max 20 words)
+
+```json
+{"type":"qr","url":"https://example.org"}
+```
+
+### `closing`
+
+- `title`: string (max 80 chars, max 6 words)
+- `text?`: string (max 160 chars, max 18 words)
+- `url?`: string (max 300 chars)
+- `qr?`: boolean
+
+```json
+{"type":"closing","title":"Builds take four minutes"}
+```
+
+### `html`
+
+- `title?`: string (max 80 chars)
+- `html`: string (max 6000 chars)
+
+```json
+{"type":"html","html":"<p>Example</p>"}
+```
+
+### `custom`
+
+- `layout`: string (max 48 chars)
+- `data?`: object of text values
+
+```json
+{"type":"custom","layout":"my-layout"}
+```
+
+Raw `html` and `custom` slides need trust level `extended`, see [trust levels](trust-levels.md).

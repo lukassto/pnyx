@@ -1,0 +1,41 @@
+# Maintainer checklist for repository settings
+
+This page lists the GitHub settings that the workflows and docs assume. The release-related ones are explained in [how releases work](release.md). The branch model is in [ADR 0059](../adr/0059-next-and-main-branches-and-hand-releases.md).
+
+| Area | Setting |
+|---|---|
+| Default branch | `main`. `next` is the integration branch for pull requests. |
+| Merge | Allow squash merge and rebase merge, merge commits off. Default commit message for squash: pull request title. Delete branch on merge on, auto-merge allowed. The rulesets narrow the methods per branch. |
+| Rulesets | `main`, `next` and `tags`, applied from `.github/rulesets/`, see below. |
+| Security | Secret scanning with push protection, Dependabot alerts (Renovate opens the updates), private vulnerability reporting, code scanning through the `codeql` workflow, immutable releases when available. |
+| Actions | Default token read-only, SHA pinning required, first-time contributor workflows need approval. "Allow GitHub Actions to create and approve pull requests" on, so release-please can open the release pull request. |
+| Pages | Source GitHub Actions. |
+| Environments | `release` with a required reviewer and `main` as the only deployment branch. `github-pages` for the website. |
+| Variables | `PUBLISH_ENABLED` set to `true` only when publishing is wanted. `PAGES_ENABLED` set to `true` only when the website should be deployed. No secrets are needed, and no npm token. |
+| Sponsors | GitHub Sponsors on, with `.github/FUNDING.yml` as the button source. |
+| General | Issues and Discussions on, wiki and projects off. |
+| Description | Agents write decks as structured data. pnyx renders self-contained HTML decks with a synced speaker-notes page. |
+| Topics | presentations, slides, markdown, mcp, agent-skill, typescript, cli, speaker-notes |
+
+## Rulesets
+
+| File | Applies to | Rules |
+|---|---|---|
+| `.github/rulesets/main.json` | `main` | Pull request required, rebase merge only, linear history, status check `gate`, conversations resolved, no force push, no deletion. |
+| `.github/rulesets/next.json` | `next` | Pull request required, squash merge only, status check `gate`, conversations resolved, no force push, no deletion. |
+| `.github/rulesets/tags.json` | tags `v*` and `*-v*` | No update, no deletion. |
+
+The repository admin role can bypass the branch rulesets in `pull_request` mode only: it can merge a pull request despite a failing check, and it cannot push. Tag creation is not restricted, because release-please creates them with the default token. The branch rulesets name the `gate` check from GitHub Actions (integration id 15368).
+
+Apply them with the script. It prints the calls and changes nothing without `--apply`. It updates a ruleset that already has the same name:
+
+```sh
+node scripts/apply-rulesets.mjs --repo lukassto/pnyx
+node scripts/apply-rulesets.mjs --repo lukassto/pnyx --apply
+```
+
+It needs the `gh` CLI, signed in with admin rights on the repository. A test checks that the files have the required fields.
+
+## Environment `release`
+
+Create it in Settings, then Environments. Add yourself as required reviewer and allow only the `main` branch. The npm trusted publisher names this environment, see [how releases work](release.md#4-create-the-release-environment).

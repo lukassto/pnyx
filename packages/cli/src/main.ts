@@ -1,0 +1,217 @@
+// SPDX-FileCopyrightText: 2026 Lukas Stoll
+// SPDX-License-Identifier: MIT
+
+import { ok } from '@pnyx/core';
+import { HANDLERS } from './commands/index';
+import type { CommandContext, CommandDef, Output, ParsedArgs } from './commands/types';
+import { configFromEnv } from './config/env';
+import { mergeSettings, parseConfig } from './config/load';
+import type { Settings } from './config/schema';
+import { CLI_DEFAULTS } from './config/defaults';
+import { APP_DEFAULTS, createMarking, failWith, relativeToRoot } from '@pnyx/app';
+import { cliProblem } from './problems';
+import type { Problem, Res } from '@pnyx/app';
+import type { Host } from './cli/host';
+import { exitCodeFor } from './cli/exit';
+import { helpFor } from './cli/help';
+import { formatProblem, jsonFailure, jsonSuccess } from './cli/output';
+import { parseCommandLine } from './cli/parse';
+import type { Parsed } from './cli/parse';
+import { debugOn } from './cli/crash';
+import { showHome } from './cli/home';
+import { ui } from './messages/ui';
+
+const TRUE = new Set(['1', 'true', 'yes', 'on']);
+const FALSE = new Set(['0', 'false', 'no', 'off']);
+
+async function settingsFor(host: Host, cwd: string, args: ParsedArgs) {
+  const explicit = typeof args.values.config === 'string' ? args.values.config : undefined;
+  const found = await host.findConfig(cwd, explicit);
+  let fromFile = {};
+  if (found !== undefined) {
+    const parsed = parseConfig(found.text, found.file);
+    if (!parsed.ok) return parsed;
+    fromFile = parsed.value;
+  }
+  const env = configFromEnv((name) => host.env(name));
+  if (!env.ok) return env;
+  return ok({
+    settings: mergeSettings(fromFile, env.value),
+    root: found?.dir ?? cwd,
+    config: found?.file,
+  });
+}
+
+interface Format {
+  readonly json: boolean;
+  readonly pretty: boolean;
+  readonly color: boolean;
+}
+
+function printFailure(host: Host, command: string, fmt: Format, errors: readonly Problem[]): void {
+  if (fmt.json) host.stdout(jsonFailure(command, errors, fmt.pretty));
+  else host.stderr(`${errors.map((p) => formatProblem(p, fmt.color)).join('\n')}\n`);
+}
+
+function printSuccess(host: Host, command: string, fmt: Format, out: Output): void {
+  if (fmt.json) host.stdout(jsonSuccess(command, out, fmt.pretty));
+  else {
+    if (out.lines.length > 0) host.stdout(`${out.lines.join('\n')}\n`);
+    if (out.warnings !== undefined && out.warnings.length > 0)
+      host.stderr(`${out.warnings.map((p) => formatProblem(p, fmt.color)).join('\n')}\n`);
+  }
+}
+
+/** A missing default deck is most often an empty folder, so the hint points at `new`. */
+function withNewHint(errors: readonly Problem[], deck: string, explicit: boolean): Problem[] {
+  return errors.map((p, i) =>
+    i === 0 && !explicit && p.code === 'E_FS_NOT_FOUND' && p.message.includes(`"${deck}"`)
+      ? { ...p, fix: `${p.fix ?? ''} ${ui('newHint')}`.trim() }
+      : p,
+  );
+}
+
+const envOn = (v: string | undefined): boolean => v !== undefined && TRUE.has(v);
+const envOff = (v: string | undefined): boolean => v !== undefined && FALSE.has(v);
+
+function formatFor(argv: readonly string[], host: Host): Format {
+  const colorFlag = argv.includes('--no-color')
+    ? false
+    : argv.includes('--color')
+      ? true
+      : undefined;
+  return {
+    json: argv.includes('--json') || envOn(host.env('PNYX_JSON')),
+    pretty: argv.includes('--pretty'),
+    color: colorFlag ?? host.color,
+  };
+}
+
+/** Version, help and the home screen need no settings, deps or handler. */
+function answerPlain(
+  action: Exclude<Parsed, { kind: 'run' }>,
+  host: Host,
+  argv: readonly string[],
+  fmt: Format,
+): number | Promise<number> {
+  if (action.kind === 'version') {
+    const data = { version: host.version };
+    host.stdout(
+      fmt.json ? jsonSuccess('version', { data, lines: [] }, fmt.pretty) : `${host.version}\n`,
+    );
+    return CLI_DEFAULTS.exit.ok;
+  }
+  if (action.kind === 'help') {
+    host.stdout(helpFor(action.command, host.version));
+    return CLI_DEFAULTS.exit.ok;
+  }
+  return showHome(host, argv, fmt.color);
+}
+
+interface Session {
+  readonly host: Host;
+  readonly fmt: Format;
+  readonly def: CommandDef;
+  readonly args: ParsedArgs;
+  readonly settings: Settings;
+  readonly root: string;
+  readonly cwd: string;
+  readonly config: string | undefined;
+}
+
+/** The services and flag accessors one command handler works with. */
+function buildContext(s: Session, state: { announced: boolean }): CommandContext {
+  const { host, fmt, def, args, settings, root, cwd } = s;
+  const base = host.createDeps(root, {
+    write: (t) => {
+      host.stderr(t);
+    },
+    color: fmt.color,
+    quiet: args.values.quiet === true,
+  });
+  // No questions with --no-input or PNYX_INPUT=false. The system port already says no in CI and agent sessions.
+  const noInput = args.values['no-input'] === true || envOff(host.env('PNYX_INPUT'));
+  const values = noInput ? { ...args.values, 'no-input': true } : args.values;
+  const deps = {
+    ...base,
+    system: noInput ? { ...base.system, interactive: () => false } : base.system,
+    marking: createMarking({
+      watermark: args.values['no-watermark'] === true ? false : settings.watermark,
+    }),
+  };
+  return {
+    command: def.name,
+    args,
+    settings,
+    deps,
+    json: fmt.json,
+    signal: host.signal,
+    cwd,
+    configFile: s.config,
+    version: host.version,
+    color: fmt.color,
+    announce: (out) => {
+      state.announced = true;
+      printSuccess(host, def.name, fmt, out);
+    },
+    writeStdout: (data) => {
+      if (typeof data === 'string') host.stdout(data);
+      else host.stdoutBytes(data);
+    },
+    rel(arg): Res<string | undefined> {
+      if (arg === undefined) return ok(undefined);
+      const rel = relativeToRoot(host.pathApi, root, cwd, arg);
+      return rel === undefined ? failWith('E_FS_OUTSIDE_ROOT', { path: arg, root }) : ok(rel);
+    },
+    flag: (name) => values[name] === true,
+    str: (name) => (typeof values[name] === 'string' ? values[name] : undefined),
+    list: (name) => {
+      const v = values[name];
+      return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [];
+    },
+    arg: (index) => args.positionals[index],
+    req: (index) => args.positionals[index] ?? '',
+  };
+}
+
+/** Runs one command line and returns the exit code. Never throws for expected failures. */
+export async function run(argv: readonly string[], host: Host): Promise<number> {
+  const started = host.now();
+  const fmt = formatFor(argv, host);
+  const parsed = parseCommandLine(argv);
+  if (!parsed.ok) {
+    printFailure(host, APP_DEFAULTS.bin, fmt, parsed.error);
+    return exitCodeFor(parsed.error);
+  }
+  const action = parsed.value;
+  if (action.kind !== 'run') return answerPlain(action, host, argv, fmt);
+  const { def, args } = action;
+  const fail_ = (errors: readonly Problem[]): number => {
+    printFailure(host, def.name, fmt, errors);
+    return exitCodeFor(errors);
+  };
+  const cwdFlag = args.values.cwd;
+  const cwd = typeof cwdFlag === 'string' ? host.pathApi.resolve(host.cwd, cwdFlag) : host.cwd;
+  if (typeof cwdFlag === 'string' && !(await host.isDirectory(cwd)))
+    return fail_([cliProblem('E_CLI_CWD_NOT_FOUND', { path: cwdFlag })]);
+  const resolved = await settingsFor(host, cwd, args);
+  if (!resolved.ok) return fail_(resolved.error);
+  const { settings, root, config } = resolved.value;
+  const state = { announced: false };
+  const ctx = buildContext({ host, fmt, def, args, settings, root, cwd, config }, state);
+  const handler = HANDLERS[def.name];
+  if (handler === undefined)
+    return fail_([cliProblem('E_CLI_USAGE_UNKNOWN_COMMAND', { name: def.name, did: '' })]);
+  const result = await handler(ctx);
+  const code = !result.ok
+    ? fail_(withNewHint(result.error, settings.deck, args.positionals.length > 0))
+    : (printAfter(host, state.announced, def.name, fmt, result.value),
+      result.value.exit ?? CLI_DEFAULTS.exit.ok);
+  if (debugOn(argv, (n) => host.env(n)))
+    host.stderr(`${ui('verboseTime', { ms: host.now() - started })}\n`);
+  return code;
+}
+
+function printAfter(host: Host, announced: boolean, name: string, fmt: Format, out: Output): void {
+  if (!announced) printSuccess(host, name, fmt, out);
+}

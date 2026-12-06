@@ -1,0 +1,16 @@
+## Config file
+Cline CLI: ~/.cline/data/settings/cline_mcp_settings.json. In the editor extension use MCP Servers, Configure.
+
+{
+  "mcpServers": {
+    "pnyx": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@pnyx/cli",
+        "mcp"
+      ],
+      "disabled": false
+    }
+  }
+}

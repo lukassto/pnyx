@@ -1,0 +1,33 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "ignoreDependencies": ["@commitlint/cli"],
+  "workspaces": {
+    ".": {
+      "entry": [
+        "scripts/*.mjs",
+        "scripts/*.ts",
+        "scripts/shots/*.ts",
+        "tools/eslint-rules/index.mjs",
+        "tools/eslint-rules/tests/*.test.mjs"
+      ],
+      "project": ["scripts/**", "tools/**"]
+    },
+    "packages/*": {},
+    "packages/runtime": {
+      "entry": [
+        "src/deck/entry.ts",
+        "src/notes/entry.ts",
+        "src/edit/entry.ts",
+        "src/sync/entry.ts",
+        "scripts/*.mjs"
+      ],
+      "project": ["src/**", "scripts/**", "tests/**"]
+    },
+    "site": {
+      "ignoreDependencies": ["@fontsource-variable/geist", "@fontsource-variable/geist-mono"]
+    },
+    "packages/cli": {
+      "entry": ["scripts/*.mjs"]
+    }
+  }
+}

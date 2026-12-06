@@ -1,0 +1,11 @@
+{
+  "pnyx": "batch",
+  "v": 1,
+  "operations": [
+    {
+      "op": "setNotes",
+      "target": "opening",
+      "notes": "From a batch."
+    }
+  ]
+}

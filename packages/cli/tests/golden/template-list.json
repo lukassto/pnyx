@@ -1,0 +1,1 @@
+{"ok":true,"command":"template list","data":{"templates":[{"name":"blank","title":"Blank","description":"A title slide and a closing slide.","origin":"builtin","variables":["title"]},{"name":"talk","title":"Short talk","description":"Title, agenda, one statement, three cards and a closing slide.","origin":"builtin","variables":["title"]}]},"warnings":[]}

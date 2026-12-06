@@ -1,0 +1,15 @@
+## Settings
+~/.qwen/settings.json for every project, .qwen/settings.json for one project
+
+{
+  "mcpServers": {
+    "pnyx": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@pnyx/cli",
+        "mcp"
+      ]
+    }
+  }
+}

@@ -1,0 +1,194 @@
+[
+  {
+    "name": "runtime deck page (gzip)",
+    "path": "packages/runtime/build/deck.iife.js",
+    "limit": "20.7 kB",
+    "gzip": true
+  },
+  {
+    "name": "runtime notes page (gzip)",
+    "path": "packages/runtime/build/notes.iife.js",
+    "limit": "40 kB",
+    "gzip": true
+  },
+  {
+    "name": "runtime editing bundle, dev only (gzip)",
+    "path": "packages/runtime/build/edit.iife.js",
+    "limit": "6 kB",
+    "gzip": true
+  },
+  {
+    "name": "runtime server transport, dev and serve only (gzip)",
+    "path": "packages/runtime/build/sync.iife.js",
+    "limit": "2 kB",
+    "gzip": true
+  },
+  {
+    "name": "core (gzip)",
+    "path": "packages/core/dist/index.js",
+    "limit": "102 kB",
+    "gzip": true
+  },
+  {
+    "name": "render with embedded fonts (gzip)",
+    "path": "packages/render/dist/index.js",
+    "limit": "530 kB",
+    "gzip": true
+  },
+  {
+    "name": "lint (gzip)",
+    "path": "packages/lint/dist/index.js",
+    "limit": "30 kB",
+    "gzip": true,
+    "ignore": [
+      "node:zlib",
+      "node:fs/promises",
+      "node:os",
+      "node:path",
+      "node:url",
+      "playwright-core",
+      "@pnyx/core",
+      "@pnyx/render"
+    ]
+  },
+  {
+    "name": "app services (gzip)",
+    "path": "packages/app/dist/index.js",
+    "limit": "46 kB",
+    "gzip": true,
+    "ignore": [
+      "@pnyx/core",
+      "@pnyx/render",
+      "@pnyx/render/shiki",
+      "yaml",
+      "zod",
+      "node:util",
+      "node:path",
+      "node:fs",
+      "node:fs/promises",
+      "node:child_process",
+      "node:zlib",
+      "node:crypto",
+      "node:module",
+      "node:os",
+      "node:url",
+      "node:process",
+      "node:readline",
+      "@cantoo/fontkit",
+      "@cantoo/pdf-lib",
+      "@pnyx/lint",
+      "mermaid",
+      "playwright-core"
+    ]
+  },
+  {
+    "name": "app node ports (gzip)",
+    "path": "packages/app/dist/node.js",
+    "limit": "16 kB",
+    "gzip": true,
+    "ignore": [
+      "@pnyx/core",
+      "@pnyx/render",
+      "@pnyx/render/shiki",
+      "yaml",
+      "zod",
+      "node:util",
+      "node:path",
+      "node:fs",
+      "node:fs/promises",
+      "node:child_process",
+      "node:zlib",
+      "node:crypto",
+      "node:module",
+      "node:os",
+      "node:url",
+      "node:process",
+      "node:readline",
+      "@cantoo/fontkit",
+      "@cantoo/pdf-lib",
+      "@pnyx/lint",
+      "mermaid",
+      "playwright-core"
+    ]
+  },
+  {
+    "name": "app client configs (gzip)",
+    "path": "packages/app/dist/clients.js",
+    "limit": "6 kB",
+    "gzip": true,
+    "ignore": [
+      "@pnyx/core",
+      "@pnyx/render",
+      "@pnyx/render/shiki",
+      "yaml",
+      "zod",
+      "node:util",
+      "node:path",
+      "node:fs",
+      "node:fs/promises",
+      "node:child_process",
+      "node:zlib",
+      "node:crypto",
+      "node:module",
+      "node:os",
+      "node:url",
+      "node:process",
+      "node:readline",
+      "@cantoo/fontkit",
+      "@cantoo/pdf-lib",
+      "@pnyx/lint",
+      "mermaid",
+      "playwright-core"
+    ]
+  },
+  {
+    "name": "cli without dependencies (gzip)",
+    "path": "packages/cli/dist/start.js",
+    "limit": "50 kB",
+    "gzip": true,
+    "ignore": [
+      "@pnyx/app",
+      "@pnyx/app/node",
+      "@pnyx/core",
+      "@pnyx/render",
+      "@pnyx/render/shiki",
+      "yaml",
+      "zod",
+      "node:util",
+      "node:path",
+      "node:fs",
+      "node:fs/promises",
+      "node:child_process",
+      "node:zlib",
+      "node:crypto",
+      "node:module",
+      "node:http",
+      "node:net",
+      "node:os",
+      "node:url",
+      "node:process",
+      "node:readline/promises",
+      "node:readline"
+    ]
+  },
+  {
+    "name": "mcp without dependencies (gzip)",
+    "path": "packages/mcp/dist/bin.js",
+    "limit": "20 kB",
+    "gzip": true,
+    "ignore": [
+      "@pnyx/core",
+      "@pnyx/render",
+      "@pnyx/app",
+      "@pnyx/app/node",
+      "@modelcontextprotocol/server",
+      "@modelcontextprotocol/server/stdio",
+      "zod",
+      "node:fs/promises",
+      "node:os",
+      "node:path",
+      "node:process",
+      "node:url"
+    ]
+  }
+]

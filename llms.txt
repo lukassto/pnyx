@@ -1,0 +1,81 @@
+# pnyx
+
+> pnyx (p-niks) lets an agent write a presentation as structured data in one `deck.md` file and renders it to a self-contained HTML deck plus a synced speaker-notes page. A single Zod schema validates the deck, with hard limits so a valid slide fits its layout. One TypeScript core serves a CLI (`@pnyx/cli`), an MCP server and an agent skill. Decks are `strict` by default and run no author code unless the author raises the trust level. Open source under MIT.
+
+Two readers use these docs. If you are an agent that makes decks, start with the agent guide. If you are an agent or a person working on this repository, read AGENTS.md and CONTRIBUTING.md first: they define the rules for code, tests, comments and commits.
+
+## Agents first
+
+- [llms-agents.txt](llms-agents.txt): the skill, the slide types with a valid example each, the MCP tools and the error codes with their fixes, in one file. Read it before anything else when you make decks.
+
+## For agents that make decks
+
+- [Using pnyx as an AI coding agent](docs/agents/README.md): the loop, what to avoid and what needs the person's agreement.
+- [Use pnyx with an AI agent](docs/how-to/use-with-agents.md): a config for each client.
+- [Prompts for agents](docs/how-to/prompts-for-agents.md): ten prompts and the tool each one leads to.
+- [Build a deck with an agent](docs/tutorials/with-an-agent.md): a worked session with the real tool calls.
+- [MCP tools reference](docs/reference/mcp-tools.md): the eight tools, resources and prompts.
+- [Install pnyx](docs/how-to/install.md): run with npx, run from a clone, what gets installed, updated and removed.
+- [Agent safety](docs/agents/safety.md), [denials](docs/agents/denials.md) and [the pnyx skill](docs/agents/skill.md): what an agent may run and what to say when a command is refused.
+
+## Tutorials
+
+- [Your first deck](docs/tutorials/first-deck.md): new, validate, build and export.
+- [Build a deck with an agent](docs/tutorials/with-an-agent.md)
+- [Present your deck](docs/tutorials/present-it.md): speaker page, views, marks, clicker and a second screen.
+
+## How-to guides
+
+- [Build a deck](docs/how-to/build-a-deck.md), [edit a deck](docs/how-to/edit-a-deck.md) and [export a deck](docs/how-to/export.md)
+- [Restyle a deck](docs/how-to/restyle-a-deck.md), [write a layout](docs/how-to/write-a-layout.md), [add animations](docs/how-to/add-animations.md), [add icons](docs/how-to/add-icons.md) and [add charts and diagrams](docs/how-to/charts-and-diagrams.md)
+- [Trust levels](docs/how-to/trust-levels.md): what `strict`, `extended` and `custom` allow.
+- [Lint a deck in the browser](docs/how-to/lint-a-deck.md)
+- [Present with the speaker page](docs/how-to/present.md), [present in a window of its own](docs/how-to/present-in-a-window.md) and [mark up slides](docs/how-to/mark-up-slides.md)
+- [Update pnyx](docs/how-to/update.md), [migrate a deck](docs/how-to/migrate-a-deck.md) and [roll back](docs/how-to/roll-back.md)
+
+## Reference
+
+- [Deck format](docs/reference/format.md): frontmatter, every slide type and every limit.
+- [Slide types](docs/reference/slide-types.md) and [themes](docs/reference/themes.md)
+- [Theme schema](docs/reference/theme-schema.md)
+- [CLI](docs/reference/cli.md): every command, option and exit code.
+- [Dev server](docs/reference/dev-server.md)
+- [Doctor checks](docs/reference/doctor-checks.md): every check of `pnyx doctor`.
+- [Pnyx files](docs/reference/pnyx-files.md): the `.pnyx` data files, their kinds and versions.
+- [Error codes](docs/reference/error-codes.md) and [lint rules](docs/reference/lint-rules.md)
+- [Keyboard](docs/reference/keyboard.md), [presenter settings](docs/reference/presenter-settings.md), [runtime contract](docs/reference/runtime-contract.md) and [sync protocol](docs/reference/sync-protocol.md)
+- [Render API](docs/reference/render-api.md)
+- [Compatibility](docs/reference/compatibility.md): what is stable, what may change and how a break is announced.
+- [Versions](docs/reference/versions.md): which file carries which version.
+- [Guarantees by setup](docs/reference/guarantees.md)
+- [Glossary](docs/glossary.md)
+
+## Concepts
+
+- [Why pnyx](docs/explanation/why-pnyx.md): the problem, the design and its limits.
+- [Architecture](docs/explanation/architecture.md): packages, dependency direction, data flow and the sync protocol.
+- [Threat model](docs/explanation/threat-model.md): trust boundaries and limits.
+- [What we do not stop](docs/explanation/what-we-do-not-stop.md): the honest gaps.
+- [Supply chain](docs/explanation/supply-chain.md) and [upgrading](docs/explanation/upgrading.md)
+- [How pnyx compares](docs/explanation/comparison.md)
+- [Licensing](docs/explanation/licensing.md): MIT for everyone, and what to expect from the pnyx mark.
+- [Support pnyx](docs/how-to/support-pnyx.md): how to switch the mark off and how to support the project.
+- [About the name](docs/explanation/about-the-name.md)
+
+## Examples
+
+- [Examples](examples/README.md): a starter, a showcase, a 30 minute talk, a lightning talk, decks in German and Russian and a deck with a brief.
+
+## Maintenance
+
+- [How releases work and how to set them up](docs/how-to/release.md)
+- [Maintainer checklist for repository settings](docs/how-to/repository-settings.md)
+
+## Decisions
+
+- [Architecture decision records](docs/README.md#decisions): one page per decision, starting with TypeScript on Node.
+
+## Optional
+
+- [Security policy](SECURITY.md)
+- [Third-party notices](THIRD_PARTY_NOTICES.md)

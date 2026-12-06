@@ -1,0 +1,31 @@
+Build the deck and the speaker page.
+
+Writes index.html, notes.html and the assets, copies the images the deck uses and runs the lint gate.
+
+Usage
+  pnyx build [deck] [options]
+
+Arguments
+  [deck]  A deck.md file or a folder with deck.md. Default deck.md.
+
+Options
+  -o, --output <dir>       Folder for the build output. Default dist.
+      --single-file        One self-contained page per file.
+      --theme <name|file>  Built-in theme name or theme file path. Overrides the deck.
+      --no-lint            Skip the lint gate: the browser lint and the check for sample text. Env: PNYX_LINT=false. Config: lint.
+      --no-watermark       Leave the pnyx mark out. Env: PNYX_WATERMARK=false. Config: watermark.
+      --json               Print one compact JSON document on stdout.
+      --pretty             Indent the JSON of --json.
+  -q, --quiet              No progress lines on stderr.
+      --verbose            Print stack traces of unexpected errors and the run time.
+      --color              Force colour. Turn off with --no-color, NO_COLOR or TERM=dumb.
+      --no-input           Never ask a question. A command that needs an answer fails with a hint.
+      --no-banner          Do not print the logo.
+      --cwd <dir>          Run as if started in this folder.
+      --config <file>      Config file. Default: found by walking up from the folder.
+  -h, --help               Show help.
+  -v, --version            Show the version.
+
+Examples
+  pnyx build deck.md -o dist
+  pnyx build --single-file

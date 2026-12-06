@@ -1,0 +1,36 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { NAME } from '../../data/name.ts';
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'About the name',
+    description: 'How to say pnyx, what the Greek word means and why the tool carries it.',
+  }}
+>
+  <p>
+    <b translate="no">{NAME.plain}</b> is pronounced <b>{NAME.sound}</b>. Say the <em>p</em> and the <em>n</em>
+    together, as the Greek letters π and ν are, then "iks".
+  </p>
+
+  <h2 id="the-hill">The hill</h2>
+  <p>
+    <span lang="el">{NAME.greek}</span> is the Pnyx, a hill in Athens. {NAME.hill} The speaker stood on a
+    stone platform and the people sat on the slope in front of them.
+  </p>
+
+  <h2 id="why-this-name">Why this name</h2>
+  <p>
+    A talk is one person speaking to an assembly. The tool is about that moment: the deck is the
+    speaker's material and the presenter view is the speaker's platform, a page that holds the notes, the
+    timer and the pointer while the audience sees only the slides.
+  </p>
+
+  <h2 id="writing-it">Writing it</h2>
+  <ul>
+    <li>In prose and in code the name is lowercase: <code>pnyx</code>.</li>
+    <li>The npm scope is <code>@pnyx</code>. The command-line package is <code>@pnyx/cli</code>, because the unscoped name <code>pnyx</code> on npm belongs to someone else.</li>
+    <li>The Greek spelling is <span lang="el">{NAME.greek}</span>.</li>
+  </ul>
+</StarlightPage>

@@ -1,0 +1,108 @@
+---
+import '../../styles/talk.css';
+import { href } from '../../config/site.ts';
+import { cardFolder, cardsOf, SLIDE_LABELS, SLIDE_ORDER, stageFolder, STAGES } from '../../data/scene-deck.ts';
+import type { SlideId, StageKey } from '../../data/scene-deck.ts';
+import { SCRIPT } from '../../data/talk-script.ts';
+
+/**
+ * The scene as plain HTML: a transcript on the left, real rendered decks on the right. This markup
+ * is the finished picture (no script, reduced motion). The script in `lib/talk-scene` replays it.
+ */
+const frameUrl = (folder: string): string => href(`/live/${folder}/index.html`);
+const stageKeys = Object.keys(STAGES) as StageKey[];
+const finalTheme = 'warm-editorial';
+---
+
+<talk-scene class="tk" data-base={href('')} data-no-js>
+  <div class="tk-grid">
+    <section class="tk-panel tk-agent" aria-label="Agent transcript">
+      <header class="tk-head">
+        <span class="tk-dot" data-live aria-hidden="true"></span>
+        <h3 class="tk-title">Agent</h3>
+        <span class="tk-chip">scripted replay</span>
+      </header>
+      <div class="tk-viewport" data-viewport>
+        <div class="tk-track" data-track>
+          {SCRIPT.turns.map((turn, i) => (
+            <article class="tk-turn" data-turn={i}>
+              <p class="tk-user" data-user>{turn.prompt}</p>
+              <div class="tk-work" data-work>
+                <p class="tk-work-head">
+                  <svg viewBox="0 0 10 10" width="10" height="10" aria-hidden="true"><path d="M2.2 3.8 5 6.6l2.8-2.8" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                  <span>Worked for <span class="tk-num" data-work-time>{((turn.tools[turn.tools.length - 1]?.end ?? 0) - (turn.tools[0]?.start ?? 0)) / 1000}</span> s</span>
+                </p>
+                <ol class="tk-tools">
+                  {turn.tools.map((tool, j) => (
+                    <li class="tk-tool" data-tool={j}>
+                      <span class="tk-ico" data-ico>
+                        <svg viewBox="0 0 16 16" aria-hidden="true"><circle class="tk-ring" cx="8" cy="8" r="6" pathLength="100" /><path class="tk-check" d="M5 8.4l2.1 2.1L11 6.2" pathLength="10" /></svg>
+                      </span>
+                      <code class="tk-name">{tool.name}</code>
+                      <span class="tk-args">{tool.args}</span>
+                      <span class="tk-res">{tool.result}</span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+              <p class="tk-reply" data-reply><span data-seen>{turn.reply.text}</span><i class="tk-caret" data-caret></i><span data-rest></span></p>
+            </article>
+          ))}
+        </div>
+      </div>
+      <div class="tk-composer">
+        <p class="tk-draft" data-draft-box>
+          <span class="tk-ph" data-placeholder>{SCRIPT.composerPlaceholder}</span>
+          <span class="tk-draft-text"><span data-seen></span><i class="tk-caret" data-caret></i></span>
+        </p>
+        <div class="tk-composer-row">
+          <span class="tk-mcp">pnyx MCP server</span>
+          <span class="tk-send" data-send aria-hidden="true">
+            <svg viewBox="0 0 16 16" width="14" height="14"><path d="M8 12.5v-9M4.2 7 8 3.2 11.8 7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <section class="tk-panel tk-preview" aria-label="Rendered deck">
+      <header class="tk-head">
+        <h3 class="tk-title">Preview</h3>
+        <span class="tk-chip tk-theme" aria-live="off">
+          <span class="tk-theme-a" data-theme-a style="opacity:0">clean-light</span>
+          <span class="tk-theme-b" data-theme-b>{finalTheme}</span>
+        </span>
+        <span class="tk-count" data-count>{SLIDE_ORDER.length} / {SLIDE_ORDER.length}</span>
+      </header>
+      <div class="tk-stage" aria-hidden="true">
+        <p class="tk-empty" data-empty style="opacity:0">{SCRIPT.placeholder}</p>
+        {stageKeys.map((key) => (
+          <iframe class="tk-frame" data-stage={key} data-src={frameUrl(stageFolder(key))} title={`Rendered deck, ${key}`} tabindex="-1" style={key === 'b2' ? 'opacity:1;z-index:2' : 'opacity:0'}></iframe>
+        ))}
+      </div>
+      <ol class="tk-strip" aria-hidden="true">
+        {SLIDE_ORDER.map((slide: SlideId) => (
+          <li class="tk-card" data-card={slide} style={`--slot:${slide === 'roadmap' ? 4 : slide === 'thank-you' ? 5 : SLIDE_ORDER.indexOf(slide)}`} data-active={slide === 'priorities' ? 'true' : 'false'}>
+            {cardsOf('clean-light').includes(slide) && (
+              <iframe class="tk-thumb" data-thumb="a" data-src={frameUrl(cardFolder('clean-light', slide))} title={`${SLIDE_LABELS[slide]} slide, clean-light`} tabindex="-1" style="opacity:0"></iframe>
+            )}
+            <iframe class="tk-thumb" data-thumb="b" data-src={frameUrl(cardFolder('warm-editorial', slide))} title={`${SLIDE_LABELS[slide]} slide, warm-editorial`} tabindex="-1"></iframe>
+          </li>
+        ))}
+        {SLIDE_ORDER.map(() => <li class="tk-slot" aria-hidden="true"></li>)}
+      </ol>
+    </section>
+  </div>
+  <div class="tk-bar">
+    <p class="tk-caption"><slot /></p>
+    <div class="tk-controls" role="group" aria-label="Replay controls">
+      <button type="button" class="button" data-size="sm" data-act="pause" aria-pressed="false" disabled>Pause</button>
+      <button type="button" class="button" data-size="sm" data-act="replay">Replay</button>
+    </div>
+  </div>
+  <noscript><p class="tk-nojs">The replay needs JavaScript. The transcript above is the whole script.</p></noscript>
+</talk-scene>
+
+<script>
+  import { TalkSceneElement } from '../../lib/talk-scene/element.ts';
+  if (!customElements.get('talk-scene')) customElements.define('talk-scene', TalkSceneElement);
+</script>

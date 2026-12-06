@@ -1,0 +1,63 @@
+# Write a layout
+
+A layout is a folder with three files. It needs `trust: extended`. The example in `examples/showcase` has one, `layouts/pillars`.
+
+## What are the three files?
+
+`layouts/<name>/layout.pnyx` says which fields the layout takes. The first two lines are the [header](../reference/pnyx-files.md) of every `.pnyx` file:
+
+```yaml
+pnyx: layout
+v: 1
+name: pillars
+fields:
+  heading: { type: markdown, required: true, max: 80 }
+  pillars: { type: items, fields: [icon, title, text], maxItems: 4 }
+```
+
+Field types are `text`, `markdown`, `list`, `items`, `image` and `icon`. `max` limits characters, `maxItems` limits lists (at most 12).
+
+`layouts/<name>/layout.html` is the template:
+
+```html
+<h2 class="pnx-heading">{{{md heading}}}</h2>
+{{#each pillars}}
+<pnx-component name="pillar" icon="{{icon}}" title="{{title}}" text="{{text}}" />
+{{/each}}
+```
+
+`layouts/<name>/layout.css` styles it. Every rule is placed under the slides of this layout, and `:scope` is the slide itself.
+
+## Which tags does the template know?
+
+| Tag | Result |
+| --- | --- |
+| `{{field}}` | The text, escaped. |
+| `{{{md field}}}` | The text with `**bold**`, `*italic*`, `code` and links, as safe HTML. |
+| `{{#each list}} ... {{else}} ... {{/each}}` | A loop. Inside, `this` is the item, `{{@index}}` and `{{@number}}` count, and outer fields stay visible. |
+| `{{#if field}} ... {{else}} ... {{/if}}`, `{{#unless field}}` | A condition. Empty text and empty lists are false. |
+| `{{icon "rocket"}}` or `{{icon field}}` | An icon, see [add icons](add-icons.md). |
+| `{{asset "images/photo.png"}}` | The URL of an image in the deck folder. |
+| `{{> name key="text" other=field}}` | A component from `components/<name>.html`. |
+
+`<pnx-component name="pillar" title="{{title}}" />` is the same as `{{> pillar title=title}}` and works in HTML slides too. There are no expressions, helpers or filters. Limits: 8 nested blocks, 400 loop passes, 120000 characters of output.
+
+## How do I use it?
+
+```
+::: custom
+layout: pillars
+data:
+  heading: Three things to **decide** first
+  pillars:
+    - { icon: rocket, title: Pace, text: How fast ideas arrive }
+:::
+```
+
+Data that the layout does not declare, or that breaks its limits, is an error with `E_TEMPLATE_DATA`.
+
+## Can I replace a built-in slide type?
+
+Yes. A layout named `title`, `quote` or any other built-in type replaces it, and it gets the fields of that slide type as data. The order is project, then theme pack, then built-in. Replace one layout, keep the rest.
+
+Layouts do not overflow-check themselves. Check your own with `pnyx lint`, which treats them like built-in ones.

@@ -1,0 +1,13 @@
+---
+import InstallTabs from '../InstallTabs.astro';
+---
+
+<section class="install-block wrap" aria-label="Install">
+  <InstallTabs id="install-hero" />
+  <p class="note">One package, <code>@pnyx/cli</code>: the command line, the MCP server and the agent skill. It is a dev dependency, and nothing runs until you call it.</p>
+</section>
+
+<style>
+  .install-block { display: grid; justify-items: start; gap: var(--space-3); padding-block: 0 clamp(2.5rem, 5vw, 4rem); }
+  .note { margin: 0; max-width: 40rem; font-size: var(--text-sm); line-height: 1.55; color: var(--text-tertiary); }
+</style>

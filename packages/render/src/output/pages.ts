@@ -1,0 +1,69 @@
+// SPDX-FileCopyrightText: 2026 Lukas Stoll
+// SPDX-License-Identifier: MIT
+
+import { RENDER_DEFAULTS } from '../config/defaults';
+import { html, join } from '../html/safe';
+import type { Html } from '../html/safe';
+import { DECK_RUNTIME_JS, NOTES_RUNTIME_JS } from '../runtime/bridge';
+import type { BrandColors } from './brand-head';
+import type { PageData } from './data';
+import { buildPage } from './page';
+import type { PageInput } from './page';
+
+/** What differs between the two pages: shared data, CSS and the slide sections. */
+export interface PagesInput {
+  readonly lang: string;
+  readonly theme: string;
+  readonly aspect: string;
+  readonly stage: { readonly w: number; readonly h: number };
+  readonly scheme: 'primary' | 'alt';
+  readonly print: boolean;
+  readonly liveReload: boolean;
+  readonly media: boolean;
+  readonly data: PageData;
+  readonly css: string;
+  readonly sections: readonly Html[];
+  readonly extraScripts: readonly string[];
+  readonly singleFile: boolean;
+  readonly assetBase: string | undefined;
+  /** The background and text colour of the scheme the pages open in. */
+  readonly brand: BrandColors;
+}
+
+/** The deck page and the speaker page. Single-file output inlines the CSS and the runtime. */
+export function buildPages(input: PagesInput): { deckHtml: string; notesHtml: string } {
+  const { data, singleFile, sections } = input;
+  const base = input.assetBase ?? RENDER_DEFAULTS.files.assetDir;
+  const common: Omit<PageInput, 'body' | 'script'> = {
+    lang: input.lang,
+    title: data.title,
+    theme: input.theme,
+    generator: `${data.generator.name} ${data.generator.version}`,
+    aspect: input.aspect,
+    scheme: input.scheme,
+    print: input.print,
+    liveReload: input.liveReload,
+    data,
+    media: input.media,
+    brand: input.brand,
+    css: singleFile ? { inline: input.css } : { href: `${base}deck.css` },
+  };
+  const stage = html`<main class="pnx-viewport">
+    <div class="pnx-stage" style="--pnx-w:${input.stage.w};--pnx-h:${input.stage.h}">${join(sections)}</div>
+  </main>`;
+  const notesBody = html`<template id="pnx-slides">${join(sections)}</template>
+    <main id="pnx-notes-root"></main>`;
+  const deck = buildPage({
+    ...common,
+    body: stage,
+    script: singleFile ? { code: DECK_RUNTIME_JS } : { src: `${base}deck.js` },
+    extraScripts: input.extraScripts,
+  });
+  const notes = buildPage({
+    ...common,
+    title: `${data.title}: ${data.ui['deck.speaker'] ?? ''}`,
+    body: notesBody,
+    script: singleFile ? { code: NOTES_RUNTIME_JS } : { src: `${base}notes.js` },
+  });
+  return { deckHtml: deck.html, notesHtml: notes.html };
+}

@@ -1,0 +1,100 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1,
+      "description": "Format version of this file. Default: the current one."
+    },
+    "deck": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "description": "Path of the deck file, relative to the config file."
+    },
+    "output": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "description": "Folder for the build output."
+    },
+    "theme": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "description": "Built-in theme name or a theme file path. Overrides the deck."
+    },
+    "singleFile": {
+      "type": "boolean",
+      "description": "Build one self-contained page."
+    },
+    "author": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "Author name for the metadata of exported PDF and PowerPoint files."
+    },
+    "keywords": {
+      "maxItems": 30,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 100
+      },
+      "description": "Keywords for the metadata of exported PDF files."
+    },
+    "templatesDir": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "description": "Folder of project templates."
+    },
+    "watermark": {
+      "type": "boolean",
+      "description": "Draw the pnyx mark on every slide. Default true."
+    },
+    "lint": {
+      "type": "boolean",
+      "description": "Run the lint on build and dev. Default true. False is the same as --no-lint."
+    },
+    "serve": {
+      "type": "object",
+      "properties": {
+        "port": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65535,
+          "description": "Port of dev and serve."
+        },
+        "lan": {
+          "type": "boolean",
+          "description": "Listen on the network. Needs care."
+        }
+      },
+      "additionalProperties": false
+    },
+    "export": {
+      "type": "object",
+      "properties": {
+        "withSteps": {
+          "type": "boolean",
+          "description": "One PDF page per build step."
+        },
+        "notes": {
+          "type": "boolean",
+          "description": "Speaker notes as PDF annotations."
+        },
+        "outline": {
+          "type": "boolean",
+          "description": "PDF outline from the slide titles."
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false,
+  "title": "pnyx.config.yaml"
+}

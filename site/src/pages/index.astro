@@ -1,0 +1,49 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import AgentLoop from '../components/landing/AgentLoop.astro';
+import EditYourWay from '../components/landing/EditYourWay.astro';
+import TalkToDeck from '../components/landing/TalkToDeck.astro';
+import Closing from '../components/landing/Closing.astro';
+import Format from '../components/landing/Format.astro';
+import Hero from '../components/landing/Hero.astro';
+import Install from '../components/landing/Install.astro';
+import TryIt from '../components/landing/TryIt.astro';
+import Facts from '../components/landing/Facts.astro';
+import Presenter from '../components/landing/Presenter.astro';
+import Showcase from '../components/landing/Showcase.astro';
+import Safe from '../components/landing/Safe.astro';
+import Themes from '../components/landing/Themes.astro';
+import { SITE } from '../config/site.ts';
+---
+
+<StarlightPage
+  frontmatter={{
+    title: SITE.tagline,
+    description: SITE.description,
+    template: 'splash',
+    tableOfContents: false,
+    pagefind: false,
+  }}
+>
+  <div class="not-content landing">
+    <Hero />
+    <Install />
+    <TryIt />
+    <Facts />
+    <AgentLoop />
+    <Format />
+    <Themes />
+    <Presenter />
+    <Showcase />
+    <TalkToDeck />
+    <EditYourWay />
+    <Safe />
+    <Closing />
+  </div>
+</StarlightPage>
+
+<style>
+  .landing {
+    overflow-x: clip;
+  }
+</style>

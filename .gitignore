@@ -1,0 +1,32 @@
+node_modules/
+dist/
+coverage/
+*.tgz
+*.tsbuildinfo
+.vite/
+.astro/
+playwright-report/
+test-results/
+reports/
+.DS_Store
+.env
+.env.*
+!.env.example
+.idea/
+.vscode/
+.claude/settings.local.json
+
+# pnyx session and caches of decks built in this repository
+.pnyx/
+
+# Local only, not for the public repository
+/tmp/
+
+# Python tooling
+__pycache__/
+*.pyc
+.venv/
+
+
+# Local planning, not published
+/docs/roadmap.md

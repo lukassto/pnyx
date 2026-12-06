@@ -1,0 +1,98 @@
+{
+  "name": "@pnyx/app",
+  "version": "0.0.0",
+  "description": "The pnyx application layer: the operations behind the CLI and the MCP server, as services over ports.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Lukas Stoll",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lukassto/pnyx.git",
+    "directory": "packages/app"
+  },
+  "homepage": "https://github.com/lukassto/pnyx#readme",
+  "bugs": {
+    "url": "https://github.com/lukassto/pnyx/issues"
+  },
+  "funding": "https://github.com/sponsors/lukassto",
+  "keywords": [
+    "pnyx",
+    "slides",
+    "presentation",
+    "services",
+    "ports",
+    "agents"
+  ],
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22.14"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./node": {
+      "types": "./dist/node.d.ts",
+      "default": "./dist/node.js"
+    },
+    "./clients": {
+      "types": "./dist/clients.d.ts",
+      "default": "./dist/clients.js"
+    },
+    "./testing": {
+      "types": "./dist/testing.d.ts",
+      "default": "./dist/testing.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage"
+  },
+  "dependencies": {
+    "@pnyx/core": "workspace:*",
+    "@pnyx/render": "workspace:*",
+    "yaml": "2.8.3",
+    "zod": "4.6.7"
+  },
+  "peerDependencies": {
+    "@cantoo/fontkit": "2.0.12",
+    "@cantoo/pdf-lib": "2.11.1",
+    "@pnyx/lint": ">=0.1.0",
+    "mermaid": "12.3.0",
+    "playwright-core": "1.65.2"
+  },
+  "peerDependenciesMeta": {
+    "@cantoo/pdf-lib": {
+      "optional": true
+    },
+    "mermaid": {
+      "optional": true
+    },
+    "playwright-core": {
+      "optional": true
+    },
+    "@pnyx/lint": {
+      "optional": true
+    },
+    "@cantoo/fontkit": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@cantoo/fontkit": "2.0.12",
+    "@cantoo/pdf-lib": "2.11.1",
+    "@pnyx/lint": "workspace:*",
+    "mermaid": "12.3.0",
+    "playwright-core": "1.65.2"
+  }
+}

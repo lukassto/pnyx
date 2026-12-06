@@ -1,0 +1,70 @@
+pnyx 9.9.9
+Agent-made slide decks with a synced speaker page.
+
+Usage
+  pnyx <command> [options]
+
+Examples
+  pnyx init
+  pnyx new my-talk
+  pnyx dev --open
+
+Create
+  new            Create a deck folder, with a few questions in a terminal.
+  template ...   list, show, save, apply
+  theme ...      list, show, apply, new
+  layout ...     list, new
+  component ...  new
+  icons ...      add
+
+Build and present
+  dev      Build, serve and rebuild on every change.
+  present  Build, serve and show the deck in a window of its own.
+  build    Build the deck and the speaker page.
+  serve    Serve a built deck with presenter sync.
+  render   Render a PNG per slide and an optional contact sheet.
+
+Check
+  validate  Check a deck against the schema and the semantic rules.
+  lint      Check the deck and the rendered page.
+  doctor    Check Node, the browser, optional packages, the project files, the licence and the install.
+  diff      Compare two decks slide by slide.
+
+Export
+  export ...  pdf, png, notes, script, handout, pptx, bundle
+
+Agents and tools
+  init    Connect the agents on this machine to pnyx. Run it once.
+  mcp     Start the MCP server from @pnyx/mcp.
+  apply   Apply a batch of operations to a deck.
+  schema  Print a JSON Schema for editor autocomplete.
+
+Maintenance
+  update      Say whether a newer pnyx exists and how to get it. Never changes anything.
+  migrate     Upgrade files with an older format version.
+  completion  Print a shell completion script.
+
+Options for every command
+      --json           Print one compact JSON document on stdout.
+      --pretty         Indent the JSON of --json.
+  -q, --quiet          No progress lines on stderr.
+      --verbose        Print stack traces of unexpected errors and the run time.
+      --color          Force colour. Turn off with --no-color, NO_COLOR or TERM=dumb.
+      --no-input       Never ask a question. A command that needs an answer fails with a hint.
+      --no-banner      Do not print the logo.
+      --cwd <dir>      Run as if started in this folder.
+      --config <file>  Config file. Default: found by walking up from the folder.
+  -h, --help           Show help.
+  -v, --version        Show the version.
+
+Environment
+  PNYX_DECK         Deck file path.
+  PNYX_OUTPUT       Build output folder.
+  PNYX_THEME        Theme name or file.
+  PNYX_SINGLE_FILE  One-page build.
+  PNYX_LINT         Run the lint. Set false to skip it.
+  PNYX_PORT         Port of dev and serve.
+  PNYX_WATERMARK    Draw the pnyx mark. Set false to leave it out.
+  PNYX_LAN          Listen on the network.
+
+Run `pnyx help <command>` or `pnyx <command> --help` for one command. Add --json for machine output. Exit codes: see docs/reference/cli.md.

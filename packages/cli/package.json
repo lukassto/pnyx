@@ -1,0 +1,70 @@
+{
+  "name": "@pnyx/cli",
+  "version": "0.0.0",
+  "description": "The pnyx command line: validate, build, serve, lint, render and export decks.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Lukas Stoll",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lukassto/pnyx.git",
+    "directory": "packages/cli"
+  },
+  "homepage": "https://github.com/lukassto/pnyx#readme",
+  "bugs": {
+    "url": "https://github.com/lukassto/pnyx/issues"
+  },
+  "funding": "https://github.com/sponsors/lukassto",
+  "keywords": [
+    "pnyx",
+    "slides",
+    "presentation",
+    "cli",
+    "markdown",
+    "speaker-notes",
+    "agents"
+  ],
+  "sideEffects": false,
+  "bin": {
+    "pnyx": "./dist/bin.js"
+  },
+  "files": [
+    "dist",
+    "pnyx.config.schema.json",
+    "LICENSE",
+    "schemas"
+  ],
+  "engines": {
+    "node": ">=22.14"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./config-schema": "./pnyx.config.schema.json",
+    "./package.json": "./package.json",
+    "./schemas/*": "./schemas/*.schema.json"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "docs:generate": "node scripts/generate-docs.mjs"
+  },
+  "dependencies": {
+    "@pnyx/app": "workspace:*",
+    "@pnyx/core": "workspace:*",
+    "@pnyx/mcp": "workspace:*",
+    "@pnyx/render": "workspace:*",
+    "yaml": "2.8.3",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "playwright-core": "1.65.2"
+  },
+  "mcpName": "io.github.lukassto/pnyx"
+}

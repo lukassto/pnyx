@@ -1,0 +1,193 @@
+// SPDX-FileCopyrightText: 2026 Lukas Stoll
+// SPDX-License-Identifier: MIT
+
+import { fail, hasErrors, ok } from '@pnyx/core';
+import type { Issue, Result } from '@pnyx/core';
+import { RENDER_DEFAULTS } from '../config/defaults';
+import { buildDeckCss } from '../css/index';
+import { diagramRequests } from '../diagram/request';
+import type { DiagramRequest } from '../diagram/types';
+import { DEFAULT_ICONS } from '../icons/registry';
+import { unusedAssets } from '../images/resolve';
+import { BUILTIN_LAYOUTS } from '../layouts/builtin';
+import { htmlLayout } from '../layouts/html';
+import { createLayoutRegistry } from '../layouts/registry';
+import type { LayoutRegistry } from '../layouts/registry';
+import { CHROME_CSS, DECK_RUNTIME_JS, NOTES_RUNTIME_JS, uiMessages } from '../runtime/bridge';
+import type { RenderInput, RenderOutput } from '../types';
+import { chooseMark } from '../watermark/choose';
+import { cyrillicIssues, qrIssues } from './checks';
+import { schemeColors } from './brand-head';
+import { buildPageData } from './data';
+import type { PageData } from './data';
+import { extraCss, unknownPresets } from './extras';
+import { collectFiles } from './files';
+import { identity } from './identity';
+import { createLayoutContext } from './layout-context';
+import { buildPages } from './pages';
+import { prepare, usesVideo } from './prepare';
+import type { Prepared } from './prepare';
+import { renderSlides } from './slides';
+import type { RenderedSlides } from './slides';
+
+/** Layouts of this render: project, theme and built-in, with the html layout only when used. */
+function layoutRegistryFor(input: RenderInput, ext: Prepared['ext']): LayoutRegistry {
+  const builtin = input.deck.slides.some((slide) => slide.type === 'html')
+    ? [...BUILTIN_LAYOUTS, htmlLayout]
+    : BUILTIN_LAYOUTS;
+  return createLayoutRegistry({
+    project: [...(input.layouts?.list() ?? []), ...ext.project],
+    theme: ext.theme,
+    builtin,
+  });
+}
+
+interface Stage {
+  readonly w: number;
+  readonly h: number;
+}
+
+/** Problems found before any slide renders. */
+function preRenderWarnings(
+  input: RenderInput,
+  prepared: Prepared,
+  requests: ReadonlyMap<string, DiagramRequest>,
+): Issue[] {
+  const { deck, theme } = input;
+  const keep = new Set([
+    ...(theme.theme.fontFiles ?? []).map((font) => font.src),
+    ...[...requests.keys()].map((id) => `diagrams/${id}.svg`),
+  ]);
+  return [
+    ...theme.warnings,
+    ...prepared.images.issues,
+    ...prepared.issues,
+    ...unusedAssets(input.assets ?? {}, prepared.images.used, keep),
+    ...cyrillicIssues(deck, theme),
+    ...qrIssues(deck),
+  ];
+}
+
+/** Renders the slides of this deck with the layouts, icons and ports of this render call. */
+function renderDeckSlides(
+  input: RenderInput,
+  prepared: Prepared,
+  requests: ReadonlyMap<string, DiagramRequest>,
+  stage: Stage,
+  registry: LayoutRegistry,
+): RenderedSlides {
+  const { deck, theme } = input;
+  const { images, ext } = prepared;
+  const ctx = createLayoutContext({
+    input,
+    lang: deck.meta.lang,
+    stage,
+    icons: input.icons ?? ext.icons ?? DEFAULT_ICONS,
+    images,
+    diagrams: requests,
+  });
+  const logoPath = deck.meta.brand?.logo ?? theme.theme.brand?.logo;
+  const mark = chooseMark(input.options?.watermark, deck.meta.lang);
+  return renderSlides({
+    deck,
+    theme: theme.theme,
+    ctx,
+    registry,
+    looks: prepared.looks,
+    level: prepared.level,
+    logo: logoPath === undefined ? undefined : images.resolve(logoPath),
+    video: prepared.videoUrl,
+    ...(mark === undefined ? {} : { mark }),
+  });
+}
+
+/** The data both pages embed, with the trust record and the colour scheme the page opens in. */
+function pageDataFor(
+  input: RenderInput,
+  prepared: Prepared,
+  rendered: RenderedSlides,
+  stage: Stage,
+): PageData {
+  const { deck, theme } = input;
+  const { record } = prepared.ext;
+  const options = input.options ?? {};
+  return buildPageData({
+    deck,
+    steps: rendered.steps,
+    trust: {
+      level: prepared.level,
+      cssBytes: record.cssBytes,
+      cssRules: record.cssRules,
+      layouts: record.layouts,
+      scripts: record.scripts,
+    },
+    aspect: stage,
+    themeName: theme.name,
+    scheme: (theme.theme.mode === 'dark') !== (options.scheme === 'alt') ? 'dark' : 'light',
+    ui: uiMessages(deck.meta.lang),
+    watermark: options.watermark !== false,
+    generator: identity(),
+  });
+}
+
+/** Turns a deck and a resolved theme into the files of the static deck and notes pages. */
+export function renderDeck(input: RenderInput): Result<RenderOutput, Issue[]> {
+  const { deck, theme } = input;
+  const options = input.options ?? {};
+  const single = options.singleFile === true;
+  const aspectName = options.aspect ?? theme.theme.aspect;
+  const stage = { w: RENDER_DEFAULTS.stage.width, h: RENDER_DEFAULTS.stage.heights[aspectName] };
+
+  const prepared = prepare(input, single);
+  const { images, ext } = prepared;
+  const requests = new Map(diagramRequests(deck, theme, options).map((r) => [r.slide, r] as const));
+  const registry = layoutRegistryFor(input, ext);
+  const rendered = renderDeckSlides(input, prepared, requests, stage, registry);
+  const { sections } = rendered;
+  const blocking = [
+    ...rendered.errors,
+    ...images.issues.filter((issue) => issue.severity === 'error'),
+  ];
+  if (hasErrors(blocking)) return fail(blocking);
+
+  const css = `${buildDeckCss(theme, {
+    fonts: single ? 'inline' : 'files',
+    aspect: aspectName,
+    layouts: registry,
+    extra: extraCss(sections, rendered.backgrounds, ext.css),
+  })}\n${CHROME_CSS}`;
+  const pages = buildPages({
+    lang: deck.meta.lang,
+    theme: theme.name,
+    aspect: aspectName,
+    stage,
+    scheme: options.scheme ?? 'primary',
+    print: options.print === true,
+    liveReload: options.liveReload === true,
+    media: usesVideo(deck, prepared.looks),
+    data: pageDataFor(input, prepared, rendered, stage),
+    css,
+    sections,
+    extraScripts: ext.scripts,
+    singleFile: single,
+    assetBase: options.assetBase,
+    brand: schemeColors(theme.theme, options.scheme ?? 'primary'),
+  });
+  return ok({
+    files: collectFiles({
+      ...pages,
+      css,
+      deckJs: DECK_RUNTIME_JS,
+      notesJs: NOTES_RUNTIME_JS,
+      fonts: theme.fonts,
+      singleFile: single,
+    }),
+    entry: 'index.html',
+    notes: 'notes.html',
+    warnings: [
+      ...preRenderWarnings(input, prepared, requests),
+      ...rendered.warnings,
+      ...unknownPresets(sections, ext),
+    ],
+  });
+}

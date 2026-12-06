@@ -1,0 +1,17 @@
+## Config file
+~/.config/goose/config.yaml, or run goose configure
+
+extensions:
+  pnyx:
+    name: "pnyx"
+    type: "stdio"
+    cmd: "npx"
+    args: ["-y", "@pnyx/cli", "mcp"]
+    enabled: true
+    envs: {}
+    timeout: 300
+
+## Install link
+Opens the install page in Goose.
+
+goose://extension?cmd=npx&arg=-y&arg=%40pnyx%2Fcli&arg=mcp&id=pnyx&name=pnyx&description=Slide%20decks%20from%20structured%20data&timeout=300

@@ -1,0 +1,20 @@
+## Command
+Run in a terminal.
+
+kimi mcp add --transport stdio pnyx -- npx -y @pnyx/cli mcp
+
+## Config file
+~/.kimi/mcp.json, or another file with kimi --mcp-config-file <path>
+
+{
+  "mcpServers": {
+    "pnyx": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@pnyx/cli",
+        "mcp"
+      ]
+    }
+  }
+}

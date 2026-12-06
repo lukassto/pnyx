@@ -1,0 +1,29 @@
+---
+import { href } from '../../config/site.ts';
+import { LANDING } from '../../data/landing.ts';
+import { NAME } from '../../data/name.ts';
+import Icon from '../Icon.astro';
+---
+
+<section class="hero wrap" aria-labelledby="hero-title">
+  <h1 id="hero-title">
+    {LANDING.headline.map((line) => <span>{line}</span>)}
+  </h1>
+  <p class="section-lead">{LANDING.lead}</p>
+  <div class="button-row">
+    <a class="button" data-variant="primary" href={href(LANDING.primaryAction.path)}>
+      {LANDING.primaryAction.label}<Icon name="arrow" />
+    </a>
+    <a class="button" href={href(LANDING.secondaryAction.path)}>{LANDING.secondaryAction.label}</a>
+  </div>
+  <p class="say"><b translate="no">{NAME.hint}</b>, <span lang="el">{NAME.greek}</span>. {NAME.hill} <a class="text-link" href={href('/docs/about-the-name/')}>About the name</a></p>
+</section>
+
+<style>
+  .hero { display: grid; justify-items: start; gap: var(--space-5); padding-block: clamp(3rem, 8vw, 6rem) clamp(2rem, 4vw, 3rem); }
+  h1 { display: grid; gap: 0.1em; margin: 0; font-size: clamp(2.5rem, 1rem + 5vw, 4.75rem); font-weight: 650; letter-spacing: -0.05em; line-height: 1.02; color: var(--text-primary); text-wrap: balance; }
+  h1 span:last-child { color: var(--accent-text); }
+  .section-lead { margin: 0; max-width: 38rem; }
+  .say { margin: var(--space-3) 0 0; max-width: 38rem; font-size: var(--text-sm); line-height: 1.55; color: var(--text-tertiary); }
+  .say b { color: var(--text-secondary); font-weight: 550; }
+</style>

@@ -1,0 +1,17 @@
+pnyx: layout
+v: 1
+name: pillars
+title: Pillars
+description: A heading, a short intro and up to four pillars with an icon each.
+fields:
+  heading:
+    type: markdown
+    required: true
+    max: 80
+  intro:
+    type: markdown
+    max: 160
+  pillars:
+    type: items
+    fields: [icon, title, text]
+    maxItems: 4

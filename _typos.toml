@@ -1,0 +1,19 @@
+[files]
+extend-exclude = [
+  "tmp/",
+  "LICENSE",
+  "assets/",
+  "pnpm-lock.yaml",
+  "CHANGELOG.md",
+  "coverage/",
+  "dist/",
+]
+
+[default.extend-words]
+# Project and product names that look like typos.
+pnyx = "pnyx"
+Pnyx = "Pnyx"
+Diataxis = "Diataxis"
+Slidev = "Slidev"
+presenterm = "presenterm"
+impress = "impress"

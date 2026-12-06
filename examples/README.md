@@ -1,0 +1,35 @@
+# Examples
+
+Neutral example decks, written for this repository. Each one validates with no warnings and builds without errors. A test copies every folder, runs `pnyx validate`, `pnyx build` and the browser lint on it and checks the notes and the timings, so an example cannot rot. `examples/*/dist` is generated and git-ignored.
+
+| Folder | What it shows | Slides | Minutes | Theme |
+| --- | --- | --- | --- | --- |
+| `starter` | Every built-in slide type except `html`, `custom` and `diagram`, once, with an image. | 17 | 10 | `cyan-mint` |
+| `showcase` | Trust level `extended`: a custom layout, a component, a local icon, backgrounds and motion. | 7 | 8 | `bold-gradient` |
+| `talk-30min` | A 30 minute talk on reviewing a pull request. Many slide types, a timing on every slide that sums to the duration, and real speaker notes. | 18 | 30 | `clean-light` |
+| `lightning-5min` | A five minute lightning talk. Seven slides with very little text. | 7 | 5 | `mono-bw` |
+| `intro-de` | German. `lang: de` switches the interface messages of the deck and the speaker page. | 8 | 8 | `warm-editorial` |
+| `intro-ru` | Russian, in Cyrillic, with a theme whose fonts draw every letter (the `cyrillic-glyphs` lint rule checks that). | 8 | 8 | `clean-light` |
+| `visuals` | Charts (bar, line, donut), a Mermaid diagram, inline icons, image frames and duotone, code steps and a slide in another language. Building it needs Playwright and `mermaid`. | 9 | 8 | `cyan-mint` |
+| `agent-brief` | The optional `brief` in the frontmatter: thesis, audience, `mustInclude` and `mustAvoid`. | 7 | 8 | `cyan-mint` |
+
+## Lint warnings
+
+`pnyx build` prints the browser lint warnings of a deck. Warnings never fail a build. The examples are written so that content causes none. The warnings that remain come from the layouts, not from the text:
+
+- `E_LINT_TOO_MANY_SIZES`, `E_LINT_ORPHAN_WORD` and `E_LINT_CENTRED_BODY` on `steps` slides, because the card text is centred in narrow columns.
+- `E_LINT_LOW_FILL` on slides with few items, such as `agenda` with six items and the showcase slides with one large block.
+- `E_LINT_FONT_TOO_SMALL` on a `code` slide when a line is longer than the layout draws at full size.
+
+## Try one
+
+Copy a folder, then work in the copy:
+
+```sh
+cp -r examples/talk-30min my-talk
+cd my-talk
+npx @pnyx/cli validate
+npx @pnyx/cli build
+```
+
+Open `dist/index.html` and press `S` for the speaker page. The format is described in the [deck format reference](../docs/reference/format.md), and [your first deck](../docs/tutorials/first-deck.md) walks through the commands.

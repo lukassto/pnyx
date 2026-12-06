@@ -1,0 +1,278 @@
+[hidden] {
+  display: none !important;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: var(--pnx-chrome-bg);
+  color: var(--pnx-chrome-text);
+}
+html:not(.pnx-print) {
+  overflow: hidden;
+}
+.pnx-viewport {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: var(--pnx-chrome-bg);
+}
+.pnx-stage {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(var(--pnx-w, 1920) * 1px);
+  height: calc(var(--pnx-h, 1080) * 1px);
+  transform: translate(var(--pnx-x, 0), var(--pnx-y, 0)) scale(var(--pnx-scale, 1));
+  transform-origin: 0 0;
+  overflow: hidden;
+  view-transition-name: pnx-slide;
+  contain: layout paint;
+}
+/*
+ * Width of a 1px rule inside a slide. Chrome snaps border widths to whole layout px before the
+ * stage transform, so below one device pixel per stage px a 1px rule smears over two rows. A whole
+ * number of stage px that covers one device pixel stays crisp. --pnx-dp steps the pixel ratio (1, 1.5, 2) and only ever
+ * underestimates it, which makes the rule slightly thicker, never thinner. The 0.25px keeps
+ * a rule at 1px when scale x dpr is just under 1. Slides use var(--pnx-hair, 1px), so a browser
+ * without round() or a page without this sheet draws the authored 1px.
+ */
+@media (min-resolution: 1.5dppx) {
+  .pnx-viewport {
+    --pnx-dp: 1.5;
+  }
+}
+@media (min-resolution: 2dppx) {
+  .pnx-viewport {
+    --pnx-dp: 2;
+  }
+}
+@supports (width: round(up, 1px, 1px)) {
+  html:not(.pnx-print) .pnx-viewport {
+    --pnx-hair: max(
+      1px,
+      round(up, calc(1px / (var(--pnx-scale) * var(--pnx-dp, 1)) - 0.25px), 1px)
+    );
+  }
+}
+.pnx-slide {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity 0.38s var(--c-ease),
+    visibility 0s 0.38s;
+}
+.pnx-slide.is-active {
+  visibility: visible;
+  opacity: 1;
+  transition-delay: 0s;
+}
+[data-build] {
+  transition:
+    opacity 0.4s var(--c-ease),
+    transform 0.4s var(--c-ease);
+}
+[data-build]:not(.is-built) {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(12px);
+}
+[data-anim]:not([data-anim-run]):not([data-trigger='hover']) {
+  opacity: 0;
+}
+[data-anim-run] {
+  animation-duration: var(--pnx-anim-duration, 520ms);
+  animation-delay: var(--pnx-anim-delay, 0ms);
+  animation-fill-mode: both;
+  animation-timing-function: var(--c-ease);
+}
+[data-anim-run][data-anim='fade-in'] {
+  animation-name: pnx-a-fade;
+}
+[data-anim-run][data-anim='fade-up'] {
+  animation-name: pnx-a-up;
+}
+[data-anim-run][data-anim='slide-left'] {
+  animation-name: pnx-a-left;
+}
+[data-anim-run][data-anim='zoom'] {
+  animation-name: pnx-a-zoom;
+}
+[data-anim-run][data-anim='blur-in'] {
+  animation-name: pnx-a-blur;
+}
+[data-trigger='hover'][data-anim='zoom']:hover {
+  transform: scale(1.04);
+  transition: transform 0.25s var(--c-ease);
+}
+@keyframes pnx-a-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes pnx-a-up {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+@keyframes pnx-a-left {
+  from {
+    opacity: 0;
+    transform: translateX(64px);
+  }
+}
+@keyframes pnx-a-zoom {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+@keyframes pnx-a-blur {
+  from {
+    opacity: 0;
+    filter: blur(18px);
+  }
+}
+.pnx-static *,
+.pnx-static ::before,
+.pnx-static ::after {
+  animation: none !important;
+  transition: none !important;
+}
+.pnx-static [data-anim] {
+  opacity: 1 !important;
+}
+.pnx-thumb [data-anim],
+.pnx-preview [data-anim] {
+  opacity: 1 !important;
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+::view-transition-group(pnx-slide) {
+  animation-duration: var(--pnx-vt-ms, 380ms);
+}
+::view-transition-old(pnx-slide),
+::view-transition-new(pnx-slide) {
+  animation-duration: var(--pnx-vt-ms, 380ms);
+  animation-timing-function: var(--c-ease);
+}
+html[data-pnx-vt='slide']::view-transition-old(pnx-slide) {
+  animation-name: pnx-vt-out;
+}
+html[data-pnx-vt='slide']::view-transition-new(pnx-slide) {
+  animation-name: pnx-vt-in;
+}
+html[data-pnx-vt='slide'][data-pnx-dir='back']::view-transition-old(pnx-slide) {
+  animation-name: pnx-vt-out-r;
+}
+html[data-pnx-vt='slide'][data-pnx-dir='back']::view-transition-new(pnx-slide) {
+  animation-name: pnx-vt-in-r;
+}
+html[data-pnx-vt='slide-y']::view-transition-old(pnx-slide) {
+  animation-name: pnx-vt-out-y;
+}
+html[data-pnx-vt='slide-y']::view-transition-new(pnx-slide) {
+  animation-name: pnx-vt-in-y;
+}
+html[data-pnx-vt='slide-y'][data-pnx-dir='back']::view-transition-old(pnx-slide) {
+  animation-name: pnx-vt-in-y;
+  animation-direction: reverse;
+}
+html[data-pnx-vt='slide-y'][data-pnx-dir='back']::view-transition-new(pnx-slide) {
+  animation-name: pnx-vt-out-y;
+  animation-direction: reverse;
+}
+html[data-pnx-vt='zoom']::view-transition-old(pnx-slide) {
+  animation-name: pnx-vt-zout;
+}
+html[data-pnx-vt='zoom']::view-transition-new(pnx-slide) {
+  animation-name: pnx-vt-zin;
+}
+@keyframes pnx-vt-out-y {
+  to {
+    opacity: 0;
+    transform: translateY(-8%);
+  }
+}
+@keyframes pnx-vt-in-y {
+  from {
+    opacity: 0;
+    transform: translateY(8%);
+  }
+}
+@keyframes pnx-vt-out {
+  to {
+    opacity: 0;
+    transform: translateX(-8%);
+  }
+}
+@keyframes pnx-vt-in {
+  from {
+    opacity: 0;
+    transform: translateX(8%);
+  }
+}
+@keyframes pnx-vt-out-r {
+  to {
+    opacity: 0;
+    transform: translateX(8%);
+  }
+}
+@keyframes pnx-vt-in-r {
+  from {
+    opacity: 0;
+    transform: translateX(-8%);
+  }
+}
+@keyframes pnx-vt-zout {
+  to {
+    opacity: 0;
+    transform: scale(1.06);
+  }
+}
+@keyframes pnx-vt-zin {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+.pnx-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 20;
+  background: color-mix(in srgb, var(--pnx-chrome-text) 8%, transparent);
+}
+.pnx-progress-bar {
+  height: 100%;
+  transform: scaleX(var(--p, 0));
+  transform-origin: 0 50%;
+  background: linear-gradient(90deg, var(--pnx-chrome-accent), var(--pnx-chrome-accent-alt));
+  transition: transform 0.4s var(--c-ease);
+}
+.pnx-controls {
+  position: fixed;
+  right: 20px;
+  bottom: 18px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px 6px 16px;
+  border-radius: 999px;
+  background: var(--pnx-chrome-surface-glass);
+  backdrop-filter: blur(14px);
+  box-shadow: var(--pnx-chrome-elevation);
+  border: 1px solid var(--pnx-chrome-border);
+  transition: opacity 0.3s;
+}

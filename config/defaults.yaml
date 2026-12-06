@@ -1,0 +1,290 @@
+# SPDX-FileCopyrightText: 2026 Lukas Stoll
+# SPDX-License-Identifier: MIT
+#
+# Environment values: hosts, ports, URLs and link targets, file and folder names, timeouts and delays.
+# Colours and design tokens are in theme.yaml. Limits of the format, algorithm constants, regexes,
+# protocol grammar and message texts are not config: they stay in code or in the message catalogs.
+#
+# The top-level key says who reads a value: one package, or `shared` for values that two packages
+# must agree on. `pnpm config:generate` writes `src/config/generated.ts` of each package from this
+# file. config/README.md explains how to add a value.
+shared:
+  # Loopback names, in the forms that sockets, URLs and Host headers use.
+  hosts:
+    loopback: '127.0.0.1'
+    loopbackV6: '::1'
+    loopbackMapped: '::ffff:127.0.0.1'
+    name: localhost
+    any: '0.0.0.0'
+  # Names of the folders and files that a deck project and the tools around it agree on.
+  files:
+    deck: deck.md
+    outputDir: dist
+    shotsDir: shots
+    templatesDir: templates
+    assetsDir: assets
+    themesDir: themes
+    layoutsDir: layouts
+    iconsDir: icons
+    stateDir: .pnyx
+    depsDir: node_modules
+    gitDir: .git
+  # The two pages of the default output.
+  pages:
+    deck: index.html
+    notes: notes.html
+  # Paths of the sync protocol: the runtime asks for them, the servers answer on them. They share
+  # one folder, which the dev files below sit in too.
+  paths:
+    events: /__pnyx/events
+    command: /__pnyx/command
+    capabilities: /__pnyx/capabilities
+  # File names inside that folder: the live script the dev server injects and the editing bundle.
+  devFiles:
+    live: live.js
+    editScript: edit.js
+
+runtime:
+  # Retry timing of the server transport.
+  backoff: { baseMs: 500, maxMs: 15000 }
+  heartbeatMs: 2000
+  pointerThrottleMs: 33
+  pointerFadeMs: 150
+  # A draft pin or box that stops moving is dropped after this long.
+  pointerHideMs: 4000
+  liveThrottleMs: 50
+  # Held navigation keys repeat slowly at first and speed up.
+  repeat: { startMs: 1000, minMs: 150, steadyMs: 400 }
+  toastMs: 2200
+  transitionMs: 380
+  # Default length of the scripted presets (typewriter, count-up).
+  presetMs: 1200
+  arrow: { throttleMs: 33, easeMs: 60 }
+  handoffMs: 15000
+  # The deck hides its chrome and the mouse cursor after this long without input.
+  idle: { chromeMs: 3000, cursorMs: 2000 }
+  # The deck controls stay hidden until the pointer enters a corner zone of zonePct percent of the
+  # window, and hide again hideMs after the pointer left them.
+  controls: { zonePct: 8, hideMs: 2500 }
+  # Tunables of the speaker page and the presenter features.
+  notes:
+    undoMs: 8000
+    flashMs: 2400
+    storeDelayMs: 250
+    editDebounceMs: 800
+    # The settings file a person can save and load again.
+    settingsFile: pnyx-settings.pnyx
+  present:
+    gotoTimeoutMs: 2000
+    restoreToastDelayMs: 400
+    restoreToastMs: 6000
+    longPressMs: 600
+
+render:
+  # Names of the files in the multi-file output, inside the assets folder.
+  names: { css: deck.css, deckJs: deck.js, notesJs: notes.js }
+
+app:
+  # Names that only the services use. The names that other packages share are in `shared.files`.
+  names:
+    config: pnyx.config.yaml
+    theme: theme.pnyx
+    layoutDef: layout.pnyx
+    agents: AGENTS.md
+    gitignore: .gitignore
+    templateManifest: template.pnyx
+    componentsDir: components
+    contactSheet: contact-sheet.png
+    script: script.md
+    pdf: deck.pdf
+    handout: handout.pdf
+    pptx: deck.pptx
+    bundle: deck.zip
+    diffImage: diff.png
+    customCss: custom.css
+    marksSuffix: .marks.pnyx
+    session: session.pnyx
+    customScript: custom.js
+    scriptsDir: scripts
+    # The doctor looks for an installed skill in these folders of a project.
+    skillDirs: [.claude/skills/pnyx, .agents/skills/pnyx, .codex/skills/pnyx, skills/pnyx]
+    # Folder of the cached diagram pictures, below the state folder.
+    diagramCache: cache/diagrams
+  # MCP client config files the doctor reads: client id and project path.
+  mcpConfigFiles:
+    - [claude-code, .mcp.json]
+    - [cursor, .cursor/mcp.json]
+    - [vscode, .vscode/mcp.json]
+    - [gemini, .gemini/settings.json]
+    - [zed, .zed/settings.json]
+    - [opencode, opencode.json]
+    - [codex, .codex/config.toml]
+  # Folder names for per-user data: below the XDG folders, %APPDATA% and %LOCALAPPDATA%.
+  userDirs: { app: pnyx, templates: templates, config: [.config], state: [.local, state] }
+  update:
+    registry: https://registry.npmjs.org
+    changelog: https://raw.githubusercontent.com/lukassto/pnyx/main/CHANGELOG.md
+    releases: https://github.com/lukassto/pnyx/releases
+    timeoutMs: 8000
+  server:
+    port: 4173
+    # Base that lets `new URL` parse the path of a request, which has no origin of its own.
+    parseBase: http://placeholder
+    heartbeatMs: 15000
+    toastMs: 4000
+  # Documentation pages of the agent clients that `pnyx init` and the client configs point to.
+  docs:
+    claudeCode: https://code.claude.com/docs/en/mcp
+    claudeDesktop: https://modelcontextprotocol.io/docs/develop/connect-local-servers
+    codex: https://learn.chatgpt.com/docs/extend/mcp?surface=cli
+    vscode: https://code.visualstudio.com/docs/agents/reference/mcp-configuration
+    cursor: https://cursor.com/docs/mcp/install-links
+    windsurf: https://docs.devin.ai/windsurf/plugins/cascade/mcp
+    zed: https://zed.dev/docs/ai/mcp
+    gemini: https://geminicli.com/docs/tools/mcp-server/
+    hermes: https://hermes-agent.nousresearch.com/docs/user-guide/features/mcp
+    cline: https://docs.cline.bot/mcp/configuring-mcp-servers
+    continue: https://docs.continue.dev/customize/deep-dives/mcp
+    goose: https://goose-docs.ai/docs/getting-started/using-extensions
+    opencode: https://opencode.ai/docs/mcp-servers/
+    jetbrains: https://www.jetbrains.com/help/ai-assistant/mcp.html
+    copilotCli: https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-mcp-servers
+    amp: https://ampcode.com/docs/customize/mcp
+    crush: https://crush.charm.land/integrations/mcps
+    qwen: https://qwenlm.github.io/qwen-code-docs/en/users/features/mcp/
+    droid: https://docs.factory.com/cli/configuration/mcp
+    kimi: https://moonshotai.github.io/kimi-cli/en/customization/mcp.html
+    roo: https://roocodeinc.github.io/Roo-Code/features/mcp/using-mcp-in-roo
+    generic: https://modelcontextprotocol.io/docs/develop/connect-local-servers
+    crushConfig: https://crush.charm.land/configuration/index
+  # Pages that differ from the one above where `pnyx init` quotes its source.
+  connectDocs:
+    geminiRepo: https://github.com/google-gemini/gemini-cli/blob/main/docs/tools/mcp-server.md
+    vscodeCopilot: https://code.visualstudio.com/docs/copilot/reference/mcp-configuration
+    kimiReference: https://moonshotai.github.io/kimi-cli/en/reference/kimi-mcp.html
+  # Addresses inside generated client configs: the editor schema, the VS Code install redirect and the README badge.
+  links:
+    opencodeSchema: https://opencode.ai/config.json
+    vscodeRedirect: https://vscode.dev/redirect
+    badge: https://img.shields.io/badge
+  # Last segments of the paths that only the dev server and the phone clicker use, below the shared root.
+  devPaths:
+    {
+      edit: edit,
+      marks: marks,
+      reload: reload,
+      sync: sync.js,
+      clicker: clicker,
+      clickerData: clicker-data,
+    }
+  # Query that keeps the runtime control pill out of screenshots and PDFs.
+  browser: { settleMs: 50, navigationTimeoutMs: 30000 }
+  # `pnyx present`: the browsers it knows, where each one installs, and the defaults of the window.
+  # A path may start with ~ (home folder) or hold %NAME% (an environment variable, Windows).
+  # A bare name is looked up on PATH, which is how Linux installs them.
+  present:
+    window: { width: 1280, height: 720 }
+    # Time that a browser gets to end after SIGTERM before it is killed.
+    stopGraceMs: 2000
+    # A browser process that ends sooner than this handed its window to another process.
+    mergedMs: 3000
+    # Name of the throw-away profile folder below the OS temp folder, followed by random characters.
+    profilePrefix: pnyx-window-
+    # macOS program that opens Safari, which has no way to start a window itself.
+    macOpen: /usr/bin/open
+    browsers:
+      chrome:
+        label: Google Chrome
+        kind: chromium
+        mac:
+          - /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
+          - ~/Applications/Google Chrome.app/Contents/MacOS/Google Chrome
+        win:
+          - '%PROGRAMFILES%\Google\Chrome\Application\chrome.exe'
+          - '%PROGRAMFILES(X86)%\Google\Chrome\Application\chrome.exe'
+          - '%LOCALAPPDATA%\Google\Chrome\Application\chrome.exe'
+        linux: [google-chrome-stable, google-chrome, chromium, chromium-browser]
+      edge:
+        label: Microsoft Edge
+        kind: chromium
+        mac:
+          - /Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge
+          - ~/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge
+        win:
+          - '%PROGRAMFILES(X86)%\Microsoft\Edge\Application\msedge.exe'
+          - '%PROGRAMFILES%\Microsoft\Edge\Application\msedge.exe'
+          - '%LOCALAPPDATA%\Microsoft\Edge\Application\msedge.exe'
+        linux: [microsoft-edge-stable, microsoft-edge]
+      brave:
+        label: Brave
+        kind: chromium
+        mac:
+          - /Applications/Brave Browser.app/Contents/MacOS/Brave Browser
+          - ~/Applications/Brave Browser.app/Contents/MacOS/Brave Browser
+        win:
+          - '%PROGRAMFILES%\BraveSoftware\Brave-Browser\Application\brave.exe'
+          - '%PROGRAMFILES(X86)%\BraveSoftware\Brave-Browser\Application\brave.exe'
+          - '%LOCALAPPDATA%\BraveSoftware\Brave-Browser\Application\brave.exe'
+        linux: [brave-browser, brave]
+      firefox:
+        label: Firefox
+        kind: firefox
+        mac:
+          - /Applications/Firefox.app/Contents/MacOS/firefox
+          - ~/Applications/Firefox.app/Contents/MacOS/firefox
+        win:
+          - '%PROGRAMFILES%\Mozilla Firefox\firefox.exe'
+          - '%PROGRAMFILES(X86)%\Mozilla Firefox\firefox.exe'
+        linux: [firefox]
+      safari:
+        label: Safari
+        kind: safari
+        mac:
+          - /Applications/Safari.app
+          - /System/Cryptexes/App/System/Applications/Safari.app
+        win: []
+        linux: []
+  gitTimeoutMs: 10000
+  # Timeouts of the commands that `pnyx init` runs in an agent client, and of the MCP handshake.
+  connect:
+    { addTimeoutMs: 60000, listTimeoutMs: 30000, removeTimeoutMs: 30000, handshakeTimeoutMs: 20000 }
+  # Seconds that an MCP client waits for the server to answer a call.
+  clientTimeoutSec: 300
+
+cli:
+  issuesUrl: https://github.com/lukassto/pnyx/issues
+  # After SIGINT or SIGTERM, commands get this long to stop on their own before the process exits.
+  shutdownGraceMs: 2000
+  watchDebounceMs: 150
+  # How long `dev --open` waits for the opener to report that it cannot start.
+  openGraceMs: 50
+  clicker:
+    { toastMs: 4000, baseBackoffMs: 500, maxBackoffMs: 10000, reloadDelayMs: 250, tickMs: 1000 }
+  banner:
+    # Marker in the user state folder: present once the animated banner has been shown.
+    markerFile: banner-shown
+    stepMs: 30
+    totalMs: 720
+    markRowMs: 26
+    nameStartMs: 100
+    nameSweepMs: 400
+    taglineStartMs: 440
+    taglineTypeMs: 220
+  wizard:
+    defaultDir: my-talk
+    editorFile: pnyx-brief
+    lineMs: 40
+    spinMs: 20
+    handoverMs: 600
+
+mcp:
+  # Folder for the images of one render call. It lives under the workspace root and is removed after.
+  tempDir: .pnyx-tmp
+
+site:
+  # Pages origin and base path and the repository URLs; change them together if the repository is renamed.
+  origin: https://lukassto.github.io
+  base: /pnyx
+  repoUrl: https://github.com/lukassto/pnyx
+  repoBlobUrl: https://github.com/lukassto/pnyx/blob/main
+  npmUrl: https://www.npmjs.com/package/@pnyx/cli

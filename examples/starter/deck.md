@@ -1,0 +1,293 @@
+---
+schemaVersion: 1
+title: Introduction to pnyx
+lang: en
+duration: 10
+theme: cyan-mint
+brand:
+  name: pnyx
+  footer: pnyx, decks as text
+---
+
+::: title
+id: introduction-to-pnyx
+title: Introduction to **pnyx**
+subtitle: Write a deck as text, present it from one file
+kicker: Getting started
+author: The pnyx team
+:::
+
+Notes:
+Welcome everyone. In ten minutes you will see how a deck becomes one text file that agents and people can both edit.
+
+---
+
+::: agenda
+id: what-we-cover
+title: What we cover
+items:
+  - Why decks work better as plain text
+  - The deck.md format and its one schema
+  - Slide types, each with hard limits
+  - Presenting with notes, timing and marks
+  - Looks, themes and animation in one file
+  - What to try on your own next
+:::
+
+Notes:
+Six short parts. The slide types are the longest.
+
+---
+
+::: section
+id: why-text-decks
+title: Why text decks
+kicker: Part one
+:::
+
+Notes:
+Set up the problem before the solution.
+
+---
+
+::: statement
+id: a-deck-you-can-diff
+text: A deck you can *diff*, review and generate is a deck you can trust.
+:::
+
+Notes:
+Slides in binary files cannot be reviewed. Text can.
+
+---
+
+::: cards
+id: three-ideas
+title: Three ideas
+cards:
+  - title: One file
+    text: Slides and speaker notes live together in deck.md.
+    tone: accent
+  - title: Validated
+    text: Every field is checked, with line numbers in errors.
+    tone: good
+  - title: Safe
+    text: Text is escaped and links are limited to safe targets.
+:::
+
+Notes:
+Each idea answers a problem with slide tools you may know.
+
+---
+
+::: stat
+id: slide-types-each-with-hard
+value: "16"
+label: slide types, each with hard limits
+kicker: Built in
+:::
+
+Notes:
+Limits keep every slide readable at presentation distance.
+
+---
+
+::: compare
+id: binary-slides-or-deck-md
+title: Binary slides or deck.md
+left:
+  title: Binary slides
+  items:
+    - Hard to review
+    - Notes drift away
+    - Merge conflicts
+  tone: bad
+right:
+  title: deck.md
+  items:
+    - Plain text diffs
+    - Notes beside the slide
+    - Merges like code
+  tone: good
+:::
+
+Notes:
+This is the core of the argument.
+
+---
+
+::: steps
+id: from-idea-to-talk
+title: From idea to talk
+steps:
+  - title: Draft
+    text: Write deck.md
+  - title: Validate
+    text: Fix all problems
+  - title: Build
+    text: Create the HTML deck
+  - title: Present
+    text: Open the notes page
+loop: true
+:::
+
+Notes:
+The loop repeats until the talk feels right.
+
+---
+
+::: table
+id: fields-at-a-glance
+title: Fields at a glance
+columns:
+  - Slide
+  - Needs
+  - Limit
+rows:
+  - - title
+    - title
+    - 10 words
+  - - cards
+    - 2 to 4 cards
+    - 20 words each
+  - - steps
+    - 3 to 5 steps
+    - 4 word labels
+highlight: 3
+:::
+
+Notes:
+The full list is in the format reference.
+
+---
+
+::: chart
+id: slides-per-minute
+kind: bar
+title: Talks that fit the plan
+labels:
+  - Text
+  - Binary
+  - Web
+series:
+  - values:
+      - 9
+      - 4
+      - 6
+highlight: 1
+unit: "%"
+caption: Share of reviewed decks that finished on time
+:::
+
+Notes:
+A chart slide draws bars from plain numbers. The highlight picks the one to look at.
+
+---
+
+::: timeline
+id: roadmap
+title: Roadmap
+events:
+  - label: Step 1
+    title: Core
+    text: Schema and parser
+  - label: Step 2
+    title: Render
+    text: Themes and HTML
+  - label: Step 3
+    title: CLI
+    text: Build and serve
+  - label: Step 4
+    title: Agents
+    text: MCP and skill
+:::
+
+Notes:
+Each step ships on its own.
+
+---
+
+::: quote
+id: make-the-right-thing-the
+text: Make the right thing the easy thing.
+author: A product principle
+:::
+
+Notes:
+This is what the limits are for.
+
+---
+
+::: code
+id: a-minimal-slide
+title: A minimal slide
+language: markdown
+code: |
+  ::: statement
+  text: Keep it short.
+  :::
+
+  Notes:
+  Say the rest out loud.
+caption: A slide block followed by its speaker notes
+highlight:
+  - 2
+:::
+
+Notes:
+Blocks are YAML, notes are free text.
+
+---
+
+::: image
+id: the-overview-page
+title: The overview page
+images:
+  - src: images/overview.png
+    alt: A grid of slide thumbnails with the current slide highlighted
+    caption: Press G to open the overview
+:::
+
+Notes:
+Images stay inside the deck folder.
+
+---
+
+::: links
+id: learn-more
+title: Learn more
+links:
+  - label: Format reference
+    url: docs/reference/format.md
+    note: Every slide type
+  - label: Repository
+    url: https://github.com/lukassto/pnyx
+    note: Source and issues
+:::
+
+Notes:
+Links may be https, mailto or relative.
+
+---
+
+::: qr
+id: try-it
+title: Try it
+url: https://github.com/lukassto/pnyx
+caption: Scan to open the repository
+:::
+
+Notes:
+Hold this one a little longer.
+
+---
+
+::: closing
+id: thank-you
+title: Thank you
+text: Questions are welcome
+url: https://github.com/lukassto/pnyx
+qr: true
+:::
+
+Notes:
+Leave the closing slide up during questions.

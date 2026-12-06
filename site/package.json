@@ -1,0 +1,36 @@
+{
+  "name": "pnyx-site",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Website for pnyx: landing page, documentation, themes and changelog. Docs come from ../docs.",
+  "type": "module",
+  "scripts": {
+    "sync:docs": "node scripts/sync-docs.ts",
+    "copy:demos": "node scripts/copy-demos.mjs",
+    "render:diagrams": "node scripts/render-diagrams.ts",
+    "prepare:site": "pnpm render:diagrams && pnpm sync:docs && pnpm build:llms && pnpm copy:brand && pnpm build:live && pnpm copy:demos",
+    "dev": "pnpm prepare:site && astro dev --port 4173",
+    "build": "pnpm prepare:site && pnpm typecheck && astro build --force",
+    "preview": "astro preview --port 4173",
+    "typecheck": "astro check",
+    "test": "vitest run --dir tests",
+    "build:live": "node scripts/build-live.ts",
+    "copy:brand": "node scripts/copy-brand.mjs",
+    "build:llms": "node scripts/build-llms.ts"
+  },
+  "dependencies": {
+    "@astrojs/starlight": "0.43.1",
+    "@fontsource-variable/geist": "5.3.0",
+    "@fontsource-variable/geist-mono": "5.3.0",
+    "@pnyx/core": "workspace:*",
+    "astro": "7.4.13",
+    "@pnyx/render": "workspace:*",
+    "yaml": "2.8.3"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@types/node": "26.6.11",
+    "typescript": "~6.0.3",
+    "vitest": "5.1.2"
+  }
+}

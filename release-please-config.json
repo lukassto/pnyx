@@ -1,0 +1,142 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "bump-minor-pre-major": true,
+  "bump-patch-for-minor-pre-major": false,
+  "include-component-in-tag": true,
+  "separate-pull-requests": false,
+  "plugins": [
+    {
+      "type": "node-workspace"
+    },
+    {
+      "type": "linked-versions",
+      "group-name": "pnyx",
+      "components": [
+        "@pnyx/core",
+        "@pnyx/runtime",
+        "@pnyx/render",
+        "@pnyx/app",
+        "@pnyx/cli",
+        "@pnyx/mcp",
+        "@pnyx/lint"
+      ]
+    }
+  ],
+  "packages": {
+    "packages/core": {
+      "release-type": "node",
+      "package-name": "@pnyx/core",
+      "initial-version": "0.1.0"
+    },
+    "packages/render": {
+      "release-type": "node",
+      "package-name": "@pnyx/render",
+      "initial-version": "0.1.0",
+      "extra-files": ["src/config/version.ts"]
+    },
+    "packages/app": {
+      "release-type": "node",
+      "package-name": "@pnyx/app",
+      "initial-version": "0.1.0"
+    },
+    "packages/cli": {
+      "release-type": "node",
+      "package-name": "@pnyx/cli",
+      "initial-version": "0.1.0"
+    },
+    "packages/mcp": {
+      "release-type": "node",
+      "package-name": "@pnyx/mcp",
+      "initial-version": "0.1.0",
+      "extra-files": [
+        {
+          "type": "json",
+          "path": "/.claude-plugin/plugin.json",
+          "jsonpath": "$.version"
+        },
+        {
+          "type": "json",
+          "path": "/server.json",
+          "jsonpath": "$.version"
+        },
+        {
+          "type": "json",
+          "path": "/server.json",
+          "jsonpath": "$.packages[0].version"
+        },
+        {
+          "type": "json",
+          "path": "/mcpb/manifest.json",
+          "jsonpath": "$.version"
+        },
+        {
+          "type": "json",
+          "path": "/mcpb/server/package.json",
+          "jsonpath": "$.dependencies['@pnyx/mcp']"
+        },
+        {
+          "type": "json",
+          "path": "/gemini-extension.json",
+          "jsonpath": "$.version"
+        }
+      ]
+    },
+    "packages/runtime": {
+      "release-type": "node",
+      "package-name": "@pnyx/runtime",
+      "initial-version": "0.1.0"
+    },
+    "packages/lint": {
+      "release-type": "node",
+      "package-name": "@pnyx/lint",
+      "initial-version": "0.1.0"
+    }
+  },
+  "changelog-sections": [
+    {
+      "type": "feat",
+      "section": "Features"
+    },
+    {
+      "type": "fix",
+      "section": "Bug fixes"
+    },
+    {
+      "type": "perf",
+      "section": "Performance"
+    },
+    {
+      "type": "revert",
+      "section": "Reverts"
+    },
+    {
+      "type": "docs",
+      "section": "Documentation"
+    },
+    {
+      "type": "refactor",
+      "section": "Refactoring",
+      "hidden": true
+    },
+    {
+      "type": "test",
+      "section": "Tests",
+      "hidden": true
+    },
+    {
+      "type": "build",
+      "section": "Build",
+      "hidden": true
+    },
+    {
+      "type": "ci",
+      "section": "CI",
+      "hidden": true
+    },
+    {
+      "type": "chore",
+      "section": "Chores",
+      "hidden": true
+    }
+  ]
+}

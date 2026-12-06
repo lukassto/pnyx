@@ -1,0 +1,31 @@
+## AI Assistant
+Settings, Tools, AI Assistant, Model Context Protocol (MCP), Add, paste the JSON.
+
+{
+  "mcpServers": {
+    "pnyx": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@pnyx/cli",
+        "mcp"
+      ]
+    }
+  }
+}
+
+## Junie
+.junie/mcp/mcp.json in the project, or ~/.junie/mcp/mcp.json for every project
+
+{
+  "mcpServers": {
+    "pnyx": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@pnyx/cli",
+        "mcp"
+      ]
+    }
+  }
+}

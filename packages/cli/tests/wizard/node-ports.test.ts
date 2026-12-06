@@ -1,0 +1,180 @@
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { EventEmitter } from 'node:events';
+import { PassThrough } from 'node:stream';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { createWizardPorts } from '../../src/wizard/node-ports';
+import type { Key } from '../../src/wizard/types';
+
+let root = '';
+beforeAll(() => {
+  root = mkdtempSync(join(tmpdir(), 'pnyx-ports-'));
+});
+afterAll(() => rmSync(root, { recursive: true, force: true }));
+
+class FakeIn extends PassThrough {
+  isTTY = true;
+  raw: boolean[] = [];
+  setRawMode(on: boolean): this {
+    this.raw.push(on);
+    return this;
+  }
+}
+
+class FakeOut extends EventEmitter {
+  isTTY = true;
+  columns = 100;
+  rows = 30;
+  written: string[] = [];
+  write(t: string): boolean {
+    this.written.push(t);
+    return true;
+  }
+}
+
+function proc(over: { env?: NodeJS.ProcessEnv; platform?: string; tty?: boolean } = {}) {
+  const stdin = new FakeIn();
+  const stdout = new FakeOut();
+  stdin.isTTY = over.tty ?? true;
+  stdout.isTTY = over.tty ?? true;
+  const exits: (() => void)[] = [];
+  const p = {
+    stdin: stdin as unknown as NodeJS.ReadStream,
+    stdout: stdout as unknown as NodeJS.WriteStream,
+    env: over.env ?? {},
+    platform: over.platform ?? 'linux',
+    on: (_e: 'exit', cb: () => void) => void exits.push(cb),
+  };
+  return { p, stdin, stdout, exits, ports: createWizardPorts(p) };
+}
+
+describe('exit cleanup', () => {
+  it('writes nothing on exit when raw input was never used', () => {
+    const t = proc();
+    t.exits.forEach((f) => f());
+    expect(t.stdout.written).toEqual([]);
+  });
+});
+
+describe('writing and size', () => {
+  it('passes text and the terminal size through and listens for resize', () => {
+    const t = proc();
+    t.ports.io.write('hi');
+    expect(t.stdout.written).toEqual(['hi']);
+    expect(t.ports.io.size()).toEqual({ columns: 100, rows: 30 });
+    let n = 0;
+    const off = t.ports.io.onResize(() => {
+      n++;
+    });
+    t.stdout.emit('resize');
+    off();
+    t.stdout.emit('resize');
+    expect(n).toBe(1);
+    expect(t.ports.platform).toBe('linux');
+  });
+  it('sleeps for the given time', async () => {
+    const t = proc();
+    await expect(t.ports.io.sleep(1)).resolves.toBeUndefined();
+  });
+});
+
+describe('reading keys', () => {
+  const tick = () => new Promise((r) => setTimeout(r, 5));
+  it('turns typed text, control keys and paste markers into keys', async () => {
+    const t = proc();
+    const keys: { k: Key; pasting: boolean }[] = [];
+    let pasteEnds = 0;
+    const stop = t.ports.io.readKeys(
+      (k, pasting) => void keys.push({ k, pasting }),
+      () => {
+        pasteEnds++;
+      },
+    );
+    expect(t.stdin.raw).toEqual([true]);
+    t.stdin.write('a');
+    t.stdin.write('\u0003');
+    t.stdin.write('\u001b[A');
+    t.stdin.write('\u001b[200~');
+    t.stdin.write('xy');
+    t.stdin.write('\u001b[201~');
+    await tick();
+    const plain = keys.filter((x) => x.k.name !== undefined || x.k.ch !== '');
+    expect(plain[0]?.k).toMatchObject({ name: 'a', ch: 'a' });
+    expect(plain[1]?.k).toMatchObject({ name: 'c', ctrl: true, ch: '' });
+    expect(plain[2]?.k).toMatchObject({ name: 'up', ch: '' });
+    expect(keys.some((x) => x.pasting)).toBe(true);
+    expect(keys.at(-1)?.pasting).toBe(true);
+    expect(pasteEnds).toBe(1);
+    stop();
+    expect(t.stdin.raw).toEqual([true, false]);
+    const before = keys.length;
+    t.stdin.write('z');
+    await tick();
+    expect(keys.length).toBe(before);
+  });
+  it('leaves Alt+key without a character', async () => {
+    const t = proc();
+    const keys: Key[] = [];
+    const stop = t.ports.io.readKeys(
+      (k) => void keys.push(k),
+      () => undefined,
+    );
+    t.stdin.write('\u001bb');
+    await tick();
+    expect(keys[0]).toMatchObject({ meta: true, ch: '' });
+    stop();
+  });
+});
+
+describe('exit cleanup after raw input', () => {
+  it('restores paste mode and the cursor on a terminal', () => {
+    const t = proc();
+    t.exits.forEach((f) => f());
+    expect(t.stdout.written.join('')).toContain('\u001b[?2004l');
+    expect(t.stdout.written.join('')).toContain('\u001b[?25h');
+  });
+  it('stays silent when stdout is a pipe', () => {
+    const t = proc({ tty: false });
+    t.exits.forEach((f) => f());
+    expect(t.stdout.written).toEqual([]);
+  });
+});
+
+describe('dirState', () => {
+  it('tells missing, empty, non-empty and file', () => {
+    const t = proc();
+    mkdirSync(join(root, 'empty'));
+    mkdirSync(join(root, 'full'));
+    writeFileSync(join(root, 'full', 'a.txt'), 'a');
+    writeFileSync(join(root, 'file.txt'), 'a');
+    expect(t.ports.dirState(root, 'missing')).toBe('missing');
+    expect(t.ports.dirState(root, 'empty')).toBe('empty');
+    expect(t.ports.dirState(root, 'full')).toBe('nonempty');
+    expect(t.ports.dirState(root, 'file.txt')).toBe('file');
+  });
+});
+
+describe('external editor', () => {
+  const script = (name: string, body: string): string => {
+    const file = join(root, name);
+    writeFileSync(file, `#!/bin/sh\n${body}\n`);
+    chmodSync(file, 0o755);
+    return file;
+  };
+  it('writes the text to a file, runs the editor and returns what was saved', () => {
+    const marker = join(root, 'seen.txt');
+    const editor = script('ed1', `cp "$1" "${marker}"\nprintf 'edited' > "$1"`);
+    const t = proc({ env: { EDITOR: editor } });
+    expect(t.ports.io.editExternally('draft')).toBe('edited');
+    expect(readFileSync(marker, 'utf8')).toBe('draft');
+    expect(t.stdin.raw).toEqual([false, true]);
+  });
+  it('prefers VISUAL over EDITOR and passes editor arguments', () => {
+    const marker = join(root, 'args.txt');
+    const visual = script('ed2', `printf '%s' "$1" > "${marker}"\nprintf 'v' > "$2"`);
+    const t = proc({ env: { VISUAL: `${visual} --wait`, EDITOR: '/nonexistent' } });
+    expect(t.ports.io.editExternally('x')).toBe('v');
+    expect(readFileSync(marker, 'utf8')).toBe('--wait');
+  });
+});

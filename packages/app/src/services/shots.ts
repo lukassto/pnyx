@@ -1,0 +1,93 @@
+// SPDX-FileCopyrightText: 2026 Lukas Stoll
+// SPDX-License-Identifier: MIT
+
+import { pathToFileURL } from 'node:url';
+import { ok } from '@pnyx/core';
+import { esc } from '@pnyx/render';
+import { APP_DEFAULTS } from '../config/defaults';
+import { failWith } from '../errors';
+import type { Problem, Res } from '../errors';
+import { join } from '../paths';
+import type { ServiceDeps } from '../ports';
+import { exportFailed, openBrowsing } from './browse';
+import type { Browsing } from './browse';
+import type { BuildRequest } from './build-core';
+import type { FileEntry } from './fs-util';
+
+export interface ShotsInput extends Omit<BuildRequest, 'singleFile'> {
+  readonly slide?: string | undefined;
+  readonly contactSheet: boolean;
+  /** Folder for the images. */
+  readonly dir: string;
+}
+
+export interface ShotsOutput {
+  readonly files: readonly FileEntry[];
+  readonly contactSheet?: string;
+  readonly warnings: readonly Problem[];
+}
+
+const SHEET = { columns: 4, thumb: 480, gap: 24 };
+
+function sheetHtml(b: Browsing, names: readonly string[]): string {
+  const cells = names
+    .map((name, i) => {
+      const slide = b.data.slides[i];
+      return `<figure><img src="${esc(name)}" width="${SHEET.thumb}"><figcaption>${i + 1} ${esc(slide?.id ?? '')}</figcaption></figure>`;
+    })
+    .join('');
+  return `<!doctype html><meta charset="utf-8"><style>body{margin:0;background:${APP_DEFAULTS.sheet.page};font:14px sans-serif;display:grid;grid-template-columns:repeat(${SHEET.columns},${SHEET.thumb}px);gap:${SHEET.gap}px;padding:${SHEET.gap}px}figure{margin:0}img{display:block;border:1px solid ${APP_DEFAULTS.sheet.line}}</style>${cells}`;
+}
+
+/** One PNG per slide at the stage size, plus an optional contact sheet. */
+export async function shotsService(
+  deps: ServiceDeps,
+  input: ShotsInput,
+): Promise<Res<ShotsOutput>> {
+  const browsing = await openBrowsing(deps, input);
+  if (!browsing.ok) return browsing;
+  const b = browsing.value;
+  try {
+    const slides = b.data.slides.filter((s) => input.slide === undefined || s.id === input.slide);
+    if (slides.length === 0) return failWith('E_CLI_SLIDE_NOT_FOUND', { id: input.slide ?? '' });
+    const size = { width: b.data.aspect.w, height: b.data.aspect.h };
+    const page = await b.session.newPage(size);
+    const names: string[] = [];
+    const sizes: number[] = [];
+    for (const slide of slides) {
+      deps.log.step(`render slide ${slide.index + 1} of ${b.data.slides.length}`);
+      await page.goto(b.url(slide.id, APP_DEFAULTS.browser.captureQuery));
+      await page.settle();
+      const name = `${String(slide.index + 1).padStart(2, '0')}-${slide.id}.png`;
+      const png = await page.screenshot();
+      const written = await deps.fs.writeBytes(join(input.dir, name), png);
+      if (!written.ok) return written;
+      names.push(name);
+      sizes.push(png.length);
+    }
+    await page.close();
+    const files = names.map((n, i) => ({ path: join(input.dir, n), bytes: sizes[i] ?? 0 }));
+    if (!input.contactSheet) return ok({ files, warnings: b.built.warnings });
+    const rows = Math.ceil(names.length / SHEET.columns);
+    const thumbH = Math.round((SHEET.thumb * size.height) / size.width);
+    const sheetPage = await b.session.newPage({
+      width: SHEET.columns * SHEET.thumb + (SHEET.columns + 1) * SHEET.gap,
+      height: rows * (thumbH + SHEET.gap + 24) + SHEET.gap,
+    });
+    const html = join(input.dir, 'contact-sheet.html');
+    await deps.fs.writeText(html, sheetHtml(b, names));
+    const abs = await deps.fs.absolute(html);
+    if (!abs.ok) return abs;
+    await sheetPage.goto(pathToFileURL(abs.value).href);
+    await sheetPage.settle();
+    const sheet = join(input.dir, APP_DEFAULTS.files.contactSheet);
+    const sheetWritten = await deps.fs.writeBytes(sheet, await sheetPage.screenshot());
+    await deps.fs.remove(html);
+    if (!sheetWritten.ok) return sheetWritten;
+    return ok({ files, contactSheet: sheet, warnings: b.built.warnings });
+  } catch (error) {
+    return exportFailed(error);
+  } finally {
+    await b.session.close();
+  }
+}

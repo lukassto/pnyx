@@ -1,0 +1,40 @@
+name: Bug report
+description: Something does not behave as documented
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. Do not paste real secrets or private content.
+        A minimal deck.md that shows the problem helps most.
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect to happen?
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: How can we reproduce it?
+      description: Steps, the command you ran, and a minimal deck.md.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: pnyx version
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Node version, operating system and browser
+    validations:
+      required: true

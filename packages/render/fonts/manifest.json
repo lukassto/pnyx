@@ -1,0 +1,119 @@
+[
+  {
+    "id": "inter",
+    "family": "Inter",
+    "file": "inter.woff2",
+    "weights": [
+      400,
+      800
+    ],
+    "bytes": 40708,
+    "latin": true,
+    "cyrillic": true,
+    "home": "https://github.com/rsms/inter"
+  },
+  {
+    "id": "geist",
+    "family": "Geist",
+    "file": "geist.woff2",
+    "weights": [
+      400,
+      800
+    ],
+    "bytes": 27660,
+    "latin": true,
+    "cyrillic": true,
+    "home": "https://github.com/vercel/geist-font"
+  },
+  {
+    "id": "geistmono",
+    "family": "Geist Mono",
+    "file": "geistmono.woff2",
+    "weights": [
+      400,
+      700
+    ],
+    "bytes": 21440,
+    "latin": true,
+    "cyrillic": true,
+    "home": "https://github.com/vercel/geist-font"
+  },
+  {
+    "id": "jetbrainsmono",
+    "family": "JetBrains Mono",
+    "file": "jetbrainsmono.woff2",
+    "weights": [
+      400,
+      700
+    ],
+    "bytes": 35968,
+    "latin": true,
+    "cyrillic": true,
+    "home": "https://github.com/JetBrains/JetBrainsMono"
+  },
+  {
+    "id": "sourceserif4",
+    "family": "Source Serif 4",
+    "file": "sourceserif4.woff2",
+    "weights": [
+      400,
+      700
+    ],
+    "bytes": 65804,
+    "latin": true,
+    "cyrillic": true,
+    "home": "https://github.com/adobe-fonts/source-serif"
+  },
+  {
+    "id": "sourcesans3",
+    "family": "Source Sans 3",
+    "file": "sourcesans3.woff2",
+    "weights": [
+      400,
+      700
+    ],
+    "bytes": 44120,
+    "latin": true,
+    "cyrillic": true,
+    "home": "https://github.com/adobe-fonts/source-sans"
+  },
+  {
+    "id": "sourcecodepro",
+    "family": "Source Code Pro",
+    "file": "sourcecodepro.woff2",
+    "weights": [
+      400,
+      700
+    ],
+    "bytes": 27780,
+    "latin": true,
+    "cyrillic": true,
+    "home": "https://github.com/adobe-fonts/source-code-pro"
+  },
+  {
+    "id": "spacegrotesk",
+    "family": "Space Grotesk",
+    "file": "spacegrotesk.woff2",
+    "weights": [
+      400,
+      700
+    ],
+    "bytes": 25628,
+    "latin": true,
+    "cyrillic": false,
+    "home": "https://github.com/floriankarsten/space-grotesk"
+  },
+  {
+    "id": "manrope",
+    "family": "Manrope",
+    "file": "manrope.woff2",
+    "weights": [
+      400,
+      800
+    ],
+    "bytes": 36112,
+    "latin": true,
+    "cyrillic": true,
+    "home": "https://github.com/googlefonts/manrope"
+  }
+]

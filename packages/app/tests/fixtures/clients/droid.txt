@@ -1,0 +1,16 @@
+## Config file
+~/.factory/mcp.json for every project, .factory/mcp.json in the project root
+
+{
+  "mcpServers": {
+    "pnyx": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@pnyx/cli",
+        "mcp"
+      ]
+    }
+  }
+}

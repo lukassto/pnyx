@@ -1,0 +1,4 @@
+version: 1
+deck: deck.md
+output: dist
+watermark: true

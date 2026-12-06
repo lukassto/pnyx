@@ -1,0 +1,30 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import LiveDemo from '../components/LiveDemo.astro';
+import PageIntro from '../components/PageIntro.astro';
+import ThemeLab from '../components/ThemeLab.astro';
+import ThemeGrid from '../components/landing/ThemeGrid.astro';
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Themes',
+    description: 'The built-in pnyx themes rendered as real decks, with a live editor that exports a valid theme.pnyx.',
+    template: 'splash',
+    tableOfContents: false,
+  }}
+>
+  <div class="not-content">
+    <PageIntro title="Themes" lead="Edit a theme live, check contrast, and take the result as a theme.pnyx that the CLI applies. Below the editor, every built-in theme is a real rendered deck." />
+    <div class="wrap stack">
+      <LiveDemo id="themes-demo" />
+      <ThemeLab target="themes-demo" code />
+      <h2 class="section-title">Built-in themes</h2>
+      <ThemeGrid preview />
+    </div>
+  </div>
+</StarlightPage>
+
+<style>
+  .stack { display: grid; gap: var(--space-6); padding-bottom: var(--space-8); }
+</style>

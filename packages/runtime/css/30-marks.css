@@ -1,0 +1,257 @@
+.pnx-thumb-cap b {
+  flex: none;
+  min-width: 20px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--pnx-chrome-sunk);
+  font: 600 11px/18px var(--c-mono);
+  text-align: center;
+}
+.pnx-thumb.is-current .pnx-thumb-cap b {
+  background: var(--pnx-chrome-text);
+  color: var(--pnx-chrome-bg);
+}
+.pnx-thumb-cap span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 18px;
+}
+.pnx-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+}
+.pnx-ink {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.pnx-stroke {
+  stroke-width: var(--pnx-pen-w, 5);
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pnx-hl {
+  stroke-width: var(--pnx-hl-w, 34);
+  opacity: var(--pnx-hl-o, 0.35);
+  mix-blend-mode: multiply;
+}
+html[data-pnx-scheme='dark'] .pnx-hl {
+  mix-blend-mode: screen;
+}
+.pnx-overlay {
+  --u: calc(1px / var(--pnx-scale, 1));
+  --pin: calc(var(--pnx-pin-px, 24) * var(--pnx-pin-k, 1));
+}
+.pnx-marks,
+.pnx-marks * {
+  box-sizing: border-box;
+}
+.pnx-mark,
+.pnx-ghost {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font: 700 calc(var(--pin) * 0.4583 * var(--u)) / 1 var(--c-font);
+  font-variant-numeric: tabular-nums;
+  color: var(--pnx-on-anno);
+  transition: opacity 0.15s;
+}
+.pnx-mark b,
+.pnx-ghost b {
+  font: inherit;
+}
+.pnx-mark-pin {
+  animation: pnx-drop 0.12s var(--c-ease);
+  display: grid;
+  place-items: center;
+  width: calc(var(--pin) * var(--u));
+  height: calc(var(--pin) * var(--u));
+  border-radius: calc(var(--pin) * 0.5 * var(--u)) calc(var(--pin) * 0.5 * var(--u))
+    calc(var(--pin) * 0.5 * var(--u)) calc(3 * var(--u));
+  background: var(--pnx-anno);
+  box-shadow:
+    0 0 0 calc(1.5 * var(--u)) var(--pnx-chrome-mark-ring),
+    0 calc(2 * var(--u)) calc(6 * var(--u))
+      color-mix(in srgb, var(--pnx-chrome-shadow) 25%, transparent);
+  transform: translate(
+    calc(var(--pin) * -0.1667 * var(--u)),
+    calc(var(--pin) * -0.8333 * var(--u))
+  );
+}
+.pnx-mark-box {
+  width: var(--w);
+  height: var(--h);
+  border-radius: calc(6 * var(--u));
+  background: color-mix(in srgb, var(--pnx-anno) calc(var(--pnx-fill, 12) * 1%), transparent);
+  box-shadow:
+    0 0 0 calc(var(--pnx-bw, 2) * var(--u)) var(--pnx-anno),
+    0 0 0 calc((var(--pnx-bw, 2) + 1) * var(--u)) var(--pnx-chrome-mark-ring);
+  pointer-events: none;
+}
+.pnx-mark-box b,
+.pnx-tag {
+  position: absolute;
+  left: calc(-2 * var(--u));
+  top: calc(-26 * var(--u));
+  padding: calc(3 * var(--u)) calc(8 * var(--u));
+  border-radius: calc(6 * var(--u));
+  background: var(--pnx-anno);
+  color: var(--pnx-on-anno);
+  font: 600 calc(11.5 * var(--u)) / 1.2 var(--c-font);
+  white-space: nowrap;
+}
+.pnx-region {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  height: var(--h);
+  border-radius: calc(6 * var(--u));
+  background: color-mix(in srgb, var(--pnx-anno) calc(var(--pnx-fill, 12) * 1%), transparent);
+  box-shadow:
+    0 0 0 calc(var(--pnx-bw, 2) * var(--u)) var(--pnx-anno),
+    0 0 0 calc((var(--pnx-bw, 2) + 1) * var(--u)) var(--pnx-chrome-mark-ring);
+  pointer-events: none;
+}
+.pnx-region.is-eased {
+  transition:
+    left 0.07s ease-out,
+    top 0.07s ease-out,
+    width 0.07s ease-out,
+    height 0.07s ease-out;
+}
+.pnx-ghost {
+  opacity: 0.5;
+  pointer-events: none;
+  animation: none;
+}
+.pnx-mark.is-done {
+  opacity: 0.55;
+}
+.pnx-overlay[data-dim] .pnx-mark {
+  opacity: 0.35;
+}
+.pnx-overlay .pnx-mark[data-hover],
+.pnx-overlay .pnx-mark.is-flash {
+  opacity: 1;
+  z-index: 2;
+}
+.pnx-mark-pin[data-hover],
+.pnx-mark-pin.is-flash {
+  box-shadow:
+    0 0 0 calc(3 * var(--u)) var(--pnx-chrome-mark-ring),
+    0 calc(2 * var(--u)) calc(8 * var(--u))
+      color-mix(in srgb, var(--pnx-chrome-shadow) 35%, transparent);
+}
+.pnx-mark-box[data-hover],
+.pnx-mark-box.is-flash {
+  box-shadow:
+    0 0 0 calc(3 * var(--u)) var(--pnx-anno),
+    0 0 0 calc(4 * var(--u)) var(--pnx-chrome-mark-ring);
+}
+.pnx-mark-pin.is-flash {
+  animation: pnx-flash 0.6s ease-in-out 3;
+}
+.pnx-preview .pnx-mark-pin {
+  pointer-events: auto;
+  cursor: pointer;
+}
+.pnx-preview .pnx-mark-box b {
+  pointer-events: auto;
+  cursor: pointer;
+}
+.pnx-mark:focus-visible {
+  outline: calc(2 * var(--u)) solid var(--pnx-chrome-text);
+  outline-offset: calc(2 * var(--u));
+}
+@keyframes pnx-drop {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+}
+@keyframes pnx-flash {
+  50% {
+    scale: 1.35;
+  }
+}
+html.pnx-static .pnx-mark-pin {
+  animation: none;
+}
+.pnx-laser {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  --d: calc(var(--pnx-laser-s, 28) * var(--u));
+  width: var(--d);
+  height: var(--d);
+  margin: calc(var(--d) / -2) 0 0 calc(var(--d) / -2);
+  border-radius: 50%;
+  background: var(--pnx-laser-c, var(--pnx-chrome-accent));
+  box-shadow:
+    0 0 0 calc(var(--d) * 0.21)
+      color-mix(in srgb, var(--pnx-laser-c, var(--pnx-chrome-accent)) 30%, transparent),
+    0 0 var(--d) var(--pnx-laser-c, var(--pnx-chrome-accent));
+  opacity: 0;
+  transition: opacity 0.15s linear;
+}
+.pnx-laser.is-on {
+  opacity: 1;
+}
+.pnx-preview .pnx-laser {
+  --d: calc(var(--pnx-laser-s, 28) * var(--u) * 0.45);
+}
+.pnx-trail,
+.pnx-cur-trail {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  border-radius: 50%;
+  pointer-events: none;
+}
+.pnx-trail {
+  --d: calc(var(--pnx-laser-s, 28) * var(--u) * (0.75 - 0.5 * var(--k, 0)));
+  width: var(--d);
+  height: var(--d);
+  margin: calc(var(--d) / -2) 0 0 calc(var(--d) / -2);
+  background: var(--pnx-laser-c, var(--pnx-chrome-accent));
+  opacity: calc(0.6 - 0.5 * var(--k, 0));
+}
+.pnx-preview .pnx-trail {
+  --d: calc(var(--pnx-laser-s, 28) * var(--u) * (0.34 - 0.2 * var(--k, 0)));
+}
+.pnx-cur-trail {
+  --h: calc(var(--cur, 36) * var(--pnx-w, 1920) / 1920 * 1px);
+  --d: calc(var(--h) * (0.34 - 0.2 * var(--k, 0)));
+  width: var(--d);
+  height: var(--d);
+  margin: calc(var(--d) / -2) 0 0 calc(var(--d) / -2);
+  background: var(--cur-fill, var(--pnx-chrome-pointer-fill));
+  opacity: calc(0.5 - 0.4 * var(--k, 0));
+}
+.pnx-cur {
+  --h: calc(var(--cur, 36) * var(--pnx-w, 1920) / 1920 * 1px);
+  --o: calc(var(--h) * 0.045);
+  --line: var(--cur-line, var(--pnx-chrome-pointer-halo));
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  transition: opacity 0.25s linear;
+  pointer-events: none;
+  will-change: transform;
+  filter: drop-shadow(var(--o) 0 0 var(--line)) drop-shadow(calc(var(--o) * -1) 0 0 var(--line))
+    drop-shadow(0 var(--o) 0 var(--line)) drop-shadow(0 calc(var(--o) * -1) 0 var(--line))
+    drop-shadow(0 1px 1.5px color-mix(in srgb, var(--pnx-chrome-shadow) 45%, transparent));
+}

@@ -1,0 +1,1 @@
+{"ok":false,"command":"validate","errors":[{"severity":"error","code":"E_SCHEMA_UNKNOWN_FIELD","message":"Unknown field \"bogus\" in \"slide\".","path":"bogus","fix":"Remove it or check the spelling.","slide":2,"line":19,"file":"deck.md"}],"warnings":[]}

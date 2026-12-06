@@ -1,0 +1,39 @@
+## Settings
+~/.gemini/settings.json for every project, .gemini/settings.json for one project
+
+{
+  "mcpServers": {
+    "pnyx": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@pnyx/cli",
+        "mcp"
+      ]
+    }
+  }
+}
+
+## Command
+Run in a terminal. The argument order is taken from the usage line and was not run.
+
+gemini mcp add -s user pnyx npx -y @pnyx/cli mcp
+
+## Extension manifest
+gemini-extension.json at the root of the extension folder
+
+{
+  "name": "pnyx",
+  "version": "0.0.0",
+  "mcpServers": {
+    "pnyx": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@pnyx/cli",
+        "mcp"
+      ]
+    }
+  },
+  "contextFileName": "GEMINI.md"
+}

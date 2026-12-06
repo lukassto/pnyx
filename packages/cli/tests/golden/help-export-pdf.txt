@@ -1,0 +1,32 @@
+Export the deck as a PDF.
+
+Uses the browser print path with the page size from the stylesheet. Steps, outline and notes need @cantoo/pdf-lib.
+
+Usage
+  pnyx export pdf [deck] [options]
+
+Arguments
+  [deck]  A deck.md file or a folder with deck.md. Default deck.md.
+
+Options
+  -o, --output <file>      PDF file. Default dist/deck.pdf.
+      --with-steps         One page per build step.
+      --range <slides>     Slides to export, such as 2-5 or 1,4.
+      --notes              Speaker notes as annotations.
+      --outline            PDF outline from the slide titles.
+      --theme <name|file>  Built-in theme name or theme file path. Overrides the deck.
+      --no-watermark       Leave the pnyx mark out. Env: PNYX_WATERMARK=false. Config: watermark.
+      --json               Print one compact JSON document on stdout.
+      --pretty             Indent the JSON of --json.
+  -q, --quiet              No progress lines on stderr.
+      --verbose            Print stack traces of unexpected errors and the run time.
+      --color              Force colour. Turn off with --no-color, NO_COLOR or TERM=dumb.
+      --no-input           Never ask a question. A command that needs an answer fails with a hint.
+      --no-banner          Do not print the logo.
+      --cwd <dir>          Run as if started in this folder.
+      --config <file>      Config file. Default: found by walking up from the folder.
+  -h, --help               Show help.
+  -v, --version            Show the version.
+
+Examples
+  pnyx export pdf --with-steps --outline

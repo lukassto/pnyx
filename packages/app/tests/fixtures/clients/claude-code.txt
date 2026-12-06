@@ -1,0 +1,26 @@
+## Command
+Run in a terminal. Add --scope user for every project, --scope project to write .mcp.json.
+
+claude mcp add --transport stdio pnyx -- npx -y @pnyx/cli mcp
+
+## Project file
+.mcp.json in the project root
+
+{
+  "mcpServers": {
+    "pnyx": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@pnyx/cli",
+        "mcp"
+      ]
+    }
+  }
+}
+
+## Plugin
+Inside Claude Code. Installs the skill and the server together.
+
+/plugin marketplace add lukassto/pnyx
+/plugin install pnyx@pnyx

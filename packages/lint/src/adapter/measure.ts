@@ -1,0 +1,66 @@
+// SPDX-FileCopyrightText: 2026 Lukas Stoll
+// SPDX-License-Identifier: MIT
+
+import { collectSource, motionSource } from '../collect/bundle';
+import type { RawMeasurements } from '../collect/raw';
+import { THRESHOLDS } from '../config/thresholds';
+import { normalise } from '../report/normalise';
+import type { Measurements } from '../types';
+import { sampleBackgrounds } from './background';
+import { decode } from './deck-files';
+import type { PageSession } from './ports';
+import type { Deck, LintOptions } from './types';
+
+/** Opens a page of the deck. `print` stacks all slides, static and frozen. */
+export type OpenDeck = (
+  deck: Deck,
+  mode: { print: boolean; reducedMotion: boolean },
+) => Promise<PageSession>;
+
+/** The stage size from the data element of the page, so a 4:3 deck gets a 4:3 viewport. */
+export function stageOf(index: string): { w: number; h: number } {
+  const match = /id="pnx-data"[^>]*>([^<]*)</.exec(index);
+  try {
+    const aspect = (JSON.parse(match?.[1] ?? '{}') as { aspect?: { w: number; h: number } }).aspect;
+    if (aspect !== undefined) return aspect;
+  } catch {
+    // an unreadable data element falls back to the default stage
+  }
+  return { w: THRESHOLDS.stage.width, h: THRESHOLDS.stage.height };
+}
+
+/** Runs `use` on a page and closes it afterwards, also when `use` throws. */
+async function withPage<T>(page: PageSession, use: (page: PageSession) => Promise<T>): Promise<T> {
+  try {
+    return await use(page);
+  } finally {
+    await page.close();
+  }
+}
+
+/** Measures the deck in print mode, then asks a reduced-motion page which animations still run. */
+export async function measure(
+  open: OpenDeck,
+  deck: Deck,
+  options: LintOptions,
+): Promise<Measurements> {
+  const printed = await withPage(
+    await open(deck, { print: true, reducedMotion: false }),
+    async (page) => ({
+      raw: await sampleBackgrounds(page, await page.evaluate<RawMeasurements>(collectSource())),
+      failed: [...page.failures()],
+    }),
+  );
+  const motion = await withPage(await open(deck, { print: false, reducedMotion: true }), (page) =>
+    page.evaluate<Measurements['motion']>(motionSource()),
+  );
+  const files = deck.output.files
+    .filter((f) => /\.(html|css|js)$/.test(f.path))
+    .map((f) => ({ path: f.path, text: decode(f.content) }));
+  return normalise(printed.raw, {
+    files,
+    failed: printed.failed,
+    motion,
+    trust: options.trust ?? 'strict',
+  });
+}

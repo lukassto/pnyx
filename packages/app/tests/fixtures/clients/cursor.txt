@@ -1,0 +1,20 @@
+## Config file
+~/.cursor/mcp.json for every project, .cursor/mcp.json for one project
+
+{
+  "mcpServers": {
+    "pnyx": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@pnyx/cli",
+        "mcp"
+      ]
+    }
+  }
+}
+
+## Install link
+Opens the install page in Cursor.
+
+cursor://anysphere.cursor-deeplink/mcp/install?name=pnyx&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsIkBwbnl4L2NsaSIsIm1jcCJdfQ%3D%3D

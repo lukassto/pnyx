@@ -1,0 +1,12 @@
+{
+  "name": "pnyx",
+  "version": "0.0.0",
+  "description": "Make slide decks with an agent: the pnyx MCP server and the pnyx skill.",
+  "mcpServers": {
+    "pnyx": {
+      "command": "npx",
+      "args": ["-y", "@pnyx/cli", "mcp"]
+    }
+  },
+  "contextFileName": "GEMINI.md"
+}

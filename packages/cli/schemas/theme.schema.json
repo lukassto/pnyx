@@ -1,0 +1,837 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "pnyx": {
+      "const": "theme"
+    },
+    "v": {
+      "const": 1
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 48
+    },
+    "label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+    },
+    "mode": {
+      "type": "string",
+      "enum": [
+        "light",
+        "dark"
+      ]
+    },
+    "aspect": {
+      "default": "16:9",
+      "type": "string",
+      "enum": [
+        "16:9",
+        "16:10",
+        "4:3"
+      ]
+    },
+    "colors": {
+      "type": "object",
+      "properties": {
+        "bg": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "bgAlt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "surface": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "ink": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "muted": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "dim": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "accent": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "accentAlt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "good": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "bad": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "line": {
+          "type": "string",
+          "maxLength": 64
+        }
+      },
+      "required": [
+        "bg",
+        "bgAlt",
+        "surface",
+        "ink",
+        "muted",
+        "dim",
+        "accent",
+        "accentAlt",
+        "good",
+        "bad",
+        "line"
+      ],
+      "additionalProperties": false
+    },
+    "colorsAlt": {
+      "type": "object",
+      "properties": {
+        "bg": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "bgAlt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "surface": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "ink": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "muted": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "dim": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "accent": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "accentAlt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "good": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "bad": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "line": {
+          "type": "string",
+          "maxLength": 64
+        }
+      },
+      "additionalProperties": false
+    },
+    "fonts": {
+      "type": "object",
+      "properties": {
+        "body": {
+          "type": "object",
+          "properties": {
+            "family": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            },
+            "fallback": {
+              "type": "string",
+              "enum": [
+                "sans-serif",
+                "serif",
+                "monospace"
+              ]
+            },
+            "cyrillicFallback": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            }
+          },
+          "required": [
+            "family",
+            "fallback",
+            "cyrillicFallback"
+          ],
+          "additionalProperties": false
+        },
+        "heading": {
+          "type": "object",
+          "properties": {
+            "family": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            },
+            "fallback": {
+              "type": "string",
+              "enum": [
+                "sans-serif",
+                "serif",
+                "monospace"
+              ]
+            },
+            "cyrillicFallback": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            }
+          },
+          "required": [
+            "family",
+            "fallback",
+            "cyrillicFallback"
+          ],
+          "additionalProperties": false
+        },
+        "mono": {
+          "type": "object",
+          "properties": {
+            "family": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            },
+            "fallback": {
+              "type": "string",
+              "enum": [
+                "sans-serif",
+                "serif",
+                "monospace"
+              ]
+            },
+            "cyrillicFallback": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            }
+          },
+          "required": [
+            "family",
+            "fallback",
+            "cyrillicFallback"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "body",
+        "heading",
+        "mono"
+      ],
+      "additionalProperties": false
+    },
+    "fontFiles": {
+      "maxItems": 8,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "family": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "src": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "subsets": {
+            "minItems": 1,
+            "maxItems": 2,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "latin",
+                "cyrillic"
+              ]
+            }
+          },
+          "weight": {
+            "type": "integer",
+            "minimum": 100,
+            "maximum": 900,
+            "multipleOf": 100
+          },
+          "style": {
+            "type": "string",
+            "enum": [
+              "normal",
+              "italic"
+            ]
+          }
+        },
+        "required": [
+          "family",
+          "src"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "scale": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "number",
+          "minimum": 0.6,
+          "maximum": 1.6
+        },
+        "body": {
+          "type": "number",
+          "minimum": 0.6,
+          "maximum": 1.6
+        },
+        "notes": {
+          "type": "number",
+          "minimum": 0.6,
+          "maximum": 1.6
+        }
+      },
+      "required": [
+        "title",
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    "radius": {
+      "type": "object",
+      "properties": {
+        "card": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "image": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "button": {
+          "type": "string",
+          "maxLength": 64
+        }
+      },
+      "required": [
+        "card"
+      ],
+      "additionalProperties": false
+    },
+    "spacing": {
+      "type": "object",
+      "properties": {
+        "gap": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "padding": {
+          "type": "string",
+          "maxLength": 64
+        }
+      },
+      "required": [
+        "gap",
+        "padding"
+      ],
+      "additionalProperties": false
+    },
+    "brand": {
+      "type": "object",
+      "properties": {
+        "logo": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "logoPosition": {
+          "type": "string",
+          "enum": [
+            "top-left",
+            "top-right",
+            "bottom-left",
+            "bottom-right"
+          ]
+        },
+        "footer": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        }
+      },
+      "additionalProperties": false
+    },
+    "layouts": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "object",
+          "properties": {
+            "align": {
+              "type": "string",
+              "enum": [
+                "left",
+                "center"
+              ]
+            },
+            "density": {
+              "type": "string",
+              "enum": [
+                "compact",
+                "comfortable",
+                "spacious"
+              ]
+            },
+            "accent": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "section": {
+          "type": "object",
+          "properties": {
+            "align": {
+              "type": "string",
+              "enum": [
+                "left",
+                "center"
+              ]
+            },
+            "density": {
+              "type": "string",
+              "enum": [
+                "compact",
+                "comfortable",
+                "spacious"
+              ]
+            },
+            "accent": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "agenda": {
+          "type": "object",
+          "properties": {
+            "align": {
+              "type": "string",
+              "enum": [
+                "left",
+                "center"
+              ]
+            },
+            "density": {
+              "type": "string",
+              "enum": [
+                "compact",
+                "comfortable",
+                "spacious"
+              ]
+            },
+            "accent": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "statement": {
+          "type": "object",
+          "properties": {
+            "align": {
+              "type": "string",
+              "enum": [
+                "left",
+                "center"
+              ]
+            },
+            "density": {
+              "type": "string",
+              "enum": [
+                "compact",
+                "comfortable",
+                "spacious"
+              ]
+            },
+            "accent": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "stat": {
+          "type": "object",
+          "properties": {
+            "align": {
+              "type": "string",
+              "enum": [
+                "left",
+                "center"
+              ]
+            },
+            "density": {
+              "type": "string",
+              "enum": [
+                "compact",
+                "comfortable",
+                "spacious"
+              ]
+            },
+            "accent": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "cards": {
+          "type": "object",
+          "properties": {
+            "align": {
+              "type": "string",
+              "enum": [
+                "left",
+                "center"
+              ]
+            },
+            "density": {
+              "type": "string",
+              "enum": [
+                "compact",
+                "comfortable",
+                "spacious"
+              ]
+            },
+            "accent": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "compare": {
+          "type": "object",
+          "properties": {
+            "align": {
+              "type": "string",
+              "enum": [
+                "left",
+                "center"
+              ]
+            },
+            "density": {
+              "type": "string",
+              "enum": [
+                "compact",
+                "comfortable",
+                "spacious"
+              ]
+            },
+            "accent": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "steps": {
+          "type": "object",
+          "properties": {
+            "align": {
+              "type": "string",
+              "enum": [
+                "left",
+                "center"
+              ]
+            },
+            "density": {
+              "type": "string",
+              "enum": [
+                "compact",
+                "comfortable",
+                "spacious"
+              ]
+            },
+            "accent": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "table": {
+          "type": "object",
+          "properties": {
+            "align": {
+              "type": "string",
+              "enum": [
+                "left",
+                "center"
+              ]
+            },
+            "density": {
+              "type": "string",
+              "enum": [
+                "compact",
+                "comfortable",
+                "spacious"
+              ]
+            },
+            "accent": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "timeline": {
+          "type": "object",
+          "properties": {
+            "align": {
+              "type": "string",
+              "enum": [
+                "left",
+                "center"
+              ]
+            },
+            "density": {
+              "type": "string",
+              "enum": [
+                "compact",
+                "comfortable",
+                "spacious"
+              ]
+            },
+            "accent": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "quote": {
+          "type": "object",
+          "properties": {
+            "align": {
+              "type": "string",
+              "enum": [
+                "left",
+                "center"
+              ]
+            },
+            "density": {
+              "type": "string",
+              "enum": [
+                "compact",
+                "comfortable",
+                "spacious"
+              ]
+            },
+            "accent": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "code": {
+          "type": "object",
+          "properties": {
+            "align": {
+              "type": "string",
+              "enum": [
+                "left",
+                "center"
+              ]
+            },
+            "density": {
+              "type": "string",
+              "enum": [
+                "compact",
+                "comfortable",
+                "spacious"
+              ]
+            },
+            "accent": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "image": {
+          "type": "object",
+          "properties": {
+            "align": {
+              "type": "string",
+              "enum": [
+                "left",
+                "center"
+              ]
+            },
+            "density": {
+              "type": "string",
+              "enum": [
+                "compact",
+                "comfortable",
+                "spacious"
+              ]
+            },
+            "accent": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "chart": {
+          "type": "object",
+          "properties": {
+            "align": {
+              "type": "string",
+              "enum": [
+                "left",
+                "center"
+              ]
+            },
+            "density": {
+              "type": "string",
+              "enum": [
+                "compact",
+                "comfortable",
+                "spacious"
+              ]
+            },
+            "accent": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "diagram": {
+          "type": "object",
+          "properties": {
+            "align": {
+              "type": "string",
+              "enum": [
+                "left",
+                "center"
+              ]
+            },
+            "density": {
+              "type": "string",
+              "enum": [
+                "compact",
+                "comfortable",
+                "spacious"
+              ]
+            },
+            "accent": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "links": {
+          "type": "object",
+          "properties": {
+            "align": {
+              "type": "string",
+              "enum": [
+                "left",
+                "center"
+              ]
+            },
+            "density": {
+              "type": "string",
+              "enum": [
+                "compact",
+                "comfortable",
+                "spacious"
+              ]
+            },
+            "accent": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "qr": {
+          "type": "object",
+          "properties": {
+            "align": {
+              "type": "string",
+              "enum": [
+                "left",
+                "center"
+              ]
+            },
+            "density": {
+              "type": "string",
+              "enum": [
+                "compact",
+                "comfortable",
+                "spacious"
+              ]
+            },
+            "accent": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "closing": {
+          "type": "object",
+          "properties": {
+            "align": {
+              "type": "string",
+              "enum": [
+                "left",
+                "center"
+              ]
+            },
+            "density": {
+              "type": "string",
+              "enum": [
+                "compact",
+                "comfortable",
+                "spacious"
+              ]
+            },
+            "accent": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "pnyx",
+    "v",
+    "name",
+    "mode",
+    "colors",
+    "fonts",
+    "scale",
+    "radius"
+  ],
+  "additionalProperties": false,
+  "title": "pnyx theme file"
+}

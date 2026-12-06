@@ -1,0 +1,28 @@
+---
+import { href } from '../../config/site.ts';
+import { CLI_TRANSCRIPT, MCP_CONFIG, STEPS } from '../../data/agent-loop.ts';
+import { LINKS } from '../../data/landing.ts';
+import { Code } from '@astrojs/starlight/components';
+import Terminal from '../Terminal.astro';
+import Section from './Section.astro';
+---
+
+<Section id="agents" eyebrow="How agents use it" title="Validate, look, fix, build." lead="The agent edits one file and gets exact errors back. Lint and render show it what a person will see, before a person does. The CLI is the default door, the MCP server covers setups without a shell." layout="split">
+  <a slot="aside" class="text-link" href={href(LINKS.agents)}>Guide for coding agents</a>
+  <div class="loop">
+    <Terminal title="CLI with --json" lines={CLI_TRANSCRIPT} />
+    <ol class="steps">
+      {STEPS.map((s) => <li><b>{s.title}</b><span>{s.text}</span></li>)}
+    </ol>
+    <Code code={MCP_CONFIG} lang="json" title=".mcp.json" />
+  </div>
+</Section>
+
+<style>
+  .loop { display: grid; gap: var(--space-5); }
+  .steps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3) var(--space-5); margin: 0; padding: 0; list-style: none; counter-reset: s; }
+  .steps li { display: grid; gap: 0.25rem; counter-increment: s; font-size: var(--text-base); color: var(--text-secondary); }
+  .steps b { color: var(--text-primary); }
+  .steps b::before { content: counter(s) '. '; font-family: var(--font-mono); color: var(--accent-text); }
+  @media (max-width: 40rem) { .steps { grid-template-columns: 1fr; } }
+</style>

@@ -1,0 +1,65 @@
+{
+  "name": "@pnyx/render",
+  "version": "0.0.0",
+  "description": "Renders a pnyx deck and a theme to self-contained HTML: slide renderers, theme compiler, embedded fonts, QR codes and CSP.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Lukas Stoll",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lukassto/pnyx.git",
+    "directory": "packages/render"
+  },
+  "homepage": "https://github.com/lukassto/pnyx#readme",
+  "bugs": {
+    "url": "https://github.com/lukassto/pnyx/issues"
+  },
+  "funding": "https://github.com/sponsors/lukassto",
+  "keywords": [
+    "pnyx",
+    "slides",
+    "presentation",
+    "html",
+    "themes",
+    "renderer"
+  ],
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "fonts",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22.14"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./shiki": {
+      "types": "./dist/shiki.d.ts",
+      "default": "./dist/shiki.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "fonts:embed": "node scripts/embed-fonts.mjs",
+    "icons:embed": "node scripts/embed-icons.mjs",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "@pnyx/core": "workspace:*",
+    "@pnyx/runtime": "workspace:*",
+    "shiki": "4.6.0"
+  },
+  "devDependencies": {
+    "fast-check": "4.11.0"
+  }
+}

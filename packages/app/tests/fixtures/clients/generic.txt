@@ -1,0 +1,31 @@
+## The facts
+What any MCP client needs to start the server.
+
+- Transport: stdio
+- Command: npx
+- Arguments: -y @pnyx/cli mcp
+- Environment variables: none
+- API key: none, pnyx calls no model
+- Needs: Node 22.14 or newer
+- Server name: pnyx
+
+## Common JSON shape
+The shape most MCP clients read from their config file.
+
+{
+  "mcpServers": {
+    "pnyx": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@pnyx/cli",
+        "mcp"
+      ]
+    }
+  }
+}
+
+## If your tool differs
+What to change.
+
+Keep the command and the arguments. Change only the wrapper: another top-level key (for example `servers` or `context_servers`), another format (TOML or YAML), or a `type` field with the value `stdio`. A model or provider is set in the agent, never here.

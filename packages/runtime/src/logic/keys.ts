@@ -1,0 +1,167 @@
+// SPDX-FileCopyrightText: 2026 Lukas Stoll
+// SPDX-License-Identifier: MIT
+
+export type ToolName = 'pointer' | 'laser' | 'pen' | 'highlighter' | 'eraser' | 'mark';
+
+export type Page = 'deck' | 'notes';
+
+export type KeyAction =
+  /** `via` names the key when Enter or Backspace is also part of typing a slide number. */
+  | { t: 'nav'; to: 'next' | 'prev' | 'first' | 'last'; via?: 'enter' | 'backspace' }
+  | { t: 'digit'; d: number }
+  | { t: 'blackout'; mode: 'black' | 'white' }
+  | { t: 'fullscreen' }
+  | { t: 'overview' }
+  | { t: 'help' }
+  | { t: 'escape' }
+  | { t: 'speaker' }
+  | { t: 'tool'; tool: ToolName }
+  | { t: 'undo' }
+  | { t: 'redo' }
+  | { t: 'clear' }
+  /** Delete the selected mark (Backspace does it too, through its own check). */
+  | { t: 'unmark' }
+  | { t: 'color'; index: number }
+  | { t: 'font'; dir: 1 | -1 }
+  | { t: 'timer'; op: 'toggle' | 'reset' }
+  | { t: 'view' }
+  | { t: 'pins' }
+  | { t: 'edit' }
+  | { t: 'tab'; index: number };
+
+export interface KeyInfo {
+  readonly key: string;
+  readonly shiftKey?: boolean;
+  readonly ctrlKey?: boolean;
+  readonly metaKey?: boolean;
+  readonly altKey?: boolean;
+  /** Physical key, used for Alt+digit because Option changes `key` on macOS. */
+  readonly code?: string;
+}
+
+const NAV: Record<string, 'next' | 'prev' | 'first' | 'last'> = {
+  ArrowRight: 'next',
+  ArrowDown: 'next',
+  PageDown: 'next',
+  Enter: 'next',
+  ArrowLeft: 'prev',
+  ArrowUp: 'prev',
+  PageUp: 'prev',
+  Backspace: 'prev',
+  Home: 'first',
+  End: 'last',
+};
+
+const TOOLS = {
+  p: 'pointer',
+  l: 'laser',
+  d: 'pen',
+  h: 'highlighter',
+  e: 'eraser',
+  m: 'mark',
+} as const;
+
+const isDigit = (k: string): boolean => /^[0-9]$/.test(k);
+
+function navAction(k: string): KeyAction | null {
+  const to = NAV[k];
+  if (to === undefined) return null;
+  if (k === 'Enter') return { t: 'nav', to, via: 'enter' };
+  if (k === 'Backspace') return { t: 'nav', to, via: 'backspace' };
+  return { t: 'nav', to };
+}
+
+/** Keys with one meaning on both pages, by lower-cased key. */
+const SHARED: Readonly<Record<string, KeyAction>> = {
+  escape: { t: 'escape' },
+  '?': { t: 'help' },
+  f1: { t: 'help' },
+  f5: { t: 'fullscreen' },
+  f: { t: 'fullscreen' },
+  '.': { t: 'blackout', mode: 'black' },
+  b: { t: 'blackout', mode: 'black' },
+  ',': { t: 'blackout', mode: 'white' },
+  w: { t: 'blackout', mode: 'white' },
+  g: { t: 'overview' },
+  o: { t: 'overview' },
+  v: { t: 'view' },
+};
+
+/** Keys of the speaker page that do not depend on Shift, by lower-cased key. */
+const NOTES: Readonly<Record<string, KeyAction>> = {
+  delete: { t: 'unmark' },
+  y: { t: 'redo' },
+  x: { t: 'pins' },
+  c: { t: 'clear' },
+  t: { t: 'timer', op: 'toggle' },
+  r: { t: 'timer', op: 'reset' },
+  '+': { t: 'font', dir: 1 },
+  '=': { t: 'font', dir: 1 },
+  '-': { t: 'font', dir: -1 },
+  _: { t: 'font', dir: -1 },
+};
+
+const lookup = (table: Readonly<Record<string, KeyAction>>, key: string): KeyAction | null =>
+  Object.hasOwn(table, key) ? (table[key] ?? null) : null;
+
+function notesAction(k: string, low: string, shift: boolean): KeyAction | null {
+  if (low === 'e' && shift) return { t: 'edit' };
+  if (low === 'z') return shift ? { t: 'redo' } : { t: 'undo' };
+  const tool = (TOOLS as Record<string, ToolName | undefined>)[low];
+  if (tool !== undefined) return { t: 'tool', tool };
+  if (/^[1-4]$/.test(k)) return { t: 'color', index: Number(k) - 1 };
+  if (isDigit(k)) return { t: 'digit', d: Number(k) };
+  return lookup(NOTES, low);
+}
+
+function deckAction(k: string, low: string): KeyAction | null {
+  if (isDigit(k)) return { t: 'digit', d: Number(k) };
+  return low === 's' ? { t: 'speaker' } : null;
+}
+
+function altAction(e: KeyInfo): KeyAction | null {
+  const tab = /^Digit([1-3])$/.exec(e.code ?? '');
+  return tab ? { t: 'tab', index: Number(tab[1]) - 1 } : null;
+}
+
+type PageKeys = (k: string, low: string, shift: boolean) => KeyAction | null;
+
+function mapWith(e: KeyInfo, own: PageKeys): KeyAction | null {
+  const k = e.key;
+  const shift = e.shiftKey === true;
+  if (k === ' ') return { t: 'nav', to: shift ? 'prev' : 'next' };
+  const low = k.toLowerCase();
+  return navAction(k) ?? lookup(SHARED, low) ?? own(k, low, shift);
+}
+
+/** The key map of the audience page alone, so the deck bundle carries no speaker shortcuts. */
+export const mapDeckKey = (e: KeyInfo): KeyAction | null =>
+  e.ctrlKey === true || e.metaKey === true || e.altKey === true ? null : mapWith(e, deckAction);
+
+/**
+ * Key map shared by both pages. Clickers send PageUp, PageDown, arrows or Space, many also
+ * send `.` or `b` for black screen, `F5` to start the show and `Escape` to end it.
+ * Returns null for keys that have no meaning, so the browser keeps its default.
+ */
+export function mapKey(e: KeyInfo, page: Page): KeyAction | null {
+  if (page === 'deck') return mapDeckKey(e);
+  if (e.ctrlKey === true || e.metaKey === true) return null;
+  return e.altKey === true ? altAction(e) : mapWith(e, notesAction);
+}
+
+export interface KeyGuard {
+  readonly key: string;
+  readonly isComposing?: boolean;
+  readonly keyCode?: number;
+}
+
+/**
+ * Shortcuts stand down while the user types (inputs, editable content), while an IME composes
+ * (keyCode 229), and for Enter and Space when a button or link has focus, since those keys
+ * activate it. Arrow keys still navigate with a focused button.
+ */
+export function shouldIgnoreKey(e: KeyGuard, tag: string, editable: boolean): boolean {
+  if (e.isComposing === true || e.keyCode === 229) return true;
+  if (editable || tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return true;
+  return (tag === 'BUTTON' || tag === 'A') && (e.key === 'Enter' || e.key === ' ');
+}

@@ -1,0 +1,16 @@
+## Settings
+settings.json, open it with the action "zed: open settings file"
+
+{
+  "context_servers": {
+    "pnyx": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@pnyx/cli",
+        "mcp"
+      ],
+      "env": {}
+    }
+  }
+}

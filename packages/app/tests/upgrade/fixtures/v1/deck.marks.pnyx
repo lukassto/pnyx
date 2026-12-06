@@ -1,0 +1,14 @@
+{
+  "pnyx": "marks",
+  "v": 1,
+  "deck": "abc",
+  "marks": [
+    {
+      "kind": "pin",
+      "slideId": "opening",
+      "x": 0.5,
+      "y": 0.5,
+      "text": "fix"
+    }
+  ]
+}

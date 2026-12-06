@@ -1,0 +1,1 @@
+{"ok":true,"command":"validate","data":{"file":"deck.md","title":"Test deck","lang":"en","theme":"cyan-mint","slides":[{"index":1,"id":"opening","type":"title","title":"Test deck"},{"index":2,"id":"point","type":"statement","title":"One point only."}],"warnings":[]},"warnings":[]}

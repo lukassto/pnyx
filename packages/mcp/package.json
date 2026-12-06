@@ -1,0 +1,73 @@
+{
+  "name": "@pnyx/mcp",
+  "version": "0.0.0",
+  "description": "The pnyx MCP server: tools, resources and prompts for agents that make slide decks, over stdio.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Lukas Stoll",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lukassto/pnyx.git",
+    "directory": "packages/mcp"
+  },
+  "homepage": "https://github.com/lukassto/pnyx#readme",
+  "bugs": {
+    "url": "https://github.com/lukassto/pnyx/issues"
+  },
+  "funding": "https://github.com/sponsors/lukassto",
+  "keywords": [
+    "pnyx",
+    "slides",
+    "presentation",
+    "mcp",
+    "model-context-protocol",
+    "agents",
+    "ai"
+  ],
+  "sideEffects": false,
+  "mcpName": "io.github.lukassto/pnyx",
+  "bin": {
+    "pnyx-mcp": "./dist/bin.js"
+  },
+  "files": [
+    "dist",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22.14"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./docs": {
+      "types": "./dist/docs.d.ts",
+      "default": "./dist/docs.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "docs:generate": "node scripts/generate-docs.mjs",
+    "smoke": "node scripts/inspector-smoke.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "2.4.0",
+    "@pnyx/app": "workspace:*",
+    "@pnyx/core": "workspace:*",
+    "@pnyx/render": "workspace:*",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "2.4.0",
+    "@pnyx/lint": "workspace:*",
+    "mermaid": "12.3.0"
+  }
+}

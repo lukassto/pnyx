@@ -1,0 +1,247 @@
+{
+  "deck_apply": {
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false
+    },
+    "input": {
+      "required": ["operations"],
+      "properties": {
+        "deck": {
+          "type": "string",
+          "enum": null
+        },
+        "operations": {
+          "type": "array",
+          "enum": null
+        },
+        "dryRun": {
+          "type": "boolean",
+          "enum": null
+        },
+        "confirmTrust": {
+          "type": "boolean",
+          "enum": null
+        },
+        "allowThemeChange": {
+          "type": "boolean",
+          "enum": null
+        },
+        "detail": {
+          "type": "string",
+          "enum": ["compact", "full"]
+        }
+      }
+    },
+    "output": ["applied", "dataNotice", "diff", "file", "slideCount", "slides", "warnings"]
+  },
+  "deck_build": {
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    },
+    "input": {
+      "required": [],
+      "properties": {
+        "deck": {
+          "type": "string",
+          "enum": null
+        },
+        "output": {
+          "type": "string",
+          "enum": null
+        },
+        "singleFile": {
+          "type": "boolean",
+          "enum": null
+        },
+        "noLint": {
+          "type": "boolean",
+          "enum": null
+        }
+      }
+    },
+    "output": ["files", "lint", "output", "warnings"]
+  },
+  "deck_catalog": {
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    },
+    "input": {
+      "required": [],
+      "properties": {
+        "deck": {
+          "type": "string",
+          "enum": null
+        },
+        "sections": {
+          "type": "array",
+          "enum": null
+        }
+      }
+    },
+    "output": ["animations", "dataNotice", "icons", "layouts", "limits", "themes", "workflow"]
+  },
+  "deck_get": {
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    },
+    "input": {
+      "required": [],
+      "properties": {
+        "deck": {
+          "type": "string",
+          "enum": null
+        },
+        "include": {
+          "type": "string",
+          "enum": ["outline", "source"]
+        },
+        "slides": {
+          "type": "array",
+          "enum": null
+        }
+      }
+    },
+    "output": [
+      "brief",
+      "dataNotice",
+      "file",
+      "lang",
+      "maxSlides",
+      "slideCount",
+      "slides",
+      "source",
+      "theme",
+      "title",
+      "truncated",
+      "trust"
+    ]
+  },
+  "deck_new": {
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    },
+    "input": {
+      "required": ["dir"],
+      "properties": {
+        "dir": {
+          "type": "string",
+          "enum": null
+        },
+        "template": {
+          "type": "string",
+          "enum": null
+        },
+        "theme": {
+          "type": "string",
+          "enum": null
+        },
+        "title": {
+          "type": "string",
+          "enum": null
+        },
+        "request": {
+          "type": "string",
+          "enum": null
+        },
+        "look": {
+          "type": "string",
+          "enum": null
+        }
+      }
+    },
+    "output": ["dir", "files", "next", "template"]
+  },
+  "deck_render": {
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    },
+    "input": {
+      "required": [],
+      "properties": {
+        "deck": {
+          "type": "string",
+          "enum": null
+        },
+        "slides": {
+          "type": "array",
+          "enum": null
+        },
+        "contactSheet": {
+          "type": "boolean",
+          "enum": null
+        }
+      }
+    },
+    "output": ["hasContactSheet", "skipped", "slides", "warnings"]
+  },
+  "deck_templates": {
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    },
+    "input": {
+      "required": [],
+      "properties": {
+        "name": {
+          "type": "string",
+          "enum": null
+        }
+      }
+    },
+    "output": ["dataNotice", "template", "templates"]
+  },
+  "deck_validate": {
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    },
+    "input": {
+      "required": [],
+      "properties": {
+        "deck": {
+          "type": "string",
+          "enum": null
+        },
+        "strict": {
+          "type": "boolean",
+          "enum": null
+        },
+        "browser": {
+          "type": "boolean",
+          "enum": null
+        }
+      }
+    },
+    "output": [
+      "browserLint",
+      "dataNotice",
+      "errorCount",
+      "problems",
+      "truncated",
+      "valid",
+      "warningCount"
+    ]
+  }
+}

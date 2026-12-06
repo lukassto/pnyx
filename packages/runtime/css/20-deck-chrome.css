@@ -1,0 +1,280 @@
+.pnx-counter {
+  font: 600 13px var(--c-mono);
+  color: var(--pnx-chrome-muted);
+  margin-right: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.pnx-icon,
+.pnx-btn,
+.pnx-tool,
+.pnx-swatch {
+  font: inherit;
+  color: var(--pnx-chrome-text);
+  cursor: pointer;
+  border: 1px solid var(--pnx-chrome-border);
+  background: transparent;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    color 0.15s,
+    transform 0.15s;
+}
+.pnx-icon {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 50%;
+  border-color: transparent;
+  display: grid;
+  place-items: center;
+}
+.pnx-icon svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pnx-icon:hover,
+.pnx-btn:hover,
+.pnx-tool:hover {
+  background: color-mix(in srgb, var(--pnx-chrome-accent) 16%, transparent);
+  border-color: color-mix(in srgb, var(--pnx-chrome-accent) 45%, var(--pnx-chrome-border));
+}
+:is(.pnx-icon, .pnx-btn, .pnx-tool, .pnx-swatch, .pnx-thumb):focus-visible {
+  outline: 2px solid var(--pnx-chrome-accent);
+  outline-offset: 2px;
+}
+/* Corner mode: the controls wait for a visit to the corner. They stay focusable, so Tab reveals them. */
+.pnx-idle .pnx-controls,
+html[data-pnx-controls='corner']:not([data-pnx-reveal='open']) .pnx-controls {
+  opacity: 0;
+  pointer-events: none;
+}
+.pnx-handle {
+  position: fixed;
+  right: 20px;
+  bottom: 23px;
+  padding: 16px 20px;
+  color: var(--pnx-chrome-muted);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s;
+}
+/* One dot and two shadows make the three dots. */
+.pnx-handle i {
+  display: block;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow:
+    -8px 0,
+    8px 0;
+}
+html[data-pnx-controls='corner'][data-pnx-reveal='handle'] .pnx-handle {
+  opacity: 0.5;
+  pointer-events: auto;
+}
+.pnx-idle-cursor,
+.pnx-idle-cursor .pnx-viewport {
+  cursor: none;
+}
+.pnx-toasts {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  transform: translateX(-50%);
+  z-index: 90;
+  pointer-events: none;
+  display: grid;
+  justify-items: center;
+}
+.pnx-toast {
+  pointer-events: auto;
+}
+.pnx-toast {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: min(560px, 92vw);
+  padding: 10px 10px 10px 16px;
+  border-radius: 12px;
+  background: var(--pnx-chrome-text);
+  color: var(--pnx-chrome-bg);
+  box-shadow:
+    0 2px 4px color-mix(in srgb, var(--pnx-chrome-shadow) 15%, transparent),
+    0 16px 36px -8px color-mix(in srgb, var(--pnx-chrome-shadow) 45%, transparent);
+  font: 500 13px var(--c-font);
+  animation: pnx-toast 0.22s var(--c-ease);
+  pointer-events: auto;
+}
+.pnx-toast-action {
+  pointer-events: auto;
+  height: 28px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: 600 13px var(--c-font);
+  cursor: pointer;
+}
+.pnx-toast-action:hover {
+  background: color-mix(in srgb, var(--pnx-chrome-neutral) 28%, transparent);
+}
+@keyframes pnx-toast {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+}
+.pnx-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+}
+.pnx-screen[data-mode='black'] {
+  background: var(--pnx-chrome-blackout);
+}
+.pnx-screen[data-mode='white'] {
+  background: var(--pnx-chrome-whiteout);
+}
+.pnx-help {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: var(--pnx-chrome-overlay);
+  backdrop-filter: blur(8px);
+}
+.pnx-panel {
+  width: min(1100px, 100%);
+  max-height: 100%;
+  overflow: auto;
+  padding: 28px 32px;
+  border-radius: 22px;
+  background: var(--pnx-chrome-surface);
+  border: 1px solid var(--pnx-chrome-border);
+  box-shadow: 0 30px 80px color-mix(in srgb, var(--pnx-chrome-shadow) 45%, transparent);
+  font-family: var(--c-font);
+}
+.pnx-panel h2 {
+  margin: 0 0 18px;
+  font-size: 1.3rem;
+}
+.pnx-keys {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+  gap: 24px 40px;
+}
+.pnx-keys h3 {
+  margin: 0 0 10px;
+  font: 600 11px var(--c-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--pnx-chrome-accent);
+}
+.pnx-keys dl {
+  margin: 0;
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 8px 14px;
+  align-items: center;
+}
+.pnx-keys dt {
+  display: flex;
+  gap: 4px;
+  flex-wrap: nowrap;
+}
+.pnx-keys dd {
+  margin: 0;
+  color: var(--pnx-chrome-muted);
+  font-size: 0.9rem;
+}
+kbd {
+  font: 600 12px var(--c-mono);
+  padding: 3px 7px;
+  min-width: 1.4em;
+  text-align: center;
+  border-radius: 6px;
+  background: var(--pnx-chrome-bg-alt);
+  border: 1px solid var(--pnx-chrome-border);
+  border-bottom-width: 2px;
+  color: var(--pnx-chrome-text);
+}
+.pnx-note {
+  margin: 18px 0;
+  color: var(--pnx-chrome-muted);
+  font-size: 0.9rem;
+}
+.pnx-btn {
+  padding: 8px 14px;
+  border-radius: 10px;
+  font-size: 0.9rem;
+}
+.pnx-overview {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  grid-template-columns: repeat(var(--pnx-cols, 4), var(--pnx-thumb-w, 240px));
+  grid-auto-rows: calc(
+    calc(var(--pnx-thumb-w, 240px) * var(--pnx-h, 1080) / var(--pnx-w, 1920)) + 28px
+  );
+  gap: 16px;
+  justify-content: center;
+  align-content: center;
+  padding: 48px;
+  overflow: auto;
+  background: color-mix(in srgb, var(--pnx-chrome-bg) 90%, transparent);
+  backdrop-filter: blur(16px);
+}
+.pnx-thumb {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--pnx-chrome-text);
+  font: 500 12px var(--c-font);
+  text-align: left;
+  cursor: pointer;
+}
+.pnx-thumb-box {
+  position: relative;
+  display: block;
+  width: var(--pnx-thumb-w);
+  height: calc(var(--pnx-thumb-w, 240px) * var(--pnx-h, 1080) / var(--pnx-w, 1920));
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--pnx-chrome-bg);
+  box-shadow: 0 0 0 1px var(--pnx-chrome-border);
+}
+.pnx-thumb.is-selected .pnx-thumb-box,
+.pnx-thumb:hover .pnx-thumb-box {
+  box-shadow:
+    0 0 0 2px var(--pnx-chrome-accent),
+    0 0 0 5px color-mix(in srgb, var(--pnx-chrome-accent) 28%, transparent);
+}
+.pnx-thumb.is-current .pnx-thumb-box {
+  box-shadow: 0 0 0 3px var(--pnx-chrome-text);
+}
+.pnx-thumb .pnx-stage {
+  transform: scale(var(--pnx-thumb-scale, 0.125));
+  view-transition-name: none;
+}
+.pnx-thumb .pnx-slide {
+  visibility: visible;
+  opacity: 1;
+}
+.pnx-thumb-cap {
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+}

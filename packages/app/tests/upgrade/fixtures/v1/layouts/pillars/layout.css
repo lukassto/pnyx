@@ -1,0 +1,28 @@
+:scope .pnx-frame {
+  justify-content: center;
+}
+.pl-head {
+  margin-bottom: 56px;
+}
+.pl-intro {
+  margin-top: 16px;
+  max-width: 1200px;
+  font-size: calc(40px * var(--pnx-scale-body));
+  color: var(--pnx-muted);
+}
+.pl-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+  gap: var(--pnx-gap);
+}
+@keyframes pl-glow {
+  from {
+    box-shadow: 0 0 0 0 transparent;
+  }
+  to {
+    box-shadow: 0 0 56px -12px var(--pnx-accent);
+  }
+}
+.pl-card:hover {
+  animation: pl-glow 0.6s ease forwards;
+}

@@ -1,0 +1,16 @@
+## Config file
+The JSON form of the Crush configuration. The same page shows the crushrc form, which uses the "mcp add" command.
+
+{
+  "mcp": {
+    "pnyx": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@pnyx/cli",
+        "mcp"
+      ]
+    }
+  }
+}

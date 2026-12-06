@@ -1,0 +1,46 @@
+import type { KeyAction, KeyInfo } from '../../src/logic/keys';
+
+/** For every help row (by its label key): the exact docs cell, the action and a sample key. */
+export const KEY_SPEC: Record<string, { docs: string; action: KeyAction['t']; sample: KeyInfo }> = {
+  'key.next': {
+    docs: 'Right, Down, Page Down, Space, Enter',
+    action: 'nav',
+    sample: { key: 'ArrowRight' },
+  },
+  'key.prev': {
+    docs: 'Left, Up, Page Up, Shift+Space, Backspace',
+    action: 'nav',
+    sample: { key: 'ArrowLeft' },
+  },
+  'key.firstLast': { docs: 'Home, End', action: 'nav', sample: { key: 'Home' } },
+  'key.blackout': { docs: 'B, period', action: 'blackout', sample: { key: 'b' } },
+  'key.whiteout': { docs: 'W, comma', action: 'blackout', sample: { key: 'w' } },
+  'key.fullscreen': { docs: 'F, F5', action: 'fullscreen', sample: { key: 'f' } },
+  'key.overview': { docs: 'G, O', action: 'overview', sample: { key: 'g' } },
+  'key.unmark': { docs: 'Delete', action: 'unmark', sample: { key: 'Delete' } },
+  'key.goto': { docs: '0 to 9, then Enter', action: 'digit', sample: { key: '7' } },
+  'key.view': { docs: 'V', action: 'view', sample: { key: 'v' } },
+  'key.speaker': { docs: 'S', action: 'speaker', sample: { key: 's' } },
+  'key.help': { docs: '?, F1', action: 'help', sample: { key: '?' } },
+  'key.escape': { docs: 'Esc', action: 'escape', sample: { key: 'Escape' } },
+  'key.pointer': { docs: 'P', action: 'tool', sample: { key: 'p' } },
+  'key.laser': { docs: 'L', action: 'tool', sample: { key: 'l' } },
+  'key.pen': { docs: 'D', action: 'tool', sample: { key: 'd' } },
+  'key.highlighter': { docs: 'H', action: 'tool', sample: { key: 'h' } },
+  'key.eraser': { docs: 'E', action: 'tool', sample: { key: 'e' } },
+  'key.mark': { docs: 'M', action: 'tool', sample: { key: 'm' } },
+  'key.pins': { docs: 'X', action: 'pins', sample: { key: 'x' } },
+  'key.colors': { docs: '1 to 4', action: 'color', sample: { key: '1' } },
+  'key.undo': { docs: 'Z', action: 'undo', sample: { key: 'z' } },
+  'key.redo': { docs: 'Shift+Z, Y', action: 'redo', sample: { key: 'y' } },
+  'key.clear': { docs: 'C', action: 'clear', sample: { key: 'c' } },
+  'key.font': { docs: '+ or =, -', action: 'font', sample: { key: '+' } },
+  'key.timer': { docs: 'T', action: 'timer', sample: { key: 't' } },
+  'key.timerReset': { docs: 'R', action: 'timer', sample: { key: 'r' } },
+  'key.tabs': {
+    docs: 'Alt+1, Alt+2, Alt+3',
+    action: 'tab',
+    sample: { key: '1', altKey: true, code: 'Digit1' },
+  },
+  'key.edit': { docs: 'Shift+E', action: 'edit', sample: { key: 'E', shiftKey: true } },
+};

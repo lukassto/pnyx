@@ -1,0 +1,320 @@
+# SPDX-FileCopyrightText: 2026 Lukas Stoll
+# SPDX-License-Identifier: MIT
+#
+# Colours and design tokens that code uses: the colours of the built-in themes, the stage geometry,
+# the type scale, motion, the pnyx mark, terminal and page colours, the site diagram palette.
+# Hex colours are quoted, because an unquoted # starts a comment in YAML.
+# The top-level key says who reads a value, like in defaults.yaml. `css` is the exception: it becomes a
+# stylesheet of the runtime instead of a TypeScript module.
+# The colours of the speaker page and the deck chrome (packages/runtime/css). The generator writes them
+# into packages/runtime/css/tokens.css as `--pnx-chrome-*` custom properties, and the stylesheets
+# next to it use only those. No other stylesheet of the runtime may hold a colour.
+css:
+  chrome:
+    # Palette steps. Only the fixed and scheme tokens refer to them, never a component rule.
+    tones:
+      black: '#000'
+      white: '#fff'
+      grey: '#808080'
+      red: '#dc2626'
+      orange: '#f97316'
+      green: '#16a34a'
+      blue: '#2563eb'
+      magenta: oklch(0.6 0.26 345)
+      mint: '#2dd4bf'
+      mint-alt: '#34d399'
+      ink-soft: '#111'
+    # Roles that look the same in every scheme.
+    fixed:
+      # The blank screens and the chips that stand for them.
+      blackout: var(--pnx-chrome-tone-black)
+      whiteout: var(--pnx-chrome-tone-white)
+      neutral: var(--pnx-chrome-tone-grey)
+      on-danger: var(--pnx-chrome-tone-white)
+      # Marks: the colours the presenter can pick, the text on them and the ring that sets them off.
+      mark-red: var(--pnx-chrome-tone-red)
+      mark-orange: var(--pnx-chrome-tone-orange)
+      mark-green: var(--pnx-chrome-tone-green)
+      mark-blue: var(--pnx-chrome-tone-blue)
+      mark-white: var(--pnx-chrome-tone-white)
+      mark-magenta: var(--pnx-chrome-tone-magenta)
+      mark-ring: var(--pnx-chrome-tone-white)
+      on-mark-light: var(--pnx-chrome-tone-white)
+      on-mark-dark: var(--pnx-chrome-tone-black)
+      # The mirrored pointer: fill and halo, and the pair for the white tone.
+      pointer-fill: var(--pnx-chrome-tone-black)
+      pointer-halo: var(--pnx-chrome-tone-white)
+      pointer-white-fill: var(--pnx-chrome-tone-white)
+      pointer-white-halo: var(--pnx-chrome-tone-ink-soft)
+    # The deck variable that `auto` reads for each token. The scheme value is its fallback, so a page
+    # without a deck theme still looks right.
+    follow:
+      bg: --pnx-bg
+      bg-alt: --pnx-bg-alt
+      surface: --pnx-surface
+      text: --pnx-ink
+      muted: --pnx-muted
+      dim: --pnx-dim
+      border: --pnx-line
+      success: --pnx-good
+      danger: --pnx-bad
+      accent: --pnx-accent
+      accent-alt: --pnx-accent-alt
+    # The deck owns its accent, so these follow the deck even when the appearance is forced.
+    followAlways: [accent, accent-alt]
+    # One value per scheme and token. To add a scheme, add a block here with all thirteen tokens and a
+    # selector in scripts/chrome-tokens.mjs. No stylesheet changes.
+    schemes:
+      # `auto` without deck colours, in a dark setting: the default of a page that has no theme.
+      fallback:
+        bg: '#0b1218'
+        bg-alt: '#101c25'
+        surface: '#12212b'
+        text: '#e8f1f2'
+        muted: '#93a9ae'
+        dim: '#5f787e'
+        border: '#1f3743'
+        success: '#4ade80'
+        danger: '#fb7185'
+        accent: var(--pnx-chrome-tone-mint)
+        accent-alt: var(--pnx-chrome-tone-mint-alt)
+        shadow: '#000'
+        overlay: rgb(0 0 0 / 0.5)
+      light:
+        bg: '#f5f6f8'
+        bg-alt: '#eceef2'
+        surface: '#fff'
+        text: '#1b1e25'
+        muted: '#5a6270'
+        dim: '#8a92a0'
+        border: '#e1e4ea'
+        success: '#15803d'
+        danger: '#dc2626'
+        accent: var(--pnx-chrome-tone-mint)
+        accent-alt: var(--pnx-chrome-tone-mint-alt)
+        shadow: '#000'
+        overlay: rgb(0 0 0 / 0.5)
+      dark:
+        bg: '#0f1114'
+        bg-alt: '#16191e'
+        surface: '#1a1d23'
+        text: '#eceef2'
+        muted: '#a1a7b3'
+        dim: '#6b7280'
+        border: '#2a2e36'
+        success: '#4ade80'
+        danger: '#fb7185'
+        accent: var(--pnx-chrome-tone-mint)
+        accent-alt: var(--pnx-chrome-tone-mint-alt)
+        shadow: '#000'
+        overlay: rgb(0 0 0 / 0.5)
+
+shared:
+  # The stage at 1920 px wide. Render lays out on it and lint judges against it.
+  stage:
+    width: 1920
+    heights: { '16:9': 1080, '16:10': 1200, '4:3': 1440 }
+    # Safe area in px. The footer lives in the bottom margin.
+    safe: { x: 96, top: 80, bottom: 80, footer: 56 }
+
+render:
+  grid: { columns: 12, gutter: 24 }
+  spacing: [8, 16, 24, 32, 48, 64, 96]
+  # Type scale in px at 1920 wide. Themes scale titles and body.
+  type:
+    hero: 128
+    statement: 104
+    bigNumber: 248
+    h1: 76
+    h2: 52
+    # Page title of content slides: 1.7 times the body size, between the 1.5 of captions and the 2.0 of keynote templates.
+    title: 64
+    h3: 44
+    body: 38
+    bodySmall: 34
+    caption: 26
+    footer: 20
+    code: 32
+  motion:
+    microMs: 180
+    slideMs: 420
+    staggerMs: 70
+    maxStagger: 6
+    easeOut: cubic-bezier(.2,.7,.2,1)
+    easeInOut: cubic-bezier(.4,0,.2,1)
+    reducedMs: 120
+    distancePx: 18
+  # Fixed colours of surfaces that no theme restyles: the QR card is always dark on light so scanners read it.
+  # `shade` and `shadeCool` tint the drop shadows (black, and a blue-black for the light theme).
+  colour: { paper: '#fff', ink: '#000', shade: '#000', shadeCool: '#0f172a' }
+  # The pnyx mark in the corner of every slide, in px at 1920 wide.
+  mark:
+    offset: { bottom: 20, top: 16 }
+    logoHeight: 36
+    gap: 4
+    fontSize: 20
+    opacity: 0.6
+    # The highest z-index there is, so a slide stylesheet cannot cover the mark.
+    zIndex: 2147483647
+  themes:
+    cyan-mint:
+      colors:
+        bg: '#06161B'
+        bgAlt: '#0A1F27'
+        surface: '#0D2630'
+        ink: '#E8F7F5'
+        muted: '#8FB3B5'
+        dim: '#5F8A8C'
+        accent: '#2DD4BF'
+        accentAlt: '#34D399'
+        good: '#4ADE80'
+        bad: '#FB7185'
+        line: '#1B3A45'
+    clean-light:
+      colors:
+        bg: '#FFFFFF'
+        bgAlt: '#F4F6F8'
+        surface: '#F4F6F8'
+        ink: '#0F172A'
+        muted: '#566274'
+        dim: '#8A94A3'
+        accent: '#2563EB'
+        accentAlt: '#7C3AED'
+        good: '#15803D'
+        bad: '#C62828'
+        line: '#DDE3EA'
+      colorsAlt:
+        bg: '#0B1020'
+        bgAlt: '#111833'
+        surface: '#151D3A'
+        ink: '#F1F5F9'
+        muted: '#9AA7BD'
+        dim: '#6B7893'
+        accent: '#60A5FA'
+        accentAlt: '#A78BFA'
+        good: '#4ADE80'
+        bad: '#F87171'
+        line: '#263152'
+    warm-editorial:
+      colors:
+        bg: '#FBF6EE'
+        bgAlt: '#F4ECDD'
+        surface: '#F2E9DA'
+        ink: '#231A12'
+        muted: '#66564A'
+        dim: '#9A8A78'
+        accent: '#A83E1A'
+        accentAlt: '#2F5D50'
+        good: '#356B44'
+        bad: '#B91C1C'
+        line: '#D9CBB3'
+    mono-terminal:
+      colors:
+        bg: '#0A0A0A'
+        bgAlt: '#101010'
+        surface: '#141414'
+        ink: '#E5E5E5'
+        muted: '#9A9A9A'
+        dim: '#5F5F5F'
+        accent: '#A3E635'
+        accentAlt: '#22D3EE'
+        good: '#4ADE80'
+        bad: '#F87171'
+        line: '#2A2A2A'
+    bold-gradient:
+      colors:
+        bg: '#0B0720'
+        bgAlt: '#130C33'
+        surface: '#1A1238'
+        ink: '#FFFFFF'
+        muted: '#C3BDE3'
+        dim: '#8680B5'
+        accent: '#FF5CA8'
+        accentAlt: '#9B82FF'
+        good: '#34D399'
+        bad: '#FF6B6B'
+        line: '#34295F'
+    mono-bw:
+      colors:
+        bg: '#000000'
+        bgAlt: '#0A0A0A'
+        surface: '#111111'
+        ink: '#FFFFFF'
+        muted: '#A3A3A3'
+        dim: '#6B6B6B'
+        accent: '#FFFFFF'
+        accentAlt: '#A3A3A3'
+        good: '#FFFFFF'
+        bad: '#A3A3A3'
+        line: '#333333'
+
+runtime:
+  # Colour names a setting can pick. The themed ones follow the deck theme and use the value as fallback.
+  palette:
+    themed:
+      { accent: '#2dd4bf', accent-alt: '#34d399', good: '#4ade80', bad: '#fb7185', ink: '#e8f1f2' }
+    fixed: { yellow: '#facc15', blue: '#3b82f6', magenta: '#d4249c' }
+  # Text colour on a typed marker colour: dark on light colours, light on dark ones.
+  onColour: { dark: '#000', light: '#fff' }
+
+app:
+  # Colours of the toast that the dev pages show after a rebuild.
+  toast: { ink: '#fff', bad: '#b91c1c', good: '#166534' }
+  # Colours of the contact sheet and the diff strip pages that headless Chromium shoots.
+  sheet: { page: '#fff', line: '#ccc', label: '#555', empty: '#f3f3f3' }
+  # Handout PDF greys, 0 (black) to 1 (white).
+  handout: { ink: 0.1, muted: 0.45, frame: 0.75 }
+
+cli:
+  clicker:
+    # Browser theme colour of the phone page, the dark ground of its stylesheet.
+    ground: '#0b0f14'
+    ink: '#f1f5f9'
+    muted: '#94a3b8'
+    soft: '#cbd5e1'
+    button: '#1e293b'
+    primary: '#2563eb'
+    good: '#166534'
+    bad: '#b91c1c'
+    focus: '#f8fafc'
+    pace: { on: '#86efac', behind: '#fbbf24', ahead: '#93c5fd' }
+  banner:
+    gradient:
+      dark: ['#12B5A2', '#2DD4BF', '#7EE8D8']
+      light: ['#0F766E', '#0D9488', '#14B8A6']
+    # Hand-picked mint ramp for 256 colours, which avoids the hue jumps of cube snapping.
+    ramp256: [36, 43, 43, 79, 79, 115, 122]
+    i16: { name: 36, nameBright: 96 }
+  # The mint accent and amber for validation messages, as RGB and as 256 and 16 colour stand-ins.
+  term:
+    mint: { dark: [45, 212, 191], light: [15, 118, 110], i256: { dark: 43, light: 30 }, i16: 36 }
+    warn: { dark: [229, 166, 30], light: [161, 98, 7], i256: { dark: 214, light: 130 }, i16: 33 }
+
+site:
+  brandBackground: '#000000'
+  exampleColour: '#2dd4bf'
+  themeColourLight: '#ffffff'
+  # Used when a diagram asks for a colour the palette does not name.
+  fallbackColour: '#808080'
+  # Colours of the site palette (src/styles/palette.css), as hex because Mermaid reads hex.
+  diagram:
+    light:
+      {
+        box: '#f6f6f8',
+        surface: '#ffffff',
+        ink: '#18181c',
+        line: '#5b6068',
+        edge: '#0f7a89',
+        frame: '#d4d4d9',
+        cluster: '#fafafb',
+      }
+    dark:
+      {
+        box: '#1e1e22',
+        surface: '#121216',
+        ink: '#eeeef0',
+        line: '#a1a1aa',
+        edge: '#4cc0d0',
+        frame: '#3a3a40',
+        cluster: '#161619',
+      }

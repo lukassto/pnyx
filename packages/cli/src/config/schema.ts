@@ -1,0 +1,97 @@
+// SPDX-FileCopyrightText: 2026 Lukas Stoll
+// SPDX-License-Identifier: MIT
+
+import { z } from 'zod';
+import { APP_DEFAULTS } from '@pnyx/app';
+
+const port = z.number().int().min(1).max(65_535);
+const path = z.string().min(1).max(300);
+
+/** `pnyx.config.yaml`. Strict: an unknown key is an error with a pointer to the key. */
+export const ConfigSchema = z.strictObject({
+  version: z
+    .number()
+    .int()
+    .min(1)
+    .max(1, {
+      error: 'This config has a newer format than this pnyx reads (up to 1). Update pnyx.',
+    })
+    .describe('Format version of this file. Default: the current one.')
+    .optional(),
+  deck: path.describe('Path of the deck file, relative to the config file.').optional(),
+  output: path.describe('Folder for the build output.').optional(),
+  theme: path.describe('Built-in theme name or a theme file path. Overrides the deck.').optional(),
+  singleFile: z.boolean().describe('Build one self-contained page.').optional(),
+  author: z
+    .string()
+    .min(1)
+    .max(200)
+    .describe('Author name for the metadata of exported PDF and PowerPoint files.')
+    .optional(),
+  keywords: z
+    .array(z.string().min(1).max(100))
+    .max(30)
+    .describe('Keywords for the metadata of exported PDF files.')
+    .optional(),
+  templatesDir: path.describe('Folder of project templates.').optional(),
+  watermark: z.boolean().describe('Draw the pnyx mark on every slide. Default true.').optional(),
+  lint: z
+    .boolean()
+    .describe('Run the lint on build and dev. Default true. False is the same as --no-lint.')
+    .optional(),
+  serve: z
+    .strictObject({
+      port: port.describe('Port of dev and serve.').optional(),
+      lan: z.boolean().describe('Listen on the network. Needs care.').optional(),
+    })
+    .optional(),
+  export: z
+    .strictObject({
+      withSteps: z.boolean().describe('One PDF page per build step.').optional(),
+      notes: z.boolean().describe('Speaker notes as PDF annotations.').optional(),
+      outline: z.boolean().describe('PDF outline from the slide titles.').optional(),
+    })
+    .optional(),
+});
+
+export type Config = z.output<typeof ConfigSchema>;
+
+/** Settings after defaults. Flags are applied on top by each command. */
+export interface Settings {
+  readonly deck: string;
+  readonly output: string;
+  readonly theme: string | undefined;
+  readonly singleFile: boolean;
+  readonly author: string | undefined;
+  readonly keywords: readonly string[];
+  readonly templatesDir: string;
+  readonly watermark: boolean;
+  readonly lint: boolean;
+  readonly port: number;
+  readonly lan: boolean;
+  readonly withSteps: boolean;
+  readonly notes: boolean;
+  readonly outline: boolean;
+}
+
+export const configJsonSchema = (): Record<string, unknown> => ({
+  ...z.toJSONSchema(ConfigSchema, { target: 'draft-7' }),
+  title: 'pnyx.config.yaml',
+});
+
+export const DEFAULT_SETTINGS: Settings = {
+  deck: APP_DEFAULTS.files.deck,
+  output: APP_DEFAULTS.files.outputDir,
+  theme: undefined,
+  singleFile: false,
+  author: undefined,
+  keywords: [],
+  templatesDir: APP_DEFAULTS.files.templatesDir,
+  watermark: true,
+  lint: true,
+  port: APP_DEFAULTS.server.port,
+  lan: false,
+  withSteps: false,
+  notes: false,
+  outline: false,
+};

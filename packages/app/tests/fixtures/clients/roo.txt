@@ -1,0 +1,15 @@
+## Project file
+.roo/mcp.json in the project root. For every project use Edit Global MCP in the MCP panel (mcp_settings.json).
+
+{
+  "mcpServers": {
+    "pnyx": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@pnyx/cli",
+        "mcp"
+      ]
+    }
+  }
+}

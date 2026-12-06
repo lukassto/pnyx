@@ -1,0 +1,11 @@
+## Command
+Run in a terminal.
+
+codex mcp add pnyx -- npx -y @pnyx/cli mcp
+
+## Config file
+~/.codex/config.toml, or .codex/config.toml in a trusted project
+
+[mcp_servers.pnyx]
+command = "npx"
+args = ["-y", "@pnyx/cli", "mcp"]

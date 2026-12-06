@@ -1,0 +1,63 @@
+---
+import { EDIT_KEYS, LABELS, RADIUS } from '../lib/theme-lab/state.ts';
+import { DEFAULTS } from '@pnyx/core';
+import { THEMES } from '../data/themes.ts';
+
+interface Props {
+  /** Id of the `LiveDemo` this editor drives. */
+  target: string;
+  /** Show the generated theme.pnyx and CSS variables. */
+  code?: boolean;
+}
+
+const { target, code = false } = Astro.props;
+---
+
+<theme-lab class="lab" data-target={target}>
+  <div class="lab-row" role="group" aria-label="Built-in themes">
+    {THEMES.map((t) => (
+      <button type="button" class="lab-theme" data-theme={t.id} aria-pressed="false" title={t.label} style={`--sw-bg:${t.swatches[0]?.value};--sw-accent:${t.swatches[4]?.value}`}>
+        <span class="lab-dot" aria-hidden="true"></span>{t.label}
+      </button>
+    ))}
+  </div>
+  <div class="lab-colors">
+    {EDIT_KEYS.map((key) => (
+      <div class="lab-color" data-key={key}>
+        <label for={`${target}-${key}`}>{LABELS[key]}</label>
+        <div class="lab-inputs">
+          <input type="color" data-picker aria-label={`${LABELS[key]} picker`} />
+          <input type="text" id={`${target}-${key}`} data-text spellcheck="false" autocomplete="off" maxlength={DEFAULTS.theme.maxLength} />
+        </div>
+        <p class="field-error" data-error hidden></p>
+      </div>
+    ))}
+  </div>
+  <div class="lab-misc">
+    <label>Fonts<select data-font><option value="">Theme default</option></select></label>
+    <label>Aspect ratio<select data-aspect>{DEFAULTS.theme.aspectRatios.map((a) => <option value={a}>{a}</option>)}</select></label>
+    <label>Corner radius <output data-radius-out></output><input type="range" data-radius min={RADIUS.min} max={RADIUS.max} step="1" /></label>
+  </div>
+  <ul class="lab-warnings" data-warnings aria-live="polite" hidden></ul>
+  <div class="lab-actions" role="group" aria-label="Theme file">
+    <button type="button" class="button" data-size="sm" data-act="undo">Undo</button>
+    <button type="button" class="button" data-size="sm" data-act="reset">Reset</button>
+    <button type="button" class="button" data-size="sm" data-variant="primary" data-act="copy-yaml">Copy theme.pnyx</button>
+    <button type="button" class="button" data-size="sm" data-act="download">Download</button>
+    <button type="button" class="button" data-size="sm" data-act="copy-command">Copy CLI command</button>
+  </div>
+  {code && (
+    <div class="lab-code">
+      <div class="lab-tabs" role="group" aria-label="Code view">
+        <button type="button" class="button" data-size="sm" data-tab="yaml" aria-pressed="true">theme.pnyx</button>
+        <button type="button" class="button" data-size="sm" data-tab="css" aria-pressed="false">CSS variables</button>
+      </div>
+      <pre data-code tabindex="0"></pre>
+    </div>
+  )}
+</theme-lab>
+
+<script>
+  import { ThemeLabElement } from '../lib/theme-lab/element.ts';
+  if (!customElements.get('theme-lab')) customElements.define('theme-lab', ThemeLabElement);
+</script>

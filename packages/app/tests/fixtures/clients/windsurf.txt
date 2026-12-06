@@ -1,0 +1,15 @@
+## Config file
+~/.codeium/windsurf/mcp_config.json. Newer builds may read ~/.config/devin/mcp_config.json instead, use the "Open MCP config file" action of Cascade to see which.
+
+{
+  "mcpServers": {
+    "pnyx": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@pnyx/cli",
+        "mcp"
+      ]
+    }
+  }
+}

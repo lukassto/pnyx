@@ -1,0 +1,24 @@
+## Command
+Run in a terminal.
+
+copilot mcp add pnyx -- npx -y @pnyx/cli mcp
+
+## Config file
+~/.copilot/mcp-config.json for every project (or $COPILOT_HOME/mcp-config.json), .mcp.json or .github/mcp.json in a project
+
+{
+  "mcpServers": {
+    "pnyx": {
+      "type": "local",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@pnyx/cli",
+        "mcp"
+      ],
+      "tools": [
+        "*"
+      ]
+    }
+  }
+}

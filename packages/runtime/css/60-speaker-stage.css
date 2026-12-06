@@ -1,0 +1,274 @@
+.pnx-swatches {
+  display: inline-flex;
+  gap: 2px;
+}
+.pnx-tools-end {
+  display: inline-flex;
+  gap: 2px;
+  margin-left: auto;
+}
+.pnx-swatch {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  margin: 0 3px;
+  border: 2px solid var(--pnx-chrome-surface);
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: 0 0 0 1px var(--pnx-chrome-border);
+}
+.pnx-swatch.is-on {
+  box-shadow: 0 0 0 2px var(--pnx-chrome-text);
+}
+.pnx-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr);
+  gap: 20px;
+  padding: 4px 16px 16px;
+}
+[data-view='split'] .pnx-grid {
+  grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr);
+}
+.pnx-col-main,
+.pnx-col-side {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+}
+.pnx-caption {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--pnx-chrome-muted);
+  font-size: 12.5px;
+}
+.pnx-caption-text {
+  font-weight: 500;
+  color: var(--pnx-chrome-text);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pnx-current {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+}
+.pnx-stage-host {
+  width: 100%;
+}
+.pnx-label {
+  margin: 0;
+  font: 600 11px var(--c-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--pnx-chrome-dim);
+}
+.pnx-next-wrap {
+  display: grid;
+  gap: 6px;
+}
+.pnx-preview {
+  position: relative;
+  width: 100%;
+  aspect-ratio: var(--pnx-ratio, 16/9);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--pnx-chrome-bg);
+  box-shadow:
+    0 0 0 1px var(--pnx-chrome-border),
+    0 6px 20px -8px color-mix(in srgb, var(--pnx-chrome-shadow) 30%, transparent);
+}
+.pnx-preview .pnx-viewport {
+  position: absolute;
+}
+.pnx-preview .pnx-slide {
+  transition: none;
+}
+.pnx-preview-current {
+  width: min(100%, calc((100vh - 270px) * var(--pnx-ratio-n, 1.78)));
+}
+/* Split: the slot takes what the notes leave, and the next preview is capped at a share of the column, so it never outgrows the current one. */
+@media (min-width: 1001px) {
+  [data-view='split'] .pnx-current {
+    flex: 1 1 0;
+    min-height: 0;
+    container-type: size;
+  }
+  [data-view='split'] .pnx-col-side {
+    container-type: size;
+  }
+  [data-view='split'] .pnx-notes {
+    flex: 0 0 min(34%, 300px);
+  }
+  [data-view='split'] .pnx-preview-current {
+    width: min(100cqw, 100cqh * var(--pnx-ratio-n, 1.78));
+  }
+  [data-view='split'] .pnx-preview-next {
+    width: min(100%, 40cqh * var(--pnx-ratio-n, 1.78));
+  }
+}
+.pnx-preview-current.is-blank .pnx-viewport {
+  opacity: 0.3;
+}
+.pnx-blank-label {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--pnx-chrome-blackout) 35%, transparent);
+  color: var(--pnx-chrome-whiteout);
+  font: 700 18px var(--c-font);
+  letter-spacing: 0.02em;
+  pointer-events: none;
+}
+.pnx-blank-label[data-mode='white'] {
+  background: color-mix(in srgb, var(--pnx-chrome-whiteout) 35%, transparent);
+  color: var(--pnx-chrome-blackout);
+}
+.pnx-preview-next {
+  width: 100%;
+}
+.pnx-preview-current:not([data-tool='none']) {
+  touch-action: none;
+  cursor: crosshair;
+}
+.pnx-preview-current[data-tool='pointer'] {
+  cursor: default;
+}
+.pnx-preview-current[data-tool='pen'],
+.pnx-preview-current[data-tool='highlighter'] {
+  cursor:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'%3E%3Ccircle cx='10' cy='10' r='4' fill='%23000' stroke='%23fff' stroke-width='1.5'/%3E%3C/svg%3E")
+      10 10,
+    crosshair;
+}
+.pnx-preview.is-empty {
+  display: grid;
+  place-items: center;
+}
+.pnx-hint {
+  order: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 3px 4px 3px 12px;
+  border-radius: 999px;
+  background: var(--pnx-chrome-surface);
+  box-shadow: 0 0 0 1px var(--pnx-chrome-border);
+  font-size: 12.5px;
+  animation: pnx-toast 0.16s var(--c-ease);
+}
+.pnx-hint-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--pnx-anno);
+}
+.pnx-hint-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pnx-hint-state,
+.pnx-tool-state {
+  flex: none;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--pnx-anno);
+  color: var(--pnx-on-anno);
+  font: 700 11px/16px var(--c-font);
+}
+.pnx-hint-state[data-mirror='off'],
+.pnx-tool-state[data-mirror='off'] {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px currentColor;
+  color: var(--pnx-chrome-muted);
+}
+.pnx-tool-state {
+  display: none;
+  margin-left: 2px;
+  box-shadow: inset 0 0 0 1.5px var(--pnx-on-anno);
+  background: transparent;
+  color: var(--pnx-on-anno);
+}
+.pnx-tool.is-on .pnx-tool-state {
+  display: inline;
+}
+[data-tool='mark'] .pnx-swatches,
+[data-tool='mark'] .pnx-sep {
+  display: none;
+}
+.pnx-hint-cancel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--pnx-chrome-sunk);
+  color: var(--pnx-chrome-text);
+  font: 500 12px var(--c-font);
+  cursor: pointer;
+}
+.pnx-hint-cancel kbd {
+  padding: 0 5px;
+  font-size: 10.5px;
+}
+.pnx-idea,
+.pnx-num,
+.pnx-select {
+  width: 100%;
+  height: 32px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--pnx-chrome-surface);
+  color: var(--pnx-chrome-text);
+  box-shadow: inset 0 0 0 1px var(--pnx-chrome-border);
+  font: inherit;
+}
+.pnx-idea:focus,
+.pnx-num:focus,
+.pnx-select:focus,
+.pnx-notes-edit:focus {
+  outline: 0;
+  box-shadow: inset 0 0 0 1.5px var(--pnx-anno);
+}
+.pnx-num {
+  width: 72px;
+}
+.pnx-select {
+  width: auto;
+}
+.pnx-btn.pnx-small {
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+}
+.pnx-btn.pnx-danger,
+.pnx-link.pnx-danger {
+  color: var(--pnx-chrome-danger);
+}
+.pnx-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pnx-nav .pnx-big {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 36px;
+  padding: 0;
+  border-radius: 10px;
+}

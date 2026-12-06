@@ -1,0 +1,21 @@
+:root {
+  --c-font: var(--pnx-font-body, system-ui, -apple-system, 'Segoe UI', sans-serif);
+  --c-mono: var(--pnx-font-mono, ui-monospace, 'SF Mono', 'JetBrains Mono', monospace);
+  --c-r: var(--pnx-radius-card, 16px);
+  --c-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --pnx-chrome-surface-glass: color-mix(in srgb, var(--pnx-chrome-surface) 82%, transparent);
+  --pnx-chrome-elevation:
+    0 10px 30px color-mix(in srgb, var(--pnx-chrome-shadow) 28%, transparent),
+    0 1px 0 color-mix(in srgb, var(--pnx-chrome-text) 6%, transparent) inset;
+}
+:root {
+  --pnx-anno: var(--pnx-chrome-mark-magenta);
+  --pnx-anno-soft: color-mix(in srgb, var(--pnx-anno) 12%, transparent);
+  --pnx-on-anno: var(--pnx-chrome-on-mark-light);
+  --pnx-chrome-sunk: color-mix(in srgb, var(--pnx-chrome-text) 6%, transparent);
+  --pnx-chrome-hover: color-mix(in srgb, var(--pnx-chrome-text) 8%, transparent);
+  --pnx-chrome-elevation-pop:
+    0 0 0 1px var(--pnx-chrome-border),
+    0 2px 4px color-mix(in srgb, var(--pnx-chrome-shadow) 8%, transparent),
+    0 16px 40px -8px color-mix(in srgb, var(--pnx-chrome-shadow) 35%, transparent);
+}

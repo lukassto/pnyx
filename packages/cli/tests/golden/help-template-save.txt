@@ -1,0 +1,31 @@
+Save a deck as a template.
+
+Copies the deck, its theme file and the files it uses. Add {{key}} placeholders to the saved deck.md for each variable.
+
+Usage
+  pnyx template save <name> [deck] [options]
+
+Arguments
+  <name>  Template name.
+  [deck]  A deck.md file or a folder with deck.md. Default deck.md.
+
+Options
+      --user                  Save to ~/.config/pnyx/templates instead of ./templates.
+      --title <text>          Title shown in the template list.
+      --description <text>    One-line description.
+      --variable <key=Label>  Declare a variable. Repeat for several.
+      --force                 Replace existing files.
+      --json                  Print one compact JSON document on stdout.
+      --pretty                Indent the JSON of --json.
+  -q, --quiet                 No progress lines on stderr.
+      --verbose               Print stack traces of unexpected errors and the run time.
+      --color                 Force colour. Turn off with --no-color, NO_COLOR or TERM=dumb.
+      --no-input              Never ask a question. A command that needs an answer fails with a hint.
+      --no-banner             Do not print the logo.
+      --cwd <dir>             Run as if started in this folder.
+      --config <file>         Config file. Default: found by walking up from the folder.
+  -h, --help                  Show help.
+  -v, --version               Show the version.
+
+Examples
+  pnyx template save pitch --variable title="Deck title"

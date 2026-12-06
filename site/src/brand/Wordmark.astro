@@ -1,0 +1,40 @@
+---
+/**
+ * The logo lockup, inlined from assets/logo/logo-currentcolor.svg (see src/config/brand.ts). It
+ * paints with currentColor, so it is black on light and white on dark and follows the theme
+ * toggle: no request, no flash, no layout shift.
+ */
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { BRAND_DIR, LOCKUP, LOCKUP_FILE } from '../config/brand.ts';
+import { SITE } from '../config/site.ts';
+
+const svg = readFileSync(resolve(process.cwd(), '..', BRAND_DIR, LOCKUP_FILE), 'utf8')
+  .replace(/<title>.*?<\/title>/s, '')
+  .replace(/<style>.*?<\/style>/s, '')
+  .replace(/<svg[^>]*>/, (tag) =>
+    tag.replace(/ (?:width|height|role|aria-label)="[^"]*"/g, '').replace('<svg ', '<svg aria-hidden="true" focusable="false" '),
+  );
+---
+
+<span class="wordmark" translate="no" style={`--lockup-ratio: ${LOCKUP.width / LOCKUP.height}`}>
+  <Fragment set:html={svg} />
+  <span class="sr-only">{SITE.name}</span>
+</span>
+
+<style>
+  .wordmark {
+    --lockup-h: 2.25rem;
+    display: block;
+    width: calc(var(--lockup-h) * var(--lockup-ratio));
+    height: var(--lockup-h);
+    color: var(--text-primary);
+  }
+
+  .wordmark :global(svg) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+</style>

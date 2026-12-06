@@ -1,0 +1,9 @@
+<div class="pl-head" data-anim="fade-up">
+  <h2 class="pnx-heading">{{{md heading}}}</h2>
+  {{#if intro}}<p class="pl-intro">{{{md intro}}}</p>{{/if}}
+</div>
+<div class="pl-grid">
+  {{#each pillars}}
+  <pnx-component name="pillar" icon="{{icon}}" title="{{title}}" text="{{text}}" />
+  {{/each}}
+</div>

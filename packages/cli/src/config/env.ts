@@ -1,0 +1,67 @@
+// SPDX-FileCopyrightText: 2026 Lukas Stoll
+// SPDX-License-Identifier: MIT
+
+import { cliFailWith } from '../problems';
+import type { Res } from '@pnyx/app';
+import { ok } from '@pnyx/core';
+import type { Config } from './schema';
+
+type Kind = 'string' | 'boolean' | 'port';
+
+/** Every `PNYX_*` variable. The CLI reference is generated from this list. */
+export const ENV_VARS: readonly { name: string; kind: Kind; sets: string; summary: string }[] = [
+  { name: 'PNYX_DECK', kind: 'string', sets: 'deck', summary: 'Deck file path.' },
+  { name: 'PNYX_OUTPUT', kind: 'string', sets: 'output', summary: 'Build output folder.' },
+  { name: 'PNYX_THEME', kind: 'string', sets: 'theme', summary: 'Theme name or file.' },
+  { name: 'PNYX_SINGLE_FILE', kind: 'boolean', sets: 'singleFile', summary: 'One-page build.' },
+  {
+    name: 'PNYX_LINT',
+    kind: 'boolean',
+    sets: 'lint',
+    summary: 'Run the lint. Set false to skip it.',
+  },
+  { name: 'PNYX_PORT', kind: 'port', sets: 'serve.port', summary: 'Port of dev and serve.' },
+  {
+    name: 'PNYX_WATERMARK',
+    kind: 'boolean',
+    sets: 'watermark',
+    summary: 'Draw the pnyx mark. Set false to leave it out.',
+  },
+  { name: 'PNYX_LAN', kind: 'boolean', sets: 'serve.lan', summary: 'Listen on the network.' },
+];
+
+const TRUE = new Set(['1', 'true', 'yes', 'on']);
+const FALSE = new Set(['0', 'false', 'no', 'off']);
+
+function parse(kind: Kind, raw: string): string | boolean | number | undefined {
+  if (kind === 'string') return raw;
+  if (kind === 'boolean') return TRUE.has(raw) ? true : FALSE.has(raw) ? false : undefined;
+  const n = Number(raw);
+  return Number.isInteger(n) && n >= 1 && n <= 65_535 ? n : undefined;
+}
+
+const EXPECTED: Record<Kind, string> = {
+  string: 'Use a non-empty text.',
+  boolean: 'Use true or false.',
+  port: 'Use a port number from 1 to 65535.',
+};
+
+/** Environment values as a partial config. They sit between the config file and the flags. */
+export function configFromEnv(read: (name: string) => string | undefined): Res<Config> {
+  const out: Record<string, unknown> = {};
+  for (const v of ENV_VARS) {
+    const raw = read(v.name);
+    if (raw === undefined || raw === '') continue;
+    const value = parse(v.kind, raw);
+    if (value === undefined)
+      return cliFailWith('E_CLI_ENV_INVALID', {
+        name: v.name,
+        value: raw,
+        expected: EXPECTED[v.kind],
+      });
+    const [head, tail] = v.sets.split('.') as [string, string | undefined];
+    if (tail === undefined) out[head] = value;
+    else out[head] = { ...(out[head] as object | undefined), [tail]: value };
+  }
+  return ok(out as Config);
+}

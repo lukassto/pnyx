@@ -1,0 +1,13 @@
+---
+import { href } from '../../config/site.ts';
+import { EDIT_LINKS } from '../../data/edit-ways.ts';
+import Section from './Section.astro';
+import TalkScene from './TalkScene.astro';
+---
+
+<Section id="talk" eyebrow="Talk to your deck" title="Describe the change. Watch the deck follow." lead="With the pnyx skill or the MCP server, an agent builds the deck from a chat, restyles it, adds slides and motion, and checks its own work before you look." layout="stack">
+  <a slot="aside" class="text-link" href={href(EDIT_LINKS.prompts)}>Prompts for agents</a>
+  <TalkScene>
+    A scripted replay of a real workflow, not a live model. The tool names are the real MCP tools and every slide on the right is rendered by the pnyx packages. Free builds carry a small pnyx mark.
+  </TalkScene>
+</Section>

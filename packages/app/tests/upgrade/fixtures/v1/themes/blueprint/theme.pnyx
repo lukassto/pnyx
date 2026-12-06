@@ -1,0 +1,52 @@
+pnyx: theme
+v: 1
+name: blueprint
+label: Blueprint
+mode: dark
+aspect: 16:9
+colors:
+  bg: '#0A1B3D'
+  bgAlt: '#0F2550'
+  surface: '#13306A'
+  ink: '#F2F7FF'
+  muted: '#BBD0F2'
+  dim: '#7F9BCB'
+  accent: '#5CC8FF'
+  accentAlt: '#FFD166'
+  good: '#4ADE80'
+  bad: '#FF7A7A'
+  line: '#24478F'
+fonts:
+  body:
+    family: Inter
+    fallback: sans-serif
+    cyrillicFallback: Manrope
+  heading:
+    family: Inter
+    fallback: sans-serif
+    cyrillicFallback: Manrope
+  mono:
+    family: JetBrains Mono
+    fallback: monospace
+    cyrillicFallback: JetBrains Mono
+fontFiles:
+  - family: Inter
+    src: fonts/inter.woff2
+    subsets:
+      - latin
+      - cyrillic
+  - family: JetBrains Mono
+    src: fonts/jetbrainsmono.woff2
+    subsets:
+      - latin
+      - cyrillic
+scale:
+  title: 1
+  body: 1
+radius:
+  card: 8px
+  image: 6px
+  button: 6px
+spacing:
+  gap: 24px
+  padding: 96px

@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "deck": {
+      "type": "string",
+      "maxLength": 64
+    },
+    "title": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "marks": {
+      "maxItems": 500,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "n": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9999
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "pin",
+              "box",
+              "idea"
+            ]
+          },
+          "slideId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 48
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "x": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "y": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "x2": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "y2": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 280
+          },
+          "done": {
+            "type": "boolean"
+          },
+          "ref": {
+            "type": "string",
+            "maxLength": 80
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "additionalProperties": {}
+      }
+    },
+    "pnyx": {
+      "type": "string",
+      "const": "marks"
+    },
+    "v": {
+      "type": "number",
+      "const": 1
+    }
+  },
+  "required": [
+    "marks",
+    "pnyx",
+    "v"
+  ],
+  "additionalProperties": {},
+  "title": "pnyx marks file"
+}

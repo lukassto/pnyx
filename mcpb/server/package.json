@@ -1,0 +1,10 @@
+{
+  "name": "pnyx-mcpb-server",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Dependencies of the pnyx Claude Desktop bundle. Install with npm install --omit=dev, then pack the mcpb folder.",
+  "type": "module",
+  "dependencies": {
+    "@pnyx/mcp": "0.0.0"
+  }
+}

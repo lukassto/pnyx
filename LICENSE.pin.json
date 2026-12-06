@@ -1,0 +1,9 @@
+{
+  "spdx": "MIT",
+  "source": "https://spdx.org/licenses/MIT.html",
+  "homepage": "https://opensource.org/license/mit",
+  "retrievedAt": "2026-12-04",
+  "sha256": "8470d5406e3da1735009de2411652fa9174e89b402c70f7b648f255073810001",
+  "bytes": 1068,
+  "rule": "LICENSE must be exactly these bytes. The copyright line is in LICENSE itself. A change to the licence text fails the test in packages/core/tests/legal.test.ts."
+}

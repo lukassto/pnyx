@@ -1,0 +1,553 @@
+{
+  "exitCodes": {
+    "ok": 0,
+    "failure": 1,
+    "usage": 2,
+    "invalid": 3,
+    "environment": 4,
+    "security": 5
+  },
+  "globalOptions": {
+    "json": "boolean",
+    "pretty": "boolean",
+    "quiet": "boolean",
+    "verbose": "boolean",
+    "color": "boolean",
+    "no-input": "boolean",
+    "no-banner": "boolean",
+    "cwd": "string",
+    "config": "string",
+    "help": "boolean",
+    "version": "boolean"
+  },
+  "commands": {
+    "new": {
+      "args": [
+        {
+          "name": "name",
+          "required": false
+        }
+      ],
+      "options": {
+        "title": "string",
+        "request": "string",
+        "look": "string",
+        "agent": "string",
+        "yes": "boolean",
+        "no-launch": "boolean",
+        "template": "string",
+        "theme": "string",
+        "eject": "boolean",
+        "force": "boolean"
+      },
+      "aliases": {},
+      "json": "{ dir, template, files: [{ path, bytes }], title, lang, look, agent, handoff }"
+    },
+    "init": {
+      "args": [],
+      "options": {
+        "agent": "string",
+        "yes": "boolean",
+        "dry-run": "boolean",
+        "remove": "boolean"
+      },
+      "aliases": {},
+      "json": "{ mode, missing, plan: [{ id, label, command }], outcomes: [{ id, label, status, command, detail }], confirmed, asked, server: { ok, toolCount, detail }, registered: [{ id, label, registered }] }"
+    },
+    "validate": {
+      "args": [
+        {
+          "name": "deck",
+          "required": false
+        }
+      ],
+      "options": {
+        "strict": "boolean"
+      },
+      "aliases": {},
+      "json": "{ file, title, lang, theme, slides: [{ index, id, type, title }], warnings }"
+    },
+    "build": {
+      "args": [
+        {
+          "name": "deck",
+          "required": false
+        }
+      ],
+      "options": {
+        "output": "string",
+        "single-file": "boolean",
+        "theme": "string",
+        "no-lint": "boolean",
+        "no-watermark": "boolean"
+      },
+      "aliases": {},
+      "json": "{ output, files: [{ path, bytes }], lint, slideCount }"
+    },
+    "dev": {
+      "args": [
+        {
+          "name": "deck",
+          "required": false
+        }
+      ],
+      "options": {
+        "port": "string",
+        "host": "string",
+        "open": "boolean",
+        "no-lint": "boolean",
+        "output": "string",
+        "theme": "string",
+        "no-watermark": "boolean"
+      },
+      "aliases": {},
+      "json": "{ deckUrl, presenterUrl, port }"
+    },
+    "present": {
+      "args": [
+        {
+          "name": "deck",
+          "required": false
+        }
+      ],
+      "options": {
+        "port": "string",
+        "browser": "string",
+        "browser-path": "string",
+        "profile": "string",
+        "fullscreen": "boolean",
+        "position": "string",
+        "size": "string",
+        "no-speaker": "boolean",
+        "no-lint": "boolean",
+        "output": "string",
+        "theme": "string",
+        "no-watermark": "boolean"
+      },
+      "aliases": {},
+      "json": "{ deckUrl, presenterUrl, port }"
+    },
+    "serve": {
+      "args": [
+        {
+          "name": "dir",
+          "required": false
+        }
+      ],
+      "options": {
+        "port": "string",
+        "lan": "boolean"
+      },
+      "aliases": {},
+      "json": "{ deckUrl, presenterUrl, clickerUrl, port, lan }"
+    },
+    "lint": {
+      "args": [
+        {
+          "name": "deck",
+          "required": false
+        }
+      ],
+      "options": {
+        "theme": "string",
+        "no-watermark": "boolean"
+      },
+      "aliases": {},
+      "json": "{ problems, browserLint }"
+    },
+    "render": {
+      "args": [
+        {
+          "name": "deck",
+          "required": false
+        }
+      ],
+      "options": {
+        "slide": "string",
+        "contact-sheet": "boolean",
+        "output": "string",
+        "theme": "string",
+        "no-watermark": "boolean"
+      },
+      "aliases": {},
+      "json": "{ files: [{ path, bytes }], contactSheet }"
+    },
+    "export pdf": {
+      "args": [
+        {
+          "name": "deck",
+          "required": false
+        }
+      ],
+      "options": {
+        "output": "string",
+        "with-steps": "boolean",
+        "range": "string",
+        "notes": "boolean",
+        "outline": "boolean",
+        "theme": "string",
+        "no-watermark": "boolean"
+      },
+      "aliases": {},
+      "json": "{ file, pageCount, bytes }"
+    },
+    "export png": {
+      "args": [
+        {
+          "name": "deck",
+          "required": false
+        }
+      ],
+      "options": {
+        "output": "string",
+        "slide": "string",
+        "theme": "string",
+        "no-watermark": "boolean"
+      },
+      "aliases": {},
+      "json": "{ files: [{ path, bytes }] }"
+    },
+    "export notes": {
+      "args": [
+        {
+          "name": "deck",
+          "required": false
+        }
+      ],
+      "options": {
+        "output": "string"
+      },
+      "aliases": {},
+      "json": "{ file, slideCount, wordCount }"
+    },
+    "export script": {
+      "args": [
+        {
+          "name": "deck",
+          "required": false
+        }
+      ],
+      "options": {
+        "output": "string"
+      },
+      "aliases": {},
+      "json": "{ file, slideCount, wordCount }"
+    },
+    "template list": {
+      "args": [],
+      "options": {},
+      "aliases": {},
+      "json": "{ templates: [{ name, title, description, origin, variables }] }"
+    },
+    "template show": {
+      "args": [
+        {
+          "name": "name",
+          "required": true
+        }
+      ],
+      "options": {},
+      "aliases": {},
+      "json": "{ name, title, origin, variables, files: [{ path, bytes }] }"
+    },
+    "template save": {
+      "args": [
+        {
+          "name": "name",
+          "required": true
+        },
+        {
+          "name": "deck",
+          "required": false
+        }
+      ],
+      "options": {
+        "user": "boolean",
+        "title": "string",
+        "description": "string",
+        "variable": "string",
+        "force": "boolean"
+      },
+      "aliases": {},
+      "json": "{ dir, files: [{ path, bytes }] }"
+    },
+    "template apply": {
+      "args": [
+        {
+          "name": "name",
+          "required": true
+        },
+        {
+          "name": "dir",
+          "required": false
+        }
+      ],
+      "options": {
+        "set": "string",
+        "force": "boolean"
+      },
+      "aliases": {},
+      "json": "{ files: [{ path, bytes }] }"
+    },
+    "theme list": {
+      "args": [],
+      "options": {},
+      "aliases": {},
+      "json": "{ themes: [{ name, source, mode, label }] }"
+    },
+    "theme show": {
+      "args": [
+        {
+          "name": "name",
+          "required": true
+        }
+      ],
+      "options": {},
+      "aliases": {},
+      "json": "{ name, theme, contrast }"
+    },
+    "theme apply": {
+      "args": [
+        {
+          "name": "name",
+          "required": true
+        },
+        {
+          "name": "deck",
+          "required": false
+        }
+      ],
+      "options": {},
+      "aliases": {},
+      "json": "{ file, theme, previous }"
+    },
+    "theme new": {
+      "args": [
+        {
+          "name": "name",
+          "required": true
+        }
+      ],
+      "options": {
+        "from": "string",
+        "force": "boolean"
+      },
+      "aliases": {},
+      "json": "{ file }"
+    },
+    "apply": {
+      "args": [
+        {
+          "name": "batch",
+          "required": true
+        },
+        {
+          "name": "deck",
+          "required": false
+        }
+      ],
+      "options": {
+        "dry-run": "boolean",
+        "confirm-trust": "boolean"
+      },
+      "aliases": {},
+      "json": "{ file, applied, diff: [{ kind, message }] }"
+    },
+    "layout list": {
+      "args": [],
+      "options": {},
+      "aliases": {},
+      "json": "{ layouts: [{ type, source, fields }] }"
+    },
+    "layout new": {
+      "args": [
+        {
+          "name": "name",
+          "required": true
+        }
+      ],
+      "options": {
+        "force": "boolean"
+      },
+      "aliases": {},
+      "json": "{ files: [{ path, bytes }] }"
+    },
+    "component new": {
+      "args": [
+        {
+          "name": "name",
+          "required": true
+        }
+      ],
+      "options": {
+        "force": "boolean"
+      },
+      "aliases": {},
+      "json": "{ files: [{ path, bytes }] }"
+    },
+    "icons add": {
+      "args": [
+        {
+          "name": "file",
+          "required": true
+        }
+      ],
+      "options": {
+        "name": "string",
+        "force": "boolean"
+      },
+      "aliases": {},
+      "json": "{ file, name, replacesBuiltin }"
+    },
+    "schema": {
+      "args": [
+        {
+          "name": "name",
+          "required": true
+        }
+      ],
+      "options": {},
+      "aliases": {},
+      "json": "{ name, schema }"
+    },
+    "doctor": {
+      "args": [],
+      "options": {
+        "update-check": "boolean",
+        "timing": "boolean",
+        "all": "boolean"
+      },
+      "aliases": {},
+      "json": "{ checks: [{ id, status, detail, fix?, ms? }], healthy }"
+    },
+    "mcp": {
+      "args": [],
+      "options": {},
+      "aliases": {},
+      "json": "{ started }"
+    },
+    "update": {
+      "args": [],
+      "options": {
+        "check": "boolean",
+        "changelog": "boolean"
+      },
+      "aliases": {},
+      "json": "{ installed, latest, newer, tags, install: { method, manager }, commands, changelog }"
+    },
+    "migrate": {
+      "args": [
+        {
+          "name": "path",
+          "required": false
+        }
+      ],
+      "options": {
+        "check": "boolean",
+        "dry-run": "boolean",
+        "write": "boolean",
+        "yes": "boolean"
+      },
+      "aliases": {},
+      "json": "{ mode, checkedCount, items: [{ file, format, from, to, diff, backup? }], written }"
+    },
+    "mcp config": {
+      "args": [
+        {
+          "name": "client",
+          "required": true
+        }
+      ],
+      "options": {
+        "pin": "string",
+        "output": "string",
+        "remove": "boolean",
+        "yes": "boolean"
+      },
+      "aliases": {},
+      "json": "{ client, label, snippets: [{ label, kind, where, text }], caveat, file?, removal? }"
+    },
+    "completion": {
+      "args": [
+        {
+          "name": "shell",
+          "required": false
+        }
+      ],
+      "options": {
+        "list": "string"
+      },
+      "aliases": {},
+      "json": "{ shell, script } or { list, values }"
+    },
+    "export handout": {
+      "args": [
+        {
+          "name": "deck",
+          "required": false
+        }
+      ],
+      "options": {
+        "layout": "string",
+        "per-page": "string",
+        "paper": "string",
+        "date": "string",
+        "output": "string",
+        "theme": "string",
+        "no-watermark": "boolean"
+      },
+      "aliases": {},
+      "json": "{ file, pageCount, slideCount, layout, bytes }"
+    },
+    "export pptx": {
+      "args": [
+        {
+          "name": "deck",
+          "required": false
+        }
+      ],
+      "options": {
+        "output": "string",
+        "quality": "string",
+        "theme": "string",
+        "no-watermark": "boolean"
+      },
+      "aliases": {},
+      "json": "{ file, slideCount, format, bytes }"
+    },
+    "export bundle": {
+      "args": [
+        {
+          "name": "deck",
+          "required": false
+        }
+      ],
+      "options": {
+        "output": "string",
+        "theme": "string",
+        "no-watermark": "boolean"
+      },
+      "aliases": {},
+      "json": "{ file, files: [{ path, bytes }], bytes }"
+    },
+    "diff": {
+      "args": [
+        {
+          "name": "a",
+          "required": true
+        },
+        {
+          "name": "b",
+          "required": true
+        }
+      ],
+      "options": {
+        "visual": "boolean",
+        "output": "string",
+        "theme": "string"
+      },
+      "aliases": {},
+      "json": "{ a, b, meta, added, removed, moved, changed, visual }"
+    }
+  }
+}

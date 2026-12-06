@@ -1,0 +1,17 @@
+---
+import { PRESENTER } from '../../data/landing.ts';
+import Section from './Section.astro';
+---
+
+<Section id="presenter" eyebrow="Presenter view" title="Notes, timer and a pointer, from static files." lead="The presenter page is the control surface. It opens next to the deck and steers it. The live preview at the top of this page is that exact pair." layout="split">
+  <ul class="feat">
+    {PRESENTER.map((p) => <li><b>{p.title}</b><span>{p.text}</span></li>)}
+  </ul>
+</Section>
+
+<style>
+  .feat { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--border-subtle); }
+  .feat li { display: grid; grid-template-columns: 8rem 1fr; gap: var(--space-4); padding-block: 0.875rem; border-bottom: 1px solid var(--border-subtle); font-size: var(--text-base); color: var(--text-secondary); }
+  .feat b { color: var(--text-primary); }
+  @media (max-width: 40rem) { .feat li { grid-template-columns: 1fr; gap: 0.25rem; } }
+</style>

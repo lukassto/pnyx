@@ -1,0 +1,11 @@
+---
+import { href } from '../../config/site.ts';
+import { THEMES } from '../../data/themes.ts';
+import Section from './Section.astro';
+import ThemeGrid from './ThemeGrid.astro';
+---
+
+<Section id="themes" eyebrow="Themes" title={`${THEMES.length} themes, and yours as data.`} lead="A theme is a validated token file that compiles to CSS variables. Edit one live in the preview above, or open the themes page to see every theme rendered as a real deck.">
+  <a slot="aside" class="text-link" href={href('/themes/')}>Themes with live editor</a>
+  <ThemeGrid />
+</Section>

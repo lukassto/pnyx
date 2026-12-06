@@ -1,0 +1,55 @@
+extends: capitalization
+message: "Use sentence case in headings: '%s'."
+level: error
+scope: heading
+match: $sentence
+indicators:
+  - ':'
+exceptions:
+  - I
+  - API
+  - ADR
+  - ADRs
+  - CLI
+  - CSS
+  - CSP
+  - ESM
+  - FAQ
+  - HTML
+  - JSON
+  - MCP
+  - PDF
+  - PNG
+  - QR
+  - SSE
+  - YAML
+  - Markdown
+  - TypeScript
+  - JavaScript
+  - Node.js
+  - Zod
+  - Playwright
+  - Diataxis
+  - Slidev
+  - reveal.js
+  - Marp
+  - Spectacle
+  - impress.js
+  - frontend-slides
+  - presenterm
+  - mdx-deck
+  - BroadcastChannel
+  - GitHub
+  - GitLab
+  - Vitest
+  - Astro
+  - Starlight
+  - pnyx
+  - Pnyx
+  - deck.md
+  - theme.yaml
+  - theme.pnyx
+  - template.pnyx
+  - layout.pnyx
+  - Renovate
+  - Conventional Commits

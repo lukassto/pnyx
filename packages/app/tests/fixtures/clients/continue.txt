@@ -1,0 +1,11 @@
+## Config file
+.continue/mcpServers/pnyx.yaml in the workspace. MCP works in agent mode.
+
+name: "pnyx"
+version: "0.0.1"
+schema: "v1"
+mcpServers:
+  - name: "pnyx"
+    type: "stdio"
+    command: "npx"
+    args: ["-y", "@pnyx/cli", "mcp"]

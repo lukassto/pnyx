@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/lukassto/pnyx/security/advisories/new
+    about: Report vulnerabilities privately.
+  - name: Question or idea
+    url: https://github.com/lukassto/pnyx/discussions
+    about: Ask in Discussions before opening an issue.
+  - name: Support pnyx
+    url: https://github.com/lukassto/pnyx/blob/main/docs/how-to/support-pnyx.md
+    about: pnyx is open source and free for everyone. See how to switch the mark off and how to support the project.

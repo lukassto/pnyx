@@ -1,0 +1,19 @@
+## Config file
+opencode.json in the project. The documented shape nests servers under mcp.servers, older versions put them directly under mcp.
+
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "pnyx": {
+        "type": "local",
+        "command": [
+          "npx",
+          "-y",
+          "@pnyx/cli",
+          "mcp"
+        ]
+      }
+    }
+  }
+}

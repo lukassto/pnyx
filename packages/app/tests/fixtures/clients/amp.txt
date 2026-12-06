@@ -1,0 +1,20 @@
+## Command
+Run in a terminal.
+
+amp mcp add pnyx -- npx -y @pnyx/cli mcp
+
+## Settings
+~/.config/amp/settings.json. Servers in .amp/settings.json of a project need approval first: amp mcp approve pnyx.
+
+{
+  "amp.mcpServers": {
+    "pnyx": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@pnyx/cli",
+        "mcp"
+      ]
+    }
+  }
+}
