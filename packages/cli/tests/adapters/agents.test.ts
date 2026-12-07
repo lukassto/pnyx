@@ -8,7 +8,7 @@ let root = '';
 beforeAll(() => {
   root = realpathSync(mkdtempSync(join(tmpdir(), 'pnyx-agents-')));
 });
-afterAll(() => rmSync(root, { recursive: true, force: true }));
+afterAll(() => rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }));
 
 const env = (over: Partial<Parameters<typeof createAgents>[0]> = {}) => ({
   platform: 'linux',
@@ -75,6 +75,49 @@ describe('running a command', () => {
     expect(r.stderr).toContain('ENOENT');
     expect(await port.run([], 5000)).toMatchObject({ code: null });
   });
+});
+
+describe('running a .cmd shim', () => {
+  // A .cmd file only exists as a program on Windows, where npm installs agents this way.
+  const shim = (): { dir: string } => {
+    const dir = join(root, 'shims');
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, 'fakeagent.cmd'), '@echo off\r\necho got %1 %2\r\n');
+    return { dir };
+  };
+  it.skipIf(process.platform !== 'win32')(
+    'finds the shim by PATHEXT and runs it through cmd.exe',
+    async () => {
+      const port = createAgents(
+        env({
+          platform: 'win32',
+          path: shim().dir,
+          pathExt: process.env.PATHEXT,
+          comSpec: process.env.ComSpec,
+        }),
+      );
+      expect(port.has('fakeagent')).toBe(true);
+      const r = await port.run(['fakeagent', 'mcp', 'a b'], 10_000);
+      expect(r.code).toBe(0);
+      expect(r.stdout).toContain('got "mcp" "a b"');
+    },
+  );
+  it.skipIf(process.platform !== 'win32')(
+    'refuses an unsafe argument without starting anything',
+    async () => {
+      const port = createAgents(
+        env({
+          platform: 'win32',
+          path: shim().dir,
+          pathExt: process.env.PATHEXT,
+          comSpec: process.env.ComSpec,
+        }),
+      );
+      const r = await port.run(['fakeagent', '{"name":"x"}'], 10_000);
+      expect(r.code).toBeNull();
+      expect(r.stderr).toContain('Run the command by hand');
+    },
+  );
 });
 
 const SERVER = `

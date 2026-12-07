@@ -14,6 +14,7 @@ import { createNodeFs } from '../../src/node/fs-node';
 let dir = '';
 let root = '';
 let outside = '';
+let linked = true;
 beforeAll(() => {
   dir = mkdtempSync(path.join(tmpdir(), 'pnyx-fs-'));
   root = path.join(dir, 'project');
@@ -22,12 +23,18 @@ beforeAll(() => {
   mkdirSync(outside);
   writeFileSync(path.join(outside, 'secret.txt'), 'secret');
   writeFileSync(path.join(root, 'a.txt'), 'a');
-  symlinkSync(outside, path.join(root, 'link'), 'dir');
-  symlinkSync(path.join(outside, 'secret.txt'), path.join(root, 'file-link'));
+  try {
+    // A junction needs no privilege on Windows, a symlink to a file does.
+    symlinkSync(outside, path.join(root, 'link'), 'junction');
+    symlinkSync(path.join(outside, 'secret.txt'), path.join(root, 'file-link'));
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'EPERM') throw error;
+    linked = false;
+  }
 });
 afterAll(async () => {
   const { rm } = await import('node:fs/promises');
-  await rm(dir, { recursive: true, force: true });
+  await rm(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
 });
 
 const code = (r: { ok: boolean; error?: readonly { code: string }[] }) =>
@@ -59,7 +66,8 @@ describe('createNodeFs confinement', () => {
     expect((await fs.readText(path.join(root, 'a.txt'))).ok).toBe(true);
   });
 
-  it('refuses symlinks that lead out, for reads, writes and new files below them', async () => {
+  it('refuses symlinks that lead out, for reads, writes and new files below them', async (ctx) => {
+    if (!linked) ctx.skip();
     const fs = createNodeFs(root);
     expect(code(await fs.readText('file-link'))).toBe('E_FS_SYMLINK_ESCAPE');
     expect(code(await fs.readText('link/secret.txt'))).toBe('E_FS_SYMLINK_ESCAPE');

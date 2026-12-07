@@ -39,6 +39,21 @@ describe('finding browsers', () => {
     ]);
   });
 
+  it('looks only for .exe programs on Windows, which Node starts without a shell', () => {
+    const l = fakeLauncher({ platform: 'win32', env: WIN_ENV });
+    const seen: string[] = [];
+    const port = {
+      ...l.port,
+      find: (candidates: readonly string[]) => {
+        seen.push(...candidates);
+        return undefined;
+      },
+    };
+    installedBrowsers(port);
+    expect(seen.length).toBeGreaterThan(0);
+    for (const file of seen) expect(file).toMatch(/\.exe$/i);
+  });
+
   it('starts Safari through open, because it has no program of its own', () => {
     const l = fakeLauncher({ platform: 'darwin', installed: [MAC.safari] });
     expect(installedBrowsers(l.port)[0]).toMatchObject({ id: 'safari', file: '/usr/bin/open' });

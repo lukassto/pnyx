@@ -26,6 +26,10 @@ export const AGENTS_DOC = {
       'Apps that start from the dock or the start menu do not see the PATH of your shell, which is how Node managers such as nvm work. Put the full path of `npx` into `command`, from `which npx` or `where npx`.',
     ],
     [
+      '`pnyx init` does not run an add command on Windows',
+      'Agents installed with npm are `.cmd` files on Windows. Node starts those only through `cmd.exe`, so `pnyx init` and `pnyx doctor` start them that way when every word of the command is plain: no double quote, `%`, `^`, `!` or control character, and no trailing backslash. A command that needs one of those, such as the JSON argument of `code --add-mcp`, is not run. The result line says so and you run the printed command yourself. Agents that are `.exe` files start directly. Names are looked up on `PATH` with the extensions of `PATHEXT`.',
+    ],
+    [
       'The first start is slow or fails',
       'npx downloads the package once. Behind a company registry set it first (`npm config set registry <url>`).',
     ],

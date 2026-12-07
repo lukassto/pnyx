@@ -63,6 +63,7 @@ async function boot(opts: { live: boolean; lan?: boolean }): Promise<RunningServ
   return r.value;
 }
 
+let linked = true;
 beforeAll(async () => {
   const base = mkdtempSync(path.join(tmpdir(), 'pnyx-srv-'));
   dir = path.join(base, 'dist');
@@ -70,7 +71,13 @@ beforeAll(async () => {
   writeFileSync(path.join(dir, 'index.html'), '<html><body>deck</body></html>');
   writeFileSync(path.join(dir, 'notes.html'), '<html><body>notes</body></html>');
   writeFileSync(path.join(base, 'secret.html'), 'secret');
-  symlinkSync(path.join(base, 'secret.html'), path.join(dir, 'leak.html'));
+  try {
+    symlinkSync(path.join(base, 'secret.html'), path.join(dir, 'leak.html'));
+  } catch (error) {
+    // Windows without developer mode or admin rights refuses to create a symlink.
+    if ((error as NodeJS.ErrnoException).code !== 'EPERM') throw error;
+    linked = false;
+  }
   live = await boot({ live: true });
   plain = await boot({ live: false });
   port = plain.port;
@@ -105,7 +112,8 @@ describe('static files', () => {
     expect([400, 403, 404]).toContain(r.status);
     expect(r.body).not.toContain('secret');
   });
-  it('refuses a symlink that leaves the folder', async () => {
+  it('refuses a symlink that leaves the folder', async (ctx) => {
+    if (!linked) ctx.skip();
     const r = await http(plain.port, { path: '/leak.html' });
     expect(r.status).toBe(403);
     expect(r.body).not.toContain('secret');

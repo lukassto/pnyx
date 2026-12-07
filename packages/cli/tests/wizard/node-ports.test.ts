@@ -11,7 +11,7 @@ let root = '';
 beforeAll(() => {
   root = mkdtempSync(join(tmpdir(), 'pnyx-ports-'));
 });
-afterAll(() => rmSync(root, { recursive: true, force: true }));
+afterAll(() => rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }));
 
 class FakeIn extends PassThrough {
   isTTY = true;
@@ -152,6 +152,47 @@ describe('dirState', () => {
     expect(t.ports.dirState(root, 'empty')).toBe('empty');
     expect(t.ports.dirState(root, 'full')).toBe('nonempty');
     expect(t.ports.dirState(root, 'file.txt')).toBe('file');
+  });
+});
+
+describe('external editor with a node script', () => {
+  // A node script as the editor runs the same way on every platform, no shell script needed.
+  const editorScript = (name: string, body: string): string => {
+    const file = join(root, name);
+    writeFileSync(file, body);
+    return file;
+  };
+  const quoted = (s: string): string => `"${s}"`;
+  // Only the Windows setting is parsed for quotes, the POSIX one splits at white space.
+  const maybeQuoted = (s: string): string => (process.platform === 'win32' ? quoted(s) : s);
+  it('runs the editor setting with its arguments and returns what was saved', () => {
+    const marker = join(root, 'node-args.txt');
+    const js = editorScript(
+      'ed-node.cjs',
+      `const fs = require('node:fs');
+fs.writeFileSync(${JSON.stringify(marker)}, process.argv.slice(2, -1).join('|') + '#' + fs.readFileSync(process.argv.at(-1), 'utf8'));
+fs.writeFileSync(process.argv.at(-1), 'saved');`,
+    );
+    const t = proc({
+      platform: process.platform,
+      env: { VISUAL: `${maybeQuoted(process.execPath)} ${maybeQuoted(js)} --wait` },
+    });
+    expect(t.ports.io.editExternally('draft')).toBe('saved');
+    expect(readFileSync(marker, 'utf8')).toBe('--wait#draft');
+  });
+  // A .cmd shim is how npm installs editors such as code on Windows.
+  it.skipIf(process.platform !== 'win32')('runs a .cmd editor through cmd.exe', () => {
+    const js = editorScript(
+      'ed-cmd.cjs',
+      `require('node:fs').writeFileSync(process.argv.at(-1), 'from cmd');`,
+    );
+    const cmd = join(root, 'ed.cmd');
+    writeFileSync(cmd, `@echo off\r\n${quoted(process.execPath)} ${quoted(js)} %*\r\n`);
+    const t = proc({
+      platform: 'win32',
+      env: { EDITOR: quoted(cmd), ComSpec: process.env.ComSpec, PATHEXT: process.env.PATHEXT },
+    });
+    expect(t.ports.io.editExternally('x')).toBe('from cmd');
   });
 });
 

@@ -5,16 +5,13 @@ import { spawn } from 'node:child_process';
 import { accessSync, constants, statSync } from 'node:fs';
 import { createInterface } from 'node:readline';
 import type { AgentsPort, RunResult, ServerSession } from '@pnyx/app';
+import { planSpawn, resolveProgram } from './program';
+import type { ProgramEnv } from './program';
 
-export interface AgentsEnv {
-  readonly platform: string;
-  readonly path: string | undefined;
-  readonly pathExt: string | undefined;
+export interface AgentsEnv extends ProgramEnv {
   /** The program and arguments that start this package's MCP server, such as node and the script of the running binary. */
   readonly server: readonly string[];
 }
-
-const WIN_EXT = '.COM;.EXE;.BAT;.CMD';
 
 const isExecutable = (file: string): boolean => {
   try {
@@ -27,27 +24,39 @@ const isExecutable = (file: string): boolean => {
 
 /** Whether `bin` is a file on PATH. Looks at files only. */
 export function onPath(bin: string, env: AgentsEnv, exists = isExecutable): boolean {
-  const win = env.platform === 'win32';
-  const dirs = (env.path ?? '').split(win ? ';' : ':').filter((d) => d !== '');
-  const exts = win ? (env.pathExt ?? WIN_EXT).split(';').filter((e) => e !== '') : [''];
-  const slash = win ? '\\' : '/';
-  return dirs.some((d) => exts.some((e) => exists(`${d.replace(/[\\/]$/, '')}${slash}${bin}${e}`)));
+  return resolveProgram(bin, env, exists) !== undefined;
 }
 
-function runCommand(argv: readonly string[], timeoutMs: number, win: boolean): Promise<RunResult> {
+/** What a failed plan looks like to the caller: a command that could not start, with the reason. */
+const refused = (reason: string): RunResult => ({
+  code: null,
+  stdout: '',
+  stderr: `${reason}. Run the command by hand.`,
+  timedOut: false,
+});
+
+function runCommand(
+  argv: readonly string[],
+  timeoutMs: number,
+  env: AgentsEnv,
+): Promise<RunResult> {
   return new Promise((resolve) => {
-    const [command, ...args] = argv;
-    if (command === undefined) {
+    if (argv[0] === undefined) {
       resolve({ code: null, stdout: '', stderr: '', timedOut: false });
+      return;
+    }
+    const plan = planSpawn(argv, env, isExecutable);
+    if (!plan.ok) {
+      resolve(refused(plan.reason));
       return;
     }
     let stdout = '';
     let stderr = '';
     let timedOut = false;
-    // Windows starts .cmd shims only through a shell. The arguments are ours, never typed text.
-    const child = spawn(command, args, {
+    const child = spawn(plan.file, plan.args, {
       stdio: ['ignore', 'pipe', 'pipe'],
-      shell: win && /\.(cmd|bat)$/i.test(command),
+      shell: false,
+      windowsVerbatimArguments: plan.verbatim,
     });
     const timer = setTimeout(() => {
       timedOut = true;
@@ -68,14 +77,18 @@ function runCommand(argv: readonly string[], timeoutMs: number, win: boolean): P
   });
 }
 
-function startSession(argv: readonly string[]): Promise<ServerSession | undefined> {
+function startSession(env: AgentsEnv): Promise<ServerSession | undefined> {
   return new Promise((resolve) => {
-    const [command, ...args] = argv;
-    if (command === undefined) {
+    const plan = planSpawn(env.server, env, isExecutable);
+    if (env.server[0] === undefined || !plan.ok) {
       resolve(undefined);
       return;
     }
-    const child = spawn(command, args, { stdio: ['pipe', 'pipe', 'ignore'], shell: false });
+    const child = spawn(plan.file, plan.args, {
+      stdio: ['pipe', 'pipe', 'ignore'],
+      shell: false,
+      windowsVerbatimArguments: plan.verbatim,
+    });
     const waiting = new Map<unknown, (reply: unknown) => void>();
     const finish = (): void => {
       for (const reply of waiting.values()) reply(undefined);
@@ -126,7 +139,7 @@ function startSession(argv: readonly string[]): Promise<ServerSession | undefine
 export function createAgents(env: AgentsEnv): AgentsPort {
   return {
     has: (bin) => onPath(bin, env),
-    run: (argv, ms) => runCommand(argv, ms, env.platform === 'win32'),
-    startServer: () => startSession(env.server),
+    run: (argv, ms) => runCommand(argv, ms, env),
+    startServer: () => startSession(env),
   };
 }

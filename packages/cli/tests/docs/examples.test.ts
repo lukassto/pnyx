@@ -29,7 +29,8 @@ beforeAll(() => {
   work = realpathSync(mkdtempSync(path.join(tmpdir(), 'pnyx-examples-')));
 });
 afterAll(() => {
-  rmSync(work, { recursive: true, force: true });
+  // Windows keeps a folder locked for a moment after a child process that used it has ended.
+  rmSync(work, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
 });
 
 /** Runs the built CLI on a copy of an example, never with --force. */

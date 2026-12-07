@@ -16,7 +16,10 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { emitKeypressEvents } from 'node:readline';
 import { CLI_DEFAULTS } from '../config/defaults';
+import { planSpawn } from '../adapters/program';
+import type { ProgramEnv } from '../adapters/program';
 import { createClipboard } from './clipboard';
+import { editorWords, fallbackEditor } from './editor';
 import type { Clipboard } from './clipboard';
 import { createLauncher } from './launcher';
 import type { Launcher } from './launcher';
@@ -41,6 +44,13 @@ interface Proc {
   readonly platform: string;
   on(event: 'exit', cb: () => void): unknown;
 }
+
+const programEnv = (proc: Proc): ProgramEnv => ({
+  platform: proc.platform,
+  path: proc.env.PATH,
+  pathExt: proc.env.PATHEXT,
+  comSpec: proc.env.ComSpec,
+});
 
 const isExecutable = (file: string): boolean => {
   try {
@@ -127,10 +137,23 @@ function edit(proc: Proc, text: string): string {
   try {
     writeFileSync(file, text);
     proc.stdin.setRawMode(false);
-    const editor = proc.env.VISUAL ?? proc.env.EDITOR ?? CLI_DEFAULTS.wizard.editorFallback;
+    const env = programEnv(proc);
+    const own = editorWords(proc.env.VISUAL ?? proc.env.EDITOR ?? '', proc.platform);
     // The editor may carry arguments, such as "code --wait". It is the person's own setting.
-    const [cmd = CLI_DEFAULTS.wizard.editorFallback, ...args] = editor.split(/\s+/).filter(Boolean);
-    spawnSync(cmd, [...args, file], { stdio: 'inherit' });
+    // A Windows script that cmd.exe cannot take safely falls back to the plain editor.
+    const chosen = planSpawn(
+      [...(own.length > 0 ? own : [fallbackEditor(proc.platform)]), file],
+      env,
+      isExecutable,
+    );
+    const start = chosen.ok
+      ? chosen
+      : planSpawn([fallbackEditor(proc.platform), file], env, isExecutable);
+    if (start.ok)
+      spawnSync(start.file, start.args, {
+        stdio: 'inherit',
+        windowsVerbatimArguments: start.verbatim,
+      });
     proc.stdin.setRawMode(true);
     return readFileSync(file, 'utf8');
   } finally {
@@ -157,7 +180,10 @@ export function createWizardPorts(proc: Proc): WizardPorts {
       editExternally: (text) => edit(proc, text),
       sleep: (ms) => new Promise((r) => setTimeout(r, ms)),
     },
-    launcher: createLauncher((cmd, args, options) => spawn(cmd, [...args], options)),
+    launcher: createLauncher(
+      (cmd, args, options) => spawn(cmd, [...args], options),
+      (argv) => planSpawn(argv, programEnv(proc), isExecutable),
+    ),
     clipboard: createClipboard({
       platform: proc.platform,
       path: proc.env.PATH,
