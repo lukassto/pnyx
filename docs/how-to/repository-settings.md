@@ -36,6 +36,10 @@ node scripts/apply-rulesets.mjs --repo lukassto/pnyx --apply
 
 It needs the `gh` CLI, signed in with admin rights on the repository. A test checks that the files have the required fields.
 
+## Required check and merge queue
+
+Both branch rulesets require one check, `gate`, from the `ci` workflow. It always reports and aggregates the other jobs, so the jobs themselves are not listed. Do not require "branches up to date" and do not enable a merge queue: `ci` has no `merge_group` trigger and no `push` trigger, see [ADR 0062](../adr/0062-ci-tiers-and-triggers.md). A pull request into `next` runs the lean tier and a pull request into `main` runs the full tier, with the same `gate` check name.
+
 ## Environment `release`
 
 Create it in Settings, then Environments. Add yourself as required reviewer and allow only the `main` branch. The npm trusted publisher names this environment, see [how releases work](release.md#4-create-the-release-environment).

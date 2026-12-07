@@ -1,10 +1,13 @@
 name: codeql
 
+# Pull requests get the analysis before the merge. The push to `main` stays: code scanning
+# compares a pull request with the last analysis of the default branch, so `main` needs a baseline.
+# `next` has no push run, its code was analysed on the pull request.
 on:
   pull_request:
     branches: [main, next]
   push:
-    branches: [main, next]
+    branches: [main]
   schedule:
     - cron: "17 4 * * 2"
 
@@ -12,7 +15,7 @@ permissions: {}
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   analyze:
