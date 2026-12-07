@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.1.1](https://github.com/lukassto/pnyx/compare/cli-v0.1.0...cli-v0.1.1) (2026-12-07)
+
+
+### Bug fixes
+
+* do not start the real Notepad in a test on Windows ([f20d1e7](https://github.com/lukassto/pnyx/commit/f20d1e7d725fae93e957611ba72f8afda84584f3))
+* run agent programs safely on Windows and normalise line endings ([b59d075](https://github.com/lukassto/pnyx/commit/b59d075b764a1143634b32555aabe98969d07b0d))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @pnyx/app bumped to 0.1.1
+    * @pnyx/mcp bumped to 0.1.1
+
 ## 0.1.0 (2026-12-07)
 
 
