@@ -112,28 +112,21 @@ describe('launcher plans', () => {
         },
       };
     };
-  it('starts what the plan says, with verbatim arguments for cmd.exe', async () => {
+  it('starts what the plan says', async () => {
     const calls: unknown[][] = [];
-    const plan = () => ({
-      ok: true as const,
-      file: 'cmd.exe',
-      args: ['/d', '/s', '/c', '"x"'],
-      verbatim: true,
-    });
+    const plan = () => ({ ok: true as const, file: 'C:\\npm\\claude.EXE', args: ['p'] });
     await createLauncher(fake(calls), plan).launch(['claude', 'p'], '/w');
     expect(calls).toEqual([
-      [
-        'cmd.exe',
-        ['/d', '/s', '/c', '"x"'],
-        { cwd: '/w', stdio: 'inherit', shell: false, windowsVerbatimArguments: true },
-      ],
+      ['C:\\npm\\claude.EXE', ['p'], { cwd: '/w', stdio: 'inherit', shell: false }],
     ]);
   });
-  it('does not start anything when the plan refuses, and says what to do', async () => {
+  it('does not start a batch shim and returns the command for the person to run', async () => {
     const calls: unknown[][] = [];
-    const plan = () => ({ ok: false as const, reason: 'claude is a cmd script' });
+    const reason =
+      'claude is a Windows batch shim (.cmd) and pnyx does not start it. Run this in your own terminal: claude p';
+    const plan = () => ({ ok: false as const, shim: true as const, reason });
     const r = await createLauncher(fake(calls), plan).launch(['claude', 'p'], '/w');
-    expect(r).toEqual({ error: 'claude is a cmd script. Run the command by hand.' });
+    expect(r).toEqual({ error: reason });
     expect(calls).toEqual([]);
   });
 });

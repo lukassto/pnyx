@@ -654,7 +654,7 @@ Apps that start from the dock or the start menu do not see the PATH of your shel
 
 ### `pnyx init` does not run an add command on Windows
 
-Agents installed with npm are `.cmd` files on Windows. Node starts those only through `cmd.exe`, so `pnyx init` and `pnyx doctor` start them that way when every word of the command is plain: no double quote, `%`, `^`, `!` or control character, and no trailing backslash. A command that needs one of those, such as the JSON argument of `code --add-mcp`, is not run. The result line says so and you run the printed command yourself. Agents that are `.exe` files start directly. Names are looked up on `PATH` with the extensions of `PATHEXT`.
+Agents installed with npm are `.cmd` batch shims on Windows. Node cannot start those without a shell, and pnyx never builds a shell command line, so it does not start a `.cmd` or `.bat` file at all. `pnyx init` and `pnyx new --agent` say so in one line and show the exact command: run it in your own terminal. `pnyx doctor` marks the agent as "cannot run, shim", which is information and not a failure. The native installer of an agent usually provides an `.exe`, which pnyx starts directly. Names are looked up on `PATH` with the extensions of `PATHEXT`. An editor in `VISUAL` or `EDITOR` follows the same rule: a `.cmd` editor such as `code.cmd` is not started, Notepad opens instead, so use the `.exe` or set `EDITOR` to its full path.
 
 ### The first start is slow or fails
 

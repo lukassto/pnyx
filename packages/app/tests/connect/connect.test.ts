@@ -232,6 +232,24 @@ describe('running it again', () => {
     const o = value(await connectService(deps, input())).outcomes[0];
     expect(o).toMatchObject({ status: 'failed', detail: 'boom | second | third | fourth' });
   });
+  it('reports a Windows batch shim as not run, with the command for the person', async () => {
+    const { deps, agents } = setup({
+      installed: ['amp'],
+      reply: () => ({ code: null, shim: true, stderr: 'amp is a Windows batch shim' }),
+    });
+    const o = value(await connectService(deps, input())).outcomes[0];
+    expect(o).toMatchObject({ status: 'shim', detail: 'amp mcp add pnyx -- npx -y @pnyx/cli mcp' });
+    expect(agents.calls).toHaveLength(1);
+  });
+  it('does not add when the list command is a shim', async () => {
+    const { deps, agents } = setup({
+      installed: ['claude'],
+      reply: (line) => (line === 'claude mcp list' ? { code: null, shim: true } : {}),
+    });
+    const o = value(await connectService(deps, input())).outcomes[0];
+    expect(o?.status).toBe('shim');
+    expect(agents.calls).toEqual([['claude', 'mcp', 'list']]);
+  });
   it('reports a timeout', async () => {
     const { deps } = setup({ installed: ['amp'], reply: () => ({ code: null, timedOut: true }) });
     expect(value(await connectService(deps, input())).outcomes[0]?.detail).toContain('timed out');

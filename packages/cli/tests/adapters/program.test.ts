@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { planSpawn, quoteForCmd, resolveProgram } from '../../src/adapters/program';
+import { planSpawn, resolveProgram } from '../../src/adapters/program';
 import type { ProgramEnv } from '../../src/adapters/program';
 
 const win = (over: Partial<ProgramEnv> = {}): ProgramEnv => ({
@@ -49,68 +49,40 @@ describe('resolveProgram', () => {
 describe('planSpawn on Windows', () => {
   it('starts .exe and .com directly with the arguments unchanged', () => {
     const plan = planSpawn(['claude', 'mcp', 'add', 'a b'], win(), files('C:\\npm\\claude.EXE'));
-    expect(plan).toEqual({
+    expect(plan).toEqual({ ok: true, file: 'C:\\npm\\claude.EXE', args: ['mcp', 'add', 'a b'] });
+    expect(planSpawn(['x'], win(), files('C:\\Windows\\x.COM'))).toMatchObject({
       ok: true,
-      file: 'C:\\npm\\claude.EXE',
-      args: ['mcp', 'add', 'a b'],
-      verbatim: false,
+      file: 'C:\\Windows\\x.COM',
     });
-    const com = planSpawn(['x'], win(), files('C:\\Windows\\x.COM'));
-    expect(com).toMatchObject({ ok: true, file: 'C:\\Windows\\x.COM', verbatim: false });
   });
-  it('starts .cmd and .bat shims through cmd.exe with every word quoted', () => {
+  it('never starts a .cmd or .bat shim and names the command to run by hand', () => {
     const exists = files('C:\\npm\\claude.CMD');
-    const plan = planSpawn(
-      ['claude', 'mcp', 'add', '--scope', 'user', 'pnyx', '--', 'npx'],
-      win(),
-      exists,
-    );
+    const plan = planSpawn(['claude', 'mcp', 'add', 'say "hi"', '%PATH%'], win(), exists);
     expect(plan).toEqual({
-      ok: true,
-      file: 'cmd.exe',
-      args: [
-        '/d',
-        '/s',
-        '/c',
-        '""C:\\npm\\claude.CMD" "mcp" "add" "--scope" "user" "pnyx" "--" "npx""',
-      ],
-      verbatim: true,
+      ok: false,
+      shim: true,
+      reason:
+        'claude is a Windows batch shim (.cmd) and pnyx does not start it. Run this in your own terminal: claude mcp add "say ""hi""" %PATH%',
     });
     const bat = planSpawn(['tool'], win({ pathExt: '.BAT' }), files('C:\\npm\\tool.BAT'));
-    expect(bat).toMatchObject({ ok: true, file: 'cmd.exe', verbatim: true });
+    expect(bat).toMatchObject({ ok: false, shim: true });
   });
-  it('uses ComSpec for the interpreter and keeps spaces and brackets inside the quotes', () => {
-    const exists = files('C:\\Program Files (x86)\\n\\a.CMD');
-    const env = win({
-      path: 'C:\\Program Files (x86)\\n',
-      comSpec: 'C:\\Windows\\System32\\cmd.exe',
+  it('recognises a shim by its name even when the file is not there to look at', () => {
+    expect(planSpawn(['C:\\x\\code.cmd', '-w'], win(), files())).toMatchObject({
+      ok: false,
+      shim: true,
     });
-    const plan = planSpawn(['a', 'x & y'], env, exists);
-    expect(plan).toMatchObject({ ok: true, file: 'C:\\Windows\\System32\\cmd.exe' });
-    expect(plan.ok && plan.args[3]).toBe('""C:\\Program Files (x86)\\n\\a.CMD" "x & y""');
   });
-  it.each(['say "hi"', '%PATH%', 'a^b', 'hello!', 'two\nlines', 'tab\there', 'back\\'])(
-    'refuses the argument %j for a .cmd shim',
-    (arg) => {
-      const plan = planSpawn(['claude', arg], win(), files('C:\\npm\\claude.CMD'));
-      expect(plan.ok).toBe(false);
-      if (!plan.ok) expect(plan.reason).toContain('cmd.exe');
-    },
-  );
-  it('does not touch the same arguments for an .exe', () => {
-    const plan = planSpawn(['claude', 'say "hi"', '%PATH%'], win(), files('C:\\npm\\claude.EXE'));
-    expect(plan).toMatchObject({ ok: true, args: ['say "hi"', '%PATH%'], verbatim: false });
-  });
-  it('refuses a shim whose own path needs more than quotes', () => {
-    const plan = planSpawn(['a'], win({ path: 'C:\\100%' }), files('C:\\100%\\a.CMD'));
-    expect(plan.ok).toBe(false);
+  it('prefers an .exe that comes first in PATHEXT over a shim of the same name', () => {
+    const exists = files('C:\\npm\\a.CMD', 'C:\\npm\\a.EXE');
+    expect(planSpawn(['a'], win({ pathExt: '.EXE;.CMD' }), exists)).toMatchObject({ ok: true });
+    expect(planSpawn(['a'], win({ pathExt: '.CMD;.EXE' }), exists)).toMatchObject({ ok: false });
   });
   it('passes an unknown program through, so the system reports it', () => {
     expect(planSpawn(['nope', '1'], win(), files())).toEqual({
       ok: true,
       file: 'nope',
       args: ['1'],
-      verbatim: false,
     });
   });
 });
@@ -123,15 +95,6 @@ describe('planSpawn on POSIX', () => {
       ok: true,
       file: 'claude',
       args: argv.slice(1),
-      verbatim: false,
     });
-  });
-});
-
-describe('quoteForCmd', () => {
-  it('quotes plain words and the characters that are literal inside quotes', () => {
-    expect(quoteForCmd('a b')).toBe('"a b"');
-    expect(quoteForCmd('')).toBe('""');
-    expect(quoteForCmd('(x)&|<>')).toBe('"(x)&|<>"');
   });
 });

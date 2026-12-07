@@ -180,19 +180,13 @@ fs.writeFileSync(process.argv.at(-1), 'saved');`,
     expect(t.ports.io.editExternally('draft')).toBe('saved');
     expect(readFileSync(marker, 'utf8')).toBe('--wait#draft');
   });
-  // A .cmd shim is how npm installs editors such as code on Windows.
-  it.skipIf(process.platform !== 'win32')('runs a .cmd editor through cmd.exe', () => {
-    const js = editorScript(
-      'ed-cmd.cjs',
-      `require('node:fs').writeFileSync(process.argv.at(-1), 'from cmd');`,
-    );
-    const cmd = join(root, 'ed.cmd');
-    writeFileSync(cmd, `@echo off\r\n${quoted(process.execPath)} ${quoted(js)} %*\r\n`);
-    const t = proc({
-      platform: 'win32',
-      env: { EDITOR: quoted(cmd), ComSpec: process.env.ComSpec, PATHEXT: process.env.PATHEXT },
-    });
-    expect(t.ports.io.editExternally('x')).toBe('from cmd');
+  it('does not start a .cmd editor, says so and leaves the text unchanged', () => {
+    // The platform is injected: the shim is recognised by its name, nothing is started for it.
+    const t = proc({ platform: 'win32', env: { EDITOR: 'C:\\Users\\a\\npm\\code.cmd --wait' } });
+    expect(t.ports.io.editExternally('draft')).toBe('draft');
+    const said = t.stdout.written.join('');
+    expect(said).toContain('C:\\Users\\a\\npm\\code.cmd is a Windows batch shim');
+    expect(said).toContain('set EDITOR to its full path');
   });
 });
 

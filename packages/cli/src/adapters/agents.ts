@@ -13,6 +13,8 @@ export interface AgentsEnv extends ProgramEnv {
   readonly server: readonly string[];
 }
 
+type Exists = (file: string) => boolean;
+
 const isExecutable = (file: string): boolean => {
   try {
     accessSync(file, constants.X_OK);
@@ -27,25 +29,27 @@ export function onPath(bin: string, env: AgentsEnv, exists = isExecutable): bool
   return resolveProgram(bin, env, exists) !== undefined;
 }
 
-/** What a failed plan looks like to the caller: a command that could not start, with the reason. */
+/** A batch shim is not started. The caller gets the line to run by hand and the `shim` mark. */
 const refused = (reason: string): RunResult => ({
   code: null,
   stdout: '',
-  stderr: `${reason}. Run the command by hand.`,
+  stderr: reason,
   timedOut: false,
+  shim: true,
 });
 
 function runCommand(
   argv: readonly string[],
   timeoutMs: number,
   env: AgentsEnv,
+  exists: Exists,
 ): Promise<RunResult> {
   return new Promise((resolve) => {
     if (argv[0] === undefined) {
       resolve({ code: null, stdout: '', stderr: '', timedOut: false });
       return;
     }
-    const plan = planSpawn(argv, env, isExecutable);
+    const plan = planSpawn(argv, env, exists);
     if (!plan.ok) {
       resolve(refused(plan.reason));
       return;
@@ -56,7 +60,6 @@ function runCommand(
     const child = spawn(plan.file, plan.args, {
       stdio: ['ignore', 'pipe', 'pipe'],
       shell: false,
-      windowsVerbatimArguments: plan.verbatim,
     });
     const timer = setTimeout(() => {
       timedOut = true;
@@ -77,9 +80,9 @@ function runCommand(
   });
 }
 
-function startSession(env: AgentsEnv): Promise<ServerSession | undefined> {
+function startSession(env: AgentsEnv, exists: Exists): Promise<ServerSession | undefined> {
   return new Promise((resolve) => {
-    const plan = planSpawn(env.server, env, isExecutable);
+    const plan = planSpawn(env.server, env, exists);
     if (env.server[0] === undefined || !plan.ok) {
       resolve(undefined);
       return;
@@ -87,7 +90,6 @@ function startSession(env: AgentsEnv): Promise<ServerSession | undefined> {
     const child = spawn(plan.file, plan.args, {
       stdio: ['pipe', 'pipe', 'ignore'],
       shell: false,
-      windowsVerbatimArguments: plan.verbatim,
     });
     const waiting = new Map<unknown, (reply: unknown) => void>();
     const finish = (): void => {
@@ -136,10 +138,10 @@ function startSession(env: AgentsEnv): Promise<ServerSession | undefined> {
 }
 
 /** The real machine behind `pnyx init` and the doctor. Wired in `start.ts` only. */
-export function createAgents(env: AgentsEnv): AgentsPort {
+export function createAgents(env: AgentsEnv, exists: Exists = isExecutable): AgentsPort {
   return {
-    has: (bin) => onPath(bin, env),
-    run: (argv, ms) => runCommand(argv, ms, env),
-    startServer: () => startSession(env),
+    has: (bin) => onPath(bin, env, exists),
+    run: (argv, ms) => runCommand(argv, ms, env, exists),
+    startServer: () => startSession(env, exists),
   };
 }

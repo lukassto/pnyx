@@ -24,6 +24,7 @@ export async function registration(
 ): Promise<Registered> {
   if (agent.list === null) return 'unknown';
   const result = await port.run(agent.list, C.listTimeoutMs);
+  if (result.shim === true) return 'shim';
   if (result.code !== 0) return 'unknown';
   return listsServer(result, name) ? 'yes' : 'no';
 }

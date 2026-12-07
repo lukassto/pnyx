@@ -65,7 +65,6 @@ const host: Host = {
         platform: process.platform,
         path: process.env.PATH,
         pathExt: process.env.PATHEXT,
-        comSpec: process.env.ComSpec,
         server: [process.execPath, ...process.execArgv, process.argv[1] ?? '', 'mcp'],
       }),
     };

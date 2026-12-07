@@ -34,6 +34,16 @@ describe('pnyx init', () => {
     expect(r.out).toContain('pass  the MCP server starts and lists 8 tools');
     expect(r.code).toBe(0);
   });
+  it('says in one line that a batch shim is not run and shows the command', async () => {
+    const r = await run(['init', '--yes'], {
+      installed: ['claude'],
+      reply: () => ({ code: null, shim: true }),
+    });
+    expect(r.out).toContain(
+      '- Claude Code: not run: this agent is a Windows batch shim and pnyx does not start it. Run this in your own terminal: claude mcp add --scope user pnyx -- npx -y @pnyx/cli mcp',
+    );
+    expect(r.code).toBe(0);
+  });
   it('--yes connects, then prints a pass or fail list', async () => {
     const r = await run(['init', '--yes'], { installed: ['claude'] });
     expect(r.out).toContain('+ Claude Code: connected');
@@ -116,6 +126,16 @@ describe('pnyx doctor, agents section', () => {
       detail: 'OpenAI Codex not connected',
       fix: 'Run `pnyx init` to connect them.',
     });
+  });
+  it('marks a shim as info text, not as a warning or a failure', async () => {
+    const { by } = await doctor({
+      installed: ['claude'],
+      reply: () => ({ code: null, shim: true }),
+    });
+    expect(by('agents.connected')).toMatchObject({ status: 'ok' });
+    expect(by('agents.connected').detail).toBe(
+      'Claude Code: cannot run, shim (a Windows batch file, pnyx does not start it)',
+    );
   });
   it('cannot confirm an agent without a list command, and does not warn', async () => {
     const { by } = await doctor({ installed: ['amp'] });

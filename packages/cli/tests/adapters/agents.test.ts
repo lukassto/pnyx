@@ -77,47 +77,28 @@ describe('running a command', () => {
   });
 });
 
-describe('running a .cmd shim', () => {
-  // A .cmd file only exists as a program on Windows, where npm installs agents this way.
-  const shim = (): { dir: string } => {
-    const dir = join(root, 'shims');
-    mkdirSync(dir, { recursive: true });
-    writeFileSync(join(dir, 'fakeagent.cmd'), '@echo off\r\necho got %1 %2\r\n');
-    return { dir };
-  };
-  it.skipIf(process.platform !== 'win32')(
-    'finds the shim by PATHEXT and runs it through cmd.exe',
-    async () => {
-      const port = createAgents(
-        env({
-          platform: 'win32',
-          path: shim().dir,
-          pathExt: process.env.PATHEXT,
-          comSpec: process.env.ComSpec,
-        }),
-      );
-      expect(port.has('fakeagent')).toBe(true);
-      const r = await port.run(['fakeagent', 'mcp', 'a b'], 10_000);
-      expect(r.code).toBe(0);
-      expect(r.stdout).toContain('got "mcp" "a b"');
-    },
+describe('a Windows batch shim', () => {
+  // The file system is injected, so this runs on every platform and starts no process.
+  const shims = new Set(['C:\\npm\\claude.CMD']);
+  const port = createAgents(
+    env({ platform: 'win32', path: 'C:\\npm', pathExt: '.EXE;.CMD', server: ['claude'] }),
+    (f) => shims.has(f),
   );
-  it.skipIf(process.platform !== 'win32')(
-    'refuses an unsafe argument without starting anything',
-    async () => {
-      const port = createAgents(
-        env({
-          platform: 'win32',
-          path: shim().dir,
-          pathExt: process.env.PATHEXT,
-          comSpec: process.env.ComSpec,
-        }),
-      );
-      const r = await port.run(['fakeagent', '{"name":"x"}'], 10_000);
-      expect(r.code).toBeNull();
-      expect(r.stderr).toContain('Run the command by hand');
-    },
-  );
+  it('is found on PATH but never started', async () => {
+    expect(port.has('claude')).toBe(true);
+    const r = await port.run(['claude', 'mcp', 'list'], 10_000);
+    expect(r).toEqual({
+      code: null,
+      stdout: '',
+      stderr:
+        'claude is a Windows batch shim (.cmd) and pnyx does not start it. Run this in your own terminal: claude mcp list',
+      timedOut: false,
+      shim: true,
+    });
+  });
+  it('is not used as the MCP server program', async () => {
+    expect(await port.startServer()).toBeUndefined();
+  });
 });
 
 const SERVER = `

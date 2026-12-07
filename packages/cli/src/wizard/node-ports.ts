@@ -15,6 +15,7 @@ import {
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { emitKeypressEvents } from 'node:readline';
+import { wiz } from '../messages/wizard';
 import { CLI_DEFAULTS } from '../config/defaults';
 import { planSpawn } from '../adapters/program';
 import type { ProgramEnv } from '../adapters/program';
@@ -49,7 +50,6 @@ const programEnv = (proc: Proc): ProgramEnv => ({
   platform: proc.platform,
   path: proc.env.PATH,
   pathExt: proc.env.PATHEXT,
-  comSpec: proc.env.ComSpec,
 });
 
 const isExecutable = (file: string): boolean => {
@@ -140,7 +140,7 @@ function edit(proc: Proc, text: string): string {
     const env = programEnv(proc);
     const own = editorWords(proc.env.VISUAL ?? proc.env.EDITOR ?? '', proc.platform);
     // The editor may carry arguments, such as "code --wait". It is the person's own setting.
-    // A Windows script that cmd.exe cannot take safely falls back to the plain editor.
+    // A Windows batch shim such as code.cmd is never started: the plain editor opens instead.
     const chosen = planSpawn(
       [...(own.length > 0 ? own : [fallbackEditor(proc.platform)]), file],
       env,
@@ -149,11 +149,8 @@ function edit(proc: Proc, text: string): string {
     const start = chosen.ok
       ? chosen
       : planSpawn([fallbackEditor(proc.platform), file], env, isExecutable);
-    if (start.ok)
-      spawnSync(start.file, start.args, {
-        stdio: 'inherit',
-        windowsVerbatimArguments: start.verbatim,
-      });
+    if (!chosen.ok) proc.stdout.write(`${wiz('editorShim', { editor: own[0] ?? '' })}\n`);
+    if (start.ok) spawnSync(start.file, start.args, { stdio: 'inherit' });
     proc.stdin.setRawMode(true);
     return readFileSync(file, 'utf8');
   } finally {
