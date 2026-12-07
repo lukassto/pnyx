@@ -59,7 +59,7 @@ describe('workflows', () => {
   it('only ci, codeql and scorecard keep a push trigger, and only on main', () => {
     for (const name of workflows) {
       const source = text(resolve(github, 'workflows', name));
-      const push = source.match(/\n {2}push:\n {4}branches: (\[[^\]]*\])/);
+      const push = /\n {2}push:\n {4}branches: (\[[^\]]*\])/.exec(source);
       if (push) expect(push[1], name).toBe('[main]');
     }
     expect(text(resolve(github, 'workflows', 'ci.yml'))).not.toMatch(/\n {2}push:/);
