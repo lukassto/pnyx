@@ -50,6 +50,6 @@
   },
   "devDependencies": {
     "fast-check": "4.11.0",
-    "happy-dom": "20.8.3"
+    "happy-dom": "21.0.4"
   }
 }
