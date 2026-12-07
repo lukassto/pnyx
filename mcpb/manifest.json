@@ -2,32 +2,71 @@
   "manifest_version": "0.3",
   "name": "pnyx",
   "display_name": "pnyx",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Make slide decks with Claude: a validated deck.md, an HTML deck and speaker notes.",
   "long_description": "pnyx writes a presentation as structured data and renders it to a self-contained HTML deck plus a synced speaker-notes page. The tools create, edit, validate, render and build decks inside one workspace folder.",
-  "author": { "name": "pnyx contributors", "url": "https://github.com/lukassto/pnyx" },
-  "repository": { "type": "git", "url": "https://github.com/lukassto/pnyx.git" },
+  "author": {
+    "name": "pnyx contributors",
+    "url": "https://github.com/lukassto/pnyx"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/lukassto/pnyx.git"
+  },
   "homepage": "https://github.com/lukassto/pnyx",
   "license": "MIT",
-  "keywords": ["slides", "presentation", "deck", "speaker-notes"],
+  "keywords": [
+    "slides",
+    "presentation",
+    "deck",
+    "speaker-notes"
+  ],
   "server": {
     "type": "node",
     "entry_point": "server/node_modules/@pnyx/mcp/dist/bin.js",
     "mcp_config": {
       "command": "node",
-      "args": ["${__dirname}/server/node_modules/@pnyx/mcp/dist/bin.js"],
-      "env": { "PNYX_MCP_ROOT": "${user_config.workspace}" }
+      "args": [
+        "${__dirname}/server/node_modules/@pnyx/mcp/dist/bin.js"
+      ],
+      "env": {
+        "PNYX_MCP_ROOT": "${user_config.workspace}"
+      }
     }
   },
   "tools": [
-    { "name": "deck_templates", "description": "List deck templates" },
-    { "name": "deck_new", "description": "Create a deck project" },
-    { "name": "deck_catalog", "description": "Look up layouts, themes, icons and limits" },
-    { "name": "deck_get", "description": "Read a deck" },
-    { "name": "deck_apply", "description": "Edit a deck" },
-    { "name": "deck_validate", "description": "Validate a deck" },
-    { "name": "deck_render", "description": "Render slide images" },
-    { "name": "deck_build", "description": "Build the deck" }
+    {
+      "name": "deck_templates",
+      "description": "List deck templates"
+    },
+    {
+      "name": "deck_new",
+      "description": "Create a deck project"
+    },
+    {
+      "name": "deck_catalog",
+      "description": "Look up layouts, themes, icons and limits"
+    },
+    {
+      "name": "deck_get",
+      "description": "Read a deck"
+    },
+    {
+      "name": "deck_apply",
+      "description": "Edit a deck"
+    },
+    {
+      "name": "deck_validate",
+      "description": "Validate a deck"
+    },
+    {
+      "name": "deck_render",
+      "description": "Render slide images"
+    },
+    {
+      "name": "deck_build",
+      "description": "Build the deck"
+    }
   ],
   "tools_generated": false,
   "user_config": {
@@ -38,5 +77,9 @@
       "required": true
     }
   },
-  "compatibility": { "runtimes": { "node": ">=22.14.0" } }
+  "compatibility": {
+    "runtimes": {
+      "node": ">=22.14.0"
+    }
+  }
 }
