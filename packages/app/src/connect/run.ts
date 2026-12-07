@@ -28,8 +28,11 @@ export async function connectOne(
   name: string,
 ): Promise<Outcome> {
   if (step.argv === null) return outcome(step, 'printed');
-  if ((await registration(port, step.agent, name)) === 'yes') return outcome(step, 'already');
+  const known = await registration(port, step.agent, name);
+  if (known === 'yes') return outcome(step, 'already');
+  if (known === 'shim') return outcome(step, 'shim', commandLine(step.argv));
   const result = await port.run(step.argv, C.addTimeoutMs);
+  if (result.shim === true) return outcome(step, 'shim', commandLine(step.argv));
   if (result.code === 0) return outcome(step, 'connected');
   const text = `${result.stdout}\n${result.stderr}`;
   return C.existsPattern.test(text)
@@ -44,7 +47,10 @@ export async function removeOne(
   name: string,
 ): Promise<Outcome> {
   if (step.argv === null) return outcome(step, 'printed');
-  if ((await registration(port, step.agent, name)) === 'no') return outcome(step, 'absent');
+  const known = await registration(port, step.agent, name);
+  if (known === 'no') return outcome(step, 'absent');
+  if (known === 'shim') return outcome(step, 'shim', commandLine(step.argv));
   const result = await port.run(step.argv, C.removeTimeoutMs);
+  if (result.shim === true) return outcome(step, 'shim', commandLine(step.argv));
   return result.code === 0 ? outcome(step, 'removed') : outcome(step, 'failed', errorLines(result));
 }

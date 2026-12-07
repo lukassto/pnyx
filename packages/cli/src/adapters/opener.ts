@@ -40,7 +40,12 @@ export function createOpener(platform: string, run: Spawn = spawn): OpenerPort {
         const refuse = (detail: string): void => {
           resolve(fail([problem('E_CLI_OPEN_FAILED', { detail, url })]));
         };
-        if (!LOCAL.test(url) || /[&|<>^"\s]/.test(url.replace(/#.*$/, ''))) {
+        // cmd.exe expands `%` and, with delayed expansion, `!` even in the fragment that `start` receives.
+        const unsafe =
+          platform === 'win32'
+            ? /[&|<>^"\s%!]/.test(url)
+            : /[&|<>^"\s]/.test(url.replace(/#.*$/, ''));
+        if (!LOCAL.test(url) || unsafe) {
           refuse('not a local URL');
           return;
         }

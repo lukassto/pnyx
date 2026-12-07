@@ -10,24 +10,36 @@ The model is in [ADR 0059](../adr/0059-next-and-main-branches-and-hand-releases.
 2. Testing, freeze, rehearsal and upgrade tests happen on `next`. `main` holds the last release.
 3. When the release criteria are met, one pull request moves `next` into `main`, see [promote next to main](#promote-next-to-main).
 4. On every push to `main`, `release.yml` runs release-please with the default token. It opens or updates one release pull request that bumps the publishable packages and their changelogs.
-5. You start the checks of the release pull request, merge it, and approve the `release` environment. The merge creates the tags and a GitHub release.
-6. The `publish` job runs only when the repository variable `PUBLISH_ENABLED` is `true`. After approval it runs `pnpm check` and publishes every package under `packages/` with provenance. Without the variable the job is skipped, which is the state of a sandbox repository.
+5. You start the checks of the release pull request, merge it, and approve the `release` environment. The merge creates one tag and one GitHub release for each package, for example `core-v0.1.0`.
+6. The `publish` job runs only when the repository variable `PUBLISH_ENABLED` is `true`. After approval it installs Chromium, runs `pnpm check` and publishes every package under `packages/` with provenance. Without the variable the job is skipped, which is the state of a sandbox repository.
 
 The packages `@pnyx/core`, `@pnyx/runtime`, `@pnyx/render`, `@pnyx/lint`, `@pnyx/app`, `@pnyx/cli` and `@pnyx/mcp` share one version through the release-please `linked-versions` plugin. The site and the e2e tests are private and are never published. Before 1.0, `feat` bumps the minor version and `fix` the patch (`bump-minor-pre-major`). A `!` or a `BREAKING CHANGE` footer marks a breaking change.
 
 ## Promote next to main
 
-1. Rehearse on `next`: `pnpm check`, `pnpm pack:test` and `pnpm e2e` pass, the `gate` check is green on all platforms, and an upgrade from the previous release works, see [update pnyx](update.md).
+1. Rehearse on `next`: `pnpm check`, `pnpm pack:test` and `pnpm e2e` pass, the `gate` check is green on the last pull request, and an upgrade from the previous release works, see [update pnyx](update.md).
 2. Open one pull request from `next` into `main` with `?template=promote.md` appended to the compare URL, which loads the promotion template. The title is free, for example `chore: release next`. The `pr-title` check skips this pull request because the title never becomes a commit.
-3. Merge it with Merge pull request, never Squash or Rebase. The squash commits of `next` stay in the history of `main` through the second parent of the merge commit, and release-please builds the changelog and counts the commit types from them. A rebase merge would give them new SHAs, so `next` and `main` would diverge.
+3. Wait for `gate`. This pull request runs the full tier: Node 22 and 24, the CLI tests on Ubuntu, macOS and Windows, and e2e in three browser engines. A failure that the lean tier on `next` did not show is fixed with a pull request into `next` first.
+4. Merge it with Merge pull request, never Squash or Rebase. The squash commits of `next` stay in the history of `main` through the second parent of the merge commit, and release-please builds the changelog and counts the commit types from them. A rebase merge would give them new SHAs, so `next` and `main` would diverge.
 
 ## Cut the release
 
-release-please opens the release pull request with the default token. Since June 2026 the workflow runs of a pull request that `github-actions[bot]` opens or updates wait in the state `action_required` until someone with write access approves them, so the required `gate` check stays pending. Start the checks as yourself:
+release-please opens the release pull request with the default token. Since June 2026 the workflow runs of a pull request that `github-actions[bot]` opens or updates wait in the state `action_required` until someone with write access starts them, so the required `gate` check stays pending. The release pull request targets `main`, so it runs the full tier, see [ADR 0062](../adr/0062-ci-tiers-and-triggers.md). Start the checks in one of two ways:
 
-1. Update the branch of the release pull request with `gh pr update-branch <number>` (or the Update branch button). The new head commit comes from you, so the checks start without an approval. Approving the waiting runs in the Actions tab works as well.
-2. When `gate` is green, merge it with Merge pull request, the only method `main` allows. release-please creates the tags and the GitHub release.
-3. Open the `publish` job in the Actions tab and approve the `release` environment.
+1. Update the branch with `gh pr update-branch <number>` (or the Update branch button). The new head commit comes from you, so the checks start without an approval.
+2. Or approve the waiting runs. Repeat for each run in the state `action_required`:
+
+   ```sh
+   gh api -X POST repos/lukassto/pnyx/actions/runs/<run-id>/approve
+   ```
+
+Then:
+
+1. When `gate` is green, merge the pull request with Merge pull request, the only method `main` allows. release-please creates the tags and the GitHub releases.
+2. Open the `publish` job in the Actions tab and approve the `release` environment.
+3. Wait for the job to report success. The versions then appear in the npm registry within a few minutes, one package after another, so check `npm view @pnyx/core version` for each package before you announce the release.
+
+The release has seven GitHub releases, one per package, with tags such as `core-v0.1.0`.
 
 ## After the release
 
@@ -117,7 +129,7 @@ Follow the [maintainer checklist](repository-settings.md).
 ## What if a release fails?
 
 - `ENEEDAUTH` at publish: the workflow file name, owner, repository or environment on npm does not match. Fix the entry on npm and re-run the job.
-- The release pull request shows runs in the state `action_required` or no checks: that is expected, because the bot opened it. Update its branch as described in [cut the release](#cut-the-release).
+- The release pull request shows runs in the state `action_required` or no checks: that is expected, because the bot opened it. Start them as described in [cut the release](#cut-the-release).
 - release-please cannot open the pull request: enable "Allow GitHub Actions to create and approve pull requests" in Settings, then Actions, then General.
 - The publish job finished but the version is not on npm yet: the package may hold the publish for approval. Approve it with `npm stage approve <stage-id>` or on npmjs.com.
 - The tag exists but nothing is on npm: re-run the `publish` job from the Actions tab. Do not delete the tag.

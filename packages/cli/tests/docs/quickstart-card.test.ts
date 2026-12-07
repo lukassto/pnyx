@@ -62,7 +62,7 @@ describe('README quick start cards', () => {
         ),
       ).toBe(true);
     } finally {
-      rmSync(work, { recursive: true, force: true });
+      rmSync(work, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
     }
   });
 });

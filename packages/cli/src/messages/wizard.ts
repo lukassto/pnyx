@@ -66,6 +66,8 @@ const WIZARD = {
   fileOther: 'part of the template',
   handingOver: 'Handing over to {agent}…',
   handoverRuns: 'Starting in {dir}:',
+  editorShim:
+    '{editor} is a Windows batch shim and pnyx does not start it, so the plain editor opens. Use the .exe of the editor or set EDITOR to its full path.',
   handoverFailed: 'Could not start {agent}: {detail}',
   nextHead: 'Next',
   nextOpen: 'Open this folder in your coding agent and say:',

@@ -32,7 +32,7 @@ export interface Step {
 }
 
 /** What happened to one agent. `printed` means only the snippet was shown. */
-export type Status = 'connected' | 'already' | 'removed' | 'absent' | 'failed' | 'printed';
+export type Status = 'connected' | 'already' | 'removed' | 'absent' | 'failed' | 'printed' | 'shim';
 
 export interface Outcome {
   readonly id: string;
@@ -44,7 +44,8 @@ export interface Outcome {
   readonly detail: string;
 }
 
-export type Registered = 'yes' | 'no' | 'unknown';
+/** `shim`: the list command is a Windows batch shim that pnyx does not start. */
+export type Registered = 'yes' | 'no' | 'unknown' | 'shim';
 
 export interface ServerCheck {
   readonly ok: boolean;

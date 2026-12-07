@@ -35,10 +35,35 @@ describe('workflows', () => {
     expect(source).not.toContain('RELEASE_PLEASE_TOKEN');
   });
 
-  it('ci runs on pull requests and pushes for main and next', () => {
+  it('ci runs on pull requests for main and next, on a schedule and by hand, never on push', () => {
     const ci = text(resolve(github, 'workflows', 'ci.yml'));
-    expect(ci).toMatch(/pull_request:\n\s+branches: \[main, next\]/);
-    expect(ci).toMatch(/push:\n\s+branches: \[main, next\]/);
+    const on = ci.slice(ci.indexOf('\non:'), ci.indexOf('\npermissions:'));
+    expect(on).toMatch(/pull_request:\n\s+branches: \[main, next\]/);
+    expect(on).toContain('schedule:');
+    expect(on).toContain('workflow_dispatch:');
+    expect(on).not.toMatch(/\n\s+push:/);
+    expect(on).not.toContain('paths:');
+    expect(on).not.toContain('merge_group');
+  });
+
+  it('ci picks the tier in the changes job and reports gate for every needed job', () => {
+    const ci = text(resolve(github, 'workflows', 'ci.yml'));
+    expect(ci).toMatch(/\n {2}gate:\n {4}if: always\(\)/);
+    for (const job of ['changes', 'check', 'cli', 'e2e', 'docs', 'compat', 'pack']) {
+      expect(ci).toMatch(new RegExp(`needs: \\[[^\\]]*\\b${job}\\b`));
+    }
+    expect(ci).toContain('fromJSON(needs.changes.outputs.check_node)');
+    expect(ci).toContain('fromJSON(needs.changes.outputs.cli_os)');
+  });
+
+  it('only ci, codeql and scorecard keep a push trigger, and only on main', () => {
+    for (const name of workflows) {
+      const source = text(resolve(github, 'workflows', name));
+      const push = /\n {2}push:\n {4}branches: (\[[^\]]*\])/.exec(source);
+      if (push) expect(push[1], name).toBe('[main]');
+    }
+    expect(text(resolve(github, 'workflows', 'ci.yml'))).not.toMatch(/\n {2}push:/);
+    expect(text(resolve(github, 'workflows', 'secrets.yml'))).not.toMatch(/\n {2}push:/);
   });
 
   it('release and pages run only on main', () => {

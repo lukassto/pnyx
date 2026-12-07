@@ -11,7 +11,7 @@ let root = '';
 beforeAll(() => {
   root = mkdtempSync(join(tmpdir(), 'pnyx-ports-'));
 });
-afterAll(() => rmSync(root, { recursive: true, force: true }));
+afterAll(() => rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }));
 
 class FakeIn extends PassThrough {
   isTTY = true;
@@ -153,6 +153,46 @@ describe('dirState', () => {
     expect(t.ports.dirState(root, 'full')).toBe('nonempty');
     expect(t.ports.dirState(root, 'file.txt')).toBe('file');
   });
+});
+
+describe('external editor with a node script', () => {
+  // A node script as the editor runs the same way on every platform, no shell script needed.
+  const editorScript = (name: string, body: string): string => {
+    const file = join(root, name);
+    writeFileSync(file, body);
+    return file;
+  };
+  const quoted = (s: string): string => `"${s}"`;
+  // Only the Windows setting is parsed for quotes, the POSIX one splits at white space.
+  const maybeQuoted = (s: string): string => (process.platform === 'win32' ? quoted(s) : s);
+  it('runs the editor setting with its arguments and returns what was saved', () => {
+    const marker = join(root, 'node-args.txt');
+    const js = editorScript(
+      'ed-node.cjs',
+      `const fs = require('node:fs');
+fs.writeFileSync(${JSON.stringify(marker)}, process.argv.slice(2, -1).join('|') + '#' + fs.readFileSync(process.argv.at(-1), 'utf8'));
+fs.writeFileSync(process.argv.at(-1), 'saved');`,
+    );
+    const t = proc({
+      platform: process.platform,
+      env: { VISUAL: `${maybeQuoted(process.execPath)} ${maybeQuoted(js)} --wait` },
+    });
+    expect(t.ports.io.editExternally('draft')).toBe('saved');
+    expect(readFileSync(marker, 'utf8')).toBe('--wait#draft');
+  });
+  // On a real Windows machine the fallback starts the real Notepad and waits for it, so the test
+  // would hang. The shim rule itself is covered by the pure plan tests in adapters/program.test.ts.
+  it.skipIf(process.platform === 'win32')(
+    'does not start a .cmd editor, says so and falls back',
+    () => {
+      // The platform is injected: the shim is recognised by its name, nothing is started for it.
+      const t = proc({ platform: 'win32', env: { EDITOR: 'C:\\Users\\a\\npm\\code.cmd --wait' } });
+      expect(t.ports.io.editExternally('draft')).toBe('draft');
+      const said = t.stdout.written.join('');
+      expect(said).toContain('C:\\Users\\a\\npm\\code.cmd is a Windows batch shim');
+      expect(said).toContain('set EDITOR to its full path');
+    },
+  );
 });
 
 describe('external editor', () => {

@@ -3,6 +3,7 @@ import { AGENTS, findAgent, launchArgv } from '../../src/wizard/agents';
 import { folderFor, freeDir, slug } from '../../src/wizard/folder';
 import { agentFromFlag, lookFromFlag, resultFromFlags } from '../../src/wizard/flags';
 import { detectLang } from '../../src/wizard/lang';
+import { editorWords, fallbackEditor } from '../../src/wizard/editor';
 import { createLauncher } from '../../src/wizard/launcher';
 import type { SpawnFn } from '../../src/wizard/launcher';
 import { decideMode } from '../../src/wizard/mode';
@@ -97,6 +98,58 @@ describe('launcher', () => {
     });
     expect(await createLauncher(spawn).launch(['claude', 'x'], '/w')).toEqual({ error: 'ENOENT' });
     expect(await createLauncher(spawn).launch([], '/w')).toEqual({ error: 'empty command' });
+  });
+});
+
+describe('launcher plans', () => {
+  const fake =
+    (calls: unknown[][]): SpawnFn =>
+    (c, a, o) => {
+      calls.push([c, a, o]);
+      return {
+        on: (e, cb) => {
+          if (e === 'exit') (cb as (x: number) => void)(0);
+        },
+      };
+    };
+  it('starts what the plan says', async () => {
+    const calls: unknown[][] = [];
+    const plan = () => ({ ok: true as const, file: 'C:\\npm\\claude.EXE', args: ['p'] });
+    await createLauncher(fake(calls), plan).launch(['claude', 'p'], '/w');
+    expect(calls).toEqual([
+      ['C:\\npm\\claude.EXE', ['p'], { cwd: '/w', stdio: 'inherit', shell: false }],
+    ]);
+  });
+  it('does not start a batch shim and returns the command for the person to run', async () => {
+    const calls: unknown[][] = [];
+    const reason =
+      'claude is a Windows batch shim (.cmd) and pnyx does not start it. Run this in your own terminal: claude p';
+    const plan = () => ({ ok: false as const, shim: true as const, reason });
+    const r = await createLauncher(fake(calls), plan).launch(['claude', 'p'], '/w');
+    expect(r).toEqual({ error: reason });
+    expect(calls).toEqual([]);
+  });
+});
+
+describe('editorWords', () => {
+  it('splits at white space on POSIX and keeps quotes as they are', () => {
+    expect(editorWords('  code   --wait ', 'linux')).toEqual(['code', '--wait']);
+    expect(editorWords('"a b" c', 'darwin')).toEqual(['"a', 'b"', 'c']);
+    expect(editorWords('', 'linux')).toEqual([]);
+  });
+  it('reads quoted words on Windows and keeps backslashes', () => {
+    expect(editorWords('"C:\\Program Files\\Ed\\ed.exe" --wait -n', 'win32')).toEqual([
+      'C:\\Program Files\\Ed\\ed.exe',
+      '--wait',
+      '-n',
+    ]);
+    expect(editorWords('code --wait', 'win32')).toEqual(['code', '--wait']);
+    expect(editorWords('a"b c"d "" e', 'win32')).toEqual(['ab cd', '', 'e']);
+    expect(editorWords('   ', 'win32')).toEqual([]);
+  });
+  it('falls back to notepad on Windows and vi elsewhere', () => {
+    expect(fallbackEditor('win32')).toBe('notepad');
+    expect(fallbackEditor('linux')).toBe('vi');
   });
 });
 

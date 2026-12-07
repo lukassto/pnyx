@@ -102,7 +102,7 @@ describe('readStdin', () => {
 
 describe('writeNew and writable', () => {
   const dir = mkdtempSync(join(tmpdir(), 'pnyx-system-'));
-  afterAll(() => rmSync(dir, { recursive: true, force: true }));
+  afterAll(() => rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }));
   it('creates a new file and never overwrites one', async () => {
     const file = join(dir, 'a.txt');
     expect(await sys().writeNew(file, 'one')).toBeUndefined();
