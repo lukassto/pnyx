@@ -11,12 +11,14 @@ const STATUS: Record<Status, ConnectKey> = {
   absent: 'statusAbsent',
   failed: 'statusFailed',
   printed: 'statusPrinted',
+  shim: 'statusShim',
 };
 
 /** One line per agent after the run. */
 export function resultLines(v: ConnectOutput, remove: boolean): string[] {
   if (v.mode === 'dry-run') return ['', conn('dryRun')];
-  const mark = (s: Status): string => (s === 'failed' ? 'x' : s === 'printed' ? '-' : '+');
+  const mark = (s: Status): string =>
+    s === 'failed' ? 'x' : s === 'printed' || s === 'shim' ? '-' : '+';
   return [
     '',
     ...v.outcomes.map((o) =>
@@ -42,7 +44,9 @@ export function checkMarks(v: ConnectOutput): string[] {
       ? [conn('regYes', { label: r.label })]
       : r.registered === 'no'
         ? [conn('regNo', { label: r.label }), conn('regNoFix', { id: r.id })]
-        : [conn('regUnknown', { label: r.label })],
+        : r.registered === 'shim'
+          ? [conn('regShim', { label: r.label })]
+          : [conn('regUnknown', { label: r.label })],
   );
   return ['', conn('checkHead'), ...server, ...registered];
 }

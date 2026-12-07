@@ -23,6 +23,8 @@ const CONNECT = {
   statusAbsent: 'was not connected',
   statusFailed: 'failed: {detail}',
   statusPrinted: 'not run, see above',
+  statusShim:
+    'not run: this agent is a Windows batch shim and pnyx does not start it. Run this in your own terminal: {detail}',
   resultLine: '{mark} {label}: {status}',
   checkHead: 'Check',
   serverOk: 'pass  the MCP server starts and lists {tools} tools',
@@ -36,6 +38,7 @@ const CONNECT = {
   regYes: 'pass  {label} lists pnyx',
   regNo: 'fail  {label} does not list pnyx',
   regNoFix: 'fix: run pnyx init --agent {id} again, or add it by hand: pnyx mcp config {id}',
+  regShim: 'info  {label} is a Windows batch shim, so pnyx cannot run it: cannot run, shim',
   regUnknown: 'info  {label} has no list command, so registration cannot be confirmed',
   skillHint:
     'Skills are not installed by init. To add the pnyx skill, copy skills/pnyx into the skill folder of your agent, see docs/how-to/use-with-agents.md.',
@@ -45,6 +48,7 @@ const CONNECT = {
   doctorConnected: '{labels}',
   doctorNotConnected: '{labels} not connected',
   doctorNotConnectedFix: 'Run `pnyx init` to connect them.',
+  doctorShim: '{labels}: cannot run, shim (a Windows batch file, pnyx does not start it)',
   doctorUnknown: '{labels}: registration cannot be confirmed',
 } as const;
 

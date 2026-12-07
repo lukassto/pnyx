@@ -14,6 +14,7 @@ import { createNetwork, createWatcher } from './adapters/watcher';
 import { createRegistry } from './adapters/registry';
 import { createTerminal } from './adapters/terminal';
 import { useColor } from './cli/color';
+import { abortOnSignals } from './cli/interrupt';
 import { isBrokenPipe, debugOn, unexpectedText } from './cli/crash';
 import { ui } from './messages/ui';
 import { createWizardPorts } from './wizard/node-ports';
@@ -29,7 +30,7 @@ const host: Host = {
   version: await readVersion(),
   pathApi: nodePath,
   color: useColor({ env: (n) => process.env[n], tty: process.stderr.isTTY }),
-  signal: abortOnSignals(),
+  signal: interruptSignal(),
   env: (name) => process.env[name],
   stdout: (text) => void process.stdout.write(text),
   stderr: (text) => void process.stderr.write(text),
@@ -70,24 +71,16 @@ const host: Host = {
   },
 };
 
-function abortOnSignals(): AbortSignal {
-  const controller = new AbortController();
-  let interrupted = false;
-  for (const name of ['SIGINT', 'SIGTERM'] as const)
-    process.on(name, () => {
-      // A second Ctrl+C leaves at once, whatever the command is still doing.
-      if (interrupted) process.exit(128 + constants.signals[name]);
-      interrupted = true;
-      if (name === 'SIGINT') process.stderr.write(`${ui('interrupted')}\n`);
-      controller.abort();
-      // Commands that wait for input, such as `pnyx mcp`, never look at the signal. Without this
-      // the first SIGTERM would be swallowed and the process would stay until its input closes.
-      setTimeout(
-        () => process.exit(128 + constants.signals[name]),
-        CLI_DEFAULTS.shutdownGraceMs,
-      ).unref();
-    });
-  return controller.signal;
+function interruptSignal(): AbortSignal {
+  return abortOnSignals({
+    on: (name, listener) => process.on(name, listener),
+    write: (text) => void process.stderr.write(text),
+    exit: (code) => process.exit(code),
+    later: (fn, ms) => void setTimeout(fn, ms).unref(),
+    number: (name) => constants.signals[name],
+    message: ui('interrupted'),
+    graceMs: CLI_DEFAULTS.shutdownGraceMs,
+  });
 }
 
 // A closed pipe (`pnyx schema deck | head -1`) ends the run quietly instead of with a stack trace.

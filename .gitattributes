@@ -1,4 +1,22 @@
+# Every text file is checked out with LF on every platform, so the golden files, fixtures and
+# pinned hashes of the tests stay byte-identical on Windows.
 * text=auto eol=lf
 *.svg text
+
+# Binary files are never converted, whatever their content looks like.
 *.png binary
+*.webp binary
+*.ico binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+*.pdf binary
+*.zip binary
+*.tgz binary
+*.mcpb binary
+
 pnpm-lock.yaml linguist-generated=true

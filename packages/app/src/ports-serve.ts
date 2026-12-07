@@ -155,6 +155,8 @@ export interface RunResult {
   readonly stdout: string;
   readonly stderr: string;
   readonly timedOut: boolean;
+  /** True when the program is a Windows batch shim that pnyx does not start. `stderr` then holds the line to run by hand. */
+  readonly shim?: true;
 }
 
 /** One running MCP server, spoken to as newline-delimited JSON-RPC over stdio. */

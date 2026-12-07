@@ -70,10 +70,12 @@ export const AGENT_CHECKS: readonly CheckDef[] = [
         );
       const yes = registered.filter((r) => r.state === 'yes').map((r) => r.agent);
       const unknown = registered.filter((r) => r.state === 'unknown').map((r) => r.agent);
+      const shims = registered.filter((r) => r.state === 'shim').map((r) => r.agent);
       return ok(
         [
           yes.length > 0 ? conn('doctorConnected', { labels: names(yes) }) : '',
           unknown.length > 0 ? conn('doctorUnknown', { labels: names(unknown) }) : '',
+          shims.length > 0 ? conn('doctorShim', { labels: names(shims) }) : '',
         ]
           .filter((t) => t !== '')
           .join('; '),

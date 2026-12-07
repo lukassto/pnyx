@@ -7,27 +7,32 @@ import { createWindowLauncher } from '../../src/node/window-launcher';
 
 const made: string[] = [];
 afterEach(async () => {
-  for (const dir of made.splice(0)) await rm(dir, { recursive: true, force: true });
+  for (const dir of made.splice(0))
+    await rm(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
 });
 const launcher = (env: NodeJS.ProcessEnv = process.env) =>
   createWindowLauncher({ platform: process.platform, env });
 
 describe('window launcher', () => {
-  it('finds a program by absolute path or on PATH, and skips what is not a program', async () => {
-    const dir = await mkdtemp(join(tmpdir(), 'pnyx-test-'));
-    made.push(dir);
-    const tool = join(dir, 'fake-browser');
-    await writeFile(tool, '#!/bin/sh\n');
-    await chmod(tool, 0o755);
-    const plain = join(dir, 'plain');
-    await writeFile(plain, 'x');
-    await chmod(plain, 0o644);
-    const l = launcher({ PATH: `relative:${dir}` });
-    expect(l.find([join(dir, 'missing'), tool])).toBe(tool);
-    expect(l.find(['fake-browser'])).toBe(tool);
-    expect(l.find(['plain', dir, 'a/b'])).toBeUndefined();
-    expect(l.find([])).toBeUndefined();
-  });
+  // Needs the execute bit and a colon-separated PATH, neither of which Windows has.
+  it.skipIf(process.platform === 'win32')(
+    'finds a program by absolute path or on PATH, and skips what is not a program',
+    async () => {
+      const dir = await mkdtemp(join(tmpdir(), 'pnyx-test-'));
+      made.push(dir);
+      const tool = join(dir, 'fake-browser');
+      await writeFile(tool, '#!/bin/sh\n');
+      await chmod(tool, 0o755);
+      const plain = join(dir, 'plain');
+      await writeFile(plain, 'x');
+      await chmod(plain, 0o644);
+      const l = launcher({ PATH: `relative:${dir}` });
+      expect(l.find([join(dir, 'missing'), tool])).toBe(tool);
+      expect(l.find(['fake-browser'])).toBe(tool);
+      expect(l.find(['plain', dir, 'a/b'])).toBeUndefined();
+      expect(l.find([])).toBeUndefined();
+    },
+  );
 
   it('makes a profile folder that only the owner can use, and removes it', async () => {
     const l = launcher();

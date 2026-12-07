@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Lukas Stoll
 // SPDX-License-Identifier: MIT
 
+import type { SpawnPlan } from '../adapters/program';
+
 /** The one function of `node:child_process` the launcher needs, so tests can pass a fake. */
 export type SpawnFn = (
   command: string,
@@ -16,20 +18,34 @@ export interface Launcher {
   launch(argv: readonly string[], cwd: string): Promise<{ code: number } | { error: string }>;
 }
 
+/** How to start a program. The default starts the first word with the others as arguments. */
+export type Plan = (argv: readonly string[]) => SpawnPlan;
+
+const direct: Plan = ([command = '', ...args]) => ({ ok: true, file: command, args });
+
 /**
  * Starts the agent CLI directly: an argv array, never a shell, so a prompt with quotes or `$(...)`
- * stays one argument and is never interpreted.
+ * stays one argument and is never interpreted. A Windows `.cmd` shim of an agent is not started:
+ * the plan refuses it and the error carries the command for the person to run.
  */
-export function createLauncher(spawn: SpawnFn): Launcher {
+export function createLauncher(spawn: SpawnFn, plan: Plan = direct): Launcher {
   return {
     launch: (argv, cwd) =>
       new Promise((resolve) => {
-        const [command, ...args] = argv;
-        if (command === undefined) {
+        if (argv[0] === undefined) {
           resolve({ error: 'empty command' });
           return;
         }
-        const child = spawn(command, args, { cwd, stdio: 'inherit', shell: false });
+        const start = plan(argv);
+        if (!start.ok) {
+          resolve({ error: start.reason });
+          return;
+        }
+        const child = spawn(start.file, start.args, {
+          cwd,
+          stdio: 'inherit',
+          shell: false,
+        });
         child.on('error', (e) => {
           resolve({ error: e.message });
         });

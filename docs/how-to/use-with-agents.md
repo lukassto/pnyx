@@ -652,6 +652,10 @@ Restart the client fully. Run `npx -y @pnyx/cli mcp` in a terminal: it should wa
 
 Apps that start from the dock or the start menu do not see the PATH of your shell, which is how Node managers such as nvm work. Put the full path of `npx` into `command`, from `which npx` or `where npx`.
 
+### `pnyx init` does not run an add command on Windows
+
+Agents installed with npm are `.cmd` batch shims on Windows. Node cannot start those without a shell, and pnyx never builds a shell command line, so it does not start a `.cmd` or `.bat` file at all. `pnyx init` and `pnyx new --agent` say so in one line and show the exact command: run it in your own terminal. `pnyx doctor` marks the agent as "cannot run, shim", which is information and not a failure. The native installer of an agent usually provides an `.exe`, which pnyx starts directly. Names are looked up on `PATH` with the extensions of `PATHEXT`. An editor in `VISUAL` or `EDITOR` follows the same rule: a `.cmd` editor such as `code.cmd` is not started, Notepad opens instead, so use the `.exe` or set `EDITOR` to its full path.
+
 ### The first start is slow or fails
 
 npx downloads the package once. Behind a company registry set it first (`npm config set registry <url>`).

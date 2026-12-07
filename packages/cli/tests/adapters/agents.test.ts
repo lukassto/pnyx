@@ -8,7 +8,7 @@ let root = '';
 beforeAll(() => {
   root = realpathSync(mkdtempSync(join(tmpdir(), 'pnyx-agents-')));
 });
-afterAll(() => rmSync(root, { recursive: true, force: true }));
+afterAll(() => rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }));
 
 const env = (over: Partial<Parameters<typeof createAgents>[0]> = {}) => ({
   platform: 'linux',
@@ -74,6 +74,30 @@ describe('running a command', () => {
     expect(r.code).toBeNull();
     expect(r.stderr).toContain('ENOENT');
     expect(await port.run([], 5000)).toMatchObject({ code: null });
+  });
+});
+
+describe('a Windows batch shim', () => {
+  // The file system is injected, so this runs on every platform and starts no process.
+  const shims = new Set(['C:\\npm\\claude.CMD']);
+  const port = createAgents(
+    env({ platform: 'win32', path: 'C:\\npm', pathExt: '.EXE;.CMD', server: ['claude'] }),
+    (f) => shims.has(f),
+  );
+  it('is found on PATH but never started', async () => {
+    expect(port.has('claude')).toBe(true);
+    const r = await port.run(['claude', 'mcp', 'list'], 10_000);
+    expect(r).toEqual({
+      code: null,
+      stdout: '',
+      stderr:
+        'claude is a Windows batch shim (.cmd) and pnyx does not start it. Run this in your own terminal: claude mcp list',
+      timedOut: false,
+      shim: true,
+    });
+  });
+  it('is not used as the MCP server program', async () => {
+    expect(await port.startServer()).toBeUndefined();
   });
 });
 
