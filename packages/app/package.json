@@ -1,6 +1,6 @@
 {
   "name": "@pnyx/app",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "The pnyx application layer: the operations behind the CLI and the MCP server, as services over ports.",
   "type": "module",
   "license": "MIT",

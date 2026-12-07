@@ -3,17 +3,27 @@
   "name": "io.github.lukassto/pnyx",
   "title": "pnyx",
   "description": "Make slide decks from structured data: a validated deck.md, an HTML deck and speaker notes.",
-  "version": "0.0.0",
-  "repository": { "url": "https://github.com/lukassto/pnyx", "source": "github" },
+  "version": "0.1.0",
+  "repository": {
+    "url": "https://github.com/lukassto/pnyx",
+    "source": "github"
+  },
   "websiteUrl": "https://github.com/lukassto/pnyx",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "@pnyx/cli",
-      "version": "0.0.0",
+      "version": "0.1.0",
       "runtimeHint": "npx",
-      "transport": { "type": "stdio" },
-      "packageArguments": [{ "type": "positional", "value": "mcp" }],
+      "transport": {
+        "type": "stdio"
+      },
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "mcp"
+        }
+      ],
       "environmentVariables": [
         {
           "name": "PNYX_MCP_ROOT",

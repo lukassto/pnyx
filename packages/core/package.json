@@ -1,6 +1,6 @@
 {
   "name": "@pnyx/core",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Pure TypeScript core of pnyx: deck schema, deck.md parser and serializer, validation, atomic operations and templates.",
   "type": "module",
   "license": "MIT",

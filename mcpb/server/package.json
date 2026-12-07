@@ -5,6 +5,6 @@
   "description": "Dependencies of the pnyx Claude Desktop bundle. Install with npm install --omit=dev, then pack the mcpb folder.",
   "type": "module",
   "dependencies": {
-    "@pnyx/mcp": "0.0.0"
+    "@pnyx/mcp": "0.1.0"
   }
 }

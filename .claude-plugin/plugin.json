@@ -1,17 +1,29 @@
 {
   "name": "pnyx",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Make slide decks with an agent: the pnyx skill and the pnyx MCP server, which writes a validated deck.md and builds a self-contained HTML deck with speaker notes.",
-  "author": { "name": "pnyx contributors" },
+  "author": {
+    "name": "pnyx contributors"
+  },
   "homepage": "https://github.com/lukassto/pnyx",
   "repository": "https://github.com/lukassto/pnyx",
   "license": "MIT",
-  "keywords": ["slides", "presentation", "deck", "speaker-notes", "mcp"],
+  "keywords": [
+    "slides",
+    "presentation",
+    "deck",
+    "speaker-notes",
+    "mcp"
+  ],
   "skills": "./skills/",
   "mcpServers": {
     "pnyx": {
       "command": "npx",
-      "args": ["-y", "@pnyx/cli", "mcp"]
+      "args": [
+        "-y",
+        "@pnyx/cli",
+        "mcp"
+      ]
     }
   }
 }
