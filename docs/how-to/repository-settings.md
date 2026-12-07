@@ -5,7 +5,7 @@ This page lists the GitHub settings that the workflows and docs assume. The rele
 | Area | Setting |
 |---|---|
 | Default branch | `main`. `next` is the integration branch for pull requests. |
-| Merge | Allow squash merge and merge commits, rebase merge off. Default commit message for squash: pull request title. Delete branch on merge on, auto-merge allowed. The rulesets narrow the methods per branch: squash for `next`, merge commit for `main`. |
+| Merge | Allow squash merge and merge commits, rebase merge off. Default commit message for squash: pull request title. Delete branch on merge off, because the promotion pull request has `next` as its head branch and GitHub would delete `next` after the merge. Auto-merge allowed. The rulesets narrow the methods per branch: squash for `next`, merge commit for `main`. |
 | Rulesets | `main`, `next` and `tags`, applied from `.github/rulesets/`, see below. |
 | Security | Secret scanning with push protection, Dependabot alerts (Renovate opens the updates), private vulnerability reporting, code scanning through the `codeql` workflow, immutable releases when available. |
 | Actions | Default token read-only, SHA pinning required, first-time contributor workflows need approval. "Allow GitHub Actions to create and approve pull requests" on, so release-please can open the release pull request. |

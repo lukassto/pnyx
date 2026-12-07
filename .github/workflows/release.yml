@@ -19,9 +19,8 @@ jobs:
       - id: rp
         uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
         with:
-          # The default token opens the release pull request, and pull requests it creates start
-          # no workflows. The maintainer closes and reopens the PR to run the checks, see
-          # docs/how-to/release.md.
+          # The default token opens the release pull request. Its workflow runs wait for approval,
+          # so the maintainer starts the checks with `gh pr update-branch`, see docs/how-to/release.md.
           token: ${{ secrets.GITHUB_TOKEN }}
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
@@ -57,6 +56,8 @@ jobs:
           npm --version
           node -e 'const [a,b,c]=require("child_process").execSync("npm --version").toString().trim().split(".").map(Number); if (a<11||(a===11&&(b<5||(b===5&&c<1)))) { console.error("npm 11.5.1 or newer is required"); process.exit(1); }'
       - run: pnpm install --frozen-lockfile
+      # The lint, diagram and example tests drive a real browser, as in ci.yml.
+      - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm check
       # No token is set. npm exchanges the workflow identity for a short-lived
       # publish credential and records provenance automatically.
