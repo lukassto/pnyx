@@ -13,6 +13,8 @@
 
 An agent or a person writes a presentation as structured data in a single `deck.md`. pnyx checks it against one schema and renders a self-contained HTML deck and a speaker page that stay in sync. One core serves a command line tool, an MCP server and an agent skill.
 
+**Live site:** [lukassto.github.io/pnyx](https://lukassto.github.io/pnyx/) with the [documentation](https://lukassto.github.io/pnyx/docs/) and the [theme gallery](https://lukassto.github.io/pnyx/themes/), where you can see decks in every look.
+
 ## Quick start
 
 Needs Node 22.14 or newer. pnyx is published on npm as [`@pnyx/cli`](https://www.npmjs.com/package/@pnyx/cli), so `npx` runs it without an install.
