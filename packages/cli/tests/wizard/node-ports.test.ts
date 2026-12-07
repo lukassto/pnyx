@@ -180,14 +180,19 @@ fs.writeFileSync(process.argv.at(-1), 'saved');`,
     expect(t.ports.io.editExternally('draft')).toBe('saved');
     expect(readFileSync(marker, 'utf8')).toBe('--wait#draft');
   });
-  it('does not start a .cmd editor, says so and leaves the text unchanged', () => {
-    // The platform is injected: the shim is recognised by its name, nothing is started for it.
-    const t = proc({ platform: 'win32', env: { EDITOR: 'C:\\Users\\a\\npm\\code.cmd --wait' } });
-    expect(t.ports.io.editExternally('draft')).toBe('draft');
-    const said = t.stdout.written.join('');
-    expect(said).toContain('C:\\Users\\a\\npm\\code.cmd is a Windows batch shim');
-    expect(said).toContain('set EDITOR to its full path');
-  });
+  // On a real Windows machine the fallback starts the real Notepad and waits for it, so the test
+  // would hang. The shim rule itself is covered by the pure plan tests in adapters/program.test.ts.
+  it.skipIf(process.platform === 'win32')(
+    'does not start a .cmd editor, says so and falls back',
+    () => {
+      // The platform is injected: the shim is recognised by its name, nothing is started for it.
+      const t = proc({ platform: 'win32', env: { EDITOR: 'C:\\Users\\a\\npm\\code.cmd --wait' } });
+      expect(t.ports.io.editExternally('draft')).toBe('draft');
+      const said = t.stdout.written.join('');
+      expect(said).toContain('C:\\Users\\a\\npm\\code.cmd is a Windows batch shim');
+      expect(said).toContain('set EDITOR to its full path');
+    },
+  );
 });
 
 describe('external editor', () => {
