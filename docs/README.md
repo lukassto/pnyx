@@ -126,3 +126,4 @@ Each major choice has one record. The numbers are not contiguous: there are no r
 - [0059: Two long-lived branches and releases by hand](adr/0059-next-and-main-branches-and-hand-releases.md)
 - [0060: `pnyx present` shows the deck in an app window](adr/0060-present-in-an-app-window.md)
 - [0061: Quiet deck controls](adr/0061-quiet-deck-controls.md)
+- [0062: CI runs once per pull request in two tiers](adr/0062-ci-tiers-and-triggers.md)
