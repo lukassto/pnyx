@@ -3,11 +3,14 @@ name: release
 on:
   push:
     branches: [main]
+  # Publishes the versions that are not on npm yet, for a publish run that did not start.
+  workflow_dispatch:
 
 permissions: {}
 
 jobs:
   release-please:
+    if: ${{ github.event_name == 'push' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -31,7 +34,7 @@ jobs:
   # that environment name, see docs/how-to/release.md.
   publish:
     needs: release-please
-    if: ${{ vars.PUBLISH_ENABLED == 'true' && needs.release-please.outputs.releases_created == 'true' }}
+    if: ${{ always() && needs.release-please.result != 'failure' && vars.PUBLISH_ENABLED == 'true' && (github.event_name == 'workflow_dispatch' || needs.release-please.outputs.releases_created == 'true') }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: release
