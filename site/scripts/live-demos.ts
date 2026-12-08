@@ -75,7 +75,10 @@ export function buildLiveDemos(source: string, assets: AssetMap = {}): LiveFile[
 
 /** Images of an example deck folder, keyed the way the deck refers to them (`images/name.png`). */
 export function loadAssets(deckDir: string): AssetMap {
-  const dir = join(deckDir, 'images');
-  if (!existsSync(dir)) return {};
-  return Object.fromEntries(readdirSync(dir).map((name) => [`images/${name}`, new Uint8Array(readFileSync(join(dir, name)))]));
+  const entries = ['images', 'media'].flatMap((folder) => {
+    const dir = join(deckDir, folder);
+    if (!existsSync(dir)) return [];
+    return readdirSync(dir).map((name): [string, Uint8Array] => [`${folder}/${name}`, new Uint8Array(readFileSync(join(dir, name)))]);
+  });
+  return Object.fromEntries(entries);
 }

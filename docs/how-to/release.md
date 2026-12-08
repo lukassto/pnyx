@@ -41,6 +41,8 @@ Then:
 
 The release has seven GitHub releases, one per package, with tags such as `core-v0.1.0`.
 
+If the `publish` job never starts, for example because it stays queued without an approval request, cancel the run and start `release` by hand on `main` from the Actions tab (Run workflow). That run skips release-please and publishes the versions that are not on npm yet, after the same approval of the `release` environment.
+
 ## After the release
 
 The release commit exists only on `main`. Move `next` to `main` so the next promotion contains only new work. After a merge commit promotion `next` is an ancestor of `main`, so this is a fast-forward and needs no force push:
