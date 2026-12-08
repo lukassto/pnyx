@@ -29,6 +29,7 @@ describe('public entry point', () => {
         "diagramKey",
         "diagramRequests",
         "esc",
+        "frameSourcesOf",
         "html",
         "htmlLayout",
         "iconPackFromSvg",

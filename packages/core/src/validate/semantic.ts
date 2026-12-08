@@ -6,6 +6,7 @@ import { warningIssue } from '../issues/make';
 import type { Issue } from '../issues/types';
 import type { Deck } from '../model/deck';
 import { isVisiblyEmpty } from '../schema/primitives';
+import { mediaIssues } from './media';
 import { findPlaceholder } from './placeholder';
 
 /** Fields that hold identifiers, addresses or code, not display text. */
@@ -74,5 +75,5 @@ export function semanticIssues(deck: Deck): Issue[] {
       );
     }
   }
-  return issues;
+  return [...issues, ...mediaIssues(deck)];
 }

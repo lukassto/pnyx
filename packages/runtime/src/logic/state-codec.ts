@@ -3,6 +3,7 @@
 
 import { DEFAULTS } from '../config/defaults';
 import { VALID, validMark, validStroke, validTimer } from './protocol';
+import { initialState } from './state';
 import type { Blackout, NavValue, Reg, SyncState } from './state';
 
 const { int, num, str, isObj, MAX_MS } = VALID;
@@ -68,10 +69,15 @@ export function validState(x: unknown): SyncState | null {
   const nav = reg(x.nav, navValue);
   const blackout = reg<Blackout>(x.blackout, (v) => (isMode(v) ? v : null));
   const timer = reg(x.timer, validTimer);
+  // A state from a page that predates the demo flag has none: the demo is closed.
+  const demo =
+    x.demo === undefined
+      ? initialState(0).demo
+      : reg(x.demo, (v) => (typeof v === 'boolean' ? v : null));
   const strokes = table(x.strokes, validStroke);
   const marks = table(x.marks, validMark);
   const clears = validClears(x.clears);
   const dead = isObj(x.dead) ? deadSet(x.dead) : null;
-  if (!nav || !blackout || !timer || !strokes || !marks || !clears || !dead) return null;
-  return { nav, blackout, timer, strokes, marks, clears, dead };
+  if (!nav || !blackout || !timer || !demo || !strokes || !marks || !clears || !dead) return null;
+  return { nav, blackout, timer, demo, strokes, marks, clears, dead };
 }

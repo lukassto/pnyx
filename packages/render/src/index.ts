@@ -21,6 +21,7 @@ export { RUNTIME_PRESETS, animationCss } from './css/animations';
 export type { AnimationPreset } from './css/animations';
 export { FONT_MANIFEST } from './fonts/manifest';
 export { qrSvg } from './qr/index';
+export { frameSourcesOf } from './csp/policy';
 // Scripts that the pnyx servers add to the pages they serve, never to a build.
 export { EDIT_RUNTIME_JS, SYNC_RUNTIME_JS } from './runtime/bridge';
 export { html, esc } from './html/safe';

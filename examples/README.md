@@ -4,13 +4,14 @@ Neutral example decks, written for this repository. Each one validates with no w
 
 | Folder | What it shows | Slides | Minutes | Theme |
 | --- | --- | --- | --- | --- |
-| `starter` | Every built-in slide type except `html`, `custom` and `diagram`, once, with an image. | 17 | 10 | `cyan-mint` |
+| `starter` | Every built-in slide type except `html`, `custom` and `diagram`, once, with an image and a local video. | 19 | 10 | `cyan-mint` |
 | `showcase` | Trust level `extended`: a custom layout, a component, a local icon, backgrounds and motion. | 7 | 8 | `bold-gradient` |
 | `talk-30min` | A 30 minute talk on reviewing a pull request. Many slide types, a timing on every slide that sums to the duration, and real speaker notes. | 18 | 30 | `clean-light` |
 | `lightning-5min` | A five minute lightning talk. Seven slides with very little text. | 7 | 5 | `mono-bw` |
 | `intro-de` | German. `lang: de` switches the interface messages of the deck and the speaker page. | 8 | 8 | `warm-editorial` |
 | `intro-ru` | Russian, in Cyrillic, with a theme whose fonts draw every letter (the `cyrillic-glyphs` lint rule checks that). | 8 | 8 | `clean-light` |
 | `visuals` | Charts (bar, line, donut), a Mermaid diagram, inline icons, image frames and duotone, code steps and a slide in another language. Building it needs Playwright and `mermaid`. | 9 | 8 | `cyan-mint` |
+| `media` | Video and live demos: a local video, YouTube and Vimeo slides that stay link cards until a host is accepted, a demo in an embedded page, a demo cue for a program, a QR code and cards with pictures. | 9 | 8 | `cyan-mint` |
 | `agent-brief` | The optional `brief` in the frontmatter: thesis, audience, `mustInclude` and `mustAvoid`. | 7 | 8 | `cyan-mint` |
 
 ## Lint warnings

@@ -60,7 +60,7 @@ Limits: Value 6 characters, label 8 words.
 
 A title and two to four cards. Each card has an optional icon or glyph, a heading and a text. Cards have equal height. Four cards form a two by two grid with compact cards. The tone sets the colour of the top mark and the icon.
 
-Fields: `title`, `cards`.
+Fields: `title`, `cards`. A card may carry an `image` that shows above its heading.
 
 Limits: 2 to 4 cards, heading 5 words, text 20 words or 8 with four cards.
 
@@ -151,6 +151,22 @@ The title and caption on the left, the address in code type and a large QR code 
 Fields: `title`, `url`, `caption`.
 
 Limits: Addresses up to 271 bytes. Longer ones get the warning `E_RENDER_QR_TOO_LONG` and no code.
+
+## `video`
+
+One video in a frame with an optional caption. A local mp4 or webm file plays in a `video` element with controls and no download button. A video of YouTube or Vimeo shows the poster, a play button and a plain link. The page asks the site for nothing until the presenter clicks play, and only when the owner accepted the host with `--accept-network`. Without that accept, the slide stays a card with the poster and the link. The speaker page shows the poster and a label, never a player. In print and PDF only the poster appears.
+
+Fields: `title`, `src`, `youtube`, `vimeo`, `hash`, `poster`, `start`, `end`, `autoplay`, `muted`, `loop`, `caption`, `frame`.
+
+Limits: exactly one source, caption 20 words, `start` and `end` up to 36000 seconds. A single-file build takes a video up to 16 MB, a folder build warns above 200 MB. Key `K` plays or pauses the video of the slide on show. Leaving the slide pauses a local video and removes the frame of a site player.
+
+## `demo`
+
+A slide for something done live: the title, a line of text, the address, a large Open demo button and the hint to press `U`. The button opens the address in a new window without the opener and the referrer. With `mode: embed` and an accepted host, `U` shows the page inside the deck above the slides, with a Back bar of the deck, and `U` or `Esc` returns to the same slide. With `app` the slide shows the cue "Switch to" and the program name: pnyx never starts a program. With `qr: true` and an https address, a QR code lets the audience follow along.
+
+Fields: `title`, `kicker`, `url`, `mode`, `app`, `text`, `qr`.
+
+Limits: `url` or `app` is required, text 18 words, address up to 300 characters. `url` is https, or http for `localhost`, `127.0.0.1` and `[::1]` only, never with a user name.
 
 ## `closing`
 

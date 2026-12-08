@@ -13,10 +13,10 @@ const gz = (s: string): number => gzipSync(s, { level: 9 }).length;
 
 describe('bundle contract', () => {
   it('stays inside the gzip budgets', () => {
-    expect(gz(DECK_RUNTIME_JS)).toBeLessThanOrEqual(20.7 * 1000);
+    expect(gz(DECK_RUNTIME_JS)).toBeLessThanOrEqual(22 * 1000);
     expect(gz(NOTES_RUNTIME_JS)).toBeLessThanOrEqual(40 * 1000);
     expect(gz(EDIT_RUNTIME_JS)).toBeLessThanOrEqual(6 * 1000);
-    expect(gz(SYNC_RUNTIME_JS)).toBeLessThanOrEqual(2 * 1000);
+    expect(gz(SYNC_RUNTIME_JS)).toBeLessThanOrEqual(2.1 * 1000);
     expect(gz(CHROME_CSS)).toBeLessThanOrEqual(9.2 * 1000);
   });
   it('has no network access, no eval and cannot break out of an inline tag', () => {

@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Lukas Stoll
 // SPDX-License-Identifier: MIT
 
-import { fail, hasErrors, ok } from '@pnyx/core';
-import type { Issue, Result } from '@pnyx/core';
+import { fail, hasErrors, networkIssues, ok, planNetwork } from '@pnyx/core';
+import type { Issue, NetworkPlan, Result } from '@pnyx/core';
 import { RENDER_DEFAULTS } from '../config/defaults';
 import { buildDeckCss } from '../css/index';
 import { diagramRequests } from '../diagram/request';
@@ -62,7 +62,11 @@ function preRenderWarnings(
     ...theme.warnings,
     ...prepared.images.issues,
     ...prepared.issues,
-    ...unusedAssets(input.assets ?? {}, prepared.images.used, keep),
+    ...unusedAssets(
+      input.assets ?? {},
+      new Set([...prepared.images.used, ...prepared.videos.used]),
+      keep,
+    ),
     ...cyrillicIssues(deck, theme),
     ...qrIssues(deck),
   ];
@@ -75,6 +79,7 @@ function renderDeckSlides(
   requests: ReadonlyMap<string, DiagramRequest>,
   stage: Stage,
   registry: LayoutRegistry,
+  view: { network: NetworkPlan; live: boolean },
 ): RenderedSlides {
   const { deck, theme } = input;
   const { images, ext } = prepared;
@@ -84,6 +89,9 @@ function renderDeckSlides(
     stage,
     icons: input.icons ?? ext.icons ?? DEFAULT_ICONS,
     images,
+    videos: prepared.videos,
+    network: view.network,
+    live: view.live,
     diagrams: requests,
   });
   const logoPath = deck.meta.brand?.logo ?? theme.theme.brand?.logo;
@@ -107,6 +115,7 @@ function pageDataFor(
   prepared: Prepared,
   rendered: RenderedSlides,
   stage: Stage,
+  plan: NetworkPlan,
 ): PageData {
   const { deck, theme } = input;
   const { record } = prepared.ext;
@@ -126,8 +135,31 @@ function pageDataFor(
     scheme: (theme.theme.mode === 'dark') !== (options.scheme === 'alt') ? 'dark' : 'light',
     ui: uiMessages(deck.meta.lang),
     watermark: options.watermark !== false,
+    network: plan.allowed,
     generator: identity(),
   });
+}
+
+/**
+ * The slides as the speaker page holds them. A deck without video or demo slides has the same
+ * markup on both pages. Otherwise the slides render again without the live parts, so the speaker
+ * page never carries a video file or the address of a frame.
+ */
+function speakerSections(
+  input: RenderInput,
+  prepared: Prepared,
+  requests: ReadonlyMap<string, DiagramRequest>,
+  stage: Stage,
+  registry: LayoutRegistry,
+  rendered: RenderedSlides,
+  plan: NetworkPlan,
+): RenderedSlides['sections'] {
+  const media = input.deck.slides.some((slide) => slide.type === 'video' || slide.type === 'demo');
+  if (!media) return rendered.sections;
+  return renderDeckSlides(input, prepared, requests, stage, registry, {
+    network: plan,
+    live: false,
+  }).sections;
 }
 
 /** Turns a deck and a resolved theme into the files of the static deck and notes pages. */
@@ -142,11 +174,18 @@ export function renderDeck(input: RenderInput): Result<RenderOutput, Issue[]> {
   const { images, ext } = prepared;
   const requests = new Map(diagramRequests(deck, theme, options).map((r) => [r.slide, r] as const));
   const registry = layoutRegistryFor(input, ext);
-  const rendered = renderDeckSlides(input, prepared, requests, stage, registry);
+  const plan = planNetwork(deck, options.network?.accept ?? []);
+  const rendered = renderDeckSlides(input, prepared, requests, stage, registry, {
+    network: plan,
+    live: true,
+  });
   const { sections } = rendered;
+  const noticed = networkIssues(plan);
   const blocking = [
     ...rendered.errors,
     ...images.issues.filter((issue) => issue.severity === 'error'),
+    ...prepared.issues.filter((issue) => issue.severity === 'error'),
+    ...noticed.filter((issue) => issue.severity === 'error'),
   ];
   if (hasErrors(blocking)) return fail(blocking);
 
@@ -165,9 +204,11 @@ export function renderDeck(input: RenderInput): Result<RenderOutput, Issue[]> {
     print: options.print === true,
     liveReload: options.liveReload === true,
     media: usesVideo(deck, prepared.looks),
-    data: pageDataFor(input, prepared, rendered, stage),
+    frameSrc: plan.allowed,
+    data: pageDataFor(input, prepared, rendered, stage, plan),
     css,
     sections,
+    speakerSections: speakerSections(input, prepared, requests, stage, registry, rendered, plan),
     extraScripts: ext.scripts,
     singleFile: single,
     assetBase: options.assetBase,
@@ -188,6 +229,12 @@ export function renderDeck(input: RenderInput): Result<RenderOutput, Issue[]> {
       ...preRenderWarnings(input, prepared, requests),
       ...rendered.warnings,
       ...unknownPresets(sections, ext),
+      ...noticed.filter((issue) => issue.severity !== 'error'),
     ],
+    network: {
+      accepted: plan.allowed,
+      unused: plan.unused,
+      blocked: plan.blocked,
+    },
   });
 }

@@ -28,6 +28,7 @@ pnyx renders agent-written decks to self-contained HTML with a synced speaker-no
 - [Add animations](how-to/add-animations.md)
 - [Add icons](how-to/add-icons.md)
 - [Add charts, diagrams and framed screenshots](how-to/charts-and-diagrams.md)
+- [Embed video and live demos](how-to/embed-video-and-demos.md)
 - [Trust levels](how-to/trust-levels.md)
 - [Lint a deck in the browser](how-to/lint-a-deck.md)
 - [Present with the speaker page](how-to/present.md)
@@ -127,3 +128,4 @@ Each major choice has one record. The numbers are not contiguous: there are no r
 - [0060: `pnyx present` shows the deck in an app window](adr/0060-present-in-an-app-window.md)
 - [0061: Quiet deck controls](adr/0061-quiet-deck-controls.md)
 - [0062: CI runs once per pull request in two tiers](adr/0062-ci-tiers-and-triggers.md)
+- [0063: Video and demo slides with opt-in network access](adr/0063-video-and-demo-slides-with-opt-in-network.md)

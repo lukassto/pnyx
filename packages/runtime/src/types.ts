@@ -12,6 +12,8 @@ export interface TbSlide {
   readonly steps?: number;
   readonly notesHtml: string;
   readonly notesText: string;
+  /** How a demo slide opens. Only set on demo slides. */
+  readonly demo?: 'window' | 'embed';
 }
 
 /** The deck data the page reads from its JSON element. */
@@ -26,6 +28,8 @@ export interface TbData {
   readonly slides: readonly TbSlide[];
   /** Theme variants the page carries CSS for (`html[data-theme]`). The theme switch shows only with two or more. */
   readonly variants?: readonly { readonly id: string; readonly label: string }[];
+  /** The origins the page may frame, set by the owner of the deck at build time. */
+  readonly network?: { readonly hosts: readonly string[] };
   readonly ui: Readonly<Record<string, string>>;
 }
 

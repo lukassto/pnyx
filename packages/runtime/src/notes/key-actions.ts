@@ -70,6 +70,11 @@ export function createKeyActions(k: KeyTargets): (a: KeyAction) => void {
     view: () => k.cycleView(),
     tab: (a) => k.tabs.select(DEFAULTS.tabs[a.index] ?? 'notes', true),
     edit: () => k.dev()?.toggleEdit(),
+    demo: () => {
+      const slide = ctx.data.slides[session.nav().slide];
+      if (slide?.demo === 'embed') return session.demo(!session.state().demo.v);
+      toast.show(t(slide?.demo === 'window' ? 'toast.demoDeckPage' : 'toast.demoNone'));
+    },
     pins: () => toast.show(t(k.togglePins() ? 'marks.pinsShown' : 'marks.pinsHidden')),
     escape: () => {
       if (goto.cancel() || k.marksel.clear()) return;

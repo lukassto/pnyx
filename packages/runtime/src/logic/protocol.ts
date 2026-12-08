@@ -12,6 +12,7 @@ type Kind =
   | 'nav'
   | 'blackout'
   | 'timer'
+  | 'demo'
   | 'stroke'
   | 'mark'
   | 'del'
@@ -40,6 +41,7 @@ export type Message = Envelope &
     | { k: 'nav'; slide: number; step: number; tEl: number }
     | { k: 'blackout'; mode: Blackout }
     | { k: 'timer'; timer: TimerState }
+    | { k: 'demo'; open: boolean }
     | { k: 'stroke'; stroke: Stroke }
     | { k: 'mark'; mark: Mark }
     | { k: 'del'; of: 'stroke' | 'mark'; target: string }

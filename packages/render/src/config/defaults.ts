@@ -49,6 +49,14 @@ export const RENDER_DEFAULTS = {
     minWidth: 1600,
     mimeTypes: ['image/png', 'image/jpeg', 'image/webp', 'image/gif', 'image/svg+xml'],
   },
+  /** Video files of video slides: what a single page takes, and where a folder gets a hint. */
+  video: {
+    singleFileMaxBytes: 16 * 1024 * 1024,
+    folderWarnBytes: 200 * 1024 * 1024,
+    mimeTypes: ['video/mp4', 'video/webm'],
+  },
+  /** The longest address of a demo slide, the same limit as every other address. */
+  demo: { maxUrl: 300 },
   qr: {
     /** Quiet zone in modules, required by the QR standard. */
     quietZone: 4,

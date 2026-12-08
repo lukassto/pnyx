@@ -65,6 +65,11 @@ export interface RenderOptions {
   scheme?: 'primary' | 'alt';
   /** `false` leaves the pnyx mark out. Default `true`. */
   watermark?: boolean;
+  /**
+   * Hosts the owner accepts a deck to load content from: the presets `youtube` and `vimeo` or exact
+   * origins. Without it a deck loads nothing and its video and demo slides show links.
+   */
+  network?: { readonly accept: readonly string[] };
 }
 
 /** Everything `renderDeck` reads. All fields besides the deck and the theme are optional ports or files. */
@@ -100,4 +105,10 @@ export interface RenderOutput {
   readonly notes: 'notes.html';
   /** Warnings that did not stop the build. */
   readonly warnings: readonly Issue[];
+  /** What the deck needs from the network and what the owner accepted, as origins. */
+  readonly network: {
+    readonly accepted: readonly string[];
+    readonly unused: readonly string[];
+    readonly blocked: readonly string[];
+  };
 }

@@ -36,7 +36,7 @@ In a script or CI the same run takes flags and never asks: `npx @pnyx/cli new my
   </picture>
 </p>
 
-Open the Deck address for the slides and the Presenter address for the speaker page: notes, next slide and a timer, in sync with the deck. The [first deck tutorial](docs/tutorials/first-deck.md) walks through every step.
+Open the Deck address for the slides and the Presenter address for the speaker page: notes, next slide and a timer, in sync with the deck. The [first deck tutorial](docs/tutorials/first-deck.md) walks through every step. Decks can play a local video, show a YouTube or Vimeo video after a click and jump to a live demo with one key, see [embed video and live demos](docs/how-to/embed-video-and-demos.md).
 
 <p align="center">
   <picture><img src="assets/deck-and-speaker.webp" alt="The deck page on the left shows a section slide titled Why we review. The speaker page on the right shows the same slide, the next slide, the speaker notes, a timer and drawing tools." width="960"></picture>

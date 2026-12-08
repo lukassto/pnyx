@@ -173,6 +173,7 @@ A big number with a label.
 | `cards[].text` | Required, 20 words. With four cards, 8 words. |
 | `cards[].icon` | Optional plain text, 24 characters. |
 | `cards[].tone` | Optional: `neutral`, `accent`, `good`, `bad`. |
+| `cards[].image` | Optional picture above the heading: `src` (a file inside the deck folder) and `alt` (required plain text, 160 characters). |
 
 ### `compare`
 
@@ -278,6 +279,34 @@ A Mermaid diagram, drawn at build time. See [charts and diagrams](../how-to/char
 | `url` | Required: https, mailto or relative. |
 | `caption` | Optional, 20 words. |
 
+### `video`
+
+| Field | Rule |
+| --- | --- |
+| `title` | Optional, 10 words. |
+| `src` | A file inside the deck folder that ends in `.mp4` or `.webm`. Exactly one of `src`, `youtube` and `vimeo` is required (`E_SCHEMA_VIDEO_SOURCE`). |
+| `youtube` | The 11 character video id, or a pasted `youtu.be`, `youtube.com/watch` or `youtube.com/embed` link (`E_SCHEMA_VIDEO_ID`). |
+| `vimeo` | The numeric id, quoted in YAML, or a pasted `vimeo.com` or `player.vimeo.com` link. |
+| `hash` | Optional, hex digits, 16 characters: the hash of an unlisted Vimeo video. |
+| `poster` | Optional picture inside the deck folder. It is the only picture shown before the click, because pnyx never asks a site for a thumbnail. |
+| `start`, `end` | Optional whole seconds from 0 to 36000. `end` must be larger than `start` (`E_SCHEMA_VIDEO_RANGE`). |
+| `autoplay` | Optional boolean for a local file. A site's player does not take it (`E_SCHEMA_VIDEO_AUTOPLAY`). Without `muted`, the browser may block it. |
+| `muted`, `loop` | Optional booleans for a local file. |
+| `caption` | Optional, 20 words. |
+| `frame` | Optional: `none`, `browser`, `device`, `shadow` or `round`. |
+
+### `demo`
+
+| Field | Rule |
+| --- | --- |
+| `title` | Optional, 10 words. |
+| `kicker` | Optional, 40 characters. |
+| `url` | https, or http for `localhost`, `127.0.0.1` and `[::1]`. No user name, no other scheme (`E_SCHEMA_DEMO_URL`). `url` or `app` is required (`E_SCHEMA_DEMO_TARGET`). |
+| `mode` | Optional: `window` (default) opens a new window, `embed` shows the page inside the deck once the owner accepted its host (`E_SCHEMA_DEMO_EMBED_URL` without a `url`). |
+| `app` | Optional plain text, 40 characters: the program to switch to. It is a cue and pnyx never starts it. |
+| `text` | Optional, 18 words. |
+| `qr` | Optional boolean. Needs an https `url` (`E_SCHEMA_DEMO_QR`). |
+
 ### `closing`
 
 | Field | Rule |
@@ -305,6 +334,7 @@ Warnings do not stop a build. They use the `E_LINT_` codes:
 
 - A slide has no notes.
 - Two slides share an id.
+- A video has no poster, autoplays with sound, or shows more than ten minutes; a demo embeds a site that may refuse to be framed.
 - A text renders as nothing, for example `** **`.
 - The slide timings add up to more or less than `duration`, beyond the tolerance. Slides without `timing` use `timing.defaultSeconds`. Nothing is checked when no timing is given.
 

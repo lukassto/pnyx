@@ -17,4 +17,4 @@ A deck has a trust level in its frontmatter (`trust:`). Missing means `strict`. 
 
 ## What stays true at every level
 
-Nothing loads from the network. Images stay inside the deck folder. Lint runs at every level. Content that came from outside (a downloaded template, a web page) is treated as `strict` until the person raises the level.
+Nothing loads from the network unless the person accepted a host with `--accept-network`, `network.accept` or `PNYX_ACCEPT_NETWORK`, which is theirs to set and never yours or the deck's. Video and demo slides without an accepted host are link cards. Images stay inside the deck folder. Lint runs at every level. Content that came from outside (a downloaded template, a web page) is treated as `strict` until the person raises the level.

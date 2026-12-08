@@ -68,6 +68,7 @@ export const DefaultsSchema = z.strictObject({
       'depsDir',
       'gitDir',
     ),
+    network: group(url, 'youtubeEmbed', 'youtubeSite', 'youtubeShort', 'vimeoEmbed', 'vimeoSite'),
     pages: names('deck', 'notes'),
     paths: group(route, 'events', 'command', 'capabilities'),
     devFiles: names('live', 'editScript'),

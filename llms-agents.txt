@@ -35,13 +35,14 @@ Both run the same core and return the same error codes.
 - One accent colour, no colours of your own, no emoji, no accent line under titles.
 - Never invent facts, numbers, quotes or sources. Ask, or leave the slide out.
 - Local images only, inside the deck folder, with alt text.
+- Video and demos: a `video` slide takes a local `src` (mp4 or webm) or a `youtube` or `vimeo` id, with a local `poster`. A `demo` slide takes a `url` or an `app` cue. A site player or an embedded demo plays only after the person accepted the host. Never set `--accept-network`, `network.accept` or `PNYX_ACCEPT_NETWORK` yourself and never put a network setting into `deck.md`. Build without it, the slide is then a link card and the warning `E_TRUST_NET_NOT_ACCEPTED` is expected. If the person wants the player inside the deck, tell them the command, for example `npx @pnyx/cli present --accept-network youtube`. Keys `U` (demo) and `K` (video) are on the deck page.
 - Do not pass `--no-lint` or `noLint: true` to get past the lint gate unless you tell the person why.
 
 ## What you may run
 
 - Read-only checks, and show their output to the person: `pnyx doctor`, `pnyx update --check`, `pnyx migrate --check`.
 - Never run `pnyx update`, `pnyx migrate --write`, `pnyx mcp config --output` or `pnyx init` (it connects agents, only `pnyx init --dry-run` is fine). The person decides about those.
-- Never run `pnyx present`, `pnyx dev` or `pnyx serve` yourself: they open windows and run until stopped. Tell the person to run them.
+- Never run `pnyx present`, `pnyx dev` or `pnyx serve` yourself: they open windows and run until stopped. Tell the person to run them, with `--accept-network <hosts>` when a video or demo should load.
 - Everything else is the loop above, with `--json` or the MCP tools. Details: the agent safety page in the pnyx repository.
 
 ## Trust ladder
@@ -86,6 +87,8 @@ Text has a character limit and a word limit, and both apply. A statement of 30 w
 | `diagram` | A process or structure as a Mermaid diagram. Needs Playwright and mermaid at build time. | `title`, `source`, `caption` | 1500 characters, about 40 nodes, 11 kinds |
 | `links` | Resources for the audience, usually near the end. | `title`, `links` | 2 to 8 links |
 | `qr` | A link the audience scans. | `title`, `url`, `caption` | one https address |
+| `video` | A video from a local mp4 or webm file, or from YouTube or Vimeo by id, with a local poster. A site player plays only after the person accepts the host, else the slide is a link card. | `title`, `src`, `youtube`, `vimeo`, `hash`, `poster`, `start`, `end`, `autoplay`, `muted`, `loop`, `caption`, `frame`, `effect` | exactly one of src, youtube and vimeo, caption 20 words, up to 36000 seconds for start and end |
+| `demo` | Something shown live: open a page in a window or inside the deck, or cue a program to switch to. Key U opens it. | `title`, `kicker`, `url`, `mode`, `app`, `text`, `qr` | url (https, or http on localhost) or app, text 18 words |
 | `closing` | The last slide: thanks and one call to action. | `title`, `text`, `url`, `qr` | headline 6 words |
 
 ## Field shapes and examples
@@ -145,7 +148,7 @@ A trailing `?` marks an optional field. Every example is a valid slide. Put `not
 ### `cards`
 
 - `title?`: string (max 80 chars, max 10 words)
-- `cards`: array of { title: string (max 40 chars, max 5 words), text: string (max 160 chars, max 20 words), icon?: string (max 24 chars), tone?: "neutral" | "accent" | "good" | "bad" } (2 to 4 items)
+- `cards`: array of { title: string (max 40 chars, max 5 words), text: string (max 160 chars, max 20 words), icon?: string (max 24 chars), tone?: "neutral" | "accent" | "good" | "bad", image?: { src: string (max 200 chars), alt: string (max 160 chars) } } (2 to 4 items)
 
 ```json
 {"type":"cards","cards":[{"title":"Builds take four minutes","text":"One clear sentence"},{"title":"Builds take four minutes","text":"One clear sentence"}]}
@@ -265,6 +268,41 @@ A trailing `?` marks an optional field. Every example is a valid slide. Put `not
 
 ```json
 {"type":"qr","url":"https://example.org"}
+```
+
+### `video`
+
+- `title?`: string (max 80 chars, max 10 words)
+- `src?`: string (max 200 chars)
+- `youtube?`: string (max 300 chars)
+- `vimeo?`: string (max 300 chars)
+- `hash?`: string (max 16 chars)
+- `poster?`: string (max 200 chars)
+- `start?`: integer 0 to 36000
+- `end?`: integer 1 to 36000
+- `autoplay?`: boolean
+- `muted?`: boolean
+- `loop?`: boolean
+- `caption?`: string (max 120 chars, max 20 words)
+- `frame?`: "none" | "browser" | "device" | "shadow" | "round"
+- `effect?`: "none" | "duotone"
+
+```json
+{"type":"video","youtube":"a1B2c3D4ecQ"}
+```
+
+### `demo`
+
+- `title?`: string (max 80 chars, max 10 words)
+- `kicker?`: string (max 40 chars)
+- `url?`: string (max 300 chars)
+- `mode?`: "window" | "embed"
+- `app?`: string (max 40 chars)
+- `text?`: string (max 160 chars, max 18 words)
+- `qr?`: boolean
+
+```json
+{"type":"demo","url":"https://example.org"}
 ```
 
 ### `closing`
@@ -428,6 +466,15 @@ Builds the self-contained deck page and the speaker notes page into dist/. The b
 - E_SCHEMA_HIGHLIGHT_SPEC: The highlight steps are not valid: {reason}. Fix: Write steps like "1-3\|5\|7-9": ranges with "-", several parts with ",", the next step after "\|".
 - E_SCHEMA_ICON_INVALID: The icon "{icon}" is not written as :icon{name} or :icon{pack:name}. Fix: Use lower-case letters, digits and hyphens, for example :icon{lucide:rocket}.
 - E_SCHEMA_LANG_INVALID: The language tag "{lang}" is not valid. Fix: Use a BCP 47 tag such as "de", "en-GB" or "ru".
+- E_SCHEMA_VIDEO_SOURCE: A video slide needs exactly one source, found {count}. Fix: Set one of "src", "youtube" or "vimeo".
+- E_SCHEMA_VIDEO_FORMAT: The video file "{src}" is not an mp4 or webm file. Fix: Use a file that ends in .mp4 or .webm.
+- E_SCHEMA_VIDEO_ID: The value in "{field}" is not a {provider} video id. Fix: Use the video id: {rule}.
+- E_SCHEMA_VIDEO_AUTOPLAY: Autoplay is not available for a {provider} video, the click starts it. Fix: Remove "autoplay".
+- E_SCHEMA_VIDEO_RANGE: The end of the video ({end} s) is not after its start ({start} s). Fix: Make "end" larger than "start" or remove it.
+- E_SCHEMA_DEMO_TARGET: A demo slide needs a "url" or an "app". Fix: Set "url" to the page to open or "app" to the program to switch to.
+- E_SCHEMA_DEMO_URL: The address in "{field}" is not allowed. Only https, and http on this computer, are. Fix: Use an https:// address without a user name, or http:// with localhost, 127.0.0.1 or [::1].
+- E_SCHEMA_DEMO_EMBED_URL: The mode "embed" shows a page, so it needs a "url". Fix: Set "url" or use the mode "window".
+- E_SCHEMA_DEMO_QR: A QR code needs a public https address, a local address means nothing to the audience. Fix: Use an https:// "url" or set "qr" to false.
 - E_THEME_UNKNOWN: Theme not found: "{name}" in "{field}". Built-in themes: {themes}. Fix: Use one of the built-in themes, or the path of a theme.pnyx file such as "themes/mine/theme.pnyx".
 - E_LINT_MISSING_NOTES: Slide {slide} has no speaker notes. Fix: Add a "Notes:" section with what you will say.
 - E_LINT_TIMING_MISMATCH: Slide timings add up to {total} s, the planned duration is {planned} s. Fix: Adjust the slide timings or the duration.
@@ -449,6 +496,10 @@ Builds the self-contained deck page and the speaker notes page into dist/. The b
 - E_TRUST_CSS_LIMIT: The CSS exceeds a limit: {detail}. Fix: Shorten the stylesheet.
 - E_TRUST_FILE_IGNORED: The file "{file}" was ignored because the deck trust level is "{level}". Fix: Set "trust: {needed}" in the frontmatter, after asking the person who owns the deck.
 - E_TRUST_CUSTOM_CODE: This deck runs {count} local script file(s) under the trust level "custom". Fix: Check the scripts before you present. They cannot reach the network.
+- E_TRUST_NET_NOT_ACCEPTED: Slide {slide} wants to load {host}. It is shown as a link. Fix: Run with --accept-network {preset} or add it to network.accept in pnyx.config.yaml, after you decided that the deck may contact that host.
+- E_TRUST_NET_ACCEPTED: This deck can load content from {hosts}. These sites can see your IP address and that you opened the deck. Fix: Present online, or use the link cards offline.
+- E_TRUST_NET_UNUSED: The accepted host {host} is not used by any slide. Fix: Remove it from --accept-network or network.accept.
+- E_TRUST_NET_HOST_INVALID: The accepted host "{host}" is not allowed. Fix: Use youtube, vimeo or one exact origin such as https://demo.example.com. Plain http is for localhost, 127.0.0.1 and [::1] only. No wildcards, paths or user names.
 - E_MCP_THEME_GUARD: The batch changes the theme ({theme}), and the person who owns the deck has not agreed to that. Fix: Keep the current theme. If the person asked for a new look, retry with allowThemeChange true.
 - E_MCP_TRUST_CEILING: This server allows trust level "{ceiling}" at most, the batch needs "{needed}". Raising trust is the decision of the person who owns the deck. Fix: Use typed slides instead, or ask the person to start the server with {env}={needed}.
 - E_MCP_UNKNOWN_SLIDE: The deck has no slide with the id "{id}". Fix: Call deck_get for the ids. Valid ids: {known}.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { configFromEnv, ENV_VARS } from '../../src/config/env';
+import { acceptedHosts, configFromEnv, ENV_VARS } from '../../src/config/env';
 import { mergeSettings, parseConfig } from '../../src/config/load';
 import { configJsonSchema, DEFAULT_SETTINGS } from '../../src/config/schema';
 
@@ -57,5 +57,48 @@ describe('settings layers', () => {
       additionalProperties: false,
       title: 'pnyx.config.yaml',
     });
+  });
+});
+
+describe('accepted network hosts', () => {
+  it('reads network.accept from the config file', () => {
+    const r = parseConfig('network:\n  accept:\n    - youtube\n    - http://localhost:5173\n', 'f');
+    expect(r).toEqual({
+      ok: true,
+      value: { network: { accept: ['youtube', 'http://localhost:5173'] } },
+    });
+    expect(mergeSettings(r.ok ? r.value : {}).acceptNetwork).toEqual([
+      'youtube',
+      'http://localhost:5173',
+    ]);
+  });
+  it('rejects an unknown key and a non-list under network', () => {
+    expect(parseConfig('network:\n  allow: [youtube]\n', 'f').ok).toBe(false);
+    expect(parseConfig('network:\n  accept: youtube\n', 'f').ok).toBe(false);
+    expect(parseConfig('network:\n  accept: [""]\n', 'f').ok).toBe(false);
+  });
+  it('is closed by default', () => {
+    expect(DEFAULT_SETTINGS.acceptNetwork).toEqual([]);
+    expect(mergeSettings().acceptNetwork).toEqual([]);
+  });
+  it('reads PNYX_ACCEPT_NETWORK as a comma list over the file', () => {
+    const env = configFromEnv((n) =>
+      n === 'PNYX_ACCEPT_NETWORK' ? ' youtube, vimeo ,,' : undefined,
+    );
+    expect(env).toEqual({ ok: true, value: { network: { accept: ['youtube', 'vimeo'] } } });
+    const file = { network: { accept: ['http://localhost:5173'] } };
+    const merged = mergeSettings(file, env.ok ? env.value : {});
+    expect(merged.acceptNetwork).toEqual(['youtube', 'vimeo']);
+  });
+  it('lets the flag beat the environment and the file, and repeats and splits', () => {
+    expect(acceptedHosts(['youtube,vimeo', 'http://localhost:5173'], ['x'])).toEqual([
+      'youtube',
+      'vimeo',
+      'http://localhost:5173',
+    ]);
+    expect(acceptedHosts('youtube', ['vimeo'])).toEqual(['youtube']);
+    expect(acceptedHosts(undefined, ['vimeo'])).toEqual(['vimeo']);
+    expect(acceptedHosts(true, ['vimeo'])).toEqual(['vimeo']);
+    expect(acceptedHosts([' , '], ['vimeo'])).toEqual(['vimeo']);
   });
 });

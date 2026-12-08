@@ -252,6 +252,21 @@ Images stay inside the deck folder.
 
 ---
 
+::: video
+id: a-short-clip
+title: A clip on a slide
+src: media/clip.mp4
+poster: images/overview.png
+muted: true
+loop: true
+caption: A local file plays on the slide, nothing is loaded from a network
+:::
+
+Notes:
+Local video works offline. A video from YouTube or Vimeo shows a link until you accept that site.
+
+---
+
 ::: links
 id: learn-more
 title: Learn more
@@ -278,6 +293,19 @@ caption: Scan to open the repository
 
 Notes:
 Hold this one a little longer.
+
+---
+
+::: demo
+id: live-demo
+title: Live demo
+kicker: Step 3
+url: https://example.org
+text: Open the page, then press U to come back to this slide.
+:::
+
+Notes:
+The Open demo button opens a new window. Press U to open it from the keyboard.
 
 ---
 

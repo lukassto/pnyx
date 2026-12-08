@@ -158,8 +158,9 @@ pnyx build [deck] [options]
 | `--theme <name\|file>` | Built-in theme name or theme file path. Overrides the deck. Env: `PNYX_THEME`. |
 | `--no-lint` | Skip the lint gate: the browser lint and the check for sample text. Env: PNYX_LINT=false. Config: lint. |
 | `--no-watermark` | Leave the pnyx mark out. Env: PNYX_WATERMARK=false. Config: watermark. |
+| `--accept-network <hosts>` | Hosts the deck may load content from: youtube, vimeo or exact origins such as https://example.org, separated by commas (plain http only for this computer). No wildcards. Default: none. Env: PNYX_ACCEPT_NETWORK. Config: network.accept. |
 
-With `--json`, `data` is `{ output, files: [{ path, bytes }], lint, slideCount }`.
+With `--json`, `data` is `{ output, files: [{ path, bytes }], lint, slideCount, network: { accepted, unused, blocked } }`.
 
 ```sh
 pnyx build deck.md -o dist
@@ -189,6 +190,7 @@ pnyx dev [deck] [options]
 | `-o`, `--output <dir>` | Folder for the build output. Default dist. Env: `PNYX_OUTPUT`. |
 | `--theme <name\|file>` | Built-in theme name or theme file path. Overrides the deck. Env: `PNYX_THEME`. |
 | `--no-watermark` | Leave the pnyx mark out. Env: PNYX_WATERMARK=false. Config: watermark. |
+| `--accept-network <hosts>` | Hosts the deck may load content from: youtube, vimeo or exact origins such as https://example.org, separated by commas (plain http only for this computer). No wildcards. Default: none. Env: PNYX_ACCEPT_NETWORK. Config: network.accept. |
 
 With `--json`, `data` is `{ deckUrl, presenterUrl, port }`.
 
@@ -225,6 +227,7 @@ pnyx present [deck] [options]
 | `-o`, `--output <dir>` | Folder for the build output. Default dist. Env: `PNYX_OUTPUT`. |
 | `--theme <name\|file>` | Built-in theme name or theme file path. Overrides the deck. Env: `PNYX_THEME`. |
 | `--no-watermark` | Leave the pnyx mark out. Env: PNYX_WATERMARK=false. Config: watermark. |
+| `--accept-network <hosts>` | Hosts the deck may load content from: youtube, vimeo or exact origins such as https://example.org, separated by commas (plain http only for this computer). No wildcards. Default: none. Env: PNYX_ACCEPT_NETWORK. Config: network.accept. |
 
 With `--json`, `data` is `{ deckUrl, presenterUrl, port }`.
 
@@ -252,6 +255,7 @@ pnyx serve [dir] [options]
 | --- | --- |
 | `--port <number>` | Port to listen on. Default 4173. Env: `PNYX_PORT`. |
 | `--lan` | Listen on the network. Anyone on it can load the deck. Env: `PNYX_LAN`. |
+| `--accept-network <hosts>` | Hosts the deck may load content from: youtube, vimeo or exact origins such as https://example.org, separated by commas (plain http only for this computer). No wildcards. Default: none. Env: PNYX_ACCEPT_NETWORK. Config: network.accept. |
 
 With `--json`, `data` is `{ deckUrl, presenterUrl, clickerUrl, port, lan }`.
 
@@ -277,6 +281,7 @@ pnyx lint [deck] [options]
 | --- | --- |
 | `--theme <name\|file>` | Built-in theme name or theme file path. Overrides the deck. Env: `PNYX_THEME`. |
 | `--no-watermark` | Leave the pnyx mark out. Env: PNYX_WATERMARK=false. Config: watermark. |
+| `--accept-network <hosts>` | Hosts the deck may load content from: youtube, vimeo or exact origins such as https://example.org, separated by commas (plain http only for this computer). No wildcards. Default: none. Env: PNYX_ACCEPT_NETWORK. Config: network.accept. |
 
 With `--json`, `data` is `{ problems, browserLint }`.
 
@@ -989,6 +994,7 @@ pnyx diff old/deck.md deck.md --visual --json
 | `templatesDir` | string | Folder of project templates. |
 | `watermark` | boolean | Draw the pnyx mark on every slide. Default true. |
 | `lint` | boolean | Run the lint on build and dev. Default true. False is the same as --no-lint. |
+| `network.accept` | array | Hosts a deck may load content from: youtube, vimeo or exact origins such as https://example.org. No wildcards. Default: none. |
 | `serve.port` | integer | Port of dev and serve. |
 | `serve.lan` | boolean | Listen on the network. Needs care. |
 | `export.withSteps` | boolean | One PDF page per build step. |
@@ -1006,6 +1012,7 @@ pnyx diff old/deck.md deck.md --visual --json
 | `PNYX_LINT` | `lint` | Run the lint. Set false to skip it. |
 | `PNYX_PORT` | `serve.port` | Port of dev and serve. |
 | `PNYX_WATERMARK` | `watermark` | Draw the pnyx mark. Set false to leave it out. |
+| `PNYX_ACCEPT_NETWORK` | `network.accept` | Hosts a deck may load content from, separated by commas. |
 | `PNYX_LAN` | `serve.lan` | Listen on the network. |
 
 ## Error codes of the CLI
@@ -1031,6 +1038,7 @@ Usage, config, missing tools and command failures.
 | `E_CLI_SLIDE_NOT_FOUND` | 2 | There is no slide with the id "{id}". | Run `pnyx validate --json` to list the slide ids. |
 | `E_CLI_SERVE_PORT_IN_USE` | 1 | The port {port} is already in use. | Pass --port with another number. |
 | `E_CLI_SERVE_NO_BUILD` | 1 | There is nothing to serve in "{path}". | Run `pnyx build` first. |
+| `E_CLI_SERVE_NET_NOT_ACCEPTED` | 1 | The built deck in "{path}" can load content from {hosts}, and you did not accept that. | Run with --accept-network {presets}, or build the deck again without the hosts. |
 | `E_CLI_EXPORT_FAILED` | 1 | The export failed: {detail} | Run `pnyx doctor` to check the browser setup. |
 | `E_CLI_ICON_INVALID` | 3 | The icon file "{path}" is not a safe SVG: {detail} | Use a plain SVG with a viewBox, no scripts and no external references. |
 | `E_CLI_BATCH_INVALID` | 3 | The batch file "{path}" is not valid JSON: {detail} | Write a JSON object like {"operations": [...]}, see docs/reference/format.md. |

@@ -4,11 +4,11 @@
 import { ok } from '@pnyx/core';
 import { HANDLERS } from './commands/index';
 import type { CommandContext, CommandDef, Output, ParsedArgs } from './commands/types';
-import { configFromEnv } from './config/env';
+import { acceptedHosts, configFromEnv } from './config/env';
 import { mergeSettings, parseConfig } from './config/load';
 import type { Settings } from './config/schema';
 import { CLI_DEFAULTS } from './config/defaults';
-import { APP_DEFAULTS, createMarking, failWith, relativeToRoot } from '@pnyx/app';
+import { APP_DEFAULTS, createAccept, createMarking, failWith, relativeToRoot } from '@pnyx/app';
 import { cliProblem } from './problems';
 import type { Problem, Res } from '@pnyx/app';
 import type { Host } from './cli/host';
@@ -135,6 +135,7 @@ function buildContext(s: Session, state: { announced: boolean }): CommandContext
   const deps = {
     ...base,
     system: noInput ? { ...base.system, interactive: () => false } : base.system,
+    accept: createAccept(acceptedHosts(args.values['accept-network'], settings.acceptNetwork)),
     marking: createMarking({
       watermark: args.values['no-watermark'] === true ? false : settings.watermark,
     }),

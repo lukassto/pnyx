@@ -2,7 +2,7 @@
   {
     "name": "runtime deck page (gzip)",
     "path": "packages/runtime/build/deck.iife.js",
-    "limit": "20.7 kB",
+    "limit": "22 kB",
     "gzip": true
   },
   {
@@ -20,7 +20,7 @@
   {
     "name": "runtime server transport, dev and serve only (gzip)",
     "path": "packages/runtime/build/sync.iife.js",
-    "limit": "2 kB",
+    "limit": "2.1 kB",
     "gzip": true
   },
   {

@@ -36,14 +36,24 @@ export interface BuiltDeck {
   readonly assetBytes: AssetMap;
   readonly trust: 'strict' | 'extended' | 'custom';
   readonly watermark: boolean;
+  /** What the deck needs from the network and what was accepted, as origins. */
+  readonly network: RenderOutput['network'];
 }
 
-type CoreDeps = Pick<ServiceDeps, 'fs' | 'renderer' | 'clock' | 'marking' | 'diagrams'>;
+type CoreDeps = Pick<ServiceDeps, 'fs' | 'renderer' | 'clock' | 'marking' | 'diagrams' | 'accept'>;
 
 const DEFAULT_MARKING: Marking = { options: {}, watermark: true };
 
-const renderOptions = (request: BuildRequest, marking: Marking): RenderOptions => ({
+/** The hosts the owner accepted, or none when the command has no accept port. */
+const acceptedHosts = (deps: CoreDeps): readonly string[] => deps.accept?.resolve().hosts ?? [];
+
+const renderOptions = (
+  request: BuildRequest,
+  marking: Marking,
+  accept: readonly string[],
+): RenderOptions => ({
   ...marking.options,
+  ...(accept.length > 0 ? { network: { accept } } : {}),
   singleFile: request.singleFile,
   ...(request.liveReload === true ? { liveReload: true } : {}),
   ...(request.print === true ? { print: true } : {}),
@@ -122,7 +132,7 @@ export async function buildCore(deps: CoreDeps, request: BuildRequest): Promise<
   if (!files.ok) return files;
   const { paths, assetBytes } = files.value;
   const marking = deps.marking?.resolve() ?? DEFAULT_MARKING;
-  const options = renderOptions(request, marking);
+  const options = renderOptions(request, marking, acceptedHosts(deps));
   const highlight = await deps.renderer.highlight();
   const base: Omit<RenderInput, 'deck' | 'theme' | 'pack'> = {
     options,
@@ -160,5 +170,6 @@ export async function buildCore(deps: CoreDeps, request: BuildRequest): Promise<
     assetBytes,
     trust: deck.meta.trust ?? 'strict',
     watermark: marking.watermark,
+    network: rendered.value.network,
   });
 }

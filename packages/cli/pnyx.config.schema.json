@@ -60,6 +60,22 @@
       "type": "boolean",
       "description": "Run the lint on build and dev. Default true. False is the same as --no-lint."
     },
+    "network": {
+      "type": "object",
+      "properties": {
+        "accept": {
+          "maxItems": 20,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "description": "Hosts a deck may load content from: youtube, vimeo or exact origins such as https://example.org. No wildcards. Default: none."
+        }
+      },
+      "additionalProperties": false
+    },
     "serve": {
       "type": "object",
       "properties": {

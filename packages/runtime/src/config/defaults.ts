@@ -51,6 +51,22 @@ export const DEFAULTS = {
     baseBackoffMs: ENV_BACKOFF_BASE_MS,
     maxBackoffMs: ENV_BACKOFF_MAX_MS,
   },
+  /**
+   * Frames of video and demo slides. A player gets no popups and no forms. A demo may submit
+   * forms, since it is an app of the presenter, and sends no referrer.
+   */
+  frames: {
+    video: {
+      sandbox: 'allow-scripts allow-same-origin',
+      allow: 'autoplay; fullscreen; picture-in-picture',
+      referrerpolicy: 'strict-origin-when-cross-origin',
+    },
+    demo: {
+      sandbox: 'allow-scripts allow-same-origin allow-forms',
+      allow: 'fullscreen',
+      referrerpolicy: 'no-referrer',
+    },
+  },
   storagePrefix: 'pnyx',
   channelPrefix: 'pnyx',
   /** Message size caps in characters of the encoded JSON. */

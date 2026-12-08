@@ -5,7 +5,7 @@ import type { SlideInput } from '@pnyx/core';
 
 /**
  * A short valid slide of each type, used when the presenter page inserts a slide. Texts are plain
- * prompts to overwrite. Types that need a file, such as `image`, have no template.
+ * prompts to overwrite. Types that need a file, such as `image` and `video`, have no template.
  */
 const TEMPLATES: Readonly<Record<string, Record<string, unknown>>> = {
   title: { title: 'New title', subtitle: 'Say what this is about' },
@@ -68,6 +68,7 @@ const TEMPLATES: Readonly<Record<string, Record<string, unknown>>> = {
     ],
   },
   qr: { title: 'Scan to open', url: 'https://example.com' },
+  demo: { title: 'Live demo', app: 'Terminal', text: 'Say what to switch to.' },
   closing: { title: 'Thank you', text: 'Questions are welcome' },
 };
 

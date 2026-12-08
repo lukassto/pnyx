@@ -79,6 +79,8 @@ const ALLOWED_TAGS = new Set([
   'tr',
   'ul',
   'em',
+  'button',
+  'video',
 ]);
 
 /** Splits a page into tags and checks every one against an allowlist, without a DOM. */
@@ -117,7 +119,7 @@ function poisoned(text: string): Deck {
         return Object.fromEntries(
           Object.entries(value).map(([key, item]) => [
             key,
-            ['type', 'id', 'src', 'tone', 'language', 'url', 'kind'].includes(key)
+            ['type', 'id', 'src', 'tone', 'language', 'url', 'kind', 'poster'].includes(key)
               ? item
               : walk(item),
           ]),

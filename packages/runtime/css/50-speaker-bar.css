@@ -120,6 +120,16 @@
   background: var(--pnx-chrome-whiteout);
   color: var(--pnx-chrome-blackout);
 }
+.pnx-demo-chip {
+  height: 28px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--pnx-chrome-accent);
+  color: var(--pnx-chrome-bg);
+  font: 700 12px var(--c-font);
+  cursor: pointer;
+}
 .pnx-blank-btn.is-on {
   background: var(--pnx-chrome-danger);
   border-color: var(--pnx-chrome-danger);

@@ -2,7 +2,14 @@
 // SPDX-License-Identifier: MIT
 
 import type { MessageEntry } from './catalog';
-import type { BrowserLintCode, ExtendCode, FileCode, MessageKey, VisualCode } from './codes';
+import type {
+  BrowserLintCode,
+  ExtendCode,
+  FileCode,
+  MediaCode,
+  MessageKey,
+  VisualCode,
+} from './codes';
 
 /** Messages for one family of codes. Texts use `{name}` placeholders. */
 export const OTHER_MESSAGES: Record<
@@ -13,6 +20,7 @@ export const OTHER_MESSAGES: Record<
     | BrowserLintCode
     | ExtendCode
     | FileCode
+    | MediaCode
     | VisualCode
   >,
   MessageEntry

@@ -50,6 +50,7 @@ describe('examples', () => {
         'intro-de',
         'intro-ru',
         'lightning-5min',
+        'media',
         'showcase',
         'starter',
         'talk-30min',

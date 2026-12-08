@@ -29,6 +29,14 @@ shared:
     stateDir: .pnyx
     depsDir: node_modules
     gitDir: .git
+  # Sites that a deck can show after its owner accepted them (ADR 0063). The embed origins go into
+  # the frame-src of the page policy, the site and short origins are only read from pasted links.
+  network:
+    youtubeEmbed: 'https://www.youtube-nocookie.com'
+    youtubeSite: 'https://www.youtube.com'
+    youtubeShort: 'https://youtu.be'
+    vimeoEmbed: 'https://player.vimeo.com'
+    vimeoSite: 'https://vimeo.com'
   # The two pages of the default output.
   pages:
     deck: index.html

@@ -97,6 +97,31 @@ const FILE_CODES = [
   'E_FILE_PAYLOAD_INVALID',
 ] as const;
 
+/** Codes of the video and demo slides, the local video files and the network opt-in. */
+const MEDIA_CODES = [
+  'E_SCHEMA_VIDEO_SOURCE',
+  'E_SCHEMA_VIDEO_FORMAT',
+  'E_SCHEMA_VIDEO_ID',
+  'E_SCHEMA_VIDEO_AUTOPLAY',
+  'E_SCHEMA_VIDEO_RANGE',
+  'E_SCHEMA_DEMO_TARGET',
+  'E_SCHEMA_DEMO_URL',
+  'E_SCHEMA_DEMO_EMBED_URL',
+  'E_SCHEMA_DEMO_QR',
+  'E_LINT_VIDEO_NO_POSTER',
+  'E_LINT_VIDEO_AUTOPLAY_SOUND',
+  'E_LINT_VIDEO_LONG',
+  'E_LINT_DEMO_FRAMING_UNKNOWN',
+  'E_RENDER_VIDEO_MISSING',
+  'E_RENDER_VIDEO_INVALID',
+  'E_RENDER_VIDEO_TOO_LARGE',
+  'E_RENDER_VIDEO_UNUSED',
+  'E_TRUST_NET_NOT_ACCEPTED',
+  'E_TRUST_NET_ACCEPTED',
+  'E_TRUST_NET_UNUSED',
+  'E_TRUST_NET_HOST_INVALID',
+] as const;
+
 /** Every code an issue can carry. Codes are stable API for agents; message texts may change. */
 export const ISSUE_CODES = [
   // structure of deck.md
@@ -178,6 +203,7 @@ export const ISSUE_CODES = [
   'E_RENDER_QR_TOO_LONG',
   ...EXTEND_CODES,
   ...VISUAL_CODES,
+  ...MEDIA_CODES,
   ...FILE_CODES,
 ] as const;
 
@@ -187,6 +213,8 @@ export type IssueCode = (typeof ISSUE_CODES)[number];
 export type ExtendCode = (typeof EXTEND_CODES)[number];
 /** A code of charts, diagrams and icons. */
 export type VisualCode = (typeof VISUAL_CODES)[number];
+/** A code of the video and demo slides and the network opt-in. */
+export type MediaCode = (typeof MEDIA_CODES)[number];
 /** A code of the `.pnyx` files. */
 export type FileCode = (typeof FILE_CODES)[number];
 

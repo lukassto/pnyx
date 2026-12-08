@@ -20,9 +20,13 @@ export interface PagesInput {
   readonly print: boolean;
   readonly liveReload: boolean;
   readonly media: boolean;
+  /** Origins the deck page may frame. The speaker page never frames anything. */
+  readonly frameSrc: readonly string[];
   readonly data: PageData;
   readonly css: string;
   readonly sections: readonly Html[];
+  /** The slides of the speaker page: posters and labels instead of players. */
+  readonly speakerSections: readonly Html[];
   readonly extraScripts: readonly string[];
   readonly singleFile: boolean;
   readonly assetBase: string | undefined;
@@ -51,18 +55,21 @@ export function buildPages(input: PagesInput): { deckHtml: string; notesHtml: st
   const stage = html`<main class="pnx-viewport">
     <div class="pnx-stage" style="--pnx-w:${input.stage.w};--pnx-h:${input.stage.h}">${join(sections)}</div>
   </main>`;
-  const notesBody = html`<template id="pnx-slides">${join(sections)}</template>
+  const notesBody = html`<template id="pnx-slides">${join(input.speakerSections)}</template>
     <main id="pnx-notes-root"></main>`;
   const deck = buildPage({
     ...common,
     body: stage,
     script: singleFile ? { code: DECK_RUNTIME_JS } : { src: `${base}deck.js` },
     extraScripts: input.extraScripts,
+    frameSrc: input.frameSrc,
   });
   const notes = buildPage({
     ...common,
     title: `${data.title}: ${data.ui['deck.speaker'] ?? ''}`,
     body: notesBody,
+    // The speaker page frames nothing, so it does not carry the hosts of the deck page.
+    data: { ...data, network: { hosts: [] } },
     script: singleFile ? { code: NOTES_RUNTIME_JS } : { src: `${base}notes.js` },
   });
   return { deckHtml: deck.html, notesHtml: notes.html };

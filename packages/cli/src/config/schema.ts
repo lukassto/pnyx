@@ -39,6 +39,17 @@ export const ConfigSchema = z.strictObject({
     .boolean()
     .describe('Run the lint on build and dev. Default true. False is the same as --no-lint.')
     .optional(),
+  network: z
+    .strictObject({
+      accept: z
+        .array(z.string().min(1).max(300))
+        .max(20)
+        .describe(
+          'Hosts a deck may load content from: youtube, vimeo or exact origins such as https://example.org. No wildcards. Default: none.',
+        )
+        .optional(),
+    })
+    .optional(),
   serve: z
     .strictObject({
       port: port.describe('Port of dev and serve.').optional(),
@@ -67,6 +78,8 @@ export interface Settings {
   readonly templatesDir: string;
   readonly watermark: boolean;
   readonly lint: boolean;
+  /** Hosts the owner accepts decks to load content from. */
+  readonly acceptNetwork: readonly string[];
   readonly port: number;
   readonly lan: boolean;
   readonly withSteps: boolean;
@@ -89,6 +102,7 @@ export const DEFAULT_SETTINGS: Settings = {
   templatesDir: APP_DEFAULTS.files.templatesDir,
   watermark: true,
   lint: true,
+  acceptNetwork: [],
   port: APP_DEFAULTS.server.port,
   lan: false,
   withSteps: false,

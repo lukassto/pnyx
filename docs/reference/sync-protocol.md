@@ -65,6 +65,7 @@ JSON text, one object per message.
 | `beat` | `fp`, a digest of the sender's state | no |
 | `nav` | `slide`, `step`, `tEl` (timer milliseconds when entered) | register |
 | `blackout` | `mode`: `none`, `black`, `white` | register |
+| `demo` | `open`: boolean. Whether the demo of the slide on show is open on the deck page. The deck page opens or closes its overlay from it, the speaker page shows the chip. | register |
 | `timer` | `running`, `baseMs`, `since`. The initial register is not running with `baseMs` 0 (Ready). | register |
 | `stroke` | one stroke: `id`, `slide`, `tool`, `color`, `pts`, `l` | set |
 | `mark` | one pin or box: `id`, `slide`, `kind`, `x`, `y`, `x2`, `y2`, `n` (number), `text` (up to 280 characters, no control characters), `done`, `ref` (up to 80), `l`. Missing `n`, `text`, `done` and `ref` default to 0, empty and false. Sending the same `id` again with a higher `l` edits the mark. | set, newest `l` wins |
@@ -133,13 +134,13 @@ Senders refuse to encode a message above its cap.
 Each page keeps a Lamport counter. A local write increases it, a receipt raises it to the highest value seen.
 
 - The Lamport value is the monotonic sequence of the protocol. A write with a lower value than the stored one is stale and ignored, and applying the same message twice changes nothing.
-- Registers (position, blackout, timer) are last-writer-wins, ordered by Lamport value, then sender id, then content.
+- Registers (position, blackout, demo, timer) are last-writer-wins, ordered by Lamport value, then sender id, then content.
 - Strokes and marks are grow-only sets keyed by id. Removed ids are a grow-only set. Clearing a slide records the Lamport value, and every stroke at or below it is hidden. Marks ignore it: they leave only through the removal set.
 - Merge is commutative, associative and idempotent, so any delivery order converges. Property tests check this.
 
 ### Joining and healing
 
-- A page that starts sends `hello`, the sync request. Any peer answers with `state`, a snapshot of slide, step, timer, blackout, strokes and marks.
+- A page that starts sends `hello`, the sync request. Any peer answers with `state`, a snapshot of slide, step, timer, blackout, demo, strokes and marks.
 - Every 2 seconds each page sends `beat` with a digest of its state. A peer that sees another digest sends `state`. Lost messages therefore heal within one interval.
 - The connection chip is `synced` while any message from a peer arrived in the last 6 seconds, `waiting` otherwise, and `offline` with no transport.
 

@@ -23,6 +23,7 @@ export function renderSource(
 
 export const STARTER_ASSETS: AssetMap = {
   'images/overview.png': new Uint8Array(readFileSync(new URL('images/overview.png', root))),
+  'media/clip.mp4': new Uint8Array(readFileSync(new URL('media/clip.mp4', root))),
 };
 
 export const starterSource = (): string => readFileSync(new URL('deck.md', root), 'utf8');

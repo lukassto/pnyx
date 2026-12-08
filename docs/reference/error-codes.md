@@ -74,6 +74,15 @@ A value breaks the format or a limit.
 | `E_SCHEMA_HIGHLIGHT_SPEC` | The highlight steps are not valid: {reason}. | Write steps like "1-3\|5\|7-9": ranges with "-", several parts with ",", the next step after "\|". |
 | `E_SCHEMA_ICON_INVALID` | The icon "{icon}" is not written as :icon{name} or :icon{pack:name}. | Use lower-case letters, digits and hyphens, for example :icon{lucide:rocket}. |
 | `E_SCHEMA_LANG_INVALID` | The language tag "{lang}" is not valid. | Use a BCP 47 tag such as "de", "en-GB" or "ru". |
+| `E_SCHEMA_VIDEO_SOURCE` | A video slide needs exactly one source, found {count}. | Set one of "src", "youtube" or "vimeo". |
+| `E_SCHEMA_VIDEO_FORMAT` | The video file "{src}" is not an mp4 or webm file. | Use a file that ends in .mp4 or .webm. |
+| `E_SCHEMA_VIDEO_ID` | The value in "{field}" is not a {provider} video id. | Use the video id: {rule}. |
+| `E_SCHEMA_VIDEO_AUTOPLAY` | Autoplay is not available for a {provider} video, the click starts it. | Remove "autoplay". |
+| `E_SCHEMA_VIDEO_RANGE` | The end of the video ({end} s) is not after its start ({start} s). | Make "end" larger than "start" or remove it. |
+| `E_SCHEMA_DEMO_TARGET` | A demo slide needs a "url" or an "app". | Set "url" to the page to open or "app" to the program to switch to. |
+| `E_SCHEMA_DEMO_URL` | The address in "{field}" is not allowed. Only https, and http on this computer, are. | Use an https:// address without a user name, or http:// with localhost, 127.0.0.1 or [::1]. |
+| `E_SCHEMA_DEMO_EMBED_URL` | The mode "embed" shows a page, so it needs a "url". | Set "url" or use the mode "window". |
+| `E_SCHEMA_DEMO_QR` | A QR code needs a public https address, a local address means nothing to the audience. | Use an https:// "url" or set "qr" to false. |
 
 ## Theme errors
 
@@ -130,6 +139,10 @@ The deck is valid but likely not what you want.
 | `E_LINT_CSP_MISSING` | {file} has no Content-Security-Policy. | Render the deck with pnyx again. |
 | `E_LINT_BROWSER_UNAVAILABLE` | The browser lint cannot start a browser: {detail} | Run "npm install -D playwright-core" and "npx playwright install chromium", or set PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH. |
 | `E_LINT_PAGE_FAILED` | The rendered page could not be measured: {detail} | Render the deck again and check that index.html opens in a browser. |
+| `E_LINT_VIDEO_NO_POSTER` | The video on slide {slide} has no poster, so the slide shows a blank frame before play. | Add "poster" with an image from the deck folder. |
+| `E_LINT_VIDEO_AUTOPLAY_SOUND` | The video on slide {slide} autoplays with sound, a browser may block that. | Set "muted: true" or remove "autoplay". |
+| `E_LINT_VIDEO_LONG` | The video on slide {slide} runs {minutes} minutes. | Set "end" to show only the part you need. |
+| `E_LINT_DEMO_FRAMING_UNKNOWN` | Many sites refuse to be shown inside a page, and pnyx cannot check that for {host}. | Keep the "Open demo" button as the way out, or use the mode "window". |
 
 ## Operation errors
 
@@ -146,7 +159,7 @@ A batch of operations cannot be applied.
 
 ## Trust errors
 
-A feature needs a higher trust level, or the sanitizer or the CSS scoper refused content.
+A feature needs a higher trust level, the sanitizer or the CSS scoper refused content, or a deck asks for network access that the owner has not accepted.
 
 | Code | Message | Fix |
 | --- | --- | --- |
@@ -159,6 +172,10 @@ A feature needs a higher trust level, or the sanitizer or the CSS scoper refused
 | `E_TRUST_CSS_LIMIT` | The CSS exceeds a limit: {detail}. | Shorten the stylesheet. |
 | `E_TRUST_FILE_IGNORED` | The file "{file}" was ignored because the deck trust level is "{level}". | Set "trust: {needed}" in the frontmatter, after asking the person who owns the deck. |
 | `E_TRUST_CUSTOM_CODE` | This deck runs {count} local script file(s) under the trust level "custom". | Check the scripts before you present. They cannot reach the network. |
+| `E_TRUST_NET_NOT_ACCEPTED` | Slide {slide} wants to load {host}. It is shown as a link. | Run with --accept-network {preset} or add it to network.accept in pnyx.config.yaml, after you decided that the deck may contact that host. |
+| `E_TRUST_NET_ACCEPTED` | This deck can load content from {hosts}. These sites can see your IP address and that you opened the deck. | Present online, or use the link cards offline. |
+| `E_TRUST_NET_UNUSED` | The accepted host {host} is not used by any slide. | Remove it from --accept-network or network.accept. |
+| `E_TRUST_NET_HOST_INVALID` | The accepted host "{host}" is not allowed. | Use youtube, vimeo or one exact origin such as https://demo.example.com. Plain http is for localhost, 127.0.0.1 and [::1] only. No wildcards, paths or user names. |
 
 ## Template errors
 
@@ -212,3 +229,7 @@ The deck is valid but the output has a problem or a limit was reached.
 | `E_RENDER_DIAGRAM_NO_RENDERER` | This diagram slide has no picture, because no diagram renderer is available: {detail} | Install Playwright and Mermaid (npm install --save-dev playwright mermaid), then build again. A built deck needs neither. |
 | `E_RENDER_DIAGRAM_FAILED` | Mermaid could not draw the diagram: {detail} | Fix the syntax of the source, and check it in the Mermaid live editor. |
 | `E_RENDER_DIAGRAM_UNSAFE` | The diagram image has content that is not allowed: {detail}. | Draw the diagram again with the pnyx diagram renderer. Do not paste SVG from another tool. |
+| `E_RENDER_VIDEO_MISSING` | The video "{src}" was not provided. | Put the file in the deck folder at that path. |
+| `E_RENDER_VIDEO_INVALID` | The video "{src}" is not a supported video: {detail} | Use an mp4 or webm file. |
+| `E_RENDER_VIDEO_TOO_LARGE` | The video "{src}" is {size} MB, more than the {max} MB that {output} takes. | Use a smaller video, or build a folder instead of a single file. |
+| `E_RENDER_VIDEO_UNUSED` | The video "{src}" is not used by any slide. | Remove the file or reference it from a video slide. |

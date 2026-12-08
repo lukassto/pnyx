@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Lukas Stoll
 // SPDX-License-Identifier: MIT
 
-import { errorIssue, fail, ok, parseDeck } from '@pnyx/core';
+import { errorIssue, fail, ok, parseDeck, slideFiles } from '@pnyx/core';
 import type { Deck } from '@pnyx/core';
 import { APP_DEFAULTS } from '../config/defaults';
 import { asProblems } from '../errors';
@@ -59,11 +59,13 @@ function withFile(list: readonly Problem[], file: string): Problem[] {
   return list.map((p) => ({ ...p, file }));
 }
 
-/** Local files a deck refers to: image slides and the brand logo. Paths are relative to the deck folder. */
+/** Local files a deck refers to: images, card images, posters, videos and the brand logo. Paths are relative to the deck folder. */
 export function referencedPaths(deck: Deck, themeLogo?: string): string[] {
   const paths = new Set<string>();
-  for (const slide of deck.slides)
-    if (slide.type === 'image') for (const image of slide.images) paths.add(image.src);
+  for (const slide of deck.slides) {
+    const files = slideFiles(slide);
+    for (const src of [...files.images, ...files.videos]) paths.add(src);
+  }
   for (const p of [deck.meta.brand?.logo, themeLogo]) if (p !== undefined) paths.add(p);
   return [...paths];
 }
@@ -81,12 +83,14 @@ export async function loadAssets(
     const bytes = await fs.readBytes(join(dir, path));
     if (bytes.ok) assets[path] = bytes.value;
     else if (bytes.error.some((p) => p.code === 'E_FS_NOT_FOUND')) {
-      const at = deck?.slides.findIndex(
-        (s) => s.type === 'image' && s.images.some((i) => i.src === path),
-      );
+      const at = deck?.slides.findIndex((s) => {
+        const files = slideFiles(s);
+        return files.images.includes(path) || files.videos.includes(path);
+      });
+      const video = deck?.slides.some((s) => slideFiles(s).videos.includes(path)) === true;
       issues.push(
         errorIssue(
-          'E_RENDER_IMAGE_MISSING',
+          video ? 'E_RENDER_VIDEO_MISSING' : 'E_RENDER_IMAGE_MISSING',
           { src: path },
           { path, ...(at === undefined || at < 0 ? {} : { slide: at + 1 }) },
         ),

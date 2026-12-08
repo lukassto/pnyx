@@ -20,6 +20,7 @@ describe('entry points', () => {
         "captureStdout",
         "conn",
         "connectService",
+        "createAccept",
         "createMarking",
         "devService",
         "diffLines",

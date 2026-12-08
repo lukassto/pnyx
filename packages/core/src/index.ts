@@ -78,3 +78,17 @@ export type {
   TemplateProblem,
 } from './layout-lang/index';
 export { escapeHtml } from './text/escape';
+export { slideFiles } from './media/files';
+export type { SlideFiles } from './media/files';
+export { embedOrigin, embedUrl, parseVideoRef, watchUrl } from './media/video-ref';
+export type { VideoProvider, VideoRange, VideoRef } from './media/video-ref';
+export { parseOrigin } from './media/origin';
+export type { ParsedOrigin } from './media/origin';
+export {
+  acceptedOrigin,
+  networkIssues,
+  planNetwork,
+  slideLoads,
+  slideOrigin,
+} from './media/network';
+export type { NetworkPlan } from './media/network';

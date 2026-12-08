@@ -10,7 +10,12 @@ import type { MarksGate } from './marks-gate';
  * Paints the shared state; on a new slide or step it also updates the address and stores the
  * position under `lastKey`.
  */
-export function createDeckRenderer(c: DeckCtx, gate: MarksGate, lastKey: string): () => void {
+export function createDeckRenderer(
+  c: DeckCtx,
+  gate: MarksGate,
+  lastKey: string,
+  after: () => void,
+): () => void {
   const { env, data, session, settings } = c;
   let shown = '';
   const remember = (slide: number, step: number): void => {
@@ -28,6 +33,7 @@ export function createDeckRenderer(c: DeckCtx, gate: MarksGate, lastKey: string)
     c.slides.show(slide, step);
     c.chrome.update(slide, data.slides.length);
     c.chrome.setBlackout(s.blackout.v);
+    after();
     c.overlay.render(s, slide, {
       marks: settings.get('mirrorMarks') === 'on',
       strokes: settings.get('mirrorDraw') === 'on',

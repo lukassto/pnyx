@@ -33,6 +33,20 @@ const MARK_OPTIONS: readonly OptionDef[] = [
   },
 ];
 
+/** Commands that build a deck and can show content from the network, once the owner accepted a host. */
+const NETWORKED = new Set(['build', 'dev', 'present', 'serve', 'lint']);
+
+const NETWORK_OPTIONS: readonly OptionDef[] = [
+  {
+    name: 'accept-network',
+    type: 'string',
+    multiple: true,
+    value: 'hosts',
+    summary:
+      'Hosts the deck may load content from: youtube, vimeo or exact origins such as https://example.org, separated by commas (plain http only for this computer). No wildcards. Default: none. Env: PNYX_ACCEPT_NETWORK. Config: network.accept.',
+  },
+];
+
 /** Every command of the binary. Help, completion and the reference pages are generated from it. */
 export const COMMAND_TABLE: readonly CommandDef[] = [
   COMMAND_NEW,
@@ -43,9 +57,14 @@ export const COMMAND_TABLE: readonly CommandDef[] = [
   ...COMMANDS_D,
   ...COMMANDS_E,
   ...COMMANDS_F,
-].map((def) =>
-  MARKED.has(def.name) ? { ...def, options: [...def.options, ...MARK_OPTIONS] } : def,
-);
+].map((def) => ({
+  ...def,
+  options: [
+    ...def.options,
+    ...(MARKED.has(def.name) ? MARK_OPTIONS : []),
+    ...(NETWORKED.has(def.name) ? NETWORK_OPTIONS : []),
+  ],
+}));
 
 /** Options every command accepts. */
 export const GLOBAL_OPTIONS: readonly OptionDef[] = [
