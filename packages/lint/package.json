@@ -1,6 +1,6 @@
 {
   "name": "@pnyx/lint",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Browser lint, screenshots and contact sheets for pnyx decks: measures in Chromium, judges in Node.",
   "type": "module",
   "license": "MIT",

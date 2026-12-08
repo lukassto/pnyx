@@ -1,6 +1,6 @@
 {
   "name": "@pnyx/cli",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "The pnyx command line: validate, build, serve, lint, render and export decks.",
   "type": "module",
   "license": "MIT",

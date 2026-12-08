@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.2.0](https://github.com/lukassto/pnyx/compare/mcp-v0.1.1...mcp-v0.2.0) (2026-12-08)
+
+
+### Features
+
+* video and demo slides with opt-in network access ([#17](https://github.com/lukassto/pnyx/issues/17)) ([3338fdc](https://github.com/lukassto/pnyx/commit/3338fdc5085da9f97d70765f1a8712cb7620acf3))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @pnyx/app bumped to 0.2.0
+    * @pnyx/core bumped to 0.2.0
+    * @pnyx/render bumped to 0.2.0
+  * devDependencies
+    * @pnyx/lint bumped to 0.2.0
+
 ## [0.1.1](https://github.com/lukassto/pnyx/compare/mcp-v0.1.0...mcp-v0.1.1) (2026-12-07)
 
 

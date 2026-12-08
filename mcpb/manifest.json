@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "pnyx",
   "display_name": "pnyx",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Make slide decks with Claude: a validated deck.md, an HTML deck and speaker notes.",
   "long_description": "pnyx writes a presentation as structured data and renders it to a self-contained HTML deck plus a synced speaker-notes page. The tools create, edit, validate, render and build decks inside one workspace folder.",
   "author": {
