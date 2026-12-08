@@ -4,7 +4,8 @@
 import { ok } from '@pnyx/core';
 import { HANDLERS } from './commands/index';
 import type { CommandContext, CommandDef, Output, ParsedArgs } from './commands/types';
-import { acceptedHosts, configFromEnv } from './config/env';
+import { resolveAccepted } from './config/accept';
+import { configFromEnv } from './config/env';
 import { mergeSettings, parseConfig } from './config/load';
 import type { Settings } from './config/schema';
 import { CLI_DEFAULTS } from './config/defaults';
@@ -24,6 +25,15 @@ import { ui } from './messages/ui';
 const TRUE = new Set(['1', 'true', 'yes', 'on']);
 const FALSE = new Set(['0', 'false', 'no', 'off']);
 
+/** The accept port of a command: flag, then environment, then the presets of the project file. */
+function acceptPort(flag: unknown, settings: Settings) {
+  const accepted = resolveAccepted(flag, settings.acceptEnv, {
+    entries: settings.acceptProject,
+    file: settings.acceptFile,
+  });
+  return createAccept(accepted.hosts, accepted);
+}
+
 async function settingsFor(host: Host, cwd: string, args: ParsedArgs) {
   const explicit = typeof args.values.config === 'string' ? args.values.config : undefined;
   const found = await host.findConfig(cwd, explicit);
@@ -35,8 +45,14 @@ async function settingsFor(host: Host, cwd: string, args: ParsedArgs) {
   }
   const env = configFromEnv((name) => host.env(name));
   if (!env.ok) return env;
+  const project = (fromFile as { network?: { accept?: string[] } }).network?.accept ?? [];
   return ok({
-    settings: mergeSettings(fromFile, env.value),
+    settings: {
+      ...mergeSettings(fromFile, env.value),
+      acceptEnv: env.value.network?.accept ?? [],
+      acceptProject: project,
+      acceptFile: found?.file,
+    },
     root: found?.dir ?? cwd,
     config: found?.file,
   });
@@ -135,7 +151,7 @@ function buildContext(s: Session, state: { announced: boolean }): CommandContext
   const deps = {
     ...base,
     system: noInput ? { ...base.system, interactive: () => false } : base.system,
-    accept: createAccept(acceptedHosts(args.values['accept-network'], settings.acceptNetwork)),
+    accept: acceptPort(args.values['accept-network'], settings),
     marking: createMarking({
       watermark: args.values['no-watermark'] === true ? false : settings.watermark,
     }),

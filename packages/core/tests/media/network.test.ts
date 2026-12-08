@@ -85,3 +85,24 @@ describe('the plan', () => {
     );
   });
 });
+
+describe('where an accepted host came from', () => {
+  it('names the source of each host in the notice', () => {
+    const plan = planNetwork(deck(youtube, embed), ['youtube', 'http://localhost:5173'], {
+      youtube: 'the flag --accept-network',
+      'http://localhost:5173': 'PNYX_ACCEPT_NETWORK',
+    });
+    const note = networkIssues(plan).find((i) => i.code === 'E_TRUST_NET_ACCEPTED');
+    expect(note?.message).toContain(
+      'https://www.youtube-nocookie.com (from the flag --accept-network)',
+    );
+    expect(note?.message).toContain('http://localhost:5173 (from PNYX_ACCEPT_NETWORK)');
+  });
+
+  it('shows no source when none was given', () => {
+    const note = networkIssues(planNetwork(deck(youtube), ['youtube'])).find(
+      (i) => i.code === 'E_TRUST_NET_ACCEPTED',
+    );
+    expect(note?.message).not.toContain('(from');
+  });
+});

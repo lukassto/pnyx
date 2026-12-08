@@ -1,10 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Lukas Stoll
 // SPDX-License-Identifier: MIT
 
-import { createFrame, isAllowedFrame } from '../dom/frame';
+import { isAllowedFrame } from '../dom/frame';
 import type { Toaster } from '../dom/toast';
 import type { DeckCtx } from './ctx';
 import { createDemoOverlay } from './demo-overlay';
+import { createPlayers, FACADE } from './players';
 
 /** What the video and demo slides need from the deck page. */
 export interface Media {
@@ -14,12 +15,28 @@ export interface Media {
   play(): void;
   /** Key U: opens or closes the demo of the slide on show. */
   demo(): void;
+  /**
+   * The link to the other page is up. A demo that the shared state shows as open at that moment
+   * is left over from an earlier run, so it is closed and not shown: a frame needs a click.
+   */
+  synced(): void;
+  /** Removes the listeners of this page. */
+  stop(): void;
   /** Closes an open demo. Returns false when none was open, so Esc can do its other work. */
   closeDemo(): boolean;
 }
 
-const FACADE = '[data-pnx-embed]';
 const DEMO = 'a[data-pnx-demo]';
+
+/** A page from disk cannot play a player or a framed demo: show the links and drop the dead buttons. */
+function showLinksOnly(doc: Document): void {
+  doc.querySelectorAll<HTMLElement>(FACADE).forEach((el) => {
+    el.removeAttribute('data-pnx-embed');
+    el.setAttribute('data-state', 'link');
+    el.querySelectorAll('[data-pnx-play], .pnx-facade-note').forEach((part) => part.remove());
+    if (el.getAttribute('data-pnx-demo') === 'embed') el.setAttribute('data-pnx-demo', 'window');
+  });
+}
 
 /**
  * Click-to-load players, local videos and the demo overlay. Nothing is requested before the
@@ -38,43 +55,18 @@ export function createMedia(c: DeckCtx, toast: Toaster): Media {
 
   // A page opened from disk has no origin to send. YouTube then answers error 153 and Firefox shows nothing.
   const fromDisk = (): boolean => env.win.location.protocol === 'file:';
+  if (fromDisk()) showLinksOnly(env.doc);
+  // Nothing opens from the state the page found at start: a frame needs a key or a press on the speaker page after that.
+  let live = false;
+  let openAt = -1;
 
-  const load = (facade: HTMLElement): void => {
-    const url = facade.getAttribute('data-pnx-embed') ?? '';
-    if (facade.querySelector('iframe') !== null) return;
-    if (fromDisk()) return void toast.show(t('toast.mediaFile'));
-    if (!isAllowedFrame(url, hosts, base)) return void toast.show(t('toast.mediaRefused'));
-    facade.append(
-      createFrame(env, 'video', url, facade.getAttribute('data-pnx-embed-title') ?? ''),
-    );
-    facade.setAttribute('data-playing', '');
-  };
-
-  env.doc.addEventListener('click', (e) => {
-    const target = e.target as HTMLElement | null;
-    // The copies of the slides in the overview are pictures: they never start a player.
-    if (target?.closest('.pnx-thumb')) return;
-    const facade = target?.closest('[data-pnx-play]')?.closest<HTMLElement>(FACADE);
-    if (facade) load(facade);
-  });
-
-  c.slides.onActivate(({ index }) => {
-    nodes().forEach((node, i) => {
-      if (i === index) return;
-      node.querySelectorAll('video').forEach((video) => video.pause());
-      node.querySelectorAll<HTMLElement>(`${FACADE}[data-playing]`).forEach((facade) => {
-        facade.querySelector('iframe')?.remove();
-        facade.removeAttribute('data-playing');
-      });
-    });
-    const auto = nodes()[index]?.querySelector<HTMLVideoElement>('video[data-pnx-autoplay]');
-    auto?.play().catch(() => toast.show(t('toast.mediaBlocked')));
-  });
+  const players = createPlayers(c, toast, fromDisk);
 
   const embedLink = (): HTMLAnchorElement | null =>
     current()?.querySelector<HTMLAnchorElement>('a[data-pnx-demo="embed"]') ?? null;
 
   const sync = (): void => {
+    if (!live) return;
     const wanted = session.state().demo.v;
     const link = embedLink();
     if (!wanted) {
@@ -82,20 +74,33 @@ export function createMedia(c: DeckCtx, toast: Toaster): Media {
       return overlay.close();
     }
     const url = link?.getAttribute('data-pnx-embed') ?? '';
+    // A stale flag, another slide, a page from disk or an address that is not allowed: nothing opens.
     if (link === null || fromDisk() || !isAllowedFrame(url, hosts, base)) return closeDemoState();
+    // The page of another slide is not the page of this one, so it closes and a new press opens the new one.
+    if (overlay.isOpen() && openAt !== session.nav().slide) return closeDemoState();
     if (overlay.isOpen()) return;
+    openAt = session.nav().slide;
     overlay.open(url, link.getAttribute('data-pnx-embed-title') ?? '');
     toast.show(t('toast.demoOpened'));
   };
 
   return {
     sync,
+    stop: () => {
+      players.stop();
+      overlay.close();
+    },
+    synced: () => {
+      live = true;
+      if (session.state().demo.v) closeDemoState();
+    },
     closeDemo: () => {
       if (!overlay.isOpen()) return false;
       closeDemoState();
       return true;
     },
     demo: () => {
+      live = true;
       const link = current()?.querySelector<HTMLAnchorElement>(DEMO) ?? null;
       if (link === null) return void toast.show(t('toast.demoNone'));
       if (link.getAttribute('data-pnx-demo') === 'embed' && !fromDisk())
@@ -103,14 +108,6 @@ export function createMedia(c: DeckCtx, toast: Toaster): Media {
       link.click();
       toast.show(t('toast.demoWindow'));
     },
-    play: () => {
-      const node = current();
-      const video = node?.querySelector('video');
-      if (video) return void (video.paused ? video.play().catch(() => undefined) : video.pause());
-      const facade = node?.querySelector<HTMLElement>(FACADE);
-      if (!facade) return void toast.show(t('toast.mediaNone'));
-      if (facade.querySelector('iframe')) toast.show(t('toast.mediaControls'));
-      else load(facade);
-    },
+    play: () => players.play(current()),
   };
 }

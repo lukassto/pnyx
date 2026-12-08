@@ -15,6 +15,8 @@ export interface ParsedOrigin {
   readonly origin: string;
   /** True for http on this computer. */
   readonly loopback: boolean;
+  /** True for https on a registered-looking name with a dot: something an audience can reach. */
+  readonly public: boolean;
 }
 
 const LOOPBACK = [ENV_HOSTS.name, ENV_HOSTS.loopback, `[${ENV_HOSTS.loopbackV6}]`];
@@ -41,10 +43,20 @@ function split(value: string): Parts | undefined {
   return { scheme, host, port, rest: match?.[4] ?? '' };
 }
 
-/** https for any host name, http for the three names of this computer, and no other IPv6 address. */
+const LABEL = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/;
+// A last label of digits or 0x... makes a browser read the host as a number, as in 2130706433 or 0x7f.1.
+const NUMERIC_LABEL = /^(?:0x[0-9a-f]*|[0-9]+)$/;
+
+/** A name made of proper labels that no browser reads as an IPv4 number. */
+function isName(host: string): boolean {
+  const labels = host.split('.');
+  return labels.every((label) => LABEL.test(label)) && !NUMERIC_LABEL.test(labels.at(-1) ?? '');
+}
+
+/** https for a proper name, http for the three names of this computer, never another IP literal. */
 function hostAllowed({ scheme, host }: Parts): boolean {
-  if (host.startsWith('[') && host !== `[${ENV_HOSTS.loopbackV6}]`) return false;
-  return scheme === 'https' || LOOPBACK.includes(host);
+  if (scheme === 'http') return LOOPBACK.includes(host);
+  return isName(host);
 }
 
 /**
@@ -66,5 +78,6 @@ export function parseOrigin(value: string, maxLength: number): ParsedOrigin | un
     rest,
     origin: `${scheme}://${host}${shown}`,
     loopback: scheme === 'http',
+    public: scheme === 'https' && host.includes('.') && !LOOPBACK.includes(host),
   };
 }

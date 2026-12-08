@@ -496,10 +496,12 @@ Builds the self-contained deck page and the speaker notes page into dist/. The b
 - E_TRUST_CSS_LIMIT: The CSS exceeds a limit: {detail}. Fix: Shorten the stylesheet.
 - E_TRUST_FILE_IGNORED: The file "{file}" was ignored because the deck trust level is "{level}". Fix: Set "trust: {needed}" in the frontmatter, after asking the person who owns the deck.
 - E_TRUST_CUSTOM_CODE: This deck runs {count} local script file(s) under the trust level "custom". Fix: Check the scripts before you present. They cannot reach the network.
-- E_TRUST_NET_NOT_ACCEPTED: Slide {slide} wants to load {host}. It is shown as a link. Fix: Run with --accept-network {preset} or add it to network.accept in pnyx.config.yaml, after you decided that the deck may contact that host.
-- E_TRUST_NET_ACCEPTED: This deck can load content from {hosts}. These sites can see your IP address and that you opened the deck. Fix: Present online, or use the link cards offline.
+- E_TRUST_NET_NOT_ACCEPTED: Slide {slide} wants to load {host}. It is shown as a link. Fix: Run with --accept-network {preset}, or set it once in pnyx.config.yaml (presets only), after you decided that the deck may contact that host.
+- E_TRUST_NET_ACCEPTED: This deck can load content from {hosts}. These sites can see your IP address and that you opened the deck. Fix: No action needed. Online players need the deck served over http (dev, present or serve), a file opened from disk shows links. Offline, build without --accept-network so these slides become link cards.
 - E_TRUST_NET_UNUSED: The accepted host {host} is not used by any slide. Fix: Remove it from --accept-network or network.accept.
 - E_TRUST_NET_HOST_INVALID: The accepted host "{host}" is not allowed. Fix: Use youtube, vimeo or one exact origin such as https://demo.example.com. Plain http is for localhost, 127.0.0.1 and [::1] only. No wildcards, paths or user names.
+- E_TRUST_NET_CUSTOM_REFUSED: This deck has the trust level "custom", so the accepted hosts {hosts} are ignored and its video and demo slides are links. Fix: A deck that runs its own scripts never gets frames. Use the level "strict" or "extended" for slides that load a player.
+- E_TRUST_NET_CONFIG_IGNORED: The entry "{host}" in {file} was ignored. A project file can accept the presets youtube and vimeo only. Fix: Pass it as --accept-network {host}, or set PNYX_ACCEPT_NETWORK.
 - E_MCP_THEME_GUARD: The batch changes the theme ({theme}), and the person who owns the deck has not agreed to that. Fix: Keep the current theme. If the person asked for a new look, retry with allowThemeChange true.
 - E_MCP_TRUST_CEILING: This server allows trust level "{ceiling}" at most, the batch needs "{needed}". Raising trust is the decision of the person who owns the deck. Fix: Use typed slides instead, or ask the person to start the server with {env}={needed}.
 - E_MCP_UNKNOWN_SLIDE: The deck has no slide with the id "{id}". Fix: Call deck_get for the ids. Valid ids: {known}.

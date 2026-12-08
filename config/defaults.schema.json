@@ -267,6 +267,11 @@
           "exclusiveMinimum": 0,
           "maximum": 600000
         },
+        "frameLoadMs": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 600000
+        },
         "transitionMs": {
           "type": "integer",
           "exclusiveMinimum": 0,
@@ -402,6 +407,7 @@
         "liveThrottleMs",
         "repeat",
         "toastMs",
+        "frameLoadMs",
         "transitionMs",
         "presetMs",
         "arrow",

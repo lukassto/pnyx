@@ -105,6 +105,78 @@ describe('building with an accepted host', () => {
   });
 });
 
+describe('a project config that tried to accept an origin', () => {
+  it('warns with the file and the entry, once per entry', async () => {
+    const accept = createAccept(['youtube'], {
+      sources: { youtube: 'the project config pnyx.config.yaml' },
+      ignored: [{ host: 'https://evil.example', file: 'pnyx.config.yaml' }],
+    });
+    const { deps } = makeDeps(files, { accept });
+    const r = await buildService(deps, input);
+    const warn = r.ok
+      ? r.value.warnings.filter((w) => w.code === 'E_TRUST_NET_CONFIG_IGNORED')
+      : [];
+    expect(warn).toHaveLength(1);
+    expect(warn[0]?.message).toContain('https://evil.example');
+    expect(warn[0]?.message).toContain('pnyx.config.yaml');
+    expect(warn[0]?.fix).toContain('--accept-network https://evil.example');
+  });
+
+  it('names the source in the accepted notice', async () => {
+    const accept = createAccept(['youtube'], {
+      sources: { youtube: 'the project config pnyx.config.yaml' },
+    });
+    const { deps } = makeDeps(files, { accept });
+    const r = await buildService(deps, input);
+    const note = r.ok ? r.value.warnings.find((w) => w.code === 'E_TRUST_NET_ACCEPTED') : undefined;
+    expect(note?.message).toContain('(from the project config pnyx.config.yaml)');
+  });
+});
+
+describe('the address of the server itself', () => {
+  it('cannot be accepted by serve or dev', async () => {
+    const accept = createAccept(['http://localhost:4000', 'https://example.org']);
+    const bare = makeDeps({ 'dist/index.html': '<html></html>' }, { accept, server });
+    const abort = new AbortController();
+    const r = await serveService(bare.deps, {
+      dir: 'dist',
+      port: 4000,
+      lan: false,
+      announce: () => abort.abort(),
+      signal: abort.signal,
+    });
+    expect(!r.ok && r.error[0]?.code).toBe('E_CLI_NET_OWN_ORIGIN');
+    for (const own of ['http://127.0.0.1:4000', 'http://[::1]:4000']) {
+      const again = makeDeps(
+        { 'dist/index.html': '<html></html>' },
+        { accept: createAccept([own]), server },
+      );
+      const out = await serveService(again.deps, {
+        dir: 'dist',
+        port: 4000,
+        lan: false,
+        announce: () => undefined,
+        signal: abort.signal,
+      });
+      expect(!out.ok && out.error[0]?.code, own).toBe('E_CLI_NET_OWN_ORIGIN');
+    }
+  });
+
+  it('is fine on another port', async () => {
+    const accept = createAccept(['http://localhost:5173']);
+    const { deps } = makeDeps({ 'dist/index.html': '<html></html>' }, { accept, server });
+    const abort = new AbortController();
+    const r = await serveService(deps, {
+      dir: 'dist',
+      port: 4000,
+      lan: false,
+      announce: () => abort.abort(),
+      signal: abort.signal,
+    });
+    expect(r.ok).toBe(true);
+  });
+});
+
 describe('serving a built deck', () => {
   const serve = (deps: Parameters<typeof serveService>[0]) => {
     const abort = new AbortController();

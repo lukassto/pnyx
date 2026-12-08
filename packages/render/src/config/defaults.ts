@@ -54,6 +54,22 @@ export const RENDER_DEFAULTS = {
     singleFileMaxBytes: 16 * 1024 * 1024,
     folderWarnBytes: 200 * 1024 * 1024,
     mimeTypes: ['video/mp4', 'video/webm'],
+    /** Major brands of mp4 files that carry video. */
+    videoBrands: [
+      'isom',
+      'iso2',
+      'iso4',
+      'iso5',
+      'iso6',
+      'mp41',
+      'mp42',
+      'avc1',
+      'M4V ',
+      'M4VH',
+      'M4VP',
+      'MSNV',
+      'dash',
+    ],
   },
   /** The longest address of a demo slide, the same limit as every other address. */
   demo: { maxUrl: 300 },

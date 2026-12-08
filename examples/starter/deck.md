@@ -305,7 +305,7 @@ text: Open the page, then press U to come back to this slide.
 :::
 
 Notes:
-The Open demo button opens a new window. Press U to open it from the keyboard.
+This slide is only an example: replace the address with your own demo, or delete the slide. The Open demo button opens a new window. Press U to open it from the keyboard.
 
 ---
 

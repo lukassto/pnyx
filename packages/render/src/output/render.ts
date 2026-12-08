@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Lukas Stoll
 // SPDX-License-Identifier: MIT
 
-import { fail, hasErrors, networkIssues, ok, planNetwork } from '@pnyx/core';
+import { fail, hasErrors, networkIssues, ok, planNetwork, warningIssue } from '@pnyx/core';
 import type { Issue, NetworkPlan, Result } from '@pnyx/core';
 import { RENDER_DEFAULTS } from '../config/defaults';
 import { buildDeckCss } from '../css/index';
@@ -162,6 +162,25 @@ function speakerSections(
   }).sections;
 }
 
+/**
+ * The network plan of this render. A deck that runs its own scripts (`custom`) never gets a frame:
+ * the accepted hosts are ignored and its slides become links, with a warning.
+ */
+function networkFor(
+  input: RenderInput,
+  level: Prepared['level'],
+): { plan: NetworkPlan; refused: Issue[] } {
+  const accept = input.options?.network?.accept ?? [];
+  const asked = planNetwork(input.deck, accept, input.options?.network?.sources);
+  if (level !== 'custom' || asked.allowed.length === 0) return { plan: asked, refused: [] };
+  const refused = warningIssue(
+    'E_TRUST_NET_CUSTOM_REFUSED',
+    { hosts: asked.allowed.join(', ') },
+    { path: 'trust' },
+  );
+  return { plan: { ...planNetwork(input.deck, []), invalid: asked.invalid }, refused: [refused] };
+}
+
 /** Turns a deck and a resolved theme into the files of the static deck and notes pages. */
 export function renderDeck(input: RenderInput): Result<RenderOutput, Issue[]> {
   const { deck, theme } = input;
@@ -174,13 +193,13 @@ export function renderDeck(input: RenderInput): Result<RenderOutput, Issue[]> {
   const { images, ext } = prepared;
   const requests = new Map(diagramRequests(deck, theme, options).map((r) => [r.slide, r] as const));
   const registry = layoutRegistryFor(input, ext);
-  const plan = planNetwork(deck, options.network?.accept ?? []);
+  const { plan, refused } = networkFor(input, prepared.level);
   const rendered = renderDeckSlides(input, prepared, requests, stage, registry, {
     network: plan,
     live: true,
   });
   const { sections } = rendered;
-  const noticed = networkIssues(plan);
+  const noticed = [...networkIssues(plan), ...refused];
   const blocking = [
     ...rendered.errors,
     ...images.issues.filter((issue) => issue.severity === 'error'),

@@ -26,7 +26,10 @@ export interface VideoSet {
 /** The media type the first bytes show, or undefined for anything but mp4 and webm. */
 function sniffVideo(bytes: Uint8Array): string | undefined {
   const tag = String.fromCharCode(...bytes.subarray(4, 8));
-  if (tag === 'ftyp') return V.mimeTypes[0];
+  // An ISO base media file can also be audio, a picture or something else, so the brand has to be a video one.
+  const brand = String.fromCharCode(...bytes.subarray(8, 12));
+  if (tag === 'ftyp')
+    return (V.videoBrands as readonly string[]).includes(brand) ? V.mimeTypes[0] : undefined;
   const ebml = [0x1a, 0x45, 0xdf, 0xa3].every((value, index) => bytes[index] === value);
   return ebml ? V.mimeTypes[1] : undefined;
 }

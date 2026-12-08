@@ -9,6 +9,7 @@ import type { Res } from '../errors';
 import { join } from '../paths';
 import type { ServeDeps } from '../ports';
 import { removeSession, writeSession } from './session-file';
+import { refuseOwnOrigin } from './own-origin';
 import { qrLines } from './qr-text';
 
 const P = APP_DEFAULTS.server.paths;
@@ -97,6 +98,8 @@ export async function serveService(
 ): Promise<Res<{ stopped: true }>> {
   if (!(await deps.fs.exists(join(input.dir, APP_DEFAULTS.files.page))))
     return failWith('E_CLI_SERVE_NO_BUILD', { path: input.dir });
+  const own = refuseOwnOrigin(deps.accept, input.port);
+  if (!own.ok) return own;
   const allowed = await checkAccepted(deps, input.dir);
   if (!allowed.ok) return allowed;
   const abs = await deps.fs.absolute(input.dir);

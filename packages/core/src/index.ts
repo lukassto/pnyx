@@ -86,6 +86,7 @@ export { parseOrigin } from './media/origin';
 export type { ParsedOrigin } from './media/origin';
 export {
   acceptedOrigin,
+  isPresetName,
   networkIssues,
   planNetwork,
   slideLoads,

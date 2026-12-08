@@ -5,6 +5,13 @@
 export const enMedia = {
   'key.demo': 'Open or close the demo of this slide',
   'key.media': 'Play or pause the video of this slide',
+  'media.openWindow': 'Open in a window',
+  'toast.mediaOffline':
+    'No connection. Use the link on the slide, or play it from the Open on link when you are online.',
+  'toast.mediaFailed': 'The player did not load. Use the link on the slide.',
+  'toast.mediaKeys':
+    'Playing. Keys now go to the player: click the slide margin or press K to get them back.',
+  'toast.mediaDeckPage': 'Press K on the deck page.',
   'media.back': 'Back to the slides',
   'media.demoOpen': 'Demo open',
   'media.demoOpenHint': 'The audience sees the demo. Press U to close it.',
@@ -13,7 +20,6 @@ export const enMedia = {
   'toast.demoNone': 'This slide has no demo.',
   'toast.demoWindow':
     'Demo opened in a new window. If nothing opened, allow pop-ups for this page.',
-  'toast.demoDeckPage': 'Press U on the deck page: this slide opens its demo in a window.',
   'toast.mediaNone': 'This slide has no video.',
   'toast.mediaControls': 'Use the controls of the player.',
   'toast.mediaBlocked': 'The browser blocked autoplay. Press K to play.',

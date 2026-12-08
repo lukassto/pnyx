@@ -38,7 +38,7 @@ export const KEY_GROUPS: readonly KeyGroup[] = [
       row('V', 'key.view'),
       row('S', 'key.speaker', 'deck'),
       row('U', 'key.demo'),
-      row('K', 'key.media', 'deck'),
+      row('K', 'key.media'),
       row('?', 'key.help'),
       row('Esc', 'key.escape'),
     ],

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Deck, Slide } from '@pnyx/core';
+import type { Slide } from '@pnyx/core';
 import { renderDeck } from '../../src/output/render';
 import type { RenderOptions } from '../../src/types';
 import {
@@ -293,6 +293,21 @@ describe('local video', () => {
     expect(codes(run({ 'media/clip.mp4': big }))).not.toContain('E_RENDER_VIDEO_TOO_LARGE');
   });
 
+  it('refuses an mp4 container whose brand is not a video brand', () => {
+    for (const brand of ['heic', 'M4A ', 'avif', 'crx ']) {
+      const bytes = mp4();
+      bytes.set(new TextEncoder().encode(brand), 8);
+      expect(codes(run({ 'media/clip.mp4': bytes })), brand).toContain('E_RENDER_VIDEO_INVALID');
+    }
+    for (const brand of ['isom', 'mp42', 'avc1', 'M4V ']) {
+      const bytes = mp4();
+      bytes.set(new TextEncoder().encode(brand), 8);
+      expect(codes(run({ 'media/clip.mp4': bytes })), brand).not.toContain(
+        'E_RENDER_VIDEO_INVALID',
+      );
+    }
+  });
+
   it('recognises webm by its first bytes and warns about an unused video', () => {
     const webm = new Uint8Array(32);
     webm.set([0x1a, 0x45, 0xdf, 0xa3]);
@@ -309,6 +324,22 @@ describe('local video', () => {
     expect(codes(run({ 'media/clip.mp4': mp4(), 'media/other.mp4': mp4() }))).toContain(
       'E_RENDER_VIDEO_UNUSED',
     );
+  });
+});
+
+describe('the data of a demo slide', () => {
+  it('has the address only when it is a valid demo address', () => {
+    const page = fileOf(
+      render([
+        slide({ type: 'demo', id: 'a', url: 'https://example.org/x' }),
+        slide({ type: 'demo', id: 'b', url: 'javascript:alert(1)' }),
+      ]),
+      'notes.html',
+    );
+    const data = JSON.parse(/id="pnx-data">([^<]*)</.exec(page)?.[1] ?? '{}') as {
+      slides: { demoUrl?: string }[];
+    };
+    expect(data.slides.map((s) => s.demoUrl)).toEqual(['https://example.org/x', undefined]);
   });
 });
 
@@ -333,6 +364,13 @@ describe('demo slide', () => {
     expect(page).toContain('Press U');
     expect(page).toContain('pnx-qr-card');
     expect(page).toContain('Switch to Terminal');
+  });
+
+  it('draws a QR code for a public address only', () => {
+    for (const url of ['https://localhost', 'http://localhost:5173', 'https://intranet']) {
+      const page = fileOf(render([slide({ type: 'demo', id: 'd', url, qr: true })]), 'index.html');
+      expect(page, url).not.toContain('pnx-qr-card');
+    }
   });
 
   it('escapes the name of the program', () => {
@@ -366,5 +404,3 @@ describe('cards with a picture', () => {
     expect(page.match(/pnx-card-img"/g)).toHaveLength(1);
   });
 });
-
-export type { Deck };

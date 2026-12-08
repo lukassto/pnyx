@@ -90,6 +90,7 @@ const SHARED: Readonly<Record<string, KeyAction>> = {
   o: { t: 'overview' },
   v: { t: 'view' },
   u: { t: 'demo' },
+  k: { t: 'media' },
 };
 
 /** Keys of the speaker page that do not depend on Shift, by lower-cased key. */
@@ -121,7 +122,6 @@ function notesAction(k: string, low: string, shift: boolean): KeyAction | null {
 
 function deckAction(k: string, low: string): KeyAction | null {
   if (isDigit(k)) return { t: 'digit', d: Number(k) };
-  if (low === 'k') return { t: 'media' };
   return low === 's' ? { t: 'speaker' } : null;
 }
 

@@ -68,7 +68,7 @@ function remotePlayer(slide: VideoSlide, ref: VideoRef, ctx: LayoutContext): Htm
     }
     ${
       ctx.live
-        ? html`<a class="pnx-facade-link" href="${text(watchUrl(ref, range))}" rel="noopener noreferrer">${text(label)}</a>`
+        ? html`<a class="pnx-facade-link" href="${text(watchUrl(ref, range))}" target="_blank" rel="noopener noreferrer">${text(label)}</a>`
         : NONE
     }
   </div>`;
@@ -112,6 +112,8 @@ export const videoLayout = defineLayout('video', {
 .pnx-video .pnx-facade-play{position:absolute;left:50%;top:50%;width:150px;height:150px;margin:-75px 0 0 -75px;display:grid;place-items:center;border:0;border-radius:50%;background:var(--pnx-accent);color:var(--pnx-bg);cursor:pointer;box-shadow:0 20px 50px -18px color-mix(in srgb,var(--pnx-shade) 60%,transparent)}
 .pnx-video .pnx-facade-play .pnx-ico{width:64px;height:64px;fill:currentColor;margin-left:8px}
 .pnx-video .pnx-facade-note{position:absolute;left:24px;bottom:20px;font-size:26px;color:var(--pnx-muted);padding:6px 16px;border-radius:999px;background:color-mix(in srgb,var(--pnx-bg) 80%,transparent)}
+.pnx-video .pnx-facade iframe{z-index:1}
+.pnx-video .pnx-facade[data-playing] .pnx-facade-link{z-index:2;top:20px;bottom:auto}
 .pnx-video .pnx-facade-link{position:absolute;right:24px;bottom:20px;font-size:28px;color:var(--pnx-accent);padding:6px 16px;border-radius:999px;background:color-mix(in srgb,var(--pnx-bg) 80%,transparent);text-decoration:none}
 .pnx-video .pnx-facade[data-state="link"] .pnx-facade-link{left:50%;right:auto;bottom:auto;top:50%;transform:translate(-50%,-50%);font-size:40px;padding:20px 44px;background:var(--pnx-accent);color:var(--pnx-bg);font-weight:700}
 .pnx-video figcaption{font-size:26px;line-height:1.3;color:var(--pnx-muted);text-align:center;text-wrap:balance}

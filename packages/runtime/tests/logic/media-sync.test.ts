@@ -70,12 +70,12 @@ describe('messages and states', () => {
 });
 
 describe('keys of video and demo slides', () => {
-  it('maps U on both pages and K on the deck page only', () => {
+  it('maps U and K on both pages', () => {
     expect(mapDeckKey({ key: 'u' })).toEqual({ t: 'demo' });
     expect(mapDeckKey({ key: 'U' })).toEqual({ t: 'demo' });
     expect(mapKey({ key: 'u' }, 'notes')).toEqual({ t: 'demo' });
     expect(mapDeckKey({ key: 'k' })).toEqual({ t: 'media' });
-    expect(mapKey({ key: 'k' }, 'notes')).toBeNull();
+    expect(mapKey({ key: 'k' }, 'notes')).toEqual({ t: 'media' });
     expect(mapDeckKey({ key: 'u', ctrlKey: true })).toBeNull();
     expect(mapDeckKey({ key: 'u', metaKey: true })).toBeNull();
   });

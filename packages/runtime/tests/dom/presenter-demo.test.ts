@@ -10,9 +10,10 @@ function demoMarkup(): string {
   return notesMarkup().replace(
     /(<script type="application\/json" id="pnx-data">)([\s\S]*?)(<\/script>)/,
     (_m, a: string, json: string, c: string) => {
-      const data = JSON.parse(json) as { slides: { demo?: string }[] };
+      const data = JSON.parse(json) as { slides: { demo?: string; demoUrl?: string }[] };
       data.slides[1]!.demo = 'embed';
       data.slides[2]!.demo = 'window';
+      data.slides[2]!.demoUrl = 'https://example.org/app';
       return `${a}${JSON.stringify(data)}${c}`;
     },
   );
@@ -52,14 +53,35 @@ describe('the speaker page and a demo', () => {
     expect(document.querySelector('.pnx-demo-overlay')).toBeNull();
   });
 
-  it('points to the deck page for a demo in a window and says so when there is none', () => {
+  it('opens a demo in a window from the speaker page, with the opener and referrer cut', () => {
+    boot(demoMarkup());
+    nextSlide();
+    nextSlide();
+    const seen: HTMLAnchorElement[] = [];
+    document.addEventListener(
+      'click',
+      (e) => {
+        const a = (e.target as HTMLElement).closest('a');
+        if (a) {
+          seen.push(a);
+          e.preventDefault();
+        }
+      },
+      { capture: true },
+    );
+    key('u');
+    expect(seen).toHaveLength(1);
+    expect(seen[0]?.getAttribute('href')).toBe('https://example.org/app');
+    expect(seen[0]?.getAttribute('target')).toBe('_blank');
+    expect(seen[0]?.getAttribute('rel')).toBe('noopener noreferrer');
+    expect($('.pnx-toast').textContent).toBe(en['toast.demoWindow']);
+  });
+
+  it('says so on a slide without a demo and sends K to the deck page', () => {
     boot(demoMarkup());
     key('u');
     expect($('.pnx-toast').textContent).toBe(en['toast.demoNone']);
-    nextSlide();
-    nextSlide();
-    key('u');
-    expect($('.pnx-toast').textContent).toBe(en['toast.demoDeckPage']);
-    expect(chip().hidden).toBe(true);
+    key('k');
+    expect($('.pnx-toast').textContent).toBe(en['toast.mediaDeckPage']);
   });
 });

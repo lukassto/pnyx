@@ -120,6 +120,8 @@ const MEDIA_CODES = [
   'E_TRUST_NET_ACCEPTED',
   'E_TRUST_NET_UNUSED',
   'E_TRUST_NET_HOST_INVALID',
+  'E_TRUST_NET_CUSTOM_REFUSED',
+  'E_TRUST_NET_CONFIG_IGNORED',
 ] as const;
 
 /** Every code an issue can carry. Codes are stable API for agents; message texts may change. */

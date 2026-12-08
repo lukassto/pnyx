@@ -7,6 +7,12 @@ import type { enMedia } from './en-media';
 export const deMedia: Record<keyof typeof enMedia, string> = {
   'key.demo': 'Demo dieser Folie öffnen oder schließen',
   'key.media': 'Video dieser Folie abspielen oder anhalten',
+  'media.openWindow': 'In Fenster öffnen',
+  'toast.mediaOffline': 'Keine Verbindung. Nutze den Link auf der Folie.',
+  'toast.mediaFailed': 'Der Player hat nicht geladen. Nutze den Link auf der Folie.',
+  'toast.mediaKeys':
+    'Läuft. Die Tasten gehen jetzt an den Player: Klicke an den Folienrand oder drücke K, um sie zurückzuholen.',
+  'toast.mediaDeckPage': 'Drücke K auf der Foliensicht.',
   'media.back': 'Zurück zu den Folien',
   'media.demoOpen': 'Demo offen',
   'media.demoOpenHint': 'Das Publikum sieht die Demo. Taste U schließt sie.',
@@ -15,8 +21,6 @@ export const deMedia: Record<keyof typeof enMedia, string> = {
   'toast.demoNone': 'Diese Folie hat keine Demo.',
   'toast.demoWindow':
     'Demo im neuen Fenster geöffnet. Falls nichts erschien, erlaube Pop-ups für diese Seite.',
-  'toast.demoDeckPage':
-    'Drücke U auf der Foliensicht: Diese Folie öffnet ihre Demo in einem Fenster.',
   'toast.mediaNone': 'Diese Folie hat kein Video.',
   'toast.mediaControls': 'Nutze die Bedienelemente des Players.',
   'toast.mediaBlocked': 'Der Browser hat Autoplay blockiert. Taste K spielt ab.',

@@ -57,8 +57,9 @@ export const MEDIA_MESSAGES: Record<MediaCode, MessageEntry> = {
     fix: 'Set "end" to show only the part you need.',
   },
   E_LINT_DEMO_FRAMING_UNKNOWN: {
-    message: 'Many sites refuse to be shown inside a page, and pnyx cannot check that for {host}.',
-    fix: 'Keep the "Open demo" button as the way out, or use the mode "window".',
+    message:
+      'Most sites refuse to be shown inside a page, and pnyx cannot check that for {host}. The mode "embed" is meant for your own app on localhost.',
+    fix: 'Use the mode "window" for a site you do not run. The overlay keeps an Open in window link either way.',
   },
   E_RENDER_VIDEO_MISSING: {
     message: 'The video "{src}" was not provided.',
@@ -78,16 +79,26 @@ export const MEDIA_MESSAGES: Record<MediaCode, MessageEntry> = {
   },
   E_TRUST_NET_NOT_ACCEPTED: {
     message: 'Slide {slide} wants to load {host}. It is shown as a link.',
-    fix: 'Run with --accept-network {preset} or add it to network.accept in pnyx.config.yaml, after you decided that the deck may contact that host.',
+    fix: 'Run with --accept-network {preset}, or set it once in pnyx.config.yaml (presets only), after you decided that the deck may contact that host.',
   },
   E_TRUST_NET_ACCEPTED: {
     message:
       'This deck can load content from {hosts}. These sites can see your IP address and that you opened the deck.',
-    fix: 'Present online, or use the link cards offline.',
+    fix: 'No action needed. Online players need the deck served over http (dev, present or serve), a file opened from disk shows links. Offline, build without --accept-network so these slides become link cards.',
   },
   E_TRUST_NET_UNUSED: {
     message: 'The accepted host {host} is not used by any slide.',
     fix: 'Remove it from --accept-network or network.accept.',
+  },
+  E_TRUST_NET_CUSTOM_REFUSED: {
+    message:
+      'This deck has the trust level "custom", so the accepted hosts {hosts} are ignored and its video and demo slides are links.',
+    fix: 'A deck that runs its own scripts never gets frames. Use the level "strict" or "extended" for slides that load a player.',
+  },
+  E_TRUST_NET_CONFIG_IGNORED: {
+    message:
+      'The entry "{host}" in {file} was ignored. A project file can accept the presets youtube and vimeo only.',
+    fix: 'Pass it as --accept-network {host}, or set PNYX_ACCEPT_NETWORK.',
   },
   E_TRUST_NET_HOST_INVALID: {
     message: 'The accepted host "{host}" is not allowed.',

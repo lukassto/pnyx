@@ -14,7 +14,7 @@ Options
       --theme <name|file>       Built-in theme name or theme file path. Overrides the deck.
       --no-lint                 Skip the lint gate: the browser lint and the check for sample text. Env: PNYX_LINT=false. Config: lint.
       --no-watermark            Leave the pnyx mark out. Env: PNYX_WATERMARK=false. Config: watermark.
-      --accept-network <hosts>  Hosts the deck may load content from: youtube, vimeo or exact origins such as https://example.org, separated by commas (plain http only for this computer). No wildcards. Default: none. Env: PNYX_ACCEPT_NETWORK. Config: network.accept.
+      --accept-network <hosts>  Hosts the deck may load content from: youtube, vimeo or exact origins such as https://example.org, separated by commas (plain http only for this computer). No wildcards. Default: none. Env: PNYX_ACCEPT_NETWORK. Config: network.accept (presets only, a project file may not name origins).
       --json                    Print one compact JSON document on stdout.
       --pretty                  Indent the JSON of --json.
   -q, --quiet                   No progress lines on stderr.

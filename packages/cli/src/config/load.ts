@@ -46,7 +46,6 @@ export function mergeSettings(...layers: readonly Config[]): Settings {
       templatesDir: c.templatesDir,
       watermark: c.watermark,
       lint: c.lint,
-      acceptNetwork: c.network?.accept,
       port: c.serve?.port,
       lan: c.serve?.lan,
       withSteps: c.export?.withSteps,

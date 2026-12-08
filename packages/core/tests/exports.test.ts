@@ -41,6 +41,7 @@ describe('public entry points', () => {
         "inlineToPlain",
         "instantiateTemplate",
         "isLocalRef",
+        "isPresetName",
         "isSafeUrl",
         "limitLines",
         "migrateFrontmatter",

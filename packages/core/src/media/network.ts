@@ -16,6 +16,9 @@ const PRESETS: Readonly<Record<string, string>> = {
   vimeo: ENV_NETWORK.vimeoEmbed,
 };
 
+/** True for the names `youtube` and `vimeo`, which a project config file may use. */
+export const isPresetName = (entry: string): boolean => Object.hasOwn(PRESETS, entry);
+
 /** The preset name of an origin, or the origin itself, for the fix hint of a message. */
 const presetOf = (origin: string): string =>
   Object.entries(PRESETS).find(([, value]) => value === origin)?.[0] ?? origin;
@@ -57,6 +60,8 @@ export interface NetworkPlan {
   readonly unused: readonly string[];
   /** Entries of the accepted list that are not valid, as written. */
   readonly invalid: readonly string[];
+  /** Where each accepted origin came from, such as "the flag --accept-network". */
+  readonly sourceOf: ReadonlyMap<string, string>;
   /** Where each blocked origin is used: slide number (1-based) and the field. */
   readonly blockedAt: ReadonlyMap<string, readonly { slide: number; path: string }[]>;
 }
@@ -64,8 +69,16 @@ export interface NetworkPlan {
 const unique = (values: readonly string[]): string[] => [...new Set(values)];
 
 /** Splits what the deck uses from what the owner accepted. Pure: the same inputs, the same plan. */
-export function planNetwork(deck: Deck, accept: readonly string[]): NetworkPlan {
+export function planNetwork(
+  deck: Deck,
+  accept: readonly string[],
+  sources: Readonly<Record<string, string>> = {},
+): NetworkPlan {
   const origins = accept.map((entry) => [entry, acceptedOrigin(entry)] as const);
+  const sourceOf = new Map<string, string>();
+  for (const [entry, origin] of origins)
+    if (origin !== undefined && !sourceOf.has(origin) && Object.hasOwn(sources, entry))
+      sourceOf.set(origin, sources[entry] ?? '');
   const accepted = unique(origins.flatMap(([, origin]) => (origin === undefined ? [] : [origin])));
   const used = new Map<string, { slide: number; path: string }[]>();
   deck.slides.forEach((slide, index) => {
@@ -81,6 +94,7 @@ export function planNetwork(deck: Deck, accept: readonly string[]): NetworkPlan 
     blocked,
     unused: accepted.filter((origin) => !used.has(origin)),
     invalid: origins.flatMap(([entry, origin]) => (origin === undefined ? [entry] : [])),
+    sourceOf,
     blockedAt: new Map(blocked.map((origin) => [origin, used.get(origin) ?? []])),
   };
 }
@@ -89,6 +103,11 @@ export function planNetwork(deck: Deck, accept: readonly string[]): NetworkPlan 
 export const slideLoads = (plan: NetworkPlan, slide: Slide): boolean => {
   const origin = slideOrigin(slide);
   return origin !== undefined && plan.allowed.includes(origin);
+};
+
+const describe = (plan: NetworkPlan, origin: string): string => {
+  const source = plan.sourceOf.get(origin);
+  return source === undefined ? origin : `${origin} (from ${source})`;
 };
 
 /** The notices of a plan: invalid entries as errors, the rest as warnings with the slide where it helps. */
@@ -107,7 +126,11 @@ export function networkIssues(plan: NetworkPlan): Issue[] {
       );
   if (plan.allowed.length > 0)
     issues.push(
-      warningIssue('E_TRUST_NET_ACCEPTED', { hosts: plan.allowed.join(', ') }, { path: 'network' }),
+      warningIssue(
+        'E_TRUST_NET_ACCEPTED',
+        { hosts: plan.allowed.map((host) => describe(plan, host)).join(', ') },
+        { path: 'network' },
+      ),
     );
   for (const host of plan.unused)
     issues.push(warningIssue('E_TRUST_NET_UNUSED', { host }, { path: 'network.accept' }));

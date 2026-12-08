@@ -64,6 +64,8 @@ runtime:
   # Held navigation keys repeat slowly at first and speed up.
   repeat: { startMs: 1000, minMs: 150, steadyMs: 400 }
   toastMs: 2200
+  # A player that has not loaded after this long is taken away, so the link beside it stays the way out.
+  frameLoadMs: 12000
   transitionMs: 380
   # Default length of the scripted presets (typewriter, count-up).
   presetMs: 1200

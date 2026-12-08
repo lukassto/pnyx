@@ -7,6 +7,12 @@ import type { enMedia } from './en-media';
 export const ruMedia: Record<keyof typeof enMedia, string> = {
   'key.demo': 'Открыть или закрыть демо этого слайда',
   'key.media': 'Воспроизвести или поставить на паузу видео этого слайда',
+  'media.openWindow': 'Открыть в окне',
+  'toast.mediaOffline': 'Нет соединения. Используйте ссылку на слайде.',
+  'toast.mediaFailed': 'Плеер не загрузился. Используйте ссылку на слайде.',
+  'toast.mediaKeys':
+    'Воспроизведение. Клавиши теперь у плеера: щёлкните у края слайда или нажмите K, чтобы вернуть их.',
+  'toast.mediaDeckPage': 'Нажмите K на странице слайдов.',
   'media.back': 'Назад к слайдам',
   'media.demoOpen': 'Демо открыто',
   'media.demoOpenHint': 'Зрители видят демо. Клавиша U закроет его.',
@@ -15,7 +21,6 @@ export const ruMedia: Record<keyof typeof enMedia, string> = {
   'toast.demoNone': 'У этого слайда нет демо.',
   'toast.demoWindow':
     'Демо открыто в новом окне. Если ничего не открылось, разрешите всплывающие окна для этой страницы.',
-  'toast.demoDeckPage': 'Нажмите U на странице слайдов: этот слайд открывает демо в окне.',
   'toast.mediaNone': 'У этого слайда нет видео.',
   'toast.mediaControls': 'Используйте элементы управления плеера.',
   'toast.mediaBlocked': 'Браузер заблокировал автовоспроизведение. Клавиша K запускает видео.',

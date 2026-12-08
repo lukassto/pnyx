@@ -2,7 +2,7 @@
   {
     "name": "runtime deck page (gzip)",
     "path": "packages/runtime/build/deck.iife.js",
-    "limit": "22 kB",
+    "limit": "22.5 kB",
     "gzip": true
   },
   {

@@ -45,7 +45,7 @@ export const ConfigSchema = z.strictObject({
         .array(z.string().min(1).max(300))
         .max(20)
         .describe(
-          'Hosts a deck may load content from: youtube, vimeo or exact origins such as https://example.org. No wildcards. Default: none.',
+          'Hosts a deck may load content from: youtube, vimeo or exact origins such as https://example.org. A project config file may name the presets only. No wildcards. Default: none.',
         )
         .optional(),
     })
@@ -78,8 +78,11 @@ export interface Settings {
   readonly templatesDir: string;
   readonly watermark: boolean;
   readonly lint: boolean;
-  /** Hosts the owner accepts decks to load content from. */
-  readonly acceptNetwork: readonly string[];
+  /** `network.accept` of the environment and of the project config file, kept apart because only the first may name an origin. */
+  readonly acceptEnv: readonly string[];
+  readonly acceptProject: readonly string[];
+  /** The project config file that was found, relative to the project root. */
+  readonly acceptFile: string | undefined;
   readonly port: number;
   readonly lan: boolean;
   readonly withSteps: boolean;
@@ -102,7 +105,9 @@ export const DEFAULT_SETTINGS: Settings = {
   templatesDir: APP_DEFAULTS.files.templatesDir,
   watermark: true,
   lint: true,
-  acceptNetwork: [],
+  acceptEnv: [],
+  acceptProject: [],
+  acceptFile: undefined,
   port: APP_DEFAULTS.server.port,
   lan: false,
   withSteps: false,

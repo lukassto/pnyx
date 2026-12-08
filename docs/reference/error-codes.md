@@ -142,7 +142,7 @@ The deck is valid but likely not what you want.
 | `E_LINT_VIDEO_NO_POSTER` | The video on slide {slide} has no poster, so the slide shows a blank frame before play. | Add "poster" with an image from the deck folder. |
 | `E_LINT_VIDEO_AUTOPLAY_SOUND` | The video on slide {slide} autoplays with sound, a browser may block that. | Set "muted: true" or remove "autoplay". |
 | `E_LINT_VIDEO_LONG` | The video on slide {slide} runs {minutes} minutes. | Set "end" to show only the part you need. |
-| `E_LINT_DEMO_FRAMING_UNKNOWN` | Many sites refuse to be shown inside a page, and pnyx cannot check that for {host}. | Keep the "Open demo" button as the way out, or use the mode "window". |
+| `E_LINT_DEMO_FRAMING_UNKNOWN` | Most sites refuse to be shown inside a page, and pnyx cannot check that for {host}. The mode "embed" is meant for your own app on localhost. | Use the mode "window" for a site you do not run. The overlay keeps an Open in window link either way. |
 
 ## Operation errors
 
@@ -172,10 +172,12 @@ A feature needs a higher trust level, the sanitizer or the CSS scoper refused co
 | `E_TRUST_CSS_LIMIT` | The CSS exceeds a limit: {detail}. | Shorten the stylesheet. |
 | `E_TRUST_FILE_IGNORED` | The file "{file}" was ignored because the deck trust level is "{level}". | Set "trust: {needed}" in the frontmatter, after asking the person who owns the deck. |
 | `E_TRUST_CUSTOM_CODE` | This deck runs {count} local script file(s) under the trust level "custom". | Check the scripts before you present. They cannot reach the network. |
-| `E_TRUST_NET_NOT_ACCEPTED` | Slide {slide} wants to load {host}. It is shown as a link. | Run with --accept-network {preset} or add it to network.accept in pnyx.config.yaml, after you decided that the deck may contact that host. |
-| `E_TRUST_NET_ACCEPTED` | This deck can load content from {hosts}. These sites can see your IP address and that you opened the deck. | Present online, or use the link cards offline. |
+| `E_TRUST_NET_NOT_ACCEPTED` | Slide {slide} wants to load {host}. It is shown as a link. | Run with --accept-network {preset}, or set it once in pnyx.config.yaml (presets only), after you decided that the deck may contact that host. |
+| `E_TRUST_NET_ACCEPTED` | This deck can load content from {hosts}. These sites can see your IP address and that you opened the deck. | No action needed. Online players need the deck served over http (dev, present or serve), a file opened from disk shows links. Offline, build without --accept-network so these slides become link cards. |
 | `E_TRUST_NET_UNUSED` | The accepted host {host} is not used by any slide. | Remove it from --accept-network or network.accept. |
 | `E_TRUST_NET_HOST_INVALID` | The accepted host "{host}" is not allowed. | Use youtube, vimeo or one exact origin such as https://demo.example.com. Plain http is for localhost, 127.0.0.1 and [::1] only. No wildcards, paths or user names. |
+| `E_TRUST_NET_CUSTOM_REFUSED` | This deck has the trust level "custom", so the accepted hosts {hosts} are ignored and its video and demo slides are links. | A deck that runs its own scripts never gets frames. Use the level "strict" or "extended" for slides that load a player. |
+| `E_TRUST_NET_CONFIG_IGNORED` | The entry "{host}" in {file} was ignored. A project file can accept the presets youtube and vimeo only. | Pass it as --accept-network {host}, or set PNYX_ACCEPT_NETWORK. |
 
 ## Template errors
 

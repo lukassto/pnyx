@@ -70,6 +70,18 @@ Notes:
 Without the flag this slide shows the poster and a link. With the flag, the page asks YouTube for nothing until you click play. The id here is only an example, so the player will say the video is unavailable.
 
 ---
+::: demo
+id: live-dashboard
+title: Live dashboard
+url: http://localhost:5173
+mode: embed
+text: Import the sample file and watch the chart fill.
+:::
+
+Notes:
+Start the app on port 5173 first. Build with --accept-network http://localhost:5173 to show it inside the deck. Press U to open it and U or Esc to come back to this slide.
+
+---
 ::: video
 id: team-introduction
 title: The team introduction on Vimeo
@@ -81,19 +93,6 @@ caption: Plays only after a click, and only with --accept-network vimeo
 
 Notes:
 An unlisted Vimeo video needs its hash. The id here is only an example, so the player will say the video is unavailable.
-
----
-::: demo
-id: live-dashboard
-title: Live dashboard
-kicker: Step 3
-url: http://localhost:5173
-mode: embed
-text: Import the sample file and watch the chart fill.
-:::
-
-Notes:
-Start the app on port 5173 first. Build with --accept-network http://localhost:5173 to show it inside the deck. Press U to open it and U or Esc to come back to this slide.
 
 ---
 ::: demo

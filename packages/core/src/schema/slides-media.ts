@@ -110,5 +110,5 @@ export function checkDemo(value: DemoFields, ctx: IssueSink): void {
     addCustom(ctx, 'E_SCHEMA_DEMO_EMBED_URL', {}, ['mode']);
   if (value.qr !== true) return;
   const parsed = value.url === undefined ? undefined : parseOrigin(value.url, T.url);
-  if (parsed === undefined || parsed.loopback) addCustom(ctx, 'E_SCHEMA_DEMO_QR', {}, ['qr']);
+  if (parsed?.public !== true) addCustom(ctx, 'E_SCHEMA_DEMO_QR', {}, ['qr']);
 }

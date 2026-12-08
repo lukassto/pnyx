@@ -69,7 +69,11 @@ export interface RenderOptions {
    * Hosts the owner accepts a deck to load content from: the presets `youtube` and `vimeo` or exact
    * origins. Without it a deck loads nothing and its video and demo slides show links.
    */
-  network?: { readonly accept: readonly string[] };
+  network?: {
+    readonly accept: readonly string[];
+    /** Where each entry of `accept` came from, for the notice. Entries without one show no source. */
+    readonly sources?: Readonly<Record<string, string>>;
+  };
 }
 
 /** Everything `renderDeck` reads. All fields besides the deck and the theme are optional ports or files. */

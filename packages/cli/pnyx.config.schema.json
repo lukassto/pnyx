@@ -71,7 +71,7 @@
             "minLength": 1,
             "maxLength": 300
           },
-          "description": "Hosts a deck may load content from: youtube, vimeo or exact origins such as https://example.org. No wildcards. Default: none."
+          "description": "Hosts a deck may load content from: youtube, vimeo or exact origins such as https://example.org. A project config file may name the presets only. No wildcards. Default: none."
         }
       },
       "additionalProperties": false

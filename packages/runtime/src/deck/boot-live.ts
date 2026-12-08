@@ -131,7 +131,10 @@ export function bootLive(
     drafts: createDraftView(env, overlay, session, prefs.settings),
     render,
     showLook,
-    onSynced: () => toast.sweep(),
+    onSynced: () => {
+      toast.sweep();
+      media.synced();
+    },
   });
 
   const toView = (m: Parameters<typeof cycleView>[0]): void =>
@@ -177,6 +180,7 @@ export function bootLive(
     stopInput: () => {
       stopInput();
       stopCorner();
+      media.stop();
     },
   };
 }

@@ -89,7 +89,7 @@ See [storage keys](#storage-keys-of-the-presenter-ux) below. Every access is in 
 
 ## Network record
 
-`pnx-data` carries `network: { hosts }`, the origins that the deck page may frame, which is empty unless the owner accepted a host. The speaker page data always has an empty list. A slide of type `demo` has `demo` (`window` or `embed`), so the speaker page knows what `U` does. The slide copies of the speaker page hold posters and labels where the deck page has players.
+`pnx-data` carries `network: { hosts }`, the origins that the deck page may frame, which is empty unless the owner accepted a host. The speaker page data always has an empty list. A slide of type `demo` has `demo` (`window` or `embed`) and, when its address is a valid demo address, `demoUrl`, so the speaker page knows what `U` does and can open a window demo. The slide copies of the speaker page hold posters and labels where the deck page has players.
 
 ## Hooks
 
@@ -97,7 +97,7 @@ See [storage keys](#storage-keys-of-the-presenter-ux) below. Every access is in 
 
 ## Policy notes
 
-The runtime never sets a `style` attribute and never builds markup from strings except the notes HTML, which goes through an element allowlist. It sets custom properties through the CSSOM, which `style-src` hashes permit. The theme CSS and `CHROME_CSS` sit in `<style>` elements that the renderer hashes. The chrome stylesheet holds no literal colour: it reads `--pnx-chrome-*` tokens, which follow the deck's colours in `auto` and have their own values for the presenter's `light` and `dark` appearance (`data-pnx-chrome` on `<html>`). The deck and speaker pages open no connection of their own, use no `eval`, and create one `BroadcastChannel`. The deck page creates a frame only after a click on a player or for an open demo, only for an origin listed in `network.hosts`, and removes it when the slide is left or the demo closes. The speaker page creates no frame. Size budgets (gzip): deck runtime 22 KB, notes runtime 40 KB, editing bundle 6 KB, server transport 2.1 KB (loaded by the servers only), chrome CSS 9.2 KB, checked by `.size-limit.json` and `packages/runtime/tests/size.test.ts`.
+The runtime never sets a `style` attribute and never builds markup from strings except the notes HTML, which goes through an element allowlist. It sets custom properties through the CSSOM, which `style-src` hashes permit. The theme CSS and `CHROME_CSS` sit in `<style>` elements that the renderer hashes. The chrome stylesheet holds no literal colour: it reads `--pnx-chrome-*` tokens, which follow the deck's colours in `auto` and have their own values for the presenter's `light` and `dark` appearance (`data-pnx-chrome` on `<html>`). The deck and speaker pages open no connection of their own, use no `eval`, and create one `BroadcastChannel`. The deck page creates a frame only after a click on a player or for an open demo, only for an origin listed in `network.hosts`, and removes it when the slide is left or the demo closes. The speaker page creates no frame. Size budgets (gzip): deck runtime 22.5 KB, notes runtime 40 KB, editing bundle 6 KB, server transport 2.1 KB (loaded by the servers only), chrome CSS 9.2 KB, checked by `.size-limit.json` and `packages/runtime/tests/size.test.ts`.
 
 ## View transitions in frames
 

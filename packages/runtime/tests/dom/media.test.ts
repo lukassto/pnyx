@@ -2,6 +2,9 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { bootDeck } from '../../src/deck/main';
 import { createFrame, isAllowedFrame } from '../../src/dom/frame';
+import { createSession } from '../../src/logic/session';
+import { selectTransports } from '../../src/logic/transport';
+import { transportDeps } from '../../src/dom/env';
 import { uiMessages } from '../../src/messages';
 import { FakeChannel } from '../helpers/fakes';
 import { key, makeEnv } from '../helpers/page';
@@ -11,7 +14,7 @@ const DEMO = 'http://localhost:5173/';
 const HOSTS = ['https://www.youtube-nocookie.com', 'http://localhost:5173'];
 const mode = { print: false, isStatic: true, reduced: false };
 
-function markup(embed: string, demo: string): string {
+function markup(embed: string, demo: string, hosts: string[] = HOSTS): string {
   const slides = [
     { id: 'plain', body: '<h2>Plain</h2><video src="clip.mp4"></video>' },
     {
@@ -44,7 +47,7 @@ function markup(embed: string, demo: string): string {
       notesHtml: '',
       notesText: '',
     })),
-    network: { hosts: HOSTS },
+    network: { hosts },
     ui: uiMessages('en'),
   };
   const sections = slides
@@ -54,8 +57,8 @@ function markup(embed: string, demo: string): string {
 }
 
 let stop: (() => void) | null = null;
-const boot = (embed = YT, demo = DEMO) => {
-  const env = makeEnv(markup(embed, demo));
+const boot = (embed = YT, demo = DEMO, hosts: string[] = HOSTS) => {
+  const env = makeEnv(markup(embed, demo, hosts));
   stop = bootDeck(env, mode)!.destroy;
   return env;
 };
@@ -283,5 +286,117 @@ describe('frames', () => {
     expect(`${video.getAttribute('sandbox')} ${demo.getAttribute('sandbox')}`).not.toMatch(
       /popups|top-navigation|downloads|modals/,
     );
+  });
+});
+
+describe('a way out when the player does not come', () => {
+  const offline = (value: boolean): void => {
+    Object.defineProperty(window.navigator, 'onLine', { value: !value, configurable: true });
+  };
+  afterEach(() => offline(false));
+
+  it('asks nothing while the browser is offline and keeps the link', () => {
+    boot();
+    go(1);
+    offline(true);
+    click('[data-pnx-play]');
+    expect(frames()).toHaveLength(0);
+    expect(toast()).toContain('No connection');
+    expect(document.querySelector('.pnx-slide.is-active .pnx-facade-link')).not.toBeNull();
+    expect(document.querySelector('[data-playing]')).toBeNull();
+  });
+
+  it('takes a frame away that has not loaded in time and resets the facade', () => {
+    const env = boot();
+    go(1);
+    click('[data-pnx-play]');
+    expect(document.querySelector('[data-playing]')).not.toBeNull();
+    env.clock.advance(12_000);
+    expect(frames()).toHaveLength(0);
+    expect(document.querySelector('[data-playing]')).toBeNull();
+    expect(toast()).toContain('did not load');
+  });
+
+  it('keeps a frame that loaded and says once that the keys go to the player', () => {
+    const env = boot();
+    go(1);
+    click('[data-pnx-play]');
+    frames()[0]!.dispatchEvent(new Event('load'));
+    expect(toast()).toContain('Keys now go to the player');
+    env.clock.advance(12_000);
+    expect(frames()).toHaveLength(1);
+    key('PageUp');
+    go(1);
+    click('[data-pnx-play]');
+    document.querySelector('.pnx-toast')?.remove();
+    frames()[0]!.dispatchEvent(new Event('load'));
+    expect(toast()).toBe('');
+  });
+});
+
+describe('the origin of the deck itself', () => {
+  it('is never framed, even when it is listed', () => {
+    const own = window.location.origin;
+    boot(`${own}/embed/x`, `${own}/app`, [own]);
+    go(1);
+    click('[data-pnx-play]');
+    expect(frames()).toHaveLength(0);
+    go(1);
+    key('u');
+    expect(document.querySelector('.pnx-demo-overlay')).toBeNull();
+    expect(isAllowedFrame(`${own}/x`, [own], `${own}/index.html`)).toBe(false);
+  });
+});
+
+describe('a page opened from disk', () => {
+  it('shows links at start, with no play button and no framed demo', () => {
+    const env = makeEnv(markup(YT, DEMO));
+    Object.defineProperty(env.win.location, 'protocol', { value: 'file:', configurable: true });
+    stop = bootDeck(env, mode)!.destroy;
+    expect(document.querySelector('[data-pnx-play]')).toBeNull();
+    expect(document.querySelector('[data-pnx-embed]')).toBeNull();
+    expect(document.querySelector('.pnx-facade')?.getAttribute('data-state')).toBe('link');
+    expect(document.querySelector('[data-pnx-demo="embed"]')).toBeNull();
+    Object.defineProperty(env.win.location, 'protocol', { value: 'http:', configurable: true });
+  });
+});
+
+describe('the demo overlay', () => {
+  it('has a link to open the page in a window and shows the address', () => {
+    boot();
+    go(2);
+    key('u');
+    const out = document.querySelector<HTMLAnchorElement>('.pnx-demo-out');
+    expect(out?.getAttribute('href')).toBe(DEMO);
+    expect(out?.getAttribute('target')).toBe('_blank');
+    expect(out?.getAttribute('rel')).toBe('noopener noreferrer');
+    expect(document.querySelector('.pnx-demo-url')?.textContent).toBe('localhost:5173/');
+  });
+
+  it('closes when the slide changes to another page of its own kind', () => {
+    boot();
+    go(2);
+    key('u');
+    expect(document.querySelector('.pnx-demo-overlay')).not.toBeNull();
+    key('PageDown');
+    expect(document.querySelector('.pnx-demo-overlay')).toBeNull();
+    expect(frames()).toHaveLength(0);
+  });
+
+  it('does not open from a state that the page found at start', () => {
+    const env = makeEnv(markup(YT, DEMO));
+    // A page of an earlier run left the flag set. Its snapshot arrives before the link is synced.
+    const peer = createSession({
+      deckId: 'media',
+      id: 'old',
+      limits: { total: 4, steps: [0, 0, 0, 0] },
+      clock: env.clock,
+      transports: selectTransports(transportDeps(env), 'media'),
+    });
+    peer.go({ t: 'goto', slide: 2 });
+    peer.demo(true);
+    stop = bootDeck(env, mode)!.destroy;
+    expect(document.querySelector('.pnx-demo-overlay')).toBeNull();
+    expect(frames()).toHaveLength(0);
   });
 });

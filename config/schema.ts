@@ -82,6 +82,7 @@ export const DefaultsSchema = z.strictObject({
     liveThrottleMs: ms,
     repeat: times('startMs', 'minMs', 'steadyMs'),
     toastMs: ms,
+    frameLoadMs: ms,
     transitionMs: ms,
     presetMs: ms,
     arrow: times('throttleMs', 'easeMs'),

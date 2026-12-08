@@ -260,7 +260,13 @@ export interface ServiceDeps {
  * deck, an agent or MCP.
  */
 export interface AcceptPort {
-  resolve(): { readonly hosts: readonly string[] };
+  resolve(): {
+    readonly hosts: readonly string[];
+    /** Where each host came from, such as "the flag --accept-network". */
+    readonly sources: Readonly<Record<string, string>>;
+    /** Entries of a project config file that were left out, with the file. */
+    readonly ignored: readonly { readonly host: string; readonly file: string }[];
+  };
 }
 
 /** The render options for the pnyx mark. */

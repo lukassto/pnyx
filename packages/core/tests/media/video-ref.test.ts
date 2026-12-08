@@ -94,6 +94,9 @@ describe('video ids', () => {
       `https://www.youtube.com/embed/${YT}/extra`,
       `https://www.youtube.com/watch?v=x"onload=1`,
       `https://xn--youtu-6va.be/${YT}`,
+      `https://youtu.be:8443/${YT}`,
+      `https://www.youtube.com:444/watch?v=${YT}`,
+      `https://vimeo.com:444/76979871`,
     ];
     for (const link of links) expect(parseVideoRef('youtube', link), link).toBeUndefined();
     expect(parseVideoRef('vimeo', `https://youtu.be/${YT}`)).toBeUndefined();

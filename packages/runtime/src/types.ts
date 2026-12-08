@@ -14,6 +14,8 @@ export interface TbSlide {
   readonly notesText: string;
   /** How a demo slide opens. Only set on demo slides. */
   readonly demo?: 'window' | 'embed';
+  /** The checked address of a demo slide, so the speaker page can open it. */
+  readonly demoUrl?: string;
 }
 
 /** The deck data the page reads from its JSON element. */

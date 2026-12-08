@@ -130,6 +130,8 @@ describe('demo slide', () => {
     expect(codes(demo({ url: 'https://example.org', qr: true }))).toEqual([]);
     expect(codes(demo({ url: 'http://localhost:5173', qr: true }))).toEqual(['E_SCHEMA_DEMO_QR']);
     expect(codes(demo({ app: 'Terminal', qr: true }))).toEqual(['E_SCHEMA_DEMO_QR']);
+    for (const url of ['https://localhost', 'https://intranet', 'http://127.0.0.1:3000'])
+      expect(codes(demo({ url, qr: true })), url).toEqual(['E_SCHEMA_DEMO_QR']);
   });
 });
 

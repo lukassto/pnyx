@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Lukas Stoll
 // SPDX-License-Identifier: MIT
 
-import { slideOrigin } from '@pnyx/core';
+import { parseOrigin, slideOrigin } from '@pnyx/core';
 import type { Deck, Slide } from '@pnyx/core';
 import { RENDER_DEFAULTS } from '../config/defaults';
 import { inline } from '../html/inline';
@@ -21,6 +21,8 @@ interface SlideData {
   notesText: string;
   /** How a demo slide opens: in a window, or in the deck. */
   demo?: 'window' | 'embed';
+  /** The address of a demo, for `U` on the speaker page. Only a checked demo address. */
+  demoUrl?: string;
   /** Build steps, only when the slide has any. */
   steps?: number;
   pointer?: { x: number; y: number };
@@ -121,7 +123,7 @@ const slideData = (
   notesHtml: notesHtml(slide.notes),
   notesText: inlineToPlain(parseInline(slide.notes).nodes),
   ...(steps > 0 ? { steps } : {}),
-  ...(slide.type === 'demo' ? { demo: demoMode(slide, plan) } : {}),
+  ...(slide.type === 'demo' ? { demo: demoMode(slide, plan), ...demoUrlOf(slide) } : {}),
   ...(slide.pointer === undefined ? {} : { pointer: slide.pointer }),
   ...(slide.marks === undefined ? {} : { marks: slide.marks }),
 });
@@ -134,6 +136,12 @@ const demoMode = (
   const origin = slideOrigin(slide);
   return origin !== undefined && hosts.includes(origin) ? 'embed' : 'window';
 };
+
+/** The address of a demo when it is a valid demo address, else nothing. */
+const demoUrlOf = (slide: Extract<Slide, { type: 'demo' }>): { demoUrl?: string } =>
+  slide.url !== undefined && parseOrigin(slide.url, RENDER_DEFAULTS.demo.maxUrl) !== undefined
+    ? { demoUrl: slide.url }
+    : {};
 
 /** The JSON of the `pnx-data` element, shared by the deck page and the notes page. */
 export function buildPageData(input: DataInput): PageData {

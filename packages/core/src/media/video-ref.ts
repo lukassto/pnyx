@@ -61,9 +61,9 @@ function pastedLink(value: string): URL | undefined {
   if (!value.startsWith('https://') || /[\s\\]/.test(value)) return undefined;
   try {
     const url = new URL(value);
-    return url.protocol === 'https:' && url.username === '' && url.password === ''
-      ? url
-      : undefined;
+    const plain = url.protocol === 'https:' && url.username === '' && url.password === '';
+    // A port would send the check to another server than the one that the host name says.
+    return plain && url.port === '' ? url : undefined;
   } catch {
     return undefined;
   }

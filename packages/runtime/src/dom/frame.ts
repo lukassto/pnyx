@@ -16,6 +16,8 @@ export type FrameKind = 'video' | 'demo';
 export function isAllowedFrame(url: string, hosts: readonly string[], base: string): boolean {
   try {
     const parsed = new URL(url, base);
+    // The server that shows the deck must never be framed by it: the deck would load its own files as a page.
+    if (parsed.origin === new URL(base).origin) return false;
     return parsed.username === '' && parsed.password === '' && hosts.includes(parsed.origin);
   } catch {
     return false;

@@ -19,6 +19,14 @@ describe('addresses of demos', () => {
     expect(parse('https://localhost:5173')?.loopback).toBe(false);
   });
 
+  it('calls only https on a dotted name public, so a QR code needs one', () => {
+    expect(parse('https://demo.example.com')?.public).toBe(true);
+    expect(parse('https://localhost')?.public).toBe(false);
+    expect(parse('https://intranet')?.public).toBe(false);
+    expect(parse('http://localhost:5173')?.public).toBe(false);
+    expect(parse('http://127.0.0.1:3000')?.public).toBe(false);
+  });
+
   it('refuses other schemes, hidden sources of confusion and hosts that only look local', () => {
     const bad = [
       'javascript:alert(1)',
@@ -53,6 +61,18 @@ describe('addresses of demos', () => {
       'https://example.com\\@evil.com',
       'https://*.example.com',
       'https://example.com:0',
+      'https://2130706433',
+      'https://127.0.0.1',
+      'https://192.168.0.1/x',
+      'https://0x7f.1',
+      'https://0x7f000001',
+      'https://example.0x1',
+      'https://[::1]',
+      'https://[2001:db8::1]',
+      'https://a..b.example',
+      'https://.example.com',
+      'https://-a.example.com',
+      'https://a-.example.com',
       'https://example.com:65536',
       'https://example.com:99999999',
       'https://example.com/\u0000',

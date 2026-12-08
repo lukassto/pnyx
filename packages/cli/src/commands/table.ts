@@ -43,7 +43,7 @@ const NETWORK_OPTIONS: readonly OptionDef[] = [
     multiple: true,
     value: 'hosts',
     summary:
-      'Hosts the deck may load content from: youtube, vimeo or exact origins such as https://example.org, separated by commas (plain http only for this computer). No wildcards. Default: none. Env: PNYX_ACCEPT_NETWORK. Config: network.accept.',
+      'Hosts the deck may load content from: youtube, vimeo or exact origins such as https://example.org, separated by commas (plain http only for this computer). No wildcards. Default: none. Env: PNYX_ACCEPT_NETWORK. Config: network.accept (presets only, a project file may not name origins).',
   },
 ];
 

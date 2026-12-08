@@ -8,6 +8,7 @@ import {
   ENV_BACKOFF_MAX_MS,
   ENV_CONTROLS_HIDE_MS,
   ENV_CONTROLS_ZONE_PCT,
+  ENV_FRAME_LOAD_MS,
   ENV_HANDOFF_MS,
   ENV_HEARTBEAT_MS,
   ENV_LIVE_THROTTLE_MS,
@@ -98,6 +99,8 @@ export const DEFAULTS = {
   /** Trail dots behind the pointer: how far a spot must move to count, and how many dots. */
   trail: { minDist: 0.012, pointerDots: 8 },
   toastMs: ENV_TOAST_MS,
+  /** A frame that has not loaded after this long is removed. */
+  frameLoadMs: ENV_FRAME_LOAD_MS,
   transitionMs: ENV_TRANSITION_MS,
   /** Default length of the scripted presets (typewriter, count-up). */
   presetMs: ENV_PRESET_MS,
