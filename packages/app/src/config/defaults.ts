@@ -114,6 +114,8 @@ export const APP_DEFAULTS = {
     host: H.loopback,
     /** The name that reaches the same loopback server. */
     hostName: H.name,
+    /** The IPv6 loopback name, without brackets. */
+    hostV6: H.loopbackV6,
     /** Base that lets `new URL` parse the path of a request, which has no origin of its own. */
     parseBase: ENV_SERVER.parseBase,
     lanHost: H.any,

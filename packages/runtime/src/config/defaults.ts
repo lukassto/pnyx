@@ -8,6 +8,7 @@ import {
   ENV_BACKOFF_MAX_MS,
   ENV_CONTROLS_HIDE_MS,
   ENV_CONTROLS_ZONE_PCT,
+  ENV_FRAME_LOAD_MS,
   ENV_HANDOFF_MS,
   ENV_HEARTBEAT_MS,
   ENV_LIVE_THROTTLE_MS,
@@ -51,6 +52,22 @@ export const DEFAULTS = {
     baseBackoffMs: ENV_BACKOFF_BASE_MS,
     maxBackoffMs: ENV_BACKOFF_MAX_MS,
   },
+  /**
+   * Frames of video and demo slides. A player gets no popups and no forms. A demo may submit
+   * forms, since it is an app of the presenter, and sends no referrer.
+   */
+  frames: {
+    video: {
+      sandbox: 'allow-scripts allow-same-origin',
+      allow: 'autoplay; fullscreen; picture-in-picture',
+      referrerpolicy: 'strict-origin-when-cross-origin',
+    },
+    demo: {
+      sandbox: 'allow-scripts allow-same-origin allow-forms',
+      allow: 'fullscreen',
+      referrerpolicy: 'no-referrer',
+    },
+  },
   storagePrefix: 'pnyx',
   channelPrefix: 'pnyx',
   /** Message size caps in characters of the encoded JSON. */
@@ -82,6 +99,8 @@ export const DEFAULTS = {
   /** Trail dots behind the pointer: how far a spot must move to count, and how many dots. */
   trail: { minDist: 0.012, pointerDots: 8 },
   toastMs: ENV_TOAST_MS,
+  /** A frame that has not loaded after this long is removed. */
+  frameLoadMs: ENV_FRAME_LOAD_MS,
   transitionMs: ENV_TRANSITION_MS,
   /** Default length of the scripted presets (typewriter, count-up). */
   presetMs: ENV_PRESET_MS,

@@ -25,7 +25,14 @@ export function png(width = 2400, height = 1350): Uint8Array {
   return bytes;
 }
 
-export const STARTER_ASSETS: AssetMap = { 'images/overview.png': png() };
+/** The first bytes of an mp4 file: enough for the type check, the player is never started. */
+export function mp4(size = 64): Uint8Array {
+  const bytes = new Uint8Array(size);
+  bytes.set([0, 0, 0, 24, 0x66, 0x74, 0x79, 0x70, 0x69, 0x73, 0x6f, 0x6d]);
+  return bytes;
+}
+
+export const STARTER_ASSETS: AssetMap = { 'images/overview.png': png(), 'media/clip.mp4': mp4() };
 
 /** Needs Playwright and Mermaid to build, so the starter deck has none. */
 const DIAGRAM = {

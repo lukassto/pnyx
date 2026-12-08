@@ -9,6 +9,7 @@ import type { Ctx } from './ctx';
 import type { Popover, PopoverHost } from './popover';
 import type { SettingsUi } from './settings-ui';
 import { createBlankChip } from './topbar-blank-chip';
+import { createDemoChip } from './topbar-demo-chip';
 import { createMoreMenu, type MenuActions } from './topbar-menu';
 import { createSyncChip } from './topbar-sync';
 import { createViewSwitcher } from './topbar-view-switcher';
@@ -57,6 +58,7 @@ export function createTopbar(
   const switcher = createViewSwitcher(ctx, d.onView);
   const sync = createSyncChip(ctx, pops, d);
   const setBlank = createBlankChip(ctx);
+  createDemoChip(ctx);
   const more = createMoreMenu(ctx, pops, d.menu);
   const help = iconButton(ctx, 'help', t('bar.help'));
   help.addEventListener('click', d.onHelp);

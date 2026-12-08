@@ -9,19 +9,20 @@ Arguments
   [dir]  Built folder. Default dist.
 
 Options
-      --port <number>  Port to listen on. Default 4173.
-      --lan            Listen on the network. Anyone on it can load the deck.
-      --json           Print one compact JSON document on stdout.
-      --pretty         Indent the JSON of --json.
-  -q, --quiet          No progress lines on stderr.
-      --verbose        Print stack traces of unexpected errors and the run time.
-      --color          Force colour. Turn off with --no-color, NO_COLOR or TERM=dumb.
-      --no-input       Never ask a question. A command that needs an answer fails with a hint.
-      --no-banner      Do not print the logo.
-      --cwd <dir>      Run as if started in this folder.
-      --config <file>  Config file. Default: found by walking up from the folder.
-  -h, --help           Show help.
-  -v, --version        Show the version.
+      --port <number>           Port to listen on. Default 4173.
+      --lan                     Listen on the network. Anyone on it can load the deck.
+      --accept-network <hosts>  Hosts the deck may load content from: youtube, vimeo or exact origins such as https://example.org, separated by commas (plain http only for this computer). No wildcards. Default: none. Env: PNYX_ACCEPT_NETWORK. Config: network.accept (presets only, a project file may not name origins).
+      --json                    Print one compact JSON document on stdout.
+      --pretty                  Indent the JSON of --json.
+  -q, --quiet                   No progress lines on stderr.
+      --verbose                 Print stack traces of unexpected errors and the run time.
+      --color                   Force colour. Turn off with --no-color, NO_COLOR or TERM=dumb.
+      --no-input                Never ask a question. A command that needs an answer fails with a hint.
+      --no-banner               Do not print the logo.
+      --cwd <dir>               Run as if started in this folder.
+      --config <file>           Config file. Default: found by walking up from the folder.
+  -h, --help                    Show help.
+  -v, --version                 Show the version.
 
 Examples
   pnyx serve dist --lan

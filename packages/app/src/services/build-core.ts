@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Lukas Stoll
 // SPDX-License-Identifier: MIT
 
-import { fail, ok } from '@pnyx/core';
+import { fail, ok, warningIssue } from '@pnyx/core';
 import type { Deck } from '@pnyx/core';
 import { diagramRequests } from '@pnyx/render';
 import type { AssetMap, DiagramPort, RenderInput, RenderOptions, RenderOutput } from '@pnyx/render';
@@ -36,14 +36,37 @@ export interface BuiltDeck {
   readonly assetBytes: AssetMap;
   readonly trust: 'strict' | 'extended' | 'custom';
   readonly watermark: boolean;
+  /** What the deck needs from the network and what was accepted, as origins. */
+  readonly network: RenderOutput['network'];
 }
 
-type CoreDeps = Pick<ServiceDeps, 'fs' | 'renderer' | 'clock' | 'marking' | 'diagrams'>;
+type CoreDeps = Pick<ServiceDeps, 'fs' | 'renderer' | 'clock' | 'marking' | 'diagrams' | 'accept'>;
 
 const DEFAULT_MARKING: Marking = { options: {}, watermark: true };
 
-const renderOptions = (request: BuildRequest, marking: Marking): RenderOptions => ({
+/** One warning for every entry of a project config file that was left out. */
+const ignoredEntries = (deps: CoreDeps): readonly Problem[] =>
+  asProblems(
+    accepted(deps).ignored.map(({ host, file }) =>
+      warningIssue('E_TRUST_NET_CONFIG_IGNORED', { host, file }, { path: 'network.accept' }),
+    ),
+  );
+
+const NO_ACCEPT = { hosts: [], sources: {}, ignored: [] } as const;
+
+/** What the owner accepted, or nothing when the command has no accept port. */
+const accepted = (deps: CoreDeps): ReturnType<NonNullable<CoreDeps['accept']>['resolve']> =>
+  deps.accept?.resolve() ?? NO_ACCEPT;
+
+const renderOptions = (
+  request: BuildRequest,
+  marking: Marking,
+  accept: ReturnType<typeof accepted>,
+): RenderOptions => ({
   ...marking.options,
+  ...(accept.hosts.length > 0
+    ? { network: { accept: accept.hosts, sources: accept.sources } }
+    : {}),
   singleFile: request.singleFile,
   ...(request.liveReload === true ? { liveReload: true } : {}),
   ...(request.print === true ? { print: true } : {}),
@@ -122,7 +145,7 @@ export async function buildCore(deps: CoreDeps, request: BuildRequest): Promise<
   if (!files.ok) return files;
   const { paths, assetBytes } = files.value;
   const marking = deps.marking?.resolve() ?? DEFAULT_MARKING;
-  const options = renderOptions(request, marking);
+  const options = renderOptions(request, marking, accepted(deps));
   const highlight = await deps.renderer.highlight();
   const base: Omit<RenderInput, 'deck' | 'theme' | 'pack'> = {
     options,
@@ -144,6 +167,7 @@ export async function buildCore(deps: CoreDeps, request: BuildRequest): Promise<
     ...unreadable,
     ...asProblems(theme.value.theme.warnings),
     ...asProblems(rendered.value.warnings),
+    ...ignoredEntries(deps),
   ];
   // Every error is raised before the first write, so a failed build leaves no half output.
   if (hasProblemErrors(warnings)) return fail(warnings);
@@ -160,5 +184,6 @@ export async function buildCore(deps: CoreDeps, request: BuildRequest): Promise<
     assetBytes,
     trust: deck.meta.trust ?? 'strict',
     watermark: marking.watermark,
+    network: rendered.value.network,
   });
 }

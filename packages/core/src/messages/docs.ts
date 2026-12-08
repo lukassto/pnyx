@@ -23,7 +23,7 @@ const GROUPS: readonly { prefix: string; title: string; about: string }[] = [
     prefix: 'E_TRUST_',
     title: 'Trust errors',
     about:
-      'A feature needs a higher trust level, or the sanitizer or the CSS scoper refused content.',
+      'A feature needs a higher trust level, the sanitizer or the CSS scoper refused content, or a deck asks for network access that the owner has not accepted.',
   },
   {
     prefix: 'E_TEMPLATE_',

@@ -36,7 +36,13 @@ export const build: Handler = async (ctx) => {
   if (!result.ok) return result;
   const v = result.value;
   return ok({
-    data: { output: v.output, files: v.files, lint: v.lint, slideCount: v.deck.slides.length },
+    data: {
+      output: v.output,
+      files: v.files,
+      lint: v.lint,
+      slideCount: v.deck.slides.length,
+      network: v.network,
+    },
     warnings: v.warnings,
     lines: [
       say('buildDone', { count: v.files.length, output: v.output }),

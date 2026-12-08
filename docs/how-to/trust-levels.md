@@ -12,6 +12,8 @@ A deck says how much freedom it uses with `trust` in the frontmatter. The defaul
 
 Use the lowest level that does the job: typed slides first, then look fields and presets, then a layout template, then HTML, and scripts only when nothing else works.
 
+Network access is a separate switch and not a trust level. A `video` or `demo` slide is a typed slide that pnyx renders itself, so it works at `strict`. Showing a player of YouTube or Vimeo, or a page inside the deck, needs the owner to accept the host, see [embed video and live demos](embed-video-and-demos.md#how-do-i-allow-a-host).
+
 ## Why are there levels?
 
 Decks are written by agents that read untrusted text. If a deck could carry markup or scripts by default, one prompt injection could put a script on a stage. At `strict` nothing an agent sends can run code. Each step up is a visible choice of the person who owns the deck, and the build tells you about it.

@@ -33,15 +33,27 @@ export interface PageInput {
   /** Author scripts of the trust level `custom`. Each one runs after the deck runtime, hashed in the CSP. */
   readonly extraScripts?: readonly string[];
   readonly media?: boolean;
+  /** Origins the page may frame. Empty: no frame-src, and the page sends no referrer meta. */
+  readonly frameSrc?: readonly string[];
   /** Colours for the favicon and the theme colour of the browser frame. Absent: neither is written. */
   readonly brand?: BrandColors;
 }
+
+/** The policy that sends the origin to another site, and nothing more. */
+const REFERRER_POLICY = 'strict-origin-when-cross-origin';
 
 /** Keeps `</script` out of inline code. `<\/script` means the same inside JS strings and regexes. */
 const guardScript = (code: string): string => code.replace(/<\/(script)/gi, '<\\/$1');
 
 /** Author code runs in its own strict-mode scope, so it cannot leak names into the runtime. */
 const wrapModule = (code: string): string => `(()=>{'use strict';\n${code}\n})();`;
+
+/**
+ * YouTube refuses a player that gets no referrer (error 153), so a page that frames something
+ * says it sends the origin. Pages without a frame keep the browser default.
+ */
+const referrerMeta = (frames: readonly string[]): string[] =>
+  frames.length === 0 ? [] : [`<meta name="referrer" content="${REFERRER_POLICY}">`];
 
 /** A complete static page: CSP, theme and chrome CSS, data, markup and one script. */
 export function buildPage(input: PageInput): { html: string; script: string | undefined } {
@@ -56,6 +68,7 @@ export function buildPage(input: PageInput): { html: string; script: string | un
     external: input.script.src !== undefined || 'href' in input.css,
     liveReload: input.liveReload,
     media: input.media === true,
+    frameSrc: input.frameSrc ?? [],
   });
   const css =
     'href' in input.css
@@ -73,6 +86,7 @@ export function buildPage(input: PageInput): { html: string; script: string | un
     '<meta charset="utf-8">',
     '<meta name="viewport" content="width=device-width,initial-scale=1">',
     `<meta http-equiv="Content-Security-Policy" content="${esc(csp)}">`,
+    ...referrerMeta(input.frameSrc ?? []),
     `<meta name="generator" content="${esc(input.generator)}">`,
     `<title>${esc(input.title)}</title>`,
     ...brandHead(input.brand),

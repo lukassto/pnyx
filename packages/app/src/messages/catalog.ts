@@ -98,6 +98,14 @@ export const APP_CATALOG = {
     message: 'There is nothing to serve in "{path}".',
     fix: 'Run `pnyx build` first.',
   },
+  E_CLI_SERVE_NET_NOT_ACCEPTED: {
+    message: 'The build in "{path}" needs --accept-network {presets} to serve ({hosts}).',
+    fix: 'Run again with --accept-network {presets}, or build the deck again without the hosts.',
+  },
+  E_CLI_NET_OWN_ORIGIN: {
+    message: 'The accepted host "{host}" is the address of this server on port {port}.',
+    fix: 'A deck must not frame the server that shows it. Accept the origin of your own app on another port.',
+  },
   E_CLI_EXPORT_FAILED: {
     message: 'The export failed: {detail}',
     fix: 'Run `pnyx doctor` to check the browser setup.',

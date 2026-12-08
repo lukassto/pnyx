@@ -6,6 +6,9 @@ import type { IconRegistry } from '../icons/registry';
 import type { ImageSet } from '../images/resolve';
 import type { LayoutContext } from '../layouts/context';
 import { message } from '../messages/catalog';
+import type { VideoSet } from '../video/resolve';
+import { slideLoads } from '@pnyx/core';
+import type { NetworkPlan } from '@pnyx/core';
 import { qrSvg } from '../qr/index';
 import type { RenderInput } from '../types';
 
@@ -16,6 +19,10 @@ export interface LayoutContextInput {
   readonly stage: { readonly w: number; readonly h: number };
   readonly icons: IconRegistry;
   readonly images: ImageSet;
+  readonly videos: VideoSet;
+  readonly network: NetworkPlan;
+  /** False for the copy of the slides that the speaker page holds. */
+  readonly live: boolean;
   /** Diagram slides by slide id, so the diagram port is asked for exactly these. */
   readonly diagrams: ReadonlyMap<string, DiagramRequest>;
 }
@@ -30,6 +37,9 @@ export function createLayoutContext(args: LayoutContextInput): LayoutContext {
     icons: args.icons,
     highlight: input.highlight,
     image: (src) => images.resolve(src),
+    video: (src) => args.videos.resolve(src),
+    loads: (slide) => slideLoads(args.network, slide),
+    live: args.live,
     qr: (url) => qrSvg(url, message(lang, 'qrLabel', { url })),
     say: (key, params) => message(lang, key, params),
     diagram: (id) => {

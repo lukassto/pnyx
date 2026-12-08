@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Lukas Stoll
 // SPDX-License-Identifier: MIT
 
-import { errorIssue, isLocalRef, warningIssue } from '@pnyx/core';
+import { errorIssue, isLocalRef, slideFiles, warningIssue } from '@pnyx/core';
 import type { Deck, Issue } from '@pnyx/core';
 import { RENDER_DEFAULTS } from '../config/defaults';
 import type { ImageRef } from '../layouts/context';
@@ -19,11 +19,10 @@ export interface ImageSet {
   readonly issues: readonly Issue[];
 }
 
-/** All local image references of a deck: image slides and the brand logo. */
+/** All local image references of a deck: image slides, card images, video posters and the brand logo. */
 export function referencedImages(deck: Deck, extra: readonly (string | undefined)[]): string[] {
   const paths = new Set<string>();
-  for (const slide of deck.slides)
-    if (slide.type === 'image') for (const image of slide.images) paths.add(image.src);
+  for (const slide of deck.slides) for (const src of slideFiles(slide).images) paths.add(src);
   for (const path of [deck.meta.brand?.logo, ...extra]) if (path !== undefined) paths.add(path);
   return [...paths];
 }
@@ -91,5 +90,12 @@ export function unusedAssets(
   return Object.keys(assets)
     .filter((src) => !used.has(src) && !keep.has(src))
     .sort()
-    .map((src) => warningIssue('E_RENDER_IMAGE_UNUSED', { src }));
+    .map((src) =>
+      warningIssue(
+        /\.(?:mp4|webm)$/i.test(src) ? 'E_RENDER_VIDEO_UNUSED' : 'E_RENDER_IMAGE_UNUSED',
+        {
+          src,
+        },
+      ),
+    );
 }

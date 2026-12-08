@@ -68,6 +68,14 @@ export const LAYOUT_GUIDE: Readonly<Record<string, { use: string; limits: string
     limits: `${I.links.min} to ${I.links.max} links`,
   },
   qr: { use: 'A link the audience scans.', limits: 'one https address' },
+  video: {
+    use: 'A video from a local mp4 or webm file, or from YouTube or Vimeo by id, with a local poster. A site player plays only after the person accepts the host, else the slide is a link card.',
+    limits: `exactly one of src, youtube and vimeo, caption ${W.caption} words, up to ${DEFAULTS.media.maxSeconds} seconds for start and end`,
+  },
+  demo: {
+    use: 'Something shown live: open a page in a window or inside the deck, or cue a program to switch to. Key U opens it.',
+    limits: `url (https, or http on localhost) or app, text ${W.subtitle} words`,
+  },
   closing: {
     use: 'The last slide: thanks and one call to action.',
     limits: `headline ${W.closingHeadline} words`,

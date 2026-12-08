@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 import { deLook } from './de-look';
+import { deMedia } from './de-media';
 import type { UiKey } from './en';
 import { deFields } from './de-fields';
 import { dePresenter } from './de-presenter';
@@ -114,5 +115,6 @@ export const de: Record<UiKey, string> = {
   'notes.causeSlide': 'Diese Folie liegt über ihrem Plan von {time}.',
   ...dePresenter,
   ...deLook,
+  ...deMedia,
   ...deFields,
 };

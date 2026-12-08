@@ -25,6 +25,8 @@ Text has a character limit and a word limit, and both apply. A statement of 30 w
 | `diagram` | A process or structure as a Mermaid diagram. Needs Playwright and mermaid at build time. | `title`, `source`, `caption` | 1500 characters, about 40 nodes, 11 kinds |
 | `links` | Resources for the audience, usually near the end. | `title`, `links` | 2 to 8 links |
 | `qr` | A link the audience scans. | `title`, `url`, `caption` | one https address |
+| `video` | A video from a local mp4 or webm file, or from YouTube or Vimeo by id, with a local poster. A site player plays only after the person accepts the host, else the slide is a link card. | `title`, `src`, `youtube`, `vimeo`, `hash`, `poster`, `start`, `end`, `autoplay`, `muted`, `loop`, `caption`, `frame`, `effect` | exactly one of src, youtube and vimeo, caption 20 words, up to 36000 seconds for start and end |
+| `demo` | Something shown live: open a page in a window or inside the deck, or cue a program to switch to. Key U opens it. | `title`, `kicker`, `url`, `mode`, `app`, `text`, `qr` | url (https, or http on localhost) or app, text 18 words |
 | `closing` | The last slide: thanks and one call to action. | `title`, `text`, `url`, `qr` | headline 6 words |
 
 ## Field shapes and examples
@@ -84,7 +86,7 @@ A trailing `?` marks an optional field. Every example is a valid slide. Put `not
 ### `cards`
 
 - `title?`: string (max 80 chars, max 10 words)
-- `cards`: array of { title: string (max 40 chars, max 5 words), text: string (max 160 chars, max 20 words), icon?: string (max 24 chars), tone?: "neutral" | "accent" | "good" | "bad" } (2 to 4 items)
+- `cards`: array of { title: string (max 40 chars, max 5 words), text: string (max 160 chars, max 20 words), icon?: string (max 24 chars), tone?: "neutral" | "accent" | "good" | "bad", image?: { src: string (max 200 chars), alt: string (max 160 chars) } } (2 to 4 items)
 
 ```json
 {"type":"cards","cards":[{"title":"Builds take four minutes","text":"One clear sentence"},{"title":"Builds take four minutes","text":"One clear sentence"}]}
@@ -204,6 +206,41 @@ A trailing `?` marks an optional field. Every example is a valid slide. Put `not
 
 ```json
 {"type":"qr","url":"https://example.org"}
+```
+
+### `video`
+
+- `title?`: string (max 80 chars, max 10 words)
+- `src?`: string (max 200 chars)
+- `youtube?`: string (max 300 chars)
+- `vimeo?`: string (max 300 chars)
+- `hash?`: string (max 16 chars)
+- `poster?`: string (max 200 chars)
+- `start?`: integer 0 to 36000
+- `end?`: integer 1 to 36000
+- `autoplay?`: boolean
+- `muted?`: boolean
+- `loop?`: boolean
+- `caption?`: string (max 120 chars, max 20 words)
+- `frame?`: "none" | "browser" | "device" | "shadow" | "round"
+- `effect?`: "none" | "duotone"
+
+```json
+{"type":"video","youtube":"a1B2c3D4ecQ"}
+```
+
+### `demo`
+
+- `title?`: string (max 80 chars, max 10 words)
+- `kicker?`: string (max 40 chars)
+- `url?`: string (max 300 chars)
+- `mode?`: "window" | "embed"
+- `app?`: string (max 40 chars)
+- `text?`: string (max 160 chars, max 18 words)
+- `qr?`: boolean
+
+```json
+{"type":"demo","url":"https://example.org"}
 ```
 
 ### `closing`

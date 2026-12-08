@@ -1,17 +1,23 @@
 // SPDX-FileCopyrightText: 2026 Lukas Stoll
 // SPDX-License-Identifier: MIT
 
-import { ok } from '@pnyx/core';
-import { SYNC_RUNTIME_JS } from '@pnyx/render';
+import { acceptedOrigin, ok } from '@pnyx/core';
+import { SYNC_RUNTIME_JS, frameSourcesOf } from '@pnyx/render';
 import { APP_DEFAULTS } from '../config/defaults';
 import { failWith } from '../errors';
 import type { Res } from '../errors';
 import { join } from '../paths';
 import type { ServeDeps } from '../ports';
 import { removeSession, writeSession } from './session-file';
+import { refuseOwnOrigin } from './own-origin';
 import { qrLines } from './qr-text';
 
 const P = APP_DEFAULTS.server.paths;
+/** The preset name of an origin, for the fix hint. */
+const PRESET_OF: Readonly<Record<string, string>> = {
+  [acceptedOrigin('youtube') ?? '']: 'youtube',
+  [acceptedOrigin('vimeo') ?? '']: 'vimeo',
+};
 
 export interface ServeInfo {
   readonly deckUrl: string;
@@ -67,6 +73,24 @@ export function infoFor(
   };
 }
 
+/**
+ * A built deck carries the hosts it may frame in its policy, fixed at build time. Serving it with
+ * hosts the owner does not accept now would widen the page beyond what was decided, so it stops.
+ */
+async function checkAccepted(deps: ServeDeps, dir: string): Promise<Res<true>> {
+  const page = await deps.fs.readText(join(dir, APP_DEFAULTS.files.page));
+  if (!page.ok) return page;
+  const accepted = (deps.accept?.resolve().hosts ?? []).map(acceptedOrigin);
+  const missing = frameSourcesOf(page.value).filter((origin) => !accepted.includes(origin));
+  if (missing.length === 0) return ok(true);
+  const presets = missing.map((origin) => PRESET_OF[origin] ?? origin).join(',');
+  return failWith('E_CLI_SERVE_NET_NOT_ACCEPTED', {
+    path: dir,
+    hosts: missing.join(', '),
+    presets,
+  });
+}
+
 /** Serves a built folder until the signal aborts. The presenter and the phone clicker share one token. */
 export async function serveService(
   deps: ServeDeps,
@@ -74,6 +98,10 @@ export async function serveService(
 ): Promise<Res<{ stopped: true }>> {
   if (!(await deps.fs.exists(join(input.dir, APP_DEFAULTS.files.page))))
     return failWith('E_CLI_SERVE_NO_BUILD', { path: input.dir });
+  const own = refuseOwnOrigin(deps.accept, input.port);
+  if (!own.ok) return own;
+  const allowed = await checkAccepted(deps, input.dir);
+  if (!allowed.ok) return allowed;
   const abs = await deps.fs.absolute(input.dir);
   if (!abs.ok) return abs;
   const started = await deps.server.start({

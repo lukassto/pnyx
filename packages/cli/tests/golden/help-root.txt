@@ -58,13 +58,14 @@ Options for every command
   -v, --version        Show the version.
 
 Environment
-  PNYX_DECK         Deck file path.
-  PNYX_OUTPUT       Build output folder.
-  PNYX_THEME        Theme name or file.
-  PNYX_SINGLE_FILE  One-page build.
-  PNYX_LINT         Run the lint. Set false to skip it.
-  PNYX_PORT         Port of dev and serve.
-  PNYX_WATERMARK    Draw the pnyx mark. Set false to leave it out.
-  PNYX_LAN          Listen on the network.
+  PNYX_DECK            Deck file path.
+  PNYX_OUTPUT          Build output folder.
+  PNYX_THEME           Theme name or file.
+  PNYX_SINGLE_FILE     One-page build.
+  PNYX_LINT            Run the lint. Set false to skip it.
+  PNYX_PORT            Port of dev and serve.
+  PNYX_WATERMARK       Draw the pnyx mark. Set false to leave it out.
+  PNYX_ACCEPT_NETWORK  Hosts a deck may load content from, separated by commas.
+  PNYX_LAN             Listen on the network.
 
 Run `pnyx help <command>` or `pnyx <command> --help` for one command. Add --json for machine output. Exit codes: see docs/reference/cli.md.

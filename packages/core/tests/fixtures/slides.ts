@@ -71,6 +71,20 @@ export const VALID_SLIDES: Record<SlideType, Record<string, unknown>> = {
     ],
   },
   qr: { type: 'qr', url: 'https://example.org', caption: 'Scan me' },
+  video: {
+    type: 'video',
+    title: 'Recording',
+    youtube: 'a1B2c3D4ecQ',
+    poster: 'images/poster.png',
+    start: 5,
+  },
+  demo: {
+    type: 'demo',
+    title: 'Live',
+    url: 'http://localhost:5173',
+    mode: 'embed',
+    text: 'Open the dashboard.',
+  },
   closing: {
     type: 'closing',
     title: 'Thanks',

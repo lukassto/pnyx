@@ -8,6 +8,7 @@ import { chartLayout } from './chart';
 import { closingLayout } from './closing';
 import { codeLayout } from './code';
 import { compareLayout } from './compare';
+import { demoLayout } from './demo';
 import { diagramLayout } from './diagram';
 import { imageLayout } from './image';
 import { linksLayout } from './links';
@@ -20,8 +21,9 @@ import { stepsLayout } from './steps';
 import { tableLayout } from './table';
 import { timelineLayout } from './timeline';
 import { titleLayout } from './title';
+import { videoLayout } from './video';
 
-/** The eighteen slide types as layouts. Projects and themes can override any of them. */
+/** The twenty slide types as layouts. Projects and themes can override any of them. */
 export const BUILTIN_LAYOUTS: readonly Layout[] = [
   titleLayout,
   agendaLayout,
@@ -40,5 +42,7 @@ export const BUILTIN_LAYOUTS: readonly Layout[] = [
   diagramLayout,
   linksLayout,
   qrLayout,
+  videoLayout,
+  demoLayout,
   closingLayout,
 ];

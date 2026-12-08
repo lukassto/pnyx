@@ -11,6 +11,7 @@ import { blankMode } from '../logic/presenter';
 import type { PageSession } from '../logic/session-types';
 import type { Goto } from '../dom/goto';
 import type { Overview } from '../dom/overview';
+import type { Media } from './media';
 import { openSpeaker } from './speaker';
 
 /** Ports the deck actions act on. */
@@ -22,6 +23,7 @@ export interface ActionDeps {
   readonly help: ReturnType<typeof createHelp>;
   readonly overview: Overview;
   readonly goto: Goto;
+  readonly media: Media;
   /** Cycle to the next view (key V). */
   readonly view: () => void;
   /** The colour the B key shows (a setting). */
@@ -66,6 +68,7 @@ export function createActions(d: ActionDeps): {
   };
   const escape = (): void => {
     if (d.goto.cancel()) return;
+    if (d.media.closeDemo()) return;
     if (help.isOpen()) help.toggle(false);
     else if (overview.isOpen()) overview.close();
     else if (lit()) session.blackout('none');
@@ -80,6 +83,8 @@ export function createActions(d: ActionDeps): {
     overview: toggleOverview,
     help: () => help.toggle(),
     speaker,
+    demo: () => d.media.demo(),
+    media: () => d.media.play(),
     view: () => d.view(),
     escape,
   };

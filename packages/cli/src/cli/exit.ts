@@ -64,6 +64,8 @@ export const EXIT_BY_CODE: Readonly<Record<string, ExitCode>> = {
   E_FS_IO: E.failure,
   E_CLI_SERVE_PORT_IN_USE: E.failure,
   E_CLI_SERVE_NO_BUILD: E.failure,
+  E_CLI_SERVE_NET_NOT_ACCEPTED: E.failure,
+  E_CLI_NET_OWN_ORIGIN: E.failure,
   E_CLI_EXPORT_FAILED: E.failure,
   E_CLI_HANDOUT_TRUNCATED: E.failure,
   E_CLI_DIFF_READ: E.failure,

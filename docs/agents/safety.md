@@ -26,6 +26,10 @@ These change files outside the deck or change the tool itself. In an agent sessi
 
 Ask the person to run the command in their own terminal. What to say is in [denials](denials.md).
 
+## Who decides about network access?
+
+The person. A deck is data and cannot ask for network access: a `network` key in `deck.md` is an error. The hosts a deck may load content from come from `--accept-network`, `network.accept` in `pnyx.config.yaml` or `PNYX_ACCEPT_NETWORK`, all set by the owner of the machine. An agent writes `video` and `demo` slides, builds without the flag and, when the person wants the video to play inside the deck, tells them the command to run, for example `npx @pnyx/cli present --accept-network youtube`. The MCP tools have no setting for it. An agent must not add the flag to a script, a config file or a client config on its own. See [embed video and live demos](../how-to/embed-video-and-demos.md#how-do-i-allow-a-host).
+
 ## Never touch
 
 - Claude, Codex, Gemini or other agent settings and hook files. `pnyx mcp config --output` refuses those paths, and an agent must not write them by another route either.

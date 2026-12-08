@@ -9,6 +9,8 @@ import { backgroundVideos, extensionImages, resolveVideo } from '../extend/asset
 import { prepareImages, referencedImages } from '../images/resolve';
 import type { ImageSet } from '../images/resolve';
 import type { RenderInput } from '../types';
+import { prepareVideos } from '../video/resolve';
+import type { VideoSet } from '../video/resolve';
 
 /** The result of `prepare`. */
 export interface Prepared {
@@ -16,6 +18,8 @@ export interface Prepared {
   readonly looks: readonly Look[];
   readonly ext: Assembled;
   readonly images: ImageSet;
+  /** The video files of video slides. */
+  readonly videos: VideoSet;
   readonly videoUrl: (src: string) => string | undefined;
   readonly issues: readonly Issue[];
 }
@@ -48,17 +52,20 @@ export function prepare(input: RenderInput, single: boolean): Prepared {
     ...extensionImages(deck, looks, sources),
   ]);
   const images = prepareImages([...paths], assets, single);
+  const slideVideos = prepareVideos(deck, assets, single);
   const videos = new Map(
     backgroundVideos(looks).map((src) => [src, resolveVideo(src, assets, single)] as const),
   );
-  const issues: Issue[] = [...ext.issues, ...videoIssues(videos)];
+  const issues: Issue[] = [...ext.issues, ...videoIssues(videos), ...slideVideos.issues];
   const videoUrl = (src: string): string | undefined => {
     const found = videos.get(src);
     return found !== undefined && 'url' in found ? found.url : undefined;
   };
-  return { level, looks, ext, images, videoUrl, issues };
+  return { level, looks, ext, images, videos: slideVideos, videoUrl, issues };
 }
 
-/** Whether the page needs a media policy: some slide has a video background. */
+/** Whether the page needs a media policy: a video background or a video file on a slide. */
 export const usesVideo = (deck: Deck, looks: readonly Look[]): boolean =>
-  deck.slides.length > 0 && looks.some((look) => look.background?.startsWith('video:') === true);
+  deck.slides.length > 0 &&
+  (looks.some((look) => look.background?.startsWith('video:') === true) ||
+    deck.slides.some((slide) => slide.type === 'video' && slide.src !== undefined));

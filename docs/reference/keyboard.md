@@ -22,8 +22,12 @@ Holding a navigation key repeats slowly at first (one step per second) and speed
 | 0 to 9, then Enter | Go to the typed slide number (PowerPoint style) | both |
 | V | Switch the view: deck, presenter, split | both |
 | S | Open the speaker window | deck |
+| U | Open or close the demo of the slide on show: a window, or the page inside the deck, see [demo slides](../how-to/embed-video-and-demos.md) | both |
+| K | Play or pause the video of the slide on show, or load a player of YouTube or Vimeo (on the speaker page it only reminds you to press K on the deck page) | both |
 | ?, F1 | Keyboard help | both |
 | Esc | Close the topmost layer: menu or settings, help, overview, then back from a drawing or mark tool to the pointer, then a blank screen | both |
+
+A focused video keeps Space and the left and right arrows for itself, so clicking a video and pressing Space plays it instead of moving to the next slide. Click outside the video to give the keys back to the deck. While a demo is open in the deck, the keys go to the demo once you click into it, so the Back bar of the deck is the way out then.
 
 Every key works while the controls of the deck page are hidden, which is the default. Tab moves focus into them and shows them, see [show the controls](../how-to/present.md#show-the-controls-on-the-deck-page).
 
