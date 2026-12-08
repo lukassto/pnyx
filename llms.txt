@@ -27,7 +27,7 @@ Two readers use these docs. If you are an agent that makes decks, start with the
 ## How-to guides
 
 - [Build a deck](docs/how-to/build-a-deck.md), [edit a deck](docs/how-to/edit-a-deck.md) and [export a deck](docs/how-to/export.md)
-- [Restyle a deck](docs/how-to/restyle-a-deck.md), [write a layout](docs/how-to/write-a-layout.md), [add animations](docs/how-to/add-animations.md), [add icons](docs/how-to/add-icons.md) and [add charts and diagrams](docs/how-to/charts-and-diagrams.md)
+- [Restyle a deck](docs/how-to/restyle-a-deck.md), [write a layout](docs/how-to/write-a-layout.md), [add animations](docs/how-to/add-animations.md), [add icons](docs/how-to/add-icons.md) and [add charts and diagrams](docs/how-to/charts-and-diagrams.md) and [embed video and live demos](docs/how-to/embed-video-and-demos.md)
 - [Trust levels](docs/how-to/trust-levels.md): what `strict`, `extended` and `custom` allow.
 - [Lint a deck in the browser](docs/how-to/lint-a-deck.md)
 - [Present with the speaker page](docs/how-to/present.md), [present in a window of its own](docs/how-to/present-in-a-window.md) and [mark up slides](docs/how-to/mark-up-slides.md)

@@ -25,6 +25,8 @@ export interface SlideTypeDescription {
 
 /** Samples for fields whose parts depend on each other, which a generic sample cannot satisfy. */
 const EXAMPLE_FIXES: Readonly<Record<string, Readonly<Record<string, unknown>>>> = {
+  video: { youtube: 'a1B2c3D4ecQ' },
+  demo: { url: 'https://example.org' },
   diagram: { source: 'flowchart LR\n  A[Write] --> B[Build]' },
   table: {
     columns: ['Option', 'Cost'],

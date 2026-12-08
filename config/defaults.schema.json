@@ -111,6 +111,33 @@
           ],
           "additionalProperties": false
         },
+        "network": {
+          "type": "object",
+          "properties": {
+            "youtubeEmbed": {
+              "type": "string",
+              "pattern": "^https?:\\/\\/\\S+$"
+            },
+            "youtubeSite": {
+              "type": "string",
+              "pattern": "^https?:\\/\\/\\S+$"
+            },
+            "youtubeShort": {
+              "type": "string",
+              "pattern": "^https?:\\/\\/\\S+$"
+            },
+            "vimeoEmbed": {
+              "type": "string",
+              "pattern": "^https?:\\/\\/\\S+$"
+            },
+            "vimeoSite": {
+              "type": "string",
+              "pattern": "^https?:\\/\\/\\S+$"
+            }
+          },
+          "required": ["youtubeEmbed", "youtubeSite", "youtubeShort", "vimeoEmbed", "vimeoSite"],
+          "additionalProperties": false
+        },
         "pages": {
           "type": "object",
           "properties": {
@@ -165,7 +192,7 @@
           "additionalProperties": false
         }
       },
-      "required": ["hosts", "files", "pages", "paths", "devFiles"],
+      "required": ["hosts", "files", "network", "pages", "paths", "devFiles"],
       "additionalProperties": false
     },
     "runtime": {
@@ -236,6 +263,11 @@
           "additionalProperties": false
         },
         "toastMs": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 600000
+        },
+        "frameLoadMs": {
           "type": "integer",
           "exclusiveMinimum": 0,
           "maximum": 600000
@@ -375,6 +407,7 @@
         "liveThrottleMs",
         "repeat",
         "toastMs",
+        "frameLoadMs",
         "transitionMs",
         "presetMs",
         "arrow",

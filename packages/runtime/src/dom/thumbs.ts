@@ -6,6 +6,17 @@ import type { Translate } from './data';
 import type { Env } from './env';
 import { h } from './h';
 
+/** A thumbnail never plays: a video becomes its poster and a running frame is dropped. */
+function stillMedia(env: Env, clone: HTMLElement | undefined): void {
+  clone?.querySelectorAll('iframe').forEach((e) => e.remove());
+  clone?.querySelectorAll('video').forEach((video) => {
+    const poster = video.getAttribute('poster');
+    video.replaceWith(
+      poster === null ? '' : h(env.doc, 'img', { class: 'pnx-vid-poster', src: poster, alt: '' }),
+    );
+  });
+}
+
 /**
  * One button per slide: a scaled clone of the real slide, its number and its title. The scale and
  * size come from the custom properties of the container, so the overview grid and the slides tab
@@ -25,6 +36,7 @@ export function buildThumbs(
     clone?.removeAttribute('inert');
     clone?.querySelectorAll('[id]').forEach((e) => e.removeAttribute('id'));
     clone?.querySelectorAll('[data-build]').forEach((e) => e.classList.add('is-built'));
+    stillMedia(env, clone);
     const cell = h(
       env.doc,
       'button',

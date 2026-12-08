@@ -4,6 +4,7 @@
 import { DEFAULTS } from '../config/defaults';
 import type { KeyAction } from '../logic/keys';
 import { blankMode } from '../logic/presenter';
+import { h } from '../dom/h';
 import { toggleFullscreen } from '../dom/wake';
 import type { Ctx } from './ctx';
 import type { PopoverHost } from './popover';
@@ -70,6 +71,24 @@ export function createKeyActions(k: KeyTargets): (a: KeyAction) => void {
     view: () => k.cycleView(),
     tab: (a) => k.tabs.select(DEFAULTS.tabs[a.index] ?? 'notes', true),
     edit: () => k.dev()?.toggleEdit(),
+    demo: () => {
+      const slide = ctx.data.slides[session.nav().slide];
+      if (slide?.demo === 'embed') return session.demo(!session.state().demo.v);
+      if (slide?.demo !== 'window' || slide.demoUrl === undefined)
+        return void toast.show(t('toast.demoNone'));
+      // The key was pressed on this page, so this page has the user activation that a window needs.
+      const link = h(env.doc, 'a', {
+        href: slide.demoUrl,
+        target: '_blank',
+        rel: 'noopener noreferrer',
+      });
+      // Firefox only follows a link that is in the page.
+      env.doc.body.append(link);
+      link.click();
+      link.remove();
+      toast.show(t('toast.demoWindow'));
+    },
+    media: () => toast.show(t('toast.mediaDeckPage')),
     pins: () => toast.show(t(k.togglePins() ? 'marks.pinsShown' : 'marks.pinsHidden')),
     escape: () => {
       if (goto.cancel() || k.marksel.clear()) return;

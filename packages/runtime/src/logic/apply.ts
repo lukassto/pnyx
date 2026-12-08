@@ -10,6 +10,7 @@ const BOTTOM: SyncState = {
   nav: { v: { slide: 0, step: 0, tEl: 0 }, l: -1, from: BOOT },
   blackout: { v: 'none', l: -1, from: BOOT },
   timer: { v: initialTimer(0), l: -1, from: BOOT },
+  demo: { v: false, l: -1, from: BOOT },
 };
 
 /** Fold one validated message into the state. Ephemeral kinds (ptr, cur, draft, look, live, hello, beat) leave it alone. */
@@ -23,6 +24,8 @@ export function applyMessage(state: SyncState, msg: Message): SyncState {
       });
     case 'blackout':
       return mergeState(state, { ...BOTTOM, blackout: reg(msg.mode) });
+    case 'demo':
+      return mergeState(state, { ...BOTTOM, demo: reg(msg.open) });
     case 'timer':
       return mergeState(state, { ...BOTTOM, timer: reg(msg.timer) });
     case 'stroke':
@@ -46,7 +49,7 @@ export const witness = (clock: number, seen: number): number => Math.max(clock, 
 
 /** The highest lamport value stored in a state, used to resume the clock after a snapshot. */
 export function maxLamport(s: SyncState): number {
-  let m = Math.max(s.nav.l, s.blackout.l, s.timer.l);
+  let m = Math.max(s.nav.l, s.blackout.l, s.timer.l, s.demo.l);
   for (const v of Object.values(s.strokes)) m = Math.max(m, v.l);
   for (const v of Object.values(s.marks)) m = Math.max(m, v.l);
   for (const v of Object.values(s.clears)) m = Math.max(m, v);

@@ -161,7 +161,7 @@ describe('no network', () => {
       slides: STARTER.slides.map((slide) =>
         slide.type === 'links'
           ? { ...slide, links: slide.links.map((l) => ({ ...l, url: 'docs/page.md' })) }
-          : slide.type === 'qr' || slide.type === 'closing'
+          : slide.type === 'qr' || slide.type === 'closing' || slide.type === 'demo'
             ? { ...slide, url: 'docs/page.md' }
             : slide,
       ),
@@ -342,7 +342,7 @@ describe('issues', () => {
     const small = renderDeck({
       deck: STARTER,
       theme: mustTheme('cyan-mint'),
-      assets: { 'images/overview.png': png(800, 450) },
+      assets: { ...STARTER_ASSETS, 'images/overview.png': png(800, 450) },
     });
     expect(small.ok && small.value.warnings.map((w) => w.code)).toEqual(['E_RENDER_IMAGE_SMALL']);
   });
@@ -399,7 +399,7 @@ describe('size report', () => {
     for (const row of rows) {
       expect(row.singleKB).toBeLessThan(400);
       expect(row.fontsKB).toBeLessThan(160);
-      expect(row.cssKB).toBeLessThan(81);
+      expect(row.cssKB).toBeLessThan(87);
     }
   });
 

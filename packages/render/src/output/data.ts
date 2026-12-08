@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Lukas Stoll
 // SPDX-License-Identifier: MIT
 
+import { parseOrigin, slideOrigin } from '@pnyx/core';
 import type { Deck, Slide } from '@pnyx/core';
 import { RENDER_DEFAULTS } from '../config/defaults';
 import { inline } from '../html/inline';
@@ -18,6 +19,10 @@ interface SlideData {
   timingSec: number;
   notesHtml: string;
   notesText: string;
+  /** How a demo slide opens: in a window, or in the deck. */
+  demo?: 'window' | 'embed';
+  /** The address of a demo, for `U` on the speaker page. Only a checked demo address. */
+  demoUrl?: string;
   /** Build steps, only when the slide has any. */
   steps?: number;
   pointer?: { x: number; y: number };
@@ -39,6 +44,8 @@ export interface PageData {
   trust: TrustRecord;
   /** Whether the pnyx mark is drawn. */
   watermark: boolean;
+  /** The origins the deck page may frame. Empty unless the owner accepted a host. */
+  network: { hosts: readonly string[] };
   /** Which tool and version built the page. */
   generator: Identity;
 }
@@ -96,10 +103,18 @@ export interface DataInput {
   steps?: readonly number[];
   trust?: TrustRecord;
   watermark?: boolean;
+  /** Origins that the deck page may frame. */
+  network?: readonly string[];
   generator: Identity;
 }
 
-const slideData = (slide: Slide, index: number, seconds: number, steps = 0): SlideData => ({
+const slideData = (
+  slide: Slide,
+  index: number,
+  seconds: number,
+  steps: number,
+  plan: readonly string[],
+): SlideData => ({
   id: slide.id,
   index,
   type: slide.type,
@@ -108,9 +123,25 @@ const slideData = (slide: Slide, index: number, seconds: number, steps = 0): Sli
   notesHtml: notesHtml(slide.notes),
   notesText: inlineToPlain(parseInline(slide.notes).nodes),
   ...(steps > 0 ? { steps } : {}),
+  ...(slide.type === 'demo' ? { demo: demoMode(slide, plan), ...demoUrlOf(slide) } : {}),
   ...(slide.pointer === undefined ? {} : { pointer: slide.pointer }),
   ...(slide.marks === undefined ? {} : { marks: slide.marks }),
 });
+
+/** Embed only when the deck can load the host, so the speaker page offers the same as the deck. */
+const demoMode = (
+  slide: Extract<Slide, { type: 'demo' }>,
+  hosts: readonly string[],
+): 'window' | 'embed' => {
+  const origin = slideOrigin(slide);
+  return origin !== undefined && hosts.includes(origin) ? 'embed' : 'window';
+};
+
+/** The address of a demo when it is a valid demo address, else nothing. */
+const demoUrlOf = (slide: Extract<Slide, { type: 'demo' }>): { demoUrl?: string } =>
+  slide.url !== undefined && parseOrigin(slide.url, RENDER_DEFAULTS.demo.maxUrl) !== undefined
+    ? { demoUrl: slide.url }
+    : {};
 
 /** The JSON of the `pnx-data` element, shared by the deck page and the notes page. */
 export function buildPageData(input: DataInput): PageData {
@@ -128,11 +159,12 @@ export function buildPageData(input: DataInput): PageData {
         : deck.meta.duration * 60,
     theme: { name: input.themeName, scheme: input.scheme },
     slides: deck.slides.map((slide, index) =>
-      slideData(slide, index, seconds[index] ?? 0, input.steps?.[index]),
+      slideData(slide, index, seconds[index] ?? 0, input.steps?.[index] ?? 0, input.network ?? []),
     ),
     ui: input.ui,
     trust: input.trust ?? { level: 'strict', cssBytes: 0, cssRules: 0, layouts: 0, scripts: 0 },
     watermark: input.watermark ?? true,
+    network: { hosts: input.network ?? [] },
     generator: input.generator,
   };
 }

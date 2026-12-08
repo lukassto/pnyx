@@ -39,6 +39,7 @@
 | `aspect` | the theme | `16:9`, `16:10` or `4:3`. |
 | `scheme` | `primary` | `alt` selects the `colorsAlt` colours of the theme. |
 | `watermark` | `true` | `false` leaves the pnyx mark out. No key or licence is needed. |
+| `network` | none | `{ accept }`: the hosts the owner accepts a deck to load content from, as the presets `youtube` and `vimeo` or exact origins. An invalid entry is the error `E_TRUST_NET_HOST_INVALID`. The deck page policy gets `frame-src` with the accepted hosts that a slide uses, the referrer meta tag and nothing else. The output has `network: { accepted, unused, blocked }`. Without it a video or demo slide is a link. |
 
 ## The pnyx mark
 
@@ -92,7 +93,7 @@ Files above the level of the deck are ignored with `E_TRUST_FILE_IGNORED`. The o
 
 The page data JSON (`pnx-data`) has a `trust` object with the level, the size and rule count of the author CSS, the number of template layouts and the number of scripts. Slides with build steps carry `steps`.
 
-At the level `custom` each script is wrapped in a strict-mode function, written inline after the deck runtime and listed by hash in the CSP. The CSP stays `default-src 'none'` with `connect-src 'none'`. A deck that uses a background video also gets `media-src data: 'self'`.
+At the level `custom` each script is wrapped in a strict-mode function, written inline after the deck runtime and listed by hash in the CSP. The CSP stays `default-src 'none'` with `connect-src 'none'`. A deck that uses a background video or a video file on a slide also gets `media-src data: 'self'`. A deck with an accepted host also gets `frame-src` with those origins, on the deck page only.
 
 ## Layouts
 

@@ -27,6 +27,10 @@ export type KeyAction =
   | { t: 'view' }
   | { t: 'pins' }
   | { t: 'edit' }
+  /** Open or close the demo of the slide on show. */
+  | { t: 'demo' }
+  /** Play or pause the video of the slide on show. */
+  | { t: 'media' }
   | { t: 'tab'; index: number };
 
 export interface KeyInfo {
@@ -85,6 +89,8 @@ const SHARED: Readonly<Record<string, KeyAction>> = {
   g: { t: 'overview' },
   o: { t: 'overview' },
   v: { t: 'view' },
+  u: { t: 'demo' },
+  k: { t: 'media' },
 };
 
 /** Keys of the speaker page that do not depend on Shift, by lower-cased key. */
@@ -149,6 +155,8 @@ export function mapKey(e: KeyInfo, page: Page): KeyAction | null {
   return e.altKey === true ? altAction(e) : mapWith(e, notesAction);
 }
 
+const VIDEO_KEYS: readonly string[] = [' ', 'ArrowLeft', 'ArrowRight'];
+
 export interface KeyGuard {
   readonly key: string;
   readonly isComposing?: boolean;
@@ -158,10 +166,13 @@ export interface KeyGuard {
 /**
  * Shortcuts stand down while the user types (inputs, editable content), while an IME composes
  * (keyCode 229), and for Enter and Space when a button or link has focus, since those keys
- * activate it. Arrow keys still navigate with a focused button.
+ * activate it. Arrow keys still navigate with a focused button. A focused video keeps Space and
+ * the left and right arrows for itself.
  */
 export function shouldIgnoreKey(e: KeyGuard, tag: string, editable: boolean): boolean {
   if (e.isComposing === true || e.keyCode === 229) return true;
   if (editable || tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return true;
+  // A focused video uses these keys to play and to seek, so they must not also move the deck.
+  if (tag === 'VIDEO' && VIDEO_KEYS.includes(e.key)) return true;
   return (tag === 'BUTTON' || tag === 'A') && (e.key === 'Enter' || e.key === ' ');
 }

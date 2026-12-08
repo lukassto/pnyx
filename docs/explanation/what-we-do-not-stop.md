@@ -7,6 +7,7 @@ pnyx limits what a deck and an agent can do. This page lists where the limits en
 - **A deck at `custom` runs code.** The CSP blocks network requests and eval, but a script can still draw over slides, read the slide text, change the page and burn CPU. Read custom scripts before you present. Trust `custom` is the deck author's decision, not a sandbox.
 - **A sanitizer is an allowlist, not a proof.** An allowlist gap at `extended` is a bug that would let author HTML do more than intended. The tests try to break it, they cannot show that nothing is left.
 - **False content passes.** Safe rendering limits what a deck can do, not what it says. A deck can contain a link that looks like another one.
+- **An accepted site is trusted with its frame.** After you accept a host with `--accept-network`, a player or demo of that site runs its own code in a sandboxed frame of the deck. pnyx limits where the frame can point and when it is created. It does not limit what that site does inside its frame.
 - **The CSP is relaxed for served pages.** `pnyx dev` and `pnyx serve` allow `script-src 'self'` and `connect-src 'self'` on the way out so the live and sync scripts load. The built files on disk stay as built. Do not host the served pages, host the build folder.
 - **Lint and export drive Chromium.** A Chromium vulnerability is outside pnyx.
 

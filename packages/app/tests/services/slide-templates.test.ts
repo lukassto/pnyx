@@ -12,6 +12,7 @@ describe('slide templates', () => {
     expect(SLIDE_TYPES.filter((t) => !TEMPLATE_TYPES.includes(t)).sort()).toMatchInlineSnapshot(`
       [
         "image",
+        "video",
       ]
     `);
   });

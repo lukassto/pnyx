@@ -9,7 +9,8 @@
  */
 export const SHARED_TARGETS = {
   defaults: {
-    hosts: ['app', 'cli'],
+    hosts: ['app', 'cli', 'core'],
+    network: ['core'],
     files: ['app', 'cli', 'mcp', 'render'],
     pages: ['app', 'lint', 'render', 'runtime'],
     paths: ['app', 'runtime'],
@@ -20,6 +21,7 @@ export const SHARED_TARGETS = {
 
 /** Packages that get `src/config/generated.ts`, as folders relative to the repository root. */
 export const PACKAGE_DIRS = {
+  core: 'packages/core',
   app: 'packages/app',
   cli: 'packages/cli',
   lint: 'packages/lint',

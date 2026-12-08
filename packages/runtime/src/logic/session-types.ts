@@ -97,6 +97,8 @@ export interface Session {
   /** `keepTimer`: a restore or a link, which must not start the timer. */
   go(action: NavAction, opts?: { readonly keepTimer?: boolean }): void;
   blackout(mode: Blackout): void;
+  /** Opens or closes the demo of the slide on show. The deck page shows it, the speaker page only reports it. */
+  demo(open: boolean): void;
   timer(op: 'toggle' | 'reset'): void;
   addStroke(
     slide: number,

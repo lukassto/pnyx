@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 import { enLook } from './en-look';
+import { enMedia } from './en-media';
 import { enFields } from './en-fields';
 import { enPresenter } from './en-presenter';
 
@@ -113,6 +114,7 @@ export const en = {
   'notes.causeSlide': 'This slide is past its {time} plan.',
   ...enPresenter,
   ...enLook,
+  ...enMedia,
   ...enFields,
 } as const;
 

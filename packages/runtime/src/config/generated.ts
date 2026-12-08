@@ -25,6 +25,8 @@ export const ENV_REPEAT_STEADY_MS = 400 as const;
 
 export const ENV_TOAST_MS = 2200 as const;
 
+export const ENV_FRAME_LOAD_MS = 12000 as const;
+
 export const ENV_TRANSITION_MS = 380 as const;
 
 export const ENV_PRESET_MS = 1200 as const;

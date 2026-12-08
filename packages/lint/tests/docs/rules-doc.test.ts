@@ -40,10 +40,14 @@ describe('lint rules reference', () => {
     const unused = lint.filter((c) => !used.has(c));
     expect(unused.sort()).toEqual([
       'E_LINT_BROWSER_UNAVAILABLE',
+      'E_LINT_DEMO_FRAMING_UNKNOWN',
       'E_LINT_DUPLICATE_ID',
       'E_LINT_EMPTY_TEXT',
       'E_LINT_PAGE_FAILED',
       'E_LINT_TIMING_MISMATCH',
+      'E_LINT_VIDEO_AUTOPLAY_SOUND',
+      'E_LINT_VIDEO_LONG',
+      'E_LINT_VIDEO_NO_POSTER',
     ]);
   });
 });

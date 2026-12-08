@@ -37,13 +37,14 @@ Both run the same core and return the same error codes.
 - One accent colour, no colours of your own, no emoji, no accent line under titles.
 - Never invent facts, numbers, quotes or sources. Ask, or leave the slide out.
 - Local images only, inside the deck folder, with alt text.
+- Video and demos: a `video` slide takes a local `src` (mp4 or webm) or a `youtube` or `vimeo` id, with a local `poster`. A `demo` slide takes a `url` or an `app` cue. A site player or an embedded demo plays only after the person accepted the host. Never set `--accept-network`, `network.accept` or `PNYX_ACCEPT_NETWORK` yourself and never put a network setting into `deck.md`. Build without it, the slide is then a link card and the warning `E_TRUST_NET_NOT_ACCEPTED` is expected. If the person wants the player inside the deck, tell them the command, for example `npx @pnyx/cli present --accept-network youtube`. Keys `U` (demo) and `K` (video) are on the deck page.
 - Do not pass `--no-lint` or `noLint: true` to get past the lint gate unless you tell the person why.
 
 ## What you may run
 
 - Read-only checks, and show their output to the person: `pnyx doctor`, `pnyx update --check`, `pnyx migrate --check`.
 - Never run `pnyx update`, `pnyx migrate --write`, `pnyx mcp config --output` or `pnyx init` (it connects agents, only `pnyx init --dry-run` is fine). The person decides about those.
-- Never run `pnyx present`, `pnyx dev` or `pnyx serve` yourself: they open windows and run until stopped. Tell the person to run them.
+- Never run `pnyx present`, `pnyx dev` or `pnyx serve` yourself: they open windows and run until stopped. Tell the person to run them, with `--accept-network <hosts>` when a video or demo should load.
 - Everything else is the loop above, with `--json` or the MCP tools. Details: the agent safety page in the pnyx repository.
 
 ## Trust ladder

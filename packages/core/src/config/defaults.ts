@@ -124,6 +124,16 @@ export const DEFAULTS = {
     maxIconName: 40,
     maxLang: 35,
   },
+  /** Video and demo slides. */
+  media: {
+    /** Seconds: ten hours is longer than any talk. */
+    maxSeconds: 36_000,
+    /** Characters of the hash that Vimeo adds to the link of an unlisted video. */
+    maxHashLength: 16,
+    demoModes: ['window', 'embed'],
+    /** A video longer than this many minutes gets a hint to show only a part. */
+    longMinutes: 10,
+  },
   theme: {
     builtIn: [
       'cyan-mint',

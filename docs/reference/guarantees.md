@@ -17,6 +17,7 @@ The level is set per deck, see [trust levels](../how-to/trust-levels.md).
 | Text is escaped, Markdown has no raw HTML | Holds | Holds | Holds |
 | Links are https, mailto or relative, images stay in the deck folder | Holds | Holds | Holds |
 | The page CSP forbids network requests (`connect-src 'none'`) | Holds | Holds | Holds, for the built file |
+| A page frames a host only when the owner accepted it and a slide uses it (`frame-src`) | Holds: a deck cannot grant it, see [embed video and live demos](../how-to/embed-video-and-demos.md#how-do-i-allow-a-host) | same | same |
 | No author HTML, CSS or script in the page | Holds | Not covered: sanitized HTML and scoped CSS are allowed | Not covered: local scripts run |
 | Author HTML passes the allowlist | Not applicable | Limited: an allowlist gap is a bug, see [ADR 0028](../adr/0028-html-sanitizer-allowlist.md) | Limited: scripts are not sanitized |
 | Author code cannot reach the network or the file system | Holds | Holds | Limited: the CSP stops requests, a script can still draw over slides, read the slide text or use CPU |

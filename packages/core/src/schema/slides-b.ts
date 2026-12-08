@@ -3,7 +3,7 @@
 
 import { z } from 'zod';
 import { DEFAULTS } from '../config/defaults';
-import { addCustom, countWords, inline, plain, tone, url } from './primitives';
+import { addCustom, countWords, inline, localRef, plain, tone, url } from './primitives';
 import type { IssueSink } from './primitives';
 
 const T = DEFAULTS.text;
@@ -17,6 +17,8 @@ const card = z.strictObject({
   text: inline(T.cardText, W.cardBody),
   icon: plain(T.short).optional(),
   tone: tone.optional(),
+  /** A picture above the heading, from the deck folder. */
+  image: z.strictObject({ src: localRef, alt: plain(T.alt) }).optional(),
 });
 
 /** Two to four cards with a heading and a short body. */

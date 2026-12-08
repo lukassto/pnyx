@@ -16,9 +16,9 @@ export interface ControlCtx {
   limits: NavLimits;
 }
 
-type ControlOps = Pick<Session, 'go' | 'blackout'>;
+type ControlOps = Pick<Session, 'go' | 'blackout' | 'demo'>;
 
-/** Navigation and blackout: the shared writes the speaker and the deck both make. */
+/** Navigation, blackout and the demo flag: the shared writes the speaker and the deck both make. */
 export function createControlOps(c: ControlCtx): ControlOps {
   return {
     go: (action, opts) => {
@@ -43,5 +43,8 @@ export function createControlOps(c: ControlCtx): ControlOps {
         k: 'blackout',
         mode: c.state().blackout.v === mode ? 'none' : mode,
       })),
+    demo: (open) => {
+      if (c.state().demo.v !== open) c.write((e) => ({ ...e, k: 'demo', open }));
+    },
   };
 }

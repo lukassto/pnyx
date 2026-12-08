@@ -28,6 +28,7 @@ import { bindCorner } from './corner';
 import { createIdleWatcher } from './idle';
 import { bindInput } from './input';
 import { createLookView } from './look-view';
+import { createMedia } from './media';
 import { createMarksGate } from './marks-gate';
 import { applyDeckPrefs } from './prefs';
 import { createDeckRenderer } from './render-state';
@@ -122,14 +123,18 @@ export function bootLive(
   const lastKey = `${DEFAULTS.storagePrefix}:${data.deckId}:${DEFAULTS.storeKeys.last}`;
   const { overview, goto } = mountNavigators(c, stage);
   const gate = createMarksGate(env.clock, () => render());
-  const render = createDeckRenderer(c, gate, lastKey);
+  const media = createMedia(c, toast);
+  const render = createDeckRenderer(c, gate, lastKey, media.sync);
   const showLook = createLookView(doc.documentElement, overlay, gate);
   bindSessionEvents(c, {
     cursor: parts.cursor,
     drafts: createDraftView(env, overlay, session, prefs.settings),
     render,
     showLook,
-    onSynced: () => toast.sweep(),
+    onSynced: () => {
+      toast.sweep();
+      media.synced();
+    },
   });
 
   const toView = (m: Parameters<typeof cycleView>[0]): void =>
@@ -142,6 +147,7 @@ export function bootLive(
     help,
     overview,
     goto,
+    media,
     view: () => toView(cycleView('deck')),
     blank: () => input.blank,
   });
@@ -174,6 +180,7 @@ export function bootLive(
     stopInput: () => {
       stopInput();
       stopCorner();
+      media.stop();
     },
   };
 }

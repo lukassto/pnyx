@@ -2,10 +2,23 @@
 // SPDX-License-Identifier: MIT
 
 import { anim } from '../css/animations';
-import { html, join, text } from '../html/safe';
+import { html, join, NONE, text } from '../html/safe';
+import type { Html } from '../html/safe';
+import type { Slide } from '@pnyx/core';
+import type { LayoutContext } from './context';
 import { inline } from '../html/inline';
 import { defineLayout } from './define';
 import { head, iconOrGlyph } from './parts';
+
+type Card = Extract<Slide, { type: 'cards' }>['cards'][number];
+
+/** The picture above a card heading, or nothing when the card has none or the file is missing. */
+function cardImage(card: Card, ctx: LayoutContext): Html {
+  const ref = card.image === undefined ? undefined : ctx.image(card.image.src);
+  return card.image === undefined || ref === undefined
+    ? NONE
+    : html`<img class="pnx-card-img" src="${text(ref.url)}" alt="${text(card.image.alt)}" decoding="async" />`;
+}
 
 export const cardsLayout = defineLayout('cards', {
   fields: ['title', 'cards'],
@@ -23,7 +36,9 @@ export const cardsLayout = defineLayout('cards', {
 .pnx-cards .pnx-card:not([data-tone="neutral"])::before{content:"";position:absolute;left:52px;top:0;width:72px;height:5px;border-radius:0 0 4px 4px;background:var(--pnx-tone)}
 .pnx-cards .pnx-card-grid[data-count="4"] .pnx-card{min-height:0;flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px 28px;padding:32px 40px}
 .pnx-cards .pnx-card-grid[data-count="4"] .pnx-card-title{flex:1 1 60%}
-.pnx-cards .pnx-card-grid[data-count="4"] .pnx-card-text{flex:1 1 100%}`,
+.pnx-cards .pnx-card-grid[data-count="4"] .pnx-card-text{flex:1 1 100%}
+.pnx-cards .pnx-card-img{display:block;width:100%;height:220px;object-fit:cover;border-radius:calc(var(--pnx-radius-card)*.6)}
+.pnx-cards .pnx-card-grid[data-count="4"] .pnx-card-img{flex:0 0 100%;height:140px}`,
   render: (slide, ctx) =>
     html`${head(slide.title)}
       <div class="pnx-body">
@@ -32,7 +47,7 @@ export const cardsLayout = defineLayout('cards', {
             slide.cards.map(
               (card) =>
                 html`<article class="pnx-card" ${anim()} data-tone="${text(card.tone ?? 'neutral')}">
-                  ${iconOrGlyph(card.icon, ctx)}
+                  ${cardImage(card, ctx)}${iconOrGlyph(card.icon, ctx)}
                   <h3 class="pnx-card-title">${inline(card.title)}</h3>
                   <p class="pnx-card-text">${inline(card.text)}</p>
                 </article>`,

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 import { ruLook } from './ru-look';
+import { ruMedia } from './ru-media';
 import type { UiKey } from './en';
 import { ruFields } from './ru-fields';
 import { ruPresenter } from './ru-presenter';
@@ -113,5 +114,6 @@ export const ru: Record<UiKey, string> = {
   'notes.causeSlide': 'Этот слайд выходит за план в {time}.',
   ...ruPresenter,
   ...ruLook,
+  ...ruMedia,
   ...ruFields,
 };

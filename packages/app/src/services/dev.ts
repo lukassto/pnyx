@@ -7,6 +7,7 @@ import type { Res } from '../errors';
 import { appUi } from '../messages/ui';
 import type { ServeDeps } from '../ports';
 import { buildCore } from './build-core';
+import { refuseOwnOrigin } from './own-origin';
 import type { BuildRequest, BuiltDeck } from './build-core';
 import { failWith } from '../errors';
 import { createEditHandlers } from './edit';
@@ -59,6 +60,8 @@ export async function devService(
   deps: ServeDeps,
   input: DevInput,
 ): Promise<Res<{ stopped: true }>> {
+  const own = refuseOwnOrigin(deps.accept, input.port);
+  if (!own.ok) return own;
   const request: BuildRequest = { ...input, singleFile: false, liveReload: true };
   const first = await buildCore(deps, request);
   if (!first.ok) return first;

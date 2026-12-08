@@ -250,6 +250,23 @@ export interface ServiceDeps {
   readonly git?: GitPort | undefined;
   /** The pnyx mark options for the pages this command renders. Absent: the default, mark on. */
   readonly marking?: MarkingPort | undefined;
+  /** The hosts the owner accepts decks to load content from. Absent: none, so decks load nothing. */
+  readonly accept?: AcceptPort | undefined;
+}
+
+/**
+ * Reads what the owner accepted with `--accept-network`, `network.accept` or PNYX_ACCEPT_NETWORK:
+ * presets (`youtube`, `vimeo`) and exact origins, as written. Only the owner sets them: never the
+ * deck, an agent or MCP.
+ */
+export interface AcceptPort {
+  resolve(): {
+    readonly hosts: readonly string[];
+    /** Where each host came from, such as "the flag --accept-network". */
+    readonly sources: Readonly<Record<string, string>>;
+    /** Entries of a project config file that were left out, with the file. */
+    readonly ignored: readonly { readonly host: string; readonly file: string }[];
+  };
 }
 
 /** The render options for the pnyx mark. */

@@ -67,7 +67,7 @@ export const COMMANDS_A: readonly CommandDef[] = [
       },
     ],
     examples: ['pnyx build deck.md -o dist', 'pnyx build --single-file'],
-    json: '{ output, files: [{ path, bytes }], lint, slideCount }',
+    json: '{ output, files: [{ path, bytes }], lint, slideCount, network: { accepted, unused, blocked } }',
   },
   {
     name: 'dev',

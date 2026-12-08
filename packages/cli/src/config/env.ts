@@ -6,7 +6,7 @@ import type { Res } from '@pnyx/app';
 import { ok } from '@pnyx/core';
 import type { Config } from './schema';
 
-type Kind = 'string' | 'boolean' | 'port';
+type Kind = 'string' | 'boolean' | 'port' | 'list';
 
 /** Every `PNYX_*` variable. The CLI reference is generated from this list. */
 export const ENV_VARS: readonly { name: string; kind: Kind; sets: string; summary: string }[] = [
@@ -27,14 +27,28 @@ export const ENV_VARS: readonly { name: string; kind: Kind; sets: string; summar
     sets: 'watermark',
     summary: 'Draw the pnyx mark. Set false to leave it out.',
   },
+  {
+    name: 'PNYX_ACCEPT_NETWORK',
+    kind: 'list',
+    sets: 'network.accept',
+    summary: 'Hosts a deck may load content from, separated by commas.',
+  },
   { name: 'PNYX_LAN', kind: 'boolean', sets: 'serve.lan', summary: 'Listen on the network.' },
 ];
+
+/** A comma separated list without empty entries. */
+const splitList = (raw: string): string[] =>
+  raw
+    .split(',')
+    .map((part) => part.trim())
+    .filter((part) => part !== '');
 
 const TRUE = new Set(['1', 'true', 'yes', 'on']);
 const FALSE = new Set(['0', 'false', 'no', 'off']);
 
-function parse(kind: Kind, raw: string): string | boolean | number | undefined {
+function parse(kind: Kind, raw: string): string | boolean | number | string[] | undefined {
   if (kind === 'string') return raw;
+  if (kind === 'list') return splitList(raw);
   if (kind === 'boolean') return TRUE.has(raw) ? true : FALSE.has(raw) ? false : undefined;
   const n = Number(raw);
   return Number.isInteger(n) && n >= 1 && n <= 65_535 ? n : undefined;
@@ -42,6 +56,7 @@ function parse(kind: Kind, raw: string): string | boolean | number | undefined {
 
 const EXPECTED: Record<Kind, string> = {
   string: 'Use a non-empty text.',
+  list: 'Use names separated by commas.',
   boolean: 'Use true or false.',
   port: 'Use a port number from 1 to 65535.',
 };
@@ -64,4 +79,14 @@ export function configFromEnv(read: (name: string) => string | undefined): Res<C
     else out[head] = { ...(out[head] as object | undefined), [tail]: value };
   }
   return ok(out as Config);
+}
+
+/**
+ * The hosts a command accepts: the flag when it is given, else the settings, where the
+ * environment already sits over the config file. A flag may repeat and each value may be a list.
+ */
+export function acceptedHosts(flag: unknown, settings: readonly string[]): string[] {
+  const items = Array.isArray(flag) ? flag : typeof flag === 'string' ? [flag] : [];
+  const listed = items.flatMap((item) => (typeof item === 'string' ? splitList(item) : []));
+  return listed.length > 0 ? listed : [...settings];
 }
