@@ -3,7 +3,7 @@
   "name": "io.github.lukassto/pnyx",
   "title": "pnyx",
   "description": "Make slide decks from structured data: a validated deck.md, an HTML deck and speaker notes.",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "repository": {
     "url": "https://github.com/lukassto/pnyx",
     "source": "github"
@@ -13,7 +13,7 @@
     {
       "registryType": "npm",
       "identifier": "@pnyx/cli",
-      "version": "0.1.1",
+      "version": "0.2.0",
       "runtimeHint": "npx",
       "transport": {
         "type": "stdio"

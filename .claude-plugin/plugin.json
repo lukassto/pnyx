@@ -1,6 +1,6 @@
 {
   "name": "pnyx",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Make slide decks with an agent: the pnyx skill and the pnyx MCP server, which writes a validated deck.md and builds a self-contained HTML deck with speaker notes.",
   "author": {
     "name": "pnyx contributors"

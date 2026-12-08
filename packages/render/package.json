@@ -1,6 +1,6 @@
 {
   "name": "@pnyx/render",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Renders a pnyx deck and a theme to self-contained HTML: slide renderers, theme compiler, embedded fonts, QR codes and CSP.",
   "type": "module",
   "license": "MIT",
