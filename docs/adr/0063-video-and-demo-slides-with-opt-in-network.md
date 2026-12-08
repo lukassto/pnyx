@@ -41,6 +41,6 @@ The deck bundle grows by about 1.2 kB gzip (facade, overlay, keys and the demo r
 
 ## Consequences
 
-- The sentence "generated decks do not contact any host" becomes: a deck contacts no host unless the owner accepted one, and a player is created only after a click. The threat model and the guarantees say so.
+- The sentence "generated decks do not contact any host" becomes: a deck contacts no host unless the owner accepted one, and a player is created only after a click. The threat model and the security page say so.
 - A local deck may set third-party cookies through an accepted player. `youtube-nocookie.com` reduces the storage before play and does not remove it, and Vimeo's `dnt` keeps essential cookies. The rule of no cookies is a rule of the project website, not of decks.
 - No subtitles, no mirrored play state on the speaker page, no program starter and no gallery of more than three pictures yet.

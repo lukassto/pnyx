@@ -33,6 +33,8 @@ exceptions:
   - Slidev
   - reveal.js
   - Marp
+  - YouTube
+  - Vimeo
   - Spectacle
   - impress.js
   - frontend-slides
