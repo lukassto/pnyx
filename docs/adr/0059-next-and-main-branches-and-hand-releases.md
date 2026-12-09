@@ -29,3 +29,7 @@ Every change needs review and CI, partial work must be testable together before 
 The promotion pull request uses a merge commit, not a rebase merge. A rebase merge gives the commits new SHAs on `main`, so `next` and `main` diverge and promoted commits reappear in the next promotion pull request. With a merge commit the squash commits of `next` are reachable from `main` through the second parent, release-please still counts them, and `next` stays an ancestor of `main`.
 
 After a release, the repository admin moves `next` to `main` with a fast-forward push, without `--force`. The `next` ruleset lets the admin role bypass `always`, because a push to `next` is otherwise blocked. A ruleset cannot limit a bypass to fast-forwards, so that rule is a convention, see [how releases work](../how-to/release.md#after-the-release). The `main` ruleset no longer requires linear history, which forbids merge commits.
+
+## Update, 2026-12-09: weekly release train
+
+The `promote` workflow opens the promotion pull request every Tuesday when `next` is ahead of `main`. It only opens it, so a release stays a deliberate act. A hotfix runs the same workflow by hand after the fix is on `next`.

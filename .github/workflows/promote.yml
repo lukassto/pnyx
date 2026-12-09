@@ -1,0 +1,68 @@
+name: promote
+
+# The weekly release train: every Tuesday this opens the pull request that moves `next` into
+# `main`, when `next` has commits that `main` lacks and no such pull request is open. The workflow
+# only opens it. The maintainer starts the checks, merges with a merge commit and approves the
+# `release` environment, see docs/how-to/release.md. A hotfix does not wait for Tuesday: run this
+# workflow by hand after the fix is on `next`.
+
+on:
+  schedule:
+    - cron: "0 7 * * 2"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: promote
+  cancel-in-progress: false
+
+jobs:
+  open:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Open the promotion pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          git fetch --quiet origin main next
+          ahead=$(git rev-list --count origin/main..origin/next)
+          if [ "$ahead" = "0" ]; then
+            echo "next has nothing that main lacks, no promotion needed."
+            exit 0
+          fi
+          open=$(gh pr list --base main --head next --state open --json number --jq '.[0].number // empty')
+          if [ -n "$open" ]; then
+            echo "Promotion pull request #$open is already open."
+            exit 0
+          fi
+          {
+            echo "## Release candidate"
+            echo
+            echo "Weekly promotion. $ahead commits on next that main lacks:"
+            echo
+            git log --no-merges --format='- %s' origin/main..origin/next
+            echo
+            echo "## Release criteria"
+            echo
+            echo "- [ ] The full tier of this pull request is green"
+            echo "- [ ] \`contracts/\` changes were reviewed, and each break is marked with \`!\`"
+            echo "- [ ] Docs and the changelog entries read correctly"
+            echo
+            echo "## Merge"
+            echo
+            echo "- [ ] I use \"Merge pull request\", never squash or rebase"
+          } > body.md
+          gh pr create --base main --head next --title "chore: promote next into main" --body-file body.md
