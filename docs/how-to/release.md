@@ -2,6 +2,12 @@
 
 This page explains the release flow, why it uses release-please, and the one-time manual steps that cannot live in the repository: the npm packages, the trusted publishers, the `release` environment and the repository settings.
 
+## When do releases happen?
+
+There is a weekly release train. Every Tuesday at 07:00 UTC the `promote` workflow opens the pull request that moves `next` into `main`, when `next` has commits that `main` lacks and no such pull request is open. It only opens the pull request. Nothing is merged or published without the maintainer: the maintainer starts the checks, merges and approves the `release` environment.
+
+A hotfix does not wait for Tuesday. Merge the `fix:` pull request into `next`, then run the `promote` workflow from the Actions tab (Run workflow) and continue as in the flow below. If nothing should ship this week, close the promotion pull request. The next Tuesday opens a new one.
+
 ## What is the flow?
 
 The model is in [ADR 0059](../adr/0059-next-and-main-branches-and-hand-releases.md). Nobody pushes to `main` or `next`.
