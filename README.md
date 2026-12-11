@@ -8,13 +8,11 @@
 <p align="center"><b>Agent-made slide decks as one text file, with a synced speaker page.</b></p>
 
 <p align="center">
-  <a href="https://github.com/lukassto/pnyx/actions/workflows/ci.yml"><img src="https://github.com/lukassto/pnyx/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="https://www.npmjs.com/package/@pnyx/cli"><img src="https://img.shields.io/npm/v/@pnyx/cli" alt="npm version of @pnyx/cli"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-black" alt="License: MIT"></a>
-  <a href="https://lukassto.github.io/pnyx/"><img src="https://img.shields.io/badge/live_demo-GitHub_Pages-black" alt="Live demo on GitHub Pages"></a>
+  <a href="https://lukassto.github.io/pnyx/">Live demo</a> &nbsp;·&nbsp;
+  <a href="https://lukassto.github.io/pnyx/docs/">Documentation</a> &nbsp;·&nbsp;
+  <a href="https://lukassto.github.io/pnyx/themes/">Themes</a> &nbsp;·&nbsp;
+  <a href="https://www.npmjs.com/package/@pnyx/cli">npm</a>
 </p>
-
-Live demo and docs: **<https://lukassto.github.io/pnyx/>**, with the [theme gallery](https://lukassto.github.io/pnyx/themes/).
 
 pnyx (p-niks) lets an agent or a person write a presentation as structured data in a single `deck.md`. It checks the file against one schema and renders a self-contained HTML deck and a speaker page that stay in sync. One core serves a command line tool, an MCP server and an agent skill.
 
