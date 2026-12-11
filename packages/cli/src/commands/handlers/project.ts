@@ -3,7 +3,7 @@
 
 import { fail, ok } from '@pnyx/core';
 import { buildService, validateService } from '@pnyx/app';
-import { deckPath, outputDir, pathFlag, richOf, say } from '../common';
+import { deckPath, outputDir, pathFlag, richOf, say, stageFlags } from '../common';
 import type { Handler } from '../types';
 
 export const validate: Handler = async (ctx) => {
@@ -30,10 +30,13 @@ export const build: Handler = async (ctx) => {
   if (!deck.ok) return deck;
   const output = pathFlag(ctx, 'output', outputDir(ctx, deck.value));
   if (!output.ok) return output;
+  const stage = stageFlags(ctx);
+  if (!stage.ok) return stage;
   const result = await buildService(ctx.deps, {
     deck: deck.value,
     output: output.value,
     theme: ctx.str('theme') ?? ctx.settings.theme,
+    ...stage.value,
     singleFile: ctx.flag('single-file') || ctx.settings.singleFile,
     lint: !ctx.flag('no-lint') && ctx.settings.lint,
   });

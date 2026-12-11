@@ -9,7 +9,7 @@ export const CYAN_MINT: Theme = {
   name: 'cyan-mint',
   label: 'Cyan mint',
   mode: 'dark',
-  aspect: '16:9',
+  aspect: 'fill',
   colors: LOOK_THEMES['cyan-mint'].colors,
   fonts: {
     body: { family: 'Geist', fallback: 'sans-serif', cyrillicFallback: 'Manrope' },

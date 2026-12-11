@@ -41,6 +41,7 @@ Style:
 - [Write a layout](how-to/write-a-layout.md)
 - [Start from the transitions template](how-to/start-from-the-transitions-template.md)
 - [Start from the decision template](how-to/start-from-the-decision-template.md)
+- [Make the deck fill the browser](how-to/fill-the-browser.md)
 
 Present:
 
@@ -68,7 +69,7 @@ Maintain:
 
 `reference/` is the single source for the format, the CLI, the MCP tools and the themes. Pages marked generated come from the catalogs in the code, and `pnpm docs:drift` fails when they differ.
 
-- [Deck format](reference/format.md), [slide types](reference/slide-types.md), [themes](reference/themes.md) and the [theme schema](reference/theme-schema.md)
+- [Deck format](reference/format.md), [slide types](reference/slide-types.md), the [stage](reference/stage.md), [themes](reference/themes.md) and the [theme schema](reference/theme-schema.md)
 - [CLI](reference/cli.md) (generated), its [doctor checks](reference/doctor-checks.md) (generated), its [terminal output](reference/terminal-output.md), the [HTML sanitizer](reference/html-sanitizer.md) (generated), the [dev server](reference/dev-server.md) and the [pnyx files](reference/pnyx-files.md)
 - [MCP tools](reference/mcp-tools.md) (generated)
 - [Error codes](reference/error-codes.md) (generated) and [lint rules](reference/lint-rules.md) (generated)

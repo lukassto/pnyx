@@ -46,7 +46,11 @@ function broken(): RenderOutput {
 
 describe('lint in Chromium', () => {
   it('finds no error in the starter deck', async () => {
-    const result = await lint.lintDeck(starter(), { assets: STARTER_ASSETS });
+    // One window keeps the run short; the examples test lints the starter at every reference window.
+    const result = await lint.lintDeck(starter(), {
+      assets: STARTER_ASSETS,
+      viewports: [[1728, 1117]],
+    });
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect(result.value.slides).toBeGreaterThan(10);
@@ -54,7 +58,8 @@ describe('lint in Chromium', () => {
   });
 
   it('finds the expected problems in a deck at the limits with wrong contrast', async () => {
-    const result = await lint.lintDeck(renderBad());
+    // One window is enough for markup problems, which do not depend on the window's shape.
+    const result = await lint.lintDeck(renderBad(), { viewports: [[1728, 1117]] });
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     const rules = new Set(result.value.findings.map((f) => f.rule));
@@ -68,7 +73,10 @@ describe('lint in Chromium', () => {
   });
 
   it('finds markup problems that the schema cannot produce', async () => {
-    const result = await lint.lintDeck(broken(), { assets: STARTER_ASSETS });
+    const result = await lint.lintDeck(broken(), {
+      assets: STARTER_ASSETS,
+      viewports: [[1728, 1117]],
+    });
     expect(JSON.stringify(result.ok ? '' : result.error)).toBe('""');
     if (!result.ok) return;
     const rules = new Set(result.value.findings.map((f) => f.rule));
@@ -99,7 +107,7 @@ describe('lint in Chromium', () => {
       ).toBe(true);
     });
     const raster = decodePng(a.value.shots[0]?.png ?? new Uint8Array());
-    expect([raster?.width, raster?.height]).toEqual([1920, 1080]);
+    expect([raster?.width, raster?.height]).toEqual([2560, 1440]);
   });
 
   it('builds a contact sheet from real screenshots', async () => {

@@ -9,7 +9,7 @@ export const BOLD_GRADIENT: Theme = {
   name: 'bold-gradient',
   label: 'Bold gradient',
   mode: 'dark',
-  aspect: '16:9',
+  aspect: 'fill',
   colors: LOOK_THEMES['bold-gradient'].colors,
   fonts: {
     body: { family: 'Space Grotesk', fallback: 'sans-serif', cyrillicFallback: 'Manrope' },

@@ -4,7 +4,7 @@ Generated from the schema and the render data. Do not edit by hand, run `pnpm --
 
 Dark with a moving gradient and glass cards. Good for launches and keynotes.
 
-Mode: dark. Aspect ratio: 16:9. Fonts: Space Grotesk for headings, Space Grotesk for text, JetBrains Mono for code.
+Mode: dark. Aspect ratio: fill. Fonts: Space Grotesk for headings, Space Grotesk for text, JetBrains Mono for code.
 
 Set it with `setTheme` (needs the person's agreement) or `theme: bold-gradient` in the frontmatter.
 

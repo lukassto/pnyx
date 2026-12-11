@@ -21,6 +21,20 @@ export const ConfigSchema = z.strictObject({
   deck: path.describe('Path of the deck file, relative to the config file.').optional(),
   output: path.describe('Folder for the build output.').optional(),
   theme: path.describe('Built-in theme name or a theme file path. Overrides the deck.').optional(),
+  aspect: z
+    .enum(['fill', '16:9', '16:10', '4:3'])
+    .describe(
+      'Stage shape. Default fill: the slides fill the browser window. 16:9, 16:10 and 4:3 are for older projectors and fixed-format exports. Overrides the deck.',
+    )
+    .optional(),
+  typeScale: z
+    .number()
+    .min(0.75)
+    .max(1.333)
+    .describe(
+      'Text and layout size on the fill stage, 0.75 to 1.333. Default 1. Raise it to 1.3 for a large room. Overrides the deck.',
+    )
+    .optional(),
   singleFile: z.boolean().describe('Build one self-contained page.').optional(),
   author: z
     .string()
@@ -82,6 +96,10 @@ export interface Settings {
   readonly deck: string;
   readonly output: string;
   readonly theme: string | undefined;
+  /** The stage shape of `aspect` in the config, or undefined for the deck's own. */
+  readonly aspect: 'fill' | '16:9' | '16:10' | '4:3' | undefined;
+  /** `typeScale` in the config, or undefined for the deck's own. */
+  readonly typeScale: number | undefined;
   readonly singleFile: boolean;
   readonly author: string | undefined;
   readonly keywords: readonly string[];
@@ -112,6 +130,8 @@ export const DEFAULT_SETTINGS: Settings = {
   deck: APP_DEFAULTS.files.deck,
   output: APP_DEFAULTS.files.outputDir,
   theme: undefined,
+  aspect: undefined,
+  typeScale: undefined,
   singleFile: false,
   author: undefined,
   keywords: [],

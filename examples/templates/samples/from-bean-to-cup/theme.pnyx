@@ -3,7 +3,7 @@ v: 1
 name: bean-to-cup
 label: Bean to cup
 mode: light
-aspect: 16:9
+aspect: fill
 colors:
   bg: "#F4EADB"
   bgAlt: "#E7D5BC"

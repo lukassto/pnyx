@@ -30,6 +30,7 @@ describe('public entry point', () => {
         "diagramKey",
         "diagramRequests",
         "esc",
+        "fillCanvas",
         "frameSourcesOf",
         "html",
         "htmlLayout",

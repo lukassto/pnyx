@@ -175,10 +175,31 @@ css:
         cue-demo: '#ff8fd0'
 
 shared:
-  # The stage at 1920 px wide. Render lays out on it and lint judges against it.
+  # Fixed frames for older projectors and fixed-format exports: 1920 design units wide, with the
+  # height of each shape. Render lays out on them and lint judges against them.
   stage:
     width: 1920
     heights: { '16:9': 1080, '16:10': 1200, '4:3': 1440 }
+    # The fill stage, the default, is the window: it takes the window's shape between `narrowest`
+    # and `widest` (width:height), and beyond them the theme background runs to the window edges.
+    # Layouts are sized in design units. `canvas` is the smallest canvas in units at typeScale 1: a
+    # wider window widens it, a taller window makes it taller, and typeScale divides it, so text
+    # grows with a higher typeScale. Each `density` sets typeScale and the inset of the content
+    # from every edge as a share of the stage width. `measure` caps a line of running text in em,
+    # `type` holds the heading sizes in units. Exports, print and the speaker preview use the
+    # window size `export` unless a size is given, and lint measures at each window of `lint`.
+    fill:
+      canvas: [2560, 1440]
+      narrowest: [4, 3]
+      widest: [12, 5]
+      density:
+        compact: { scale: 0.9, side: 0.015 }
+        comfortable: { scale: 1, side: 0.018 }
+        roomy: { scale: 1.25, side: 0.05 }
+      measure: 38
+      type: { hero: 96, statement: 92, title: 80 }
+      export: [2560, 1440]
+      lint: [[1440, 900], [1728, 1117], [2560, 1440], [3440, 1440], [390, 844]]
     # Safe area in px. The footer lives in the bottom margin.
     safe: { x: 96, top: 80, bottom: 80, footer: 56 }
 

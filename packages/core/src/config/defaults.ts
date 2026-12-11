@@ -130,7 +130,18 @@ export const DEFAULTS = {
       'bold-gradient',
       'mono-bw',
     ],
-    aspectRatios: ['16:9', '16:10', '4:3'],
+    /**
+     * `fill`, the default, takes the shape of the window within a range, see the fill stage in
+     * config/theme.yaml. The fixed shapes are for older projectors and fixed-format exports.
+     */
+    aspectRatios: ['fill', '16:9', '16:10', '4:3'],
+    /**
+     * Bounds of `typeScale` on the fill stage. Above the upper bound the design canvas would be
+     * smaller than the fixed frames the layouts are checked on.
+     */
+    typeScale: { min: 0.75, max: 1.333 },
+    /** Stage densities of the fill stage: each sets typeScale and the side margin. */
+    stageDensities: ['compact', 'comfortable', 'roomy'],
     maxColors: 24,
     maxFontFiles: 8,
     minScale: 0.6,

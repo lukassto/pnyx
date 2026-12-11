@@ -14,7 +14,7 @@ In a terminal this asks three short questions, and every one can be skipped with
 2. What the talk is about, in your own words, over as many lines as you like. Enter sends it, Ctrl+J adds a line and Ctrl+E opens `$EDITOR`.
 3. How it should look: surprise me, one of six themes (the highlighted one shows a three line preview), a saved template, or a few words of your own.
 
-A summary follows, and then `new` creates the folder and writes your words into `deck.md` under `brief`. The folder is the argument, or made from the title. The language is guessed from your text and the agent corrects it. The aspect is 16:9.
+A summary follows, and then `new` creates the folder and writes your words into `deck.md` under `brief`. The folder is the argument, or made from the title. The language is guessed from your text and the agent corrects it. The stage fills the browser window, see [make the deck fill the browser](fill-the-browser.md).
 
 The last lines are a short prompt for any coding agent: open the folder in your agent and say it. `deck.md` and `AGENTS.md` are the saved hand-off, so the agent finds the brief by itself. In a terminal the prompt is also copied to the clipboard when the machine has a clipboard tool (`pbcopy`, `wl-copy`, `xclip`, `xsel` or `clip`). pnyx does not connect an agent for you here: run `pnyx init` once per machine for that, see [use pnyx with an AI agent](use-with-agents.md).
 

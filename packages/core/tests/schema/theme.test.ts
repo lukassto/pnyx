@@ -36,10 +36,10 @@ const failCodes = (raw: unknown): string[] => {
 describe('theme schema', () => {
   it('accepts a complete theme and defaults the aspect ratio', () => {
     const r = validateTheme(theme());
-    expect(r.ok && r.value.aspect).toBe('16:9');
+    expect(r.ok && r.value.aspect).toBe('fill');
   });
 
-  it.each(['16:9', '16:10', '4:3'])('accepts aspect %s', (aspect) => {
+  it.each(['16:9', '16:10', '4:3', 'fill'])('accepts aspect %s', (aspect) => {
     expect(validateTheme({ ...theme(), aspect }).ok).toBe(true);
   });
   it('refuses other aspect ratios', () => {

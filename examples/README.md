@@ -1,6 +1,6 @@
 # Examples
 
-Neutral example decks, written for this repository. Each one validates with no warnings and builds without errors. A test copies every folder, runs `pnyx validate`, `pnyx build` and the browser lint on it and checks the notes and the timings, so an example cannot rot. `examples/*/dist` is generated and git-ignored.
+Neutral example decks, written for this repository. Each one validates with no warnings and builds without errors. A test copies every folder, runs `pnyx validate`, `pnyx build` and the browser lint on it and checks the notes and the timings, so an example cannot rot. Every example uses the default `fill` stage and fills the browser window. `examples/*/dist` is generated and git-ignored.
 
 | Folder | What it shows | Slides | Minutes | Theme |
 | --- | --- | --- | --- | --- |

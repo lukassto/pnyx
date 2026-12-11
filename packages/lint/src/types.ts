@@ -96,7 +96,8 @@ export interface SlideMeasure {
 
 /** The page-wide measurements that the rules judge. */
 export interface Measurements {
-  readonly stage: { readonly w: number; readonly h: number };
+  /** The canvas the slides were measured on. `fill` marks a stage that follows the window. */
+  readonly stage: { readonly w: number; readonly h: number; readonly fill?: boolean };
   readonly slides: readonly SlideMeasure[];
   /** Colours of the theme tokens (`--pnx-*`) as `rgb(...)` strings. */
   readonly tokens: readonly string[];
@@ -144,6 +145,8 @@ export interface LintFinding extends Issue {
   readonly selector: string;
   readonly measured?: number | string;
   readonly limit?: number | string;
+  /** The window sizes a `fill` deck showed the finding at, such as `3440x1440`. */
+  readonly viewports?: readonly string[];
 }
 
 /** The result of one lint run. */

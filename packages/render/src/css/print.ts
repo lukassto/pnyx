@@ -1,18 +1,16 @@
 // SPDX-FileCopyrightText: 2026 Lukas Stoll
 // SPDX-License-Identifier: MIT
 
-import { RENDER_DEFAULTS } from '../config/defaults';
-
-type Aspect = keyof typeof RENDER_DEFAULTS.stage.heights;
+import { canvasOf } from '../output/stage';
+import type { Stage } from '../output/stage';
 
 /**
  * Page size equal to the stage, one slide per page, backgrounds kept, chrome and animation off.
  * Notes live on their own page and are never part of the deck page. The runtime adds the same
- * layout for `?print` through the `pnx-print` class.
+ * layout for `?print` through the `pnx-print` class. A `fill` stage prints at the canvas of its export window.
  */
-export function printCss(aspect: Aspect): string {
-  const w = RENDER_DEFAULTS.stage.width;
-  const h = RENDER_DEFAULTS.stage.heights[aspect];
+export function printCss(stage: Stage): string {
+  const { w, h } = canvasOf(stage);
   return [
     `@page{size:${w}px ${h}px;margin:0}`,
     '@media print{',

@@ -10,6 +10,11 @@ export interface LintOptions {
   readonly trust?: 'strict' | 'custom';
   /** Rule ids to skip. */
   readonly skip?: readonly string[];
+  /**
+   * The windows a `fill` deck is measured at, as width and height. Default: the reference
+   * windows of the config. Tests pass one to keep a run short.
+   */
+  readonly viewports?: readonly (readonly [number, number])[];
 }
 
 export interface ScreenshotOptions {

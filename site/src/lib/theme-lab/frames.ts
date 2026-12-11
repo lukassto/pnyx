@@ -82,7 +82,8 @@ export class LiveDemoElement extends HTMLElement {
   }
 
   setRatio(aspect: string): void {
-    this.dataset.ratio = aspect.replace(':', ' / ');
+    // A fill deck takes the shape of its frame, so the frame keeps the default shape.
+    this.dataset.ratio = aspect === 'fill' ? '16 / 9' : aspect.replace(':', ' / ');
     this.style.setProperty('--ratio', this.dataset.ratio);
   }
 
