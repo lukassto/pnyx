@@ -30,7 +30,6 @@ The `pnyx` command from `@pnyx/cli`. This page is generated from the command tab
 
 - [`new`](#new)
 - [`init`](#init)
-- [`skill install`](#skill-install)
 - [`validate`](#validate)
 - [`build`](#build)
 - [`dev`](#dev)
@@ -75,7 +74,7 @@ pnyx new [name] [options]
 | `--agent <name>` | Start this agent in the new folder with the prompt: claude, codex, gemini, hermes or opencode. Default: no agent is started. |
 | `-y`, `--yes` | Accept every default and ask nothing. |
 | `--no-launch` | With --agent: do not start the agent, only print the command. |
-| `--template <name>` | Template to start from. Default: blank (a title and a closing slide). empty is one title slide and nothing else, talk is a short sample talk. |
+| `--template <name>` | Template to start from. Default: blank. |
 | `--theme <name>` | Built-in theme for the deck, like --look <theme>. |
 | `--eject` | Copy the theme to theme.pnyx so you can edit it. |
 | `--force` | Replace existing files. |
@@ -92,7 +91,7 @@ pnyx new --title "Q3 review" --request @brief.md --look warm-editorial --agent c
 
 Connect the agents on this machine to pnyx. Run it once.
 
-One-time setup per machine. It finds the coding agents on PATH (Claude Code, Codex, Gemini CLI, Hermes, OpenCode, VS Code, Cursor, Copilot CLI, Amp, Kimi CLI, Qwen Code, Droid), shows the exact command it would run for each, asks once and then runs the add command of each agent itself. It never runs an add command that asks questions. Where an agent has no documented, verified add command, it prints the snippet of `pnyx mcp config <id>` and says so, or, with --write or a yes in a terminal, edits the MCP config file of that agent: it shows the diff first, keeps a backup copy beside the file, changes only the pnyx entry, keeps every other key and comment, and refuses a file it cannot parse. With --write this also replaces the add command of an agent that has a documented file (Codex, Gemini CLI, Hermes, Cursor, Qwen Code). The agents are given `pnyx mcp` when a `pnyx` of this version is on PATH, otherwise `npx -y @pnyx/cli mcp`, which checks the npm registry at every start, so `npm install --global @pnyx/cli` is recommended. Afterwards it checks in three separate steps: the server of this install starts and lists the eight tools, the registered command itself starts as an MCP server and lists them, and every agent with a list command shows the entry. An agent with no list command is reported as not verified with the agent. It then offers to install the skill (--skill, --no-skill, see `pnyx skill install`) and the browser for render and lint (--with-browser: Playwright and Chromium, about 150 MB, only for a global install), and ends with the command that makes each agent load pnyx. The same check runs in `pnyx doctor`. On Windows an agent installed with npm is a `.cmd` batch shim. pnyx never starts a `.cmd` or `.bat` file: init and doctor say in one line that the agent is a shim and show the command to run in your own terminal, and doctor marks the check as "cannot run, shim" without failing. The native installer of the agent usually provides an `.exe`, which starts directly. Running it again reports "already connected". No question is asked without a terminal, in CI or in an agent session unless --yes is given, and an agent session may only use --dry-run. Use `pnyx new` to create a deck.
+One-time setup per machine. It finds the coding agents on PATH (Claude Code, Codex, Gemini CLI, Hermes, OpenCode, VS Code, Cursor, Copilot CLI, Amp, Kimi CLI, Qwen Code, Droid), shows the exact command it would run for each, asks once and then runs the add command of each agent itself. It never edits the settings or hook files of an agent. Where an agent has no documented, verified add command, it prints the snippet of `pnyx mcp config <id>` and says so. Afterwards it starts the pnyx MCP server, does the initialize and tools/list handshake and expects the eight tools, and asks every agent with a list command whether pnyx is registered. The same check runs in `pnyx doctor`. On Windows an agent installed with npm is a `.cmd` batch shim. pnyx never starts a `.cmd` or `.bat` file: init and doctor say in one line that the agent is a shim and show the command to run in your own terminal, and doctor marks the check as "cannot run, shim" without failing. The native installer of the agent usually provides an `.exe`, which starts directly. Running it again reports "already connected". No question is asked without a terminal, in CI or in an agent session unless --yes is given, and an agent session may only use --dry-run. Use `pnyx new` to create a deck.
 
 ```text
 pnyx init [options]
@@ -103,45 +102,15 @@ pnyx init [options]
 | `--agent <id>` | Only this agent: claude-code, codex, gemini, hermes, opencode, vscode, cursor, copilot-cli, amp, kimi, qwen or droid. |
 | `-y`, `--yes` | Connect without asking, for a run without a terminal. |
 | `--dry-run` | Print what was found and the commands, change nothing. Allowed in an agent session. |
-| `--write` | Edit the MCP config file of every found agent that has a documented one, instead of running its add command. Shows the diff, keeps a backup, needs --yes or a yes in a terminal. |
-| `--skill` | Install the pnyx skill into the user skill folder of each found agent without asking. |
-| `--no-skill` | Do not offer the skill. |
-| `--with-browser` | Install playwright-core and Chromium (about 150 MB, into your Playwright cache) for render and lint. Runs npm only for a global install of pnyx, otherwise prints the commands. |
 | `--remove` | Disconnect: run the agent's own remove command, or print the steps by hand. |
 
-With `--json`, `data` is `{ mode, missing, plan: [{ id, label, command }], command: { line, source }, notes, outcomes: [{ id, label, status, command, detail, file, diff, backup }], confirmed, asked, server: { ok, toolCount, detail }, registeredCommand: { command, check }, registered: [{ id, label, registered, file }], skill: [{ id, label, status, path, detail }], browser: { status, detail }, reload: [{ id, label, command }] }`.
+With `--json`, `data` is `{ mode, missing, plan: [{ id, label, command }], outcomes: [{ id, label, status, command, detail }], confirmed, asked, server: { ok, toolCount, detail }, registered: [{ id, label, registered }] }`.
 
 ```sh
 pnyx init
 pnyx init --dry-run
 pnyx init --agent claude-code --yes
-pnyx init --write --skill
 pnyx init --remove
-```
-
-### skill install
-
-Copy the pnyx skill into the skill folder of an agent.
-
-The skill ships inside the npm package, so this needs no network and no clone of the repository. It copies the files into the skill folder that the agent documents: the user folder (such as ~/.claude/skills) for every project, or the project folder (such as .claude/skills). By default the project scope is used inside a pnyx project and the user scope elsewhere. A record file next to the skill holds the version and a hash. A folder that pnyx did not install, or that was edited since, is replaced only with --force. Running it again with the same skill changes nothing. An agent session may only use --dry-run. Claude Code can also install skill and server together with the plugin, see docs/how-to/use-with-agents.md.
-
-```text
-pnyx skill install [options]
-```
-
-| Option | Meaning |
-| --- | --- |
-| `--agent <name>` | The agent: an id of `pnyx mcp config`, or the command name such as claude. Required. |
-| `--scope <user\|project>` | user: the skill folder in your home folder. project: the folder in this project. |
-| `--force` | Replace a skill folder that pnyx did not install. |
-| `--dry-run` | Say what would be copied, change nothing. |
-
-With `--json`, `data` is `{ agent, label, scope, path, fileCount, status, hash }`.
-
-```sh
-pnyx skill install --agent claude-code
-pnyx skill install --agent codex --scope project
-pnyx skill install --agent claude --dry-run
 ```
 
 ### validate
@@ -298,7 +267,7 @@ pnyx serve dist --lan
 
 Check the deck and the rendered page.
 
-Runs the deck checks and, when `@pnyx/lint` and Playwright are installed, the browser lint.
+Runs the deck checks and, when @pnyx/lint and Playwright are installed, the browser lint.
 
 ```text
 pnyx lint [deck] [options]
@@ -761,7 +730,7 @@ pnyx doctor --update-check
 
 ### mcp
 
-Start the MCP server from `@pnyx/mcp`.
+Start the MCP server from @pnyx/mcp.
 
 Runs over stdio. Prints how to install the package when it is missing.
 
@@ -1057,7 +1026,7 @@ Usage, config, missing tools and command failures.
 | `E_CLI_DEP_PLAYWRIGHT` | 4 | This command needs Playwright, which is not installed. | Run `npm install playwright-core` and `npx playwright install chromium`. |
 | `E_CLI_DEP_BROWSER` | 4 | Playwright could not start Chromium: {detail} | Run `npx playwright install chromium`. |
 | `E_CLI_DEP_PDFLIB` | 4 | PDF outline, notes and --with-steps need @cantoo/pdf-lib, which is not installed. | Run `npm install @cantoo/pdf-lib` or leave out those options. |
-| `E_CLI_DEP_LINT` | 4 | The browser lint needs the package `@pnyx/lint`, which is not installed. | Run `npm install @pnyx/lint playwright-core`. |
+| `E_CLI_DEP_LINT` | 4 | The browser lint needs the package @pnyx/lint, which is not installed. | Run `npm install @pnyx/lint playwright-core`. |
 | `E_CLI_DEP_MCP` | 4 | The MCP server is not installed. | Run `npm install @pnyx/mcp`, then `pnyx mcp` again. |
 | `E_CLI_LINT_FAILED` | 3 | The lint found {count} errors, so the build stopped. | Fix the errors listed above or pass --no-lint to build anyway. |
 | `E_CLI_BUILD_ASSET_MISSING` | 3 | The file "{path}" is referenced but missing. | Put the file at that path inside the deck folder. |
