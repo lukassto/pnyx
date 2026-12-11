@@ -1,0 +1,13 @@
+pnyx: layout
+v: 1
+name: bars
+title: Bars
+description: "Heading and lead beside two or three bars with counted numbers."
+fields:
+  chapter: { type: text, max: 40 }
+  transition: { type: text, max: 20 }
+  tone: { type: text, max: 6 }
+  kicker: { type: text, max: 80 }
+  heading: { type: list, maxItems: 4, max: 60 }
+  lead: { type: markdown, max: 300 }
+  bars: { type: items, fields: [value, prefix, suffix, caption, captionB, level, tone, share], maxItems: 3 }

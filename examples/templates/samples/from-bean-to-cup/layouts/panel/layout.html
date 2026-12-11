@@ -1,0 +1,13 @@
+<div class="tx-root tx-panel{{#if tone}} tx-{{tone}}{{/if}}">
+<span class="tx-meta tx-t-{{transition}}"><b>{{chapter}}</b></span>
+{{#if sun}}<div class="haze tx-tobg"></div><div class="sun tx-sun tx-tobg"></div>{{/if}}
+<div class="panel pw{{width}}{{#if side}} right{{/if}}{{#if glass}} glass{{/if}}">
+{{#if kicker}}<div class="kicker fade">{{kicker}}</div>{{/if}}
+<h2 class="hd tx-sz-{{size}}">{{#each heading}}<span class="rise"><span>{{{md this}}}</span></span>{{/each}}</h2>
+{{#if rule}}<div class="rule"></div>{{/if}}
+{{#if lead}}<p class="lead fade">{{{md lead}}}</p>{{/if}}
+{{#if statValue}}<div class="stat fade"><b>{{statValue}}</b><span>{{statText}}</span></div>{{/if}}
+{{#if items}}<div class="items">{{#each items}}<div class="pp" data-build="{{@number}}"><div class="n"></div><div><h3>{{{md title}}}</h3><p>{{{md text}}}</p></div></div>{{/each}}</div>{{/if}}
+{{#if button}}<div class="foot fade"><span class="btn tx-act-{{action}}" role="button"><span class="lbl">{{button}}</span><span class="arr">{{#if action}}↺{{else}}→{{/if}}</span></span><span class="issue">{{footnote}}</span></div>{{/if}}
+</div>
+</div>
