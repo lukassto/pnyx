@@ -68,6 +68,7 @@ describe('entry points', () => {
         "templateSave",
         "templateShow",
         "themeApply",
+        "themeImport",
         "themeList",
         "themeNew",
         "themeShow",

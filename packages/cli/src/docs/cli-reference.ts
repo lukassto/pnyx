@@ -124,6 +124,11 @@ export function renderCliReference(): string {
     '',
     ...errorSection('E_CLI_', 'CLI errors', 'Usage, config, missing tools and command failures.'),
     ...errorSection('E_FS_', 'File errors', 'File access, always confined to the project folder.'),
+    ...errorSection(
+      'E_THEME_IMPORT_',
+      'Theme import errors',
+      'Reasons `pnyx theme import` refuses a page.',
+    ),
   ];
   return `${lines.join('\n').trimEnd()}\n`;
 }

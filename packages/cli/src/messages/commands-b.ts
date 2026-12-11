@@ -136,4 +136,33 @@ export const COMMANDS_B: readonly CommandDef[] = [
     examples: ['pnyx theme new brand --from clean-light'],
     json: '{ file }',
   },
+  {
+    name: 'theme import',
+    summary: 'Create a theme file from an existing HTML deck or page.',
+    description:
+      'Reads the page statically: its style elements, linked local stylesheets, custom properties, fonts, radius, gradients and a logo or picture. Scripts, event handlers, remote addresses and imports are counted and never used. The result is a theme pack that maps what fits and a report of what was taken, approximated and not mapped.',
+    args: [{ name: 'file', required: true, summary: 'The .html file to read.' }],
+    options: [
+      {
+        name: 'out',
+        type: 'string',
+        value: 'dir',
+        summary: 'Folder of the new theme pack. Default themes/<name>.',
+      },
+      {
+        name: 'name',
+        type: 'string',
+        value: 'slug',
+        summary: 'Name of the theme. Default: the file name.',
+      },
+      {
+        name: 'dry-run',
+        type: 'boolean',
+        summary: 'Print the report without writing any file.',
+      },
+      FORCE,
+    ],
+    examples: ['pnyx theme import reference/index.html --name house --dry-run'],
+    json: '{ name, dir, file, dryRun, mode, theme, files: [{ path, bytes }], report: { items: [{ status, field, note }], ignored, counts } }',
+  },
 ];

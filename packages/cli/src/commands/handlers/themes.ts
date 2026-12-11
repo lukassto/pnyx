@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 import { ok } from '@pnyx/core';
-import { themeApply, themeList, themeNew, themeShow } from '@pnyx/app';
+import { themeApply, themeImport, themeList, themeNew, themeShow } from '@pnyx/app';
 import { deckPath, say } from '../common';
 import type { Handler } from '../types';
 
@@ -44,4 +44,21 @@ export const themeNewCmd: Handler = async (ctx) => {
     force: ctx.flag('force'),
   });
   return result.ok ? ok({ data: { ...result.value }, lines: [result.value.file] }) : result;
+};
+
+export const themeImportCmd: Handler = async (ctx) => {
+  const file = ctx.rel(ctx.req(0));
+  if (!file.ok) return file;
+  const out = ctx.rel(ctx.str('out'));
+  if (!out.ok) return out;
+  const result = await themeImport(ctx.deps, {
+    file: file.value ?? ctx.req(0),
+    out: out.value,
+    name: ctx.str('name'),
+    dryRun: ctx.flag('dry-run'),
+    force: ctx.flag('force'),
+  });
+  if (!result.ok) return result;
+  const { lines, ...data } = result.value;
+  return ok({ data, lines });
 };

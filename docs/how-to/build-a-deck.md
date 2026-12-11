@@ -93,7 +93,7 @@ The build reads these files from the deck folder and gives them to the renderer:
 
 A file that needs a higher level than the deck has is not used, and the build says so with `E_TRUST_FILE_IGNORED`. Raise the level yourself in the frontmatter. An agent that wants to raise it passes `--confirm-trust` to `pnyx apply` only after you agreed.
 
-A theme file such as `themes/blueprint/theme.pnyx` is read as a theme pack: the `layouts/`, `components/`, `icons/`, `assets/`, `fonts/` and `custom.css` next to it come with it. `pnyx theme apply themes/blueprint` switches a deck to it without touching the slides. `pnyx theme new brand` creates a pack from a built-in theme, `pnyx layout new`, `pnyx component new` and `pnyx icons add` create the other files. Layers behind the slides and slide numbers are part of the look, see [restyle a deck](restyle-a-deck.md). `examples/showcase` uses all of them.
+A theme file such as `themes/blueprint/theme.pnyx` is read as a theme pack: the `layouts/`, `components/`, `icons/`, `assets/`, `fonts/` and `custom.css` next to it come with it. `pnyx theme apply themes/blueprint` switches a deck to it without touching the slides. `pnyx theme new brand` creates a pack from a built-in theme, `pnyx theme import` creates one from an existing HTML deck ([import a theme](import-a-theme.md)), `pnyx layout new`, `pnyx component new` and `pnyx icons add` create the other files. Layers behind the slides and slide numbers are part of the look, see [restyle a deck](restyle-a-deck.md). `examples/showcase` uses all of them.
 
 When a deck is given on the command line, as in `pnyx build examples/showcase`, the output goes to `dist` beside that deck.
 

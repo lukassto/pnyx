@@ -113,6 +113,8 @@ export { STDOUT_PATH, captureStdout } from './services/stdout-capture';
 export { templateApply, templateList, templateSave, templateShow } from './services/template';
 export { listTemplates } from './services/template-store';
 export { themeApply, themeList, themeNew, themeShow } from './services/theme';
+export { themeImport } from './services/theme-import/index';
+export type { ThemeImportInput, ThemeImportResult } from './services/theme-import/index';
 export { updateService } from './services/update';
 export { validateService } from './services/validate';
 export type { SlideSummary, ValidateOutput } from './services/validate';

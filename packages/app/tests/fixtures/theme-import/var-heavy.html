@@ -1,0 +1,41 @@
+<!doctype html>
+<html>
+  <head>
+    <title>Variables</title>
+    <style>
+      :root {
+        --palette-night: #101820;
+        --palette-paper: #f2f4f8;
+        --palette-cyan: hsl(190 80% 50%);
+        --color-bg: var(--palette-night);
+        --color-text: var(--palette-paper);
+        --color-muted: color-mix(in srgb, var(--palette-paper) 60%, var(--palette-night));
+        --muted-fallback: var(--missing, #8794a8);
+        --color-accent: var(--palette-cyan);
+        --accent-2: var(--color-accent);
+        --surface: rgb(255 255 255 / 8%);
+        --border: rgba(255, 255, 255, 0.14);
+        --radius: 0.75rem;
+        --font-ui: 'Geist', system-ui, sans-serif;
+        --loop-a: var(--loop-b);
+        --loop-b: var(--loop-a);
+      }
+      body {
+        background: var(--color-bg);
+        color: var(--color-text);
+        font-family: var(--font-ui);
+      }
+      .tile {
+        background: var(--surface);
+        border-radius: var(--radius);
+        gap: 1.5rem;
+      }
+      .broken {
+        color: var(--loop-a);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="tile">x</div>
+  </body>
+</html>
