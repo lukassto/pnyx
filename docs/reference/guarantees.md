@@ -22,6 +22,7 @@ The level is set per deck, see [trust levels](../how-to/trust-levels.md).
 | Author HTML passes the allowlist | Not applicable | Limited: an allowlist gap is a bug, see [trust levels](../how-to/trust-levels.md) | Limited: scripts are not sanitized |
 | Author code cannot reach the network or the file system | Holds | Holds | Limited: the CSP stops requests, a script can still draw over slides, read the slide text or use CPU |
 | An agent cannot raise the level alone | Limited: through MCP it needs `confirmTrust` and stays under `PNYX_MCP_MAX_TRUST` | same | same |
+| A deck cannot build above the owner's free mode setting | Holds: with `--trust`, `PNYX_TRUST` or `trust.default` set, a higher `trust` field is capped (`E_TRUST_CAPPED`), and a project file cannot grant `custom` | same | same |
 | Author CSS does not break the layout of the pnyx mark | Holds | Limited: validators keep author CSS away from `pnx-` markers, see [licensing](../explanation/licensing.md) | Not covered: a script can edit the DOM |
 
 ## Setups

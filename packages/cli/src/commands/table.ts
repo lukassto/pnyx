@@ -48,6 +48,17 @@ const NETWORK_OPTIONS: readonly OptionDef[] = [
   },
 ];
 
+/** Commands that build a deck, so the owner can set free mode for them with a flag. */
+const TRUST_OPTIONS: readonly OptionDef[] = [
+  {
+    name: 'trust',
+    type: 'string',
+    value: 'level',
+    summary:
+      'Free mode: build at this trust level, strict, extended or custom, without a grant in the deck, and cap a deck that asks for more. Fit, density and word limits become warnings above strict. Refused in an agent session. Env: PNYX_TRUST. Config: trust.default (strict or extended in a project file).',
+  },
+];
+
 /** Every command of the binary. Help, completion and the reference pages are generated from it. */
 export const COMMAND_TABLE: readonly CommandDef[] = [
   COMMAND_NEW,
@@ -64,7 +75,7 @@ export const COMMAND_TABLE: readonly CommandDef[] = [
   options: [
     ...def.options,
     ...(MARKED.has(def.name) ? MARK_OPTIONS : []),
-    ...(NETWORKED.has(def.name) ? NETWORK_OPTIONS : []),
+    ...(NETWORKED.has(def.name) ? [...NETWORK_OPTIONS, ...TRUST_OPTIONS] : []),
   ],
 }));
 

@@ -64,4 +64,28 @@ Set `trust` in the frontmatter yourself. An agent that changes it through a batc
 
 Content from other sources, such as a template you downloaded, should be read before you raise the level. Files in your own deck folder count as written by you or your agent.
 
+## How do I turn on free mode?
+
+Free mode is a setting of the person who owns the machine, not of a deck. It names one trust level that every deck builds at without a `trust` field of its own, and that is also the highest level any deck may ask for. Set it in one of three places. The flag wins over the environment, and the environment over the project file.
+
+```sh
+npx @pnyx/cli build --trust extended
+PNYX_TRUST=extended npx @pnyx/cli dev
+```
+
+```yaml
+# pnyx.config.yaml
+trust:
+  default: extended
+```
+
+- A deck without `trust` builds at the owner's level. A deck that asks for more is built at the owner's level with `E_TRUST_CAPPED`, so a deck you received cannot raise itself. A deck that asks for less keeps its own level.
+- Above `strict`, word limits of the schema and the lint findings about fit and density (`overflow`, `safe-area`, `overlap`, `density`, `title-wraps`, `fill`, `column-balance`) are warnings, not errors. Character limits, contrast, safety and missing files stay errors.
+- The build prints `E_TRUST_FREE_MODE` with the level and its source: the flag, `PNYX_TRUST` or the project config file.
+- A `pnyx.config.yaml` in or above the deck folder can come with a deck you received, so it may set `strict` or `extended` only. `custom` there is ignored with `E_TRUST_CONFIG_IGNORED`. Use the flag or `PNYX_TRUST` for `custom`.
+- The flag works on `build`, `dev`, `present`, `serve` and `lint`. The environment and the config file also apply to `render` and the exports. In an agent session the flag is refused with `E_CLI_AGENT_SESSION`: an agent asks you once, and you set `PNYX_TRUST` in your shell profile or `trust.default` in the config file.
+- `trust.default: strict` locks every deck down to `strict`, whatever its frontmatter says.
+
+The MCP server keeps its own ceiling, `PNYX_MCP_MAX_TRUST`. The reason for the shape is in [design decisions](../explanation/design-decisions.md#free-mode).
+
 See also: [threat model](../explanation/threat-model.md) and [design decisions](../explanation/design-decisions.md#rendering-and-safety).

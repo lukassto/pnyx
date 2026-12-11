@@ -31,6 +31,10 @@ Ask the person to run the command in their own terminal. What to say is in [deni
 
 The person. A deck is data and cannot ask for network access: a `network` key in `deck.md` is an error. The hosts a deck may load content from come from `--accept-network`, `network.accept` in `pnyx.config.yaml` or `PNYX_ACCEPT_NETWORK`, all set by the owner of the machine. An agent writes `video` and `demo` slides, builds without the flag and, when the person wants the video to play inside the deck, tells them the command to run, for example `npx @pnyx/cli present --accept-network youtube`. The MCP tools have no setting for it. An agent must not add the flag to a script, a config file or a client config on its own. See [embed video and live demos](../how-to/embed-video-and-demos.md#how-do-i-allow-a-host).
 
+## Who decides about free mode?
+
+The person. Free mode lets every deck build at a higher trust level without a grant in the deck, see [trust levels](../how-to/trust-levels.md#how-do-i-turn-on-free-mode). In an agent session `--trust` is refused with `E_CLI_AGENT_SESSION`. When a design needs `extended`, ask the person once whether they want free mode, and tell them how to turn it on: `PNYX_TRUST=extended` in their shell profile or `trust: { default: extended }` in `pnyx.config.yaml`. Never set either yourself.
+
 ## Never touch
 
 - Claude, Codex, Gemini or other agent settings and hook files. `pnyx mcp config --output` refuses those paths, and an agent must not write them by another route either.

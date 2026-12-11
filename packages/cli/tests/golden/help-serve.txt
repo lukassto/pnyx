@@ -12,6 +12,7 @@ Options
       --port <number>           Port to listen on. Default 4173.
       --lan                     Listen on the network. Anyone on it can load the deck.
       --accept-network <hosts>  Hosts the deck may load content from: youtube, vimeo or exact origins such as https://example.org, separated by commas (plain http only for this computer). No wildcards. Default: none. Env: PNYX_ACCEPT_NETWORK. Config: network.accept (presets only, a project file may not name origins).
+      --trust <level>           Free mode: build at this trust level, strict, extended or custom, without a grant in the deck, and cap a deck that asks for more. Fit, density and word limits become warnings above strict. Refused in an agent session. Env: PNYX_TRUST. Config: trust.default (strict or extended in a project file).
       --json                    Print one compact JSON document on stdout.
       --pretty                  Indent the JSON of --json.
   -q, --quiet                   No progress lines on stderr.

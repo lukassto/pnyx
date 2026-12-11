@@ -137,6 +137,9 @@ const DESIGN_CODES = [
   'E_RENDER_LAYER_STRONG',
 ] as const;
 
+/** Codes of free mode: the owner's trust setting. */
+const OPEN_CODES = ['E_TRUST_FREE_MODE', 'E_TRUST_CAPPED', 'E_TRUST_CONFIG_IGNORED'] as const;
+
 /** Every code an issue can carry. Codes are stable API for agents; message texts may change. */
 export const ISSUE_CODES = [
   // structure of deck.md
@@ -225,6 +228,7 @@ export const ISSUE_CODES = [
   ...MEDIA_CODES,
   ...FILE_CODES,
   ...DESIGN_CODES,
+  ...OPEN_CODES,
 ] as const;
 
 /** Any code an issue can carry. */
@@ -237,6 +241,8 @@ export type VisualCode = (typeof VISUAL_CODES)[number];
 export type MediaCode = (typeof MEDIA_CODES)[number];
 /** A code of layers, slide numbers, motion and flows. */
 export type DesignCode = (typeof DESIGN_CODES)[number];
+/** A code of free mode and the `scene` slide type. */
+export type OpenCode = (typeof OPEN_CODES)[number];
 /** A code of the `.pnyx` files. */
 export type FileCode = (typeof FILE_CODES)[number];
 

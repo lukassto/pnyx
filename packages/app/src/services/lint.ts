@@ -6,6 +6,7 @@ import type { Problem, Res } from '../errors';
 import { hasProblemErrors, isMissingTool } from '../errors';
 import type { ServiceDeps } from '../ports';
 import { buildCore } from './build-core';
+import { relaxForFreeMode } from './trust';
 import type { BuildRequest } from './build-core';
 
 export interface LintOutput {
@@ -34,6 +35,6 @@ export async function lintService(
     const note = lint.error.map((p) => ({ ...p, severity: 'warning' as const }));
     return ok({ problems: [...base, ...note], browserLint: false });
   }
-  const problems = [...base, ...lint.value.findings];
+  const problems = [...base, ...relaxForFreeMode(lint.value.findings, built.value.free)];
   return hasProblemErrors(problems) ? fail(problems) : ok({ problems, browserLint: true });
 }

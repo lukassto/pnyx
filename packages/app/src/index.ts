@@ -50,6 +50,7 @@ export type {
   WindowLauncherPort,
 } from './ports';
 export type { RegistryPort } from './ports-serve';
+export type { TrustPort } from './ports-trust';
 export { agentSessionOf, refuseInAgentSession } from './services/agent-session';
 export { applyBatchService, applyOperationsService } from './services/apply';
 export type {
@@ -92,6 +93,7 @@ export type { InitInput, InitOutput } from './services/init';
 export { lintService } from './services/lint';
 export type { LintOutput } from './services/lint';
 export { createAccept } from './services/accept';
+export { createTrust, relaxForFreeMode } from './services/trust';
 export { createMarking } from './services/marking';
 export type { MarkingSettings } from './services/marking';
 export { mcpConfigService } from './services/mcp-config';

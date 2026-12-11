@@ -62,7 +62,7 @@ title: Why text decks
 | `presenter.layout` | `balanced`, `stage`, `notes`, `preview`, `next` or `notes-only` | How the speaker page is arranged when the person who presents has not chosen an arrangement of their own, see [layout](presenter-settings.md#layout). Optional. |
 | `presenter.side` | `left` or `right` | The side of the preview. Optional. |
 | `presenter.notesSize` | number | Notes text size in rem, 0.9 to 3.5. Optional. |
-| `trust` | `strict`, `extended` or `custom` | What the deck may use. Missing means `strict`. See [trust levels](../how-to/trust-levels.md). |
+| `trust` | `strict`, `extended` or `custom` | What the deck may use. Missing means `strict`, or the owner's free mode level. The owner's level is also the ceiling. See [trust levels](../how-to/trust-levels.md#how-do-i-turn-on-free-mode). |
 | `brief` | mapping | Optional: `request` (what the deck is about, in the person's own words, several lines, 4000 characters), `look` (a free-text wish for the look, 400 characters), `thesis`, `audience`, `mustInclude`, `mustAvoid` (lists of up to 10). `pnyx new` writes `request` and `look` from the answers of the person. Used by the skill and lint, never required. |
 
 ## Fields every slide has

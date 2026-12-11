@@ -67,6 +67,7 @@ Environment
   PNYX_PORT            Port of dev and serve.
   PNYX_WATERMARK       Draw the pnyx mark. Set false to leave it out.
   PNYX_ACCEPT_NETWORK  Hosts a deck may load content from, separated by commas.
+  PNYX_TRUST           Free mode: the trust level decks build at, and the most a deck may ask for.
   PNYX_LAN             Listen on the network.
 
 Run `pnyx help <command>` or `pnyx <command> --help` for one command. Add --json for machine output. Exit codes: see docs/reference/cli.md.

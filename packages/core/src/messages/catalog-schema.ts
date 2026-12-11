@@ -2,13 +2,13 @@
 // SPDX-License-Identifier: MIT
 
 import type { MessageEntry } from './catalog';
-import type { DesignCode, ExtendCode, MediaCode, MessageKey, VisualCode } from './codes';
+import type { DesignCode, ExtendCode, MediaCode, MessageKey, OpenCode, VisualCode } from './codes';
 
 /** Messages for one family of codes. Texts use `{name}` placeholders. */
 export const SCHEMA_MESSAGES: Record<
   Exclude<
     Extract<MessageKey, `E_SCHEMA_${string}`>,
-    ExtendCode | MediaCode | VisualCode | DesignCode
+    ExtendCode | MediaCode | VisualCode | DesignCode | OpenCode
   >,
   MessageEntry
 > = {

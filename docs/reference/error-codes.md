@@ -189,6 +189,9 @@ A feature needs a higher trust level, the sanitizer or the CSS scoper refused co
 | `E_TRUST_NET_HOST_INVALID` | The accepted host "{host}" is not allowed. | Use youtube, vimeo or one exact origin such as https://demo.example.com. Plain http is for localhost, 127.0.0.1 and [::1] only. No wildcards, paths or user names. |
 | `E_TRUST_NET_CUSTOM_REFUSED` | This deck has the trust level "custom", so the accepted hosts {hosts} are ignored and its video and demo slides are links. | A deck that runs its own scripts never gets frames. Use the level "strict" or "extended" for slides that load a player. |
 | `E_TRUST_NET_CONFIG_IGNORED` | The entry "{host}" in {file} was ignored. A project file can accept the presets youtube and vimeo only. | Pass it as --accept-network {host}, or set PNYX_ACCEPT_NETWORK. |
+| `E_TRUST_FREE_MODE` | Free mode: this deck builds at the trust level "{level}", set by {source}. Fit, density and word limits are warnings. | No action needed. Remove the setting to build at the level the deck declares. |
+| `E_TRUST_CAPPED` | The deck asks for the trust level "{asked}", the owner allows up to "{ceiling}" ({source}). It builds at "{ceiling}". | Ask the person who owns the machine to raise the setting, or lower "trust" in the frontmatter. |
+| `E_TRUST_CONFIG_IGNORED` | The trust level "{level}" in {file} was ignored. A project file can set strict or extended only. | Pass it as --trust {level}, or set PNYX_TRUST. |
 
 ## Template errors
 

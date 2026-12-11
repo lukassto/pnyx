@@ -17,6 +17,7 @@ import type {
 } from '@pnyx/render';
 import type { Res } from './errors';
 import type { FormatDef } from './services/formats';
+import type { TrustPort } from './ports-trust';
 
 /** One entry of a folder listing. */
 export interface DirEntry {
@@ -256,6 +257,8 @@ export interface ServiceDeps {
   readonly marking?: MarkingPort | undefined;
   /** The hosts the owner accepts decks to load content from. Absent: none, so decks load nothing. */
   readonly accept?: AcceptPort | undefined;
+  /** The owner's trust setting. Absent: none, so each deck builds at the level it declares. */
+  readonly trust?: TrustPort | undefined;
 }
 
 /**
@@ -286,3 +289,4 @@ export interface MarkingPort {
 }
 
 export type * from './ports-serve';
+export type * from './ports-trust';
