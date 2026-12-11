@@ -1,6 +1,6 @@
 # Sync protocol
 
-How the deck page and the speaker page keep slide, timer, pointer and drawings in step. Implemented in `packages/runtime/src/logic`. The reasons are in [ADR 0015](../adr/0015-sync-transports-and-convergence.md).
+How the deck page and the speaker page keep slide, timer, pointer and drawings in step. Implemented in `packages/runtime/src/logic`. The reasons are in [design decisions](../explanation/design-decisions.md#runtime-sync-and-presenting).
 
 ## Transports
 
@@ -17,7 +17,7 @@ The speaker page also has `reconnect`, which sends `hello` and a snapshot at onc
 
 ### Server transport
 
-`pnyx dev` and `pnyx serve` add a third transport to the pages they serve: server-sent events at `/__pnyx/events` in, POST `/__pnyx/command` with a bearer token out. It is a separate script, `/__pnyx/sync.js`, that hands the transport to the page by a `pnyx:transport` event, so the static bundles carry no network code. It has the name `server`, reconnects with exponential backoff from 500 ms to 15 s with jitter, and carries the same JSON messages as the other transports, which receivers validate in the same way. The phone clicker is a peer that sends `nav`. The endpoints are in the [dev server reference](dev-server.md), the reasons in [ADR 0044](../adr/0044-server-transport-and-budgets.md).
+`pnyx dev` and `pnyx serve` add a third transport to the pages they serve: server-sent events at `/__pnyx/events` in, POST `/__pnyx/command` with a bearer token out. It is a separate script, `/__pnyx/sync.js`, that hands the transport to the page by a `pnyx:transport` event, so the static bundles carry no network code. It has the name `server`, reconnects with exponential backoff from 500 ms to 15 s with jitter, and carries the same JSON messages as the other transports, which receivers validate in the same way. The phone clicker is a peer that sends `nav`. The endpoints are in the [dev server reference](dev-server.md).
 
 ### Browser matrix
 
@@ -33,7 +33,7 @@ Checked with Playwright 1.65 on macOS, two pages in one browser context, both lo
 
 Notes from the research behind the table:
 
-- The HTML standard gives `file://` documents opaque origins. Chromium and Firefox still deliver `BroadcastChannel` messages between them in the tested versions. An old Firefox bug report describes the opposite, fixed by `privacy.file_unique_origin = false`, which is why Firefox is verified only for the current build.
+- The HTML standard gives `file://` documents opaque origins. Chromium and Firefox still deliver `BroadcastChannel` messages between them in the tested versions. A Firefox bug report describes the opposite, fixed by `privacy.file_unique_origin = false`, which is why Firefox is verified only for the tested build.
 - WebKit fixed a bug in 15.5 that let channels of different opaque origins talk. Playwright's WebKit build shows that no message crosses between two `file://` pages, so the storage transport is what keeps Safari-like engines in sync.
 - `storage` events fire only in other documents of the same origin and only when the value changes, so each message includes a unique counter.
 - Two different browsers, two profiles, a private window and a normal window never share either transport.
@@ -90,7 +90,7 @@ Both pages start with the timer register not running and `baseMs` 0, which the p
 
 ### Pointer, drafts and look
 
-The three kinds `cur`, `draft` and `look` were added to protocol version 1 without changing it: a peer that does not know a kind drops the message, so old pages keep working and only miss the arrow, the live box and the look. They never enter the state and are never stored.
+The kinds `cur`, `draft` and `look` never enter the state and are never stored. A peer that does not know a kind drops the message, so a kind can be added without a new protocol version and a page that lacks it only misses the arrow, the live box and the look.
 
 ```mermaid
 sequenceDiagram

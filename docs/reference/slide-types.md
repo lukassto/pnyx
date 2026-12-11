@@ -1,17 +1,17 @@
 # Slide types reference
 
-pnyx renders every slide type with a layout: markup with slots, its own CSS scoped to `.pnx-<type>` and the list of fields it uses. This page describes what each layout shows and which limits keep it from overflowing. The fields and their exact rules are in the [deck format reference](format.md#slide-types), and both pages take their numbers from the same configuration.
+pnyx renders every slide type with a layout: markup with slots, its own CSS scoped to `.pnx-<type>` and the list of fields it uses. This page describes what each layout shows and which limits keep it from overflowing. The fields and their exact rules are in the [deck format reference](format.md#slide-types), and both pages take their numbers from the same configuration (`DEFAULTS` in `@pnyx/core`).
 
 ## Shared rules
 
 - The stage is 1920 px wide. The height is 1080 px (16:9), 1200 px (16:10) or 1440 px (4:3), set by the theme or by the render option `aspect`.
 - The safe area is 96 px at the sides and 80 px at the top and bottom. The footer sits in the bottom margin.
-- The type scale is hero 128 px, statement 104 px, big number 248 px, headings 76, 52 and 44 px, body 38 px, captions 26 px and footer 20 px. A theme scales titles and body with `scale`.
+- The type scale and the rhythm of a content slide are in the [themes reference](themes.md#type-scale-and-vertical-rhythm). A theme scales titles and body with `scale`.
 - Headings use balanced line breaks, body text uses pretty line breaks and numbers in tables use tabular figures.
 - Text of one slide uses at most three sizes and two weights.
 - Long titles, statements and quotes step down one size class at build time (the `data-fit` attribute). No script runs for this.
-- Every element enters with a short fade and slide, spaced by 70 ms. A theme's `motion` changes the preset, the spacing and the length for the whole deck, see [add animations](../how-to/add-animations.md). Reduced motion and `?static` turn it off.
-- Pictures behind the content (`layers` of the theme or the slide) sit between the background and the frame, see [layers](format.md#layers). A slide number and a progress bar are opt-in (`brand.slideNumber`, `brand.progress`): the number sits in the footer row beside the pnyx mark and is hidden on `title` and `closing`, like the footer.
+- Every element enters with a short fade and slide, spaced by 70 ms. A theme's `motion` changes the preset, the spacing and the length for the whole deck, and a slide's `anim` and `transition` change them for that slide, see [add animations](../how-to/add-animations.md). Reduced motion and `?static` turn it off.
+- Pictures behind the content (`layers` of the theme or the slide) sit between the background and the frame, see [layers](format.md#layers). A slide number and a progress bar are opt-in (`brand.slideNumber`, `brand.progress`, see [deck settings](format.md#deck-settings-frontmatter)): the number sits in the footer row beside the pnyx mark and is hidden on `title` and `closing`, like the footer. The progress bar is part of the slide.
 - A theme can set `align`, `density` and `accent` per slide type. They become `data-align`, `data-density` and `data-accent` on the slide.
 - A project or a theme can replace the layout of any type, or add new layout names, see the [render API](render-api.md#layouts).
 
@@ -157,7 +157,7 @@ Limits: Addresses up to 271 bytes. Longer ones get the warning `E_RENDER_QR_TOO_
 
 ## `video`
 
-One video in a frame with an optional caption. A local mp4 or webm file plays in a `video` element with controls and no download button. A video of YouTube or Vimeo shows the poster, a play button and a plain link. The page asks the site for nothing until the presenter clicks play, and only when the owner accepted the host with `--accept-network`. Without that accept, the slide stays a card with the poster and the link. The speaker page shows the poster and a label, never a player. In print and PDF only the poster appears.
+One video in a frame with an optional caption. A local mp4 or webm file plays in a `video` element with controls and no download button. A video of YouTube or Vimeo shows the poster, a play button and a plain link. The page asks the site for nothing until the presenter clicks play, and only when the owner accepted the host, see [network](format.md#network). Without that accept, the slide stays a card with the poster and the link. The speaker page shows the poster and a label, never a player. In print and PDF only the poster appears.
 
 Fields: `title`, `src`, `youtube`, `vimeo`, `hash`, `poster`, `start`, `end`, `autoplay`, `muted`, `loop`, `caption`, `frame`.
 
@@ -165,7 +165,7 @@ Limits: exactly one source, caption 20 words, `start` and `end` up to 36000 seco
 
 ## `demo`
 
-A slide for something done live: the title, a line of text, the address, a large Open demo button and the hint to press `U`. The button opens the address in a new window without the opener and the referrer. With `mode: embed` and an accepted host, `U` shows the page inside the deck above the slides, with a Back bar of the deck, and `U` or `Esc` returns to the same slide. With `app` the slide shows the cue "Switch to" and the program name: pnyx never starts a program. With `qr: true` and an https address, a QR code lets the audience follow along.
+A slide for something done live: the title, a line of text, the address, a large Open demo button and the hint to press `U`. The button opens the address in a new window without the opener and the referrer. With `mode: embed` and an accepted host (see [network](format.md#network)), `U` shows the page inside the deck above the slides, with a Back bar of the deck, and `U` or `Esc` returns to the same slide. With `app` the slide shows the cue "Switch to" and the program name: pnyx never starts a program. With `qr: true` and an https address, a QR code lets the audience follow along.
 
 Fields: `title`, `kicker`, `url`, `mode`, `app`, `text`, `qr`.
 

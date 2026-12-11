@@ -2,7 +2,7 @@
 
 A theme is a `theme.pnyx` file, see [pnyx files](pnyx-files.md#theme-files). Every value is validated against a strict pattern, so nothing unchecked reaches the generated CSS. The renderer turns the tokens into CSS custom properties with the prefix `--pnx-`.
 
-Built-in themes are `cyan-mint`, `clean-light`, `warm-editorial`, `mono-terminal`, `bold-gradient` and `mono-bw`. A deck selects one with `theme:` in its frontmatter, or points to its own file with `theme: ./brand/theme.pnyx` (a local `.pnyx` file inside the deck folder). The file starts with the header `pnyx: theme` and `v: 1`, see [pnyx files](pnyx-files.md#theme-files) for a complete example and the editor setup.
+The built-in themes are `cyan-mint`, `clean-light`, `warm-editorial`, `mono-terminal`, `bold-gradient` and `mono-bw`, described in the [themes reference](themes.md). A deck selects one with `theme:` in its frontmatter, or points to its own file with `theme: ./brand/theme.pnyx` (a local `.pnyx` file inside the deck folder). The file starts with the header `pnyx: theme` and `v: 1`, see [pnyx files](pnyx-files.md#theme-files) for a complete example and the editor setup.
 
 ## Example
 
@@ -87,7 +87,7 @@ A length is `0` or a number with `rem`, `em` or `px`, for example `0.75rem` or `
 
 ### Layout options
 
-`layouts` accepts one entry per slide type (`title`, `agenda`, `section`, `statement`, `stat`, `cards`, `compare`, `steps`, `table`, `timeline`, `quote`, `code`, `image`, `links`, `qr`, `closing`). Each entry may set:
+`layouts` accepts one entry per built-in slide type (`title`, `section`, `agenda`, `statement`, `stat`, `cards`, `compare`, `steps`, `table`, `timeline`, `quote`, `code`, `image`, `chart`, `diagram`, `links`, `qr`, `video`, `demo`, `closing`), see [slide types](slide-types.md). Each entry may set:
 
 | Option | Values |
 | --- | --- |
@@ -97,7 +97,7 @@ A length is `0` or a number with `rem`, `em` or `px`, for example `0.75rem` or `
 
 ### Layers
 
-Each entry has the fields of a slide layer, see [layers](format.md#layers): `image` (a file of the theme pack's `assets/` or of the deck folder), `position`, `size`, `opacity`, `fade`, `blur`, `scrim` and `on`. `on` names where the layer shows: `all`, `content` or slide types, so one picture can show faint on content slides and stronger on `title` and `section`. A slide that sets its own `layers` (or `layers: none`) shows those instead. A slide type in `on` that does not exist is `E_SCHEMA_LAYER_TYPE`.
+Each entry has the fields of a slide layer, see [layers](format.md#layers): `image` (a file of the theme pack's `assets/` or of the deck folder), `position`, `size`, `opacity`, `fade`, `blur`, `scrim` and `on`. `on` names where the layer shows: `all`, `content` or slide types, so one picture can show faint on content slides and stronger on `title` and `section`. A slide that sets its own `layers` (or `layers: none`) shows those instead. A slide type in `on` that does not exist is `E_SCHEMA_LAYER_TYPE`. A theme names built-in types only, a slide may also name `html` and `custom`.
 
 ### Slide number and progress
 

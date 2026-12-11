@@ -45,7 +45,7 @@ Check again. A typo in a field name is an error, so a mistake cannot slip throug
 npx @pnyx/cli validate
 ```
 
-It now says 3 slides.
+It says 3 slides.
 
 ## Change the look
 
@@ -62,7 +62,7 @@ npx @pnyx/cli theme apply clean-light
 npx @pnyx/cli build
 ```
 
-You should see `Built 7 files into dist.` The folder `dist/` now holds `index.html`, `notes.html` and the assets. Open `dist/index.html` in a browser and press `S` to open the speaker page. If you have the browser lint installed it runs during the build. Without it you see a warning and the build still succeeds, see [Build a deck](../how-to/build-a-deck.md).
+You should see `Built 7 files into dist.` The folder `dist/` holds `index.html`, `notes.html` and the assets. Open `dist/index.html` in a browser and press `S` to open the speaker page. If you have the browser lint installed it runs during the build. Without it you see a warning and the build still succeeds, see [Build a deck](../how-to/build-a-deck.md).
 
 ## Export the speaker script
 

@@ -6,7 +6,7 @@ The conversation below is illustrative. A real agent words things differently an
 
 ## Connect pnyx to your agent
 
-The quick way is `npx @pnyx/cli init`, run once per machine. It finds the coding agents on your machine, shows the command it would run for each, asks once and runs each agent's own add command, then checks that the pnyx MCP server answers. `npx @pnyx/cli init --dry-run` only prints. To see or do it by hand, print the setup for your client. This example is for Claude Code, and `npx @pnyx/cli mcp config --help` lists the other clients:
+The quick way is `npx @pnyx/cli init`, run once per machine. It finds the coding agents on your machine, shows the command it would run for each, asks once and runs each agent's own add command, then checks that the pnyx MCP server answers. `npx @pnyx/cli init --dry-run` only prints, and `--skill` installs the skill for every agent it finds (`npx @pnyx/cli skill install --agent <id>` does it for one). To see or do it by hand, print the setup for your client. This example is for Claude Code, and `npx @pnyx/cli mcp config --help` lists the other clients:
 
 ```sh
 npx @pnyx/cli mcp config claude-code
@@ -35,7 +35,7 @@ The agent creates a folder with `deck_new`. A theme is set at the start, and it 
 { "dir": "design-notes", "template": "talk", "title": "Write the design note first", "theme": "clean-light" }
 ```
 
-The server answers with the files it wrote: `deck.md`, `pnyx.config.yaml`, `AGENTS.md`, `.gitignore` and an `assets/` folder. The deck holds five sample slides, and the lint refuses to build while their sample text is still there.
+The server answers with the files it wrote: `deck.md`, `pnyx.config.yaml`, `AGENTS.md`, `.gitignore` and an `assets/` folder. The deck holds five sample slides for the agent to rewrite.
 
 Next the agent asks for the slide types and their limits, so it writes slides that fit:
 
@@ -163,7 +163,7 @@ Now the real batch. The agent sets the author, fills the cards, adds a compariso
 }
 ```
 
-The result lists the slides that changed and any warnings. The agent now has six slides in `deck.md`. A slide in the file looks like this:
+The result lists the slides that changed and any warnings. The agent has six slides in `deck.md`. A slide in the file looks like this:
 
 <!-- test: deck-contains -->
 ```markdown

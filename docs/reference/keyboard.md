@@ -54,7 +54,7 @@ Type the digits of a slide, then press Enter: `1`, `2`, Enter opens slide 12. A 
 | X | Show or hide the marks on the preview | speaker |
 | 1 to 4 | Pen colour (with the pen or highlighter active, otherwise these are digits for Go to slide) | speaker |
 | Z | Undo your last stroke or mark on this slide | speaker |
-| Shift+Z, Y | Redo what you undid, until you draw something new | speaker |
+| Shift+Z, Y | Redo what you undid, until you draw again | speaker |
 | C | Clear the drawings of this slide (the toast offers undo, marks stay) | speaker |
 | Delete | Delete the selected mark (Backspace does the same while a mark is selected) | speaker |
 

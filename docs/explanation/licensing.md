@@ -8,7 +8,7 @@ pnyx is open source under the MIT License. It is free for everyone, companies in
 - **The pnyx mark:** builds carry a small pnyx mark by default. Anyone switches it off with `watermark: false` or `--no-watermark`, see [support pnyx](../how-to/support-pnyx.md).
 - **No trademark claim:** pnyx is a project, not a brand. The licence grants no trademark rights and none are asserted.
 
-The decisions are [ADR 0034](../adr/0034-mit-licence.md) and [ADR 0047](../adr/0047-free-watermark-switch.md).
+The reasons are in [design decisions](design-decisions.md#licence-mark-and-identification).
 
 ## Why MIT?
 

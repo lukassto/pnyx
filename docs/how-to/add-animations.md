@@ -6,7 +6,7 @@ Motion should explain the order of ideas. Presets are declared as text and respe
 
 Use the `anim` and `build` fields. They work at every trust level.
 
-```
+```markdown
 ::: cards
 title: Three ideas
 anim: slide-right
@@ -31,7 +31,7 @@ build: items
 
 ## How do I set the motion of the whole deck?
 
-Give the theme a `motion` block. Every value only replaces today's default, and a slide's own `anim` and `transition` still win:
+Give the theme a `motion` block. Every value replaces a default, and a slide's own `anim` and `transition` still win:
 
 ```yaml
 motion:
@@ -47,7 +47,7 @@ motion:
 
 Give the item an `animate` preset. It replaces the slide's `anim` and the theme's `enter` for that item only:
 
-```
+```markdown
 ::: cards
 title: Three ideas
 cards:
@@ -63,7 +63,7 @@ cards:
 
 A `steps` slide takes `flow`, `arrows`, `animate`, `drive`, `interval` and `repeat`:
 
-```
+```markdown
 ::: steps
 title: The loop
 steps:

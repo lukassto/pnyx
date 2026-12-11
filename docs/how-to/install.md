@@ -18,7 +18,7 @@ cd my-talk
 npx @pnyx/cli validate
 ```
 
-Every page of these docs writes `pnyx <command>`. That is the same program: after `npm install --global @pnyx/cli` you type `pnyx validate` instead of `npx @pnyx/cli validate`. Check the install with `pnyx --version`.
+The tutorials write `npx @pnyx/cli <command>`, every other page writes `pnyx <command>`. That is the same program: after `npm install --global @pnyx/cli` you type `pnyx validate` instead of `npx @pnyx/cli validate`. Check the install with `pnyx --version`.
 
 The agent configuration runs `npx -y @pnyx/cli mcp`, which starts the MCP server the same way. That form asks the npm registry at every start of the agent, so the first tool call can be slow. For a fast start install it once:
 
@@ -29,7 +29,7 @@ pnyx init
 
 `pnyx init` registers `pnyx mcp` with the agents when the `pnyx` on PATH has the version that runs `init`, and `npx -y @pnyx/cli mcp` otherwise. It prints which one it chose. After an update run `pnyx init` again, so the agents keep starting the version you have.
 
-Pin a version once you rely on it, for example `@pnyx/cli@0.1.0`. Without a version npx runs the latest release, which may change under you.
+Pin a version once you rely on it, for example `@pnyx/cli@0.2.0`. Without a version npx runs the latest release, which may change under you.
 
 ## Run from a clone
 
@@ -72,10 +72,10 @@ Decks with `diagram` slides also need `mermaid` (optional, installed next to the
 | Client | Where |
 | --- | --- |
 | Claude Code plugin | Claude Code copies the plugin into its own plugin cache. Install with `/plugin marketplace add lukassto/pnyx` and `/plugin install pnyx@pnyx`. |
-| Skill from the package | `pnyx skill install --agent <id>` copies the skill that ships inside `@pnyx/cli` into the skill folder of the agent: `~/.claude/skills/pnyx` for Claude Code, `~/.agents/skills/pnyx` for Codex, and so on with `--scope user`, or the folder of the project with `--scope project`. `pnyx init --skill` does it for every agent it finds. A record file `.pnyx-skill.json` next to the skill holds the version and a hash, so a later run can tell your edits from its own files. |
+| Skill from the package | `pnyx skill install --agent <id>` copies the skill that ships inside `@pnyx/cli` into the skill folder of the agent, such as `~/.claude/skills/pnyx` for Claude Code with `--scope user`. `pnyx init --skill` does it for every agent it finds. A record file `.pnyx-skill.json` next to the skill holds the version and a hash, so a later run can tell your edits from its own files. See [`skill install`](../reference/cli.md#skill-install). |
 | Skill by hand | Copy the folder `skills/pnyx` of the repository into one of the skill folders listed for your client in [use pnyx with an AI agent](use-with-agents.md). |
 | Claude Desktop bundle | Pack the `mcpb/` folder of the repository into a bundle and open it. Claude Desktop keeps an installed bundle in its own extension folder. |
-| MCP config | One entry in the config file of the client, added by the agent's own add command. For an agent without one, `pnyx init --write` edits the file after showing the diff and keeps a backup copy beside it (`<file>.bak-<time>`). It changes only the pnyx entry, and refuses a file it cannot parse. |
+| MCP config | One entry in the config file of the client, added by the agent's own add command. `pnyx init --write` edits the file instead, see [`init`](../reference/cli.md#init). It shows the diff, keeps a backup copy beside the file (`<file>.bak-<time>`) and changes only the pnyx entry. |
 
 ## How do I update?
 

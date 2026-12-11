@@ -4,12 +4,20 @@ The browser lint renders a deck in Chromium and reports what a schema cannot see
 
 ## Install the browser
 
-The lint needs Playwright, which is an optional dependency.
+The lint needs the package `@pnyx/lint` and Playwright, which are optional dependencies.
 
-1. Run `npm install -D playwright-core`.
+1. Run `npm install -D @pnyx/lint playwright-core`.
 2. Run `npx playwright install chromium`.
 
 To use a browser that is already installed, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to its binary, or `PLAYWRIGHT_CHROMIUM_CHANNEL` to `chrome`.
+
+## Lint from the command line
+
+```sh
+npx @pnyx/cli lint
+```
+
+`lint` runs the deck checks and, when the browser lint is installed, the browser lint. `dev` and `present` run it on every rebuild, and `--no-lint` or `PNYX_LINT=false` turns that off. See the [CLI reference](../reference/cli.md#lint).
 
 ## Lint from code
 

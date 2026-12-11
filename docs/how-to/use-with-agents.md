@@ -14,7 +14,7 @@ Aider has no entry here: its documentation describes no MCP client support. Use 
 
 ## Check that it works
 
-Load the server as the last lines of `pnyx init` say, which is a command of the agent for a running session or a new session. Then ask the agent: "List the pnyx tools." It should name `deck_templates`, `deck_new`, `deck_catalog`, `deck_get`, `deck_apply`, `deck_validate`, `deck_render`, `deck_build`. If it cannot, see [troubleshooting](#troubleshooting). `init` reports three separate things: the entry is present, the server starts and lists its tools, and the agent itself has not been checked, because pnyx cannot look inside a running agent.
+Load the server as the last lines of `pnyx init` say, which is a command of the agent for a running session or a new session. Then ask the agent: "List the pnyx tools." It should name `deck_templates`, `deck_new`, `deck_catalog`, `deck_get`, `deck_apply`, `deck_validate`, `deck_render`, `deck_build`. If it cannot, see [troubleshooting](#troubleshooting). `init` checks in three separate steps: the server of this install starts and lists its tools, the registered command itself starts as an MCP server, and the list command of the agent shows the entry. An agent with no list command is reported as not verified with the agent, because pnyx cannot look inside a running agent.
 
 Pin the version in the config (`@pnyx/cli@<version>`) once you rely on it. Without a version, npx runs the latest release.
 

@@ -39,7 +39,6 @@ export const SAFE = [
 ] as const;
 
 export const LINKS = {
-  safeRendering: `${SITE.repoBlobUrl}/docs/adr/0009-safe-rendering.md`,
   threatModel: '/docs/concepts/threat-model/',
   agents: '/docs/agents/',
 } as const;

@@ -85,14 +85,7 @@ Space Grotesk has no Cyrillic glyphs, so `bold-gradient` names Manrope as its Cy
 
 ## Signature elements
 
-Each theme has one element that makes it recognisable. It lives in `packages/render/src/css/signature` and applies only to its theme, selected by `data-theme` on the root element. Custom themes have no signature element.
-
-- `cyan-mint`: A breathing teal glow in two corners, hairline cards with a lit top edge and a gradient on emphasised words.
-- `clean-light`: A 16 px accent bar on the left edge and soft layered shadows on cards. `colorsAlt` gives a matching dark scheme.
-- `warm-editorial`: Serif numerals and dates, 2 px ink rules instead of boxes, italic quotes and a 3% paper grain.
-- `mono-terminal`: A `$` prompt before every title, a blinking caret after the title slide, `//` before kickers and a 4% scanline with a soft vignette. Cards have a 22% accent border and the QR card sits above the scanlines.
-- `bold-gradient`: A conic gradient that turns once per minute (a registered `@property` angle) and glass cards with a backdrop blur.
-- `mono-bw`: Giant tight type, 2 px rules, outlined square blocks and inverted labels. Emphasis is an underline.
+Each theme has one element that makes it recognisable, named in the table above. It lives in `packages/render/src/css/signature` and applies only to its theme, selected by `data-theme` on the root element. In `mono-terminal` the cards also have a 22% accent border and the QR card sits above the scanlines. Custom themes have no signature element.
 
 ## Type scale and vertical rhythm
 
@@ -112,10 +105,7 @@ Sizes are px on the 1920 px wide stage. Titles scale with `scale.title` of the t
 | `--pnx-fs-caption` | 26 | Captions and kickers |
 | `--pnx-fs-footer` | 20 | Footer (lint minimum 22 px does not apply to the footer and the mark) |
 
-Two findings from a look at presentation guidance and keynote style templates shaped the content slides:
-
-1. The page title is about twice the body size. Guides give 36 to 44 pt titles against 18 to 24 pt body text, and one gives "titles run about twice the body size". The old page title was 52 px against 38 px (1.4) and read as a label next to 128 px hero titles. `--pnx-fs-title` is 64 px, which is 1.7 times the body and 0.5 times the hero. It stays under the 76 px of the agenda headline, so a two line title still leaves room for the content below it.
-2. Size follows the slide, not the content. BrightCarbon sizes a title line at about 4 percent of the slide height and body copy at about 2 percent, so the hierarchy survives a change of stage. All sizes here are stage tokens, and block heights are shares of the body area, so 16:10 and 4:3 get taller blocks instead of the same block with more empty space below it.
+The page title is about twice the body size: `--pnx-fs-title` is 64 px, which is 1.7 times the body and 0.5 times the hero. It stays under the 76 px of the agenda headline, so a two line title still leaves room for the content below it. Size follows the slide, not the content: all sizes are stage tokens and block heights are shares of the body area, so 16:10 and 4:3 get taller blocks instead of the same block with more empty space below it.
 
 Rhythm of a content slide: the 80 px safe area, the title, 32 px of space and a 2 px rule or hairline, 48 px of space, then the block. The block is anchored to the top (`align-items:flex-start` when a title exists) so every content slide starts at the same height. Blocks fill a share of the body area that is large enough to look designed and small enough to leave breathing room:
 
@@ -130,13 +120,13 @@ Rhythm of a content slide: the 80 px safe area, the title, 32 px of space and a 
 | `links` | 76% minimum | Grid with equal rows |
 | `agenda` | 70% | List rows share the height |
 
-Dense variants keep the old sizes: five or six timeline events, five steps, four or more compare items and seven or eight links are measured against the schema limits in the render tests and the Russian stress deck, and none of them leaves the safe area.
+Dense variants (five or six timeline events, five steps, four or more compare items and seven or eight links) are measured against the schema limits in the render tests and the Russian stress deck, and none of them leaves the safe area.
 
 ## Layout options and motion
 
 Every theme can set `align`, `density` and `accent` per slide type in its `layouts` field, see the [theme schema](theme-schema.md#layout-options). `align: center` centres the content of that slide type, `density` scales the gaps by 0.75 or 1.35 and `accent: true` colours titles with the accent. Built-in themes use this sparingly: `warm-editorial` aligns statements and quotes left, `mono-bw` and `mono-terminal` align titles left.
 
-Entrance animation, stagger, reduced motion and `?static` are the same in all built-in themes. A theme file can change the entrance preset, the stagger, the length and the transition with `motion`, see the [theme schema](theme-schema.md#motion).
+Entrance animation, stagger, reduced motion and `?static` are the same in all built-in themes. A theme file can change the entrance preset, the stagger, the length and the transition with `motion`, see the [theme schema](theme-schema.md#motion). Slides can name a preset of their own with `anim` and, on `steps`, light the steps in turn, see the [deck format](format.md#steps).
 
 None of the built-in themes draws layers, a slide number or a progress bar on the slides: all three are opt-in, in a theme file (`layers`, `brand.slideNumber`, `brand.progress`) or in the deck. `examples/atelier` is a theme pack that uses them, with a faded line drawing behind every slide, a slide number and a progress bar. The moving signatures (the turning gradient of `bold-gradient`, the glow of `cyan-mint` and the caret of `mono-terminal`) stop under `prefers-reduced-motion: reduce` and under `?static`. They are described in the [render API](render-api.md#motion).
 

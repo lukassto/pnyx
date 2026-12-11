@@ -8,8 +8,6 @@ indicators:
 exceptions:
   - I
   - API
-  - ADR
-  - ADRs
   - CLI
   - CSS
   - CSP

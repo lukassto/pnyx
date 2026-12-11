@@ -28,20 +28,13 @@ describe('the documentation tree', () => {
     expect(llms).toContain('](docs/glossary.md)');
   });
 
-  it('lists every decision record in docs/README.md', () => {
-    const index = read('docs/README.md');
-    for (const page of allDocs.filter((p) => p.startsWith('docs/adr/'))) {
-      expect(index, page).toContain(`](${page.replace(/^docs\//, '')})`);
-    }
-  });
-
   it('has no wrong package names or licence wording that does not apply', () => {
     const files = [
       'README.md',
       'llms.txt',
       'AGENTS.md',
       'examples/README.md',
-      ...allDocs.filter((p) => !p.startsWith('docs/adr/')),
+      ...allDocs,
     ];
     const bad = [
       [/\bnpx -y pnyx\b|\bnpx pnyx\b|npm (i|install)( -g)? pnyx\b/, 'unscoped package name'],

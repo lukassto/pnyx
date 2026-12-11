@@ -1,6 +1,6 @@
 # Architecture
 
-This page explains how pnyx is built: the packages, which one may depend on which, how a `deck.md` becomes an HTML page, and how the deck page and the speaker page stay in step. The reasons for single choices are in the [decision records](../README.md#decisions).
+This page explains how pnyx is built: the packages, which one may depend on which, how a `deck.md` becomes an HTML page, and how the deck page and the speaker page stay in step. The reasons for single choices are in the [design decisions](design-decisions.md).
 
 ## What are the layers?
 
@@ -51,9 +51,9 @@ The diagram shows the skill, the MCP server and the CLI on top. `@pnyx/mcp` and 
 | `@pnyx/cli` | The `pnyx` command: argument parsing, commands, the wizard, the terminal, the dev server and the phone clicker. | `app`, `mcp` (loaded at run time) |
 | `@pnyx/mcp` | The MCP server: the tools, resources and prompts over the services of `app`. It runs without the CLI. | `app`, `core`, `render` |
 
-Environment and design values (hosts, ports, URLs, file names, timeouts, colours) are not typed into the packages. They live in `config/defaults.yaml` and `config/theme.yaml`, one schema validates them, and a generator writes a constants module per package, see [ADR 0058](../adr/0058-yaml-config-for-environment-and-design-values.md).
+Environment and design values (hosts, ports, URLs, file names, timeouts, colours) are not typed into the packages. They live in `config/defaults.yaml` and `config/theme.yaml`, one schema validates them, and a generator writes a constants module per package.
 
-Dependencies point down only: a package never imports one that sits above it, and nothing imports `@pnyx/cli`. The package graph has no cycle. The only link from the CLI to the MCP server is not an import: `@pnyx/cli` lists `@pnyx/mcp` as a dependency and loads it with a dynamic import when you run `pnyx mcp`, so `npx -y @pnyx/cli mcp` installs both. `npx -y @pnyx/mcp` starts the same server without the CLI. ESLint enforces the direction in `eslint.config.js`, and packages import each other only through their `exports`. The services are factory functions that take their ports as arguments. Only the bin files of `cli` and `mcp` choose real ports, and they take them from `@pnyx/app/node`, see [ADR 0010](../adr/0010-dependency-injection.md) and [ADR 0057](../adr/0057-application-layer-package.md).
+Dependencies point down only: a package never imports one that sits above it, and nothing imports `@pnyx/cli`. The package graph has no cycle. The only link from the CLI to the MCP server is not an import: `@pnyx/cli` lists `@pnyx/mcp` as a dependency and loads it with a dynamic import when you run `pnyx mcp`, so `npx -y @pnyx/cli mcp` installs both. `npx -y @pnyx/mcp` starts the same server without the CLI. ESLint enforces the direction in `eslint.config.js`, and packages import each other only through their `exports`. The services are factory functions that take their ports as arguments. Only the bin files of `cli` and `mcp` choose real ports, and they take them from `@pnyx/app/node`.
 
 ## How does a deck become a page?
 
@@ -68,9 +68,9 @@ flowchart TD
 
 The diagram shows the build as one line: `deck.md` is parsed and validated in core, resolved and rendered to HTML in render, and optionally measured by lint before it lands in `dist/`.
 
-Errors at any step are values, not exceptions: `{ ok: false, error }` with a stable code, a slide, a field path and a fix. The same data comes back from the CLI, from `--json` and from the MCP tools. See [ADR 0011](../adr/0011-result-type.md) and [error codes](../reference/error-codes.md).
+Errors at any step are values, not exceptions: `{ ok: false, error }` with a stable code, a slide, a field path and a fix. The same data comes back from the CLI, from `--json` and from the MCP tools. See [error codes](../reference/error-codes.md).
 
-Three rules shape the render step. All text is escaped and Markdown is a small subset, so a deck holds data and not markup. The Content-Security-Policy of each page sets `default-src 'none'` and `connect-src 'none'`, so a built deck loads and sends nothing over a network, see [ADR 0023](../adr/0023-csp-static-pages.md). A deck at the default trust level runs only the pnyx runtime and no author code, see [trust levels](../how-to/trust-levels.md) and [ADR 0009](../adr/0009-safe-rendering.md).
+Three rules shape the render step. All text is escaped and Markdown is a small subset, so a deck holds data and not markup. The Content-Security-Policy of each page sets `default-src 'none'` and, in a built page, `connect-src 'none'`, so a built deck loads and sends nothing over a network unless the owner accepted a host for video or demo frames. A deck at the default trust level runs only the pnyx runtime and no author code, see [trust levels](../how-to/trust-levels.md), and [design decisions](design-decisions.md#rendering-and-safety).
 
 ## How do the deck page and the speaker page stay in sync?
 
@@ -91,13 +91,13 @@ sequenceDiagram
 
 The diagram shows both transports carrying every message, a new page sending `hello` and any peer answering with a `state` snapshot, then both pages exchanging a `beat` with a state digest every 2 seconds, which triggers a snapshot only when the digests differ.
 
-A receiver drops a message it has seen, validates every field against its type and range, and merges it. Merging is commutative, associative and idempotent, so any delivery order ends in the same state. Positions and the timer are last-writer-wins registers ordered by a Lamport counter, and strokes and marks are grow-only sets, so a lost message heals at the next beat. The wire format, limits and transports are in the [sync protocol](../reference/sync-protocol.md), and the reasons in [ADR 0005](../adr/0005-presenter-sync.md) and [ADR 0015](../adr/0015-sync-transports-and-convergence.md).
+A receiver drops a message it has seen, validates every field against its type and range, and merges it. Merging is commutative, associative and idempotent, so any delivery order ends in the same state. Positions and the timer are last-writer-wins registers ordered by a Lamport counter, and strokes and marks are grow-only sets, so a lost message heals at the next beat. The wire format, limits and transports are in the [sync protocol](../reference/sync-protocol.md), and the reasons in [design decisions](design-decisions.md#runtime-sync-and-presenting).
 
 With `pnyx dev` the speaker page also edits notes and writes marks to a file. That path goes through the dev server and is described in the [dev server reference](../reference/dev-server.md).
 
 ## How do layers, slide numbers and flows stay safe?
 
-A designed deck needs pictures behind its slides, a slide number, a progress bar and motion that shows an order. Each of these is a typed, optional field, and a deck without them renders exactly as before, so `schemaVersion` stays 1 (see [compatibility](../reference/compatibility.md)).
+A designed deck needs pictures behind its slides, a slide number, a progress bar and motion that shows an order. Each of these is a typed, optional field, and a deck without them renders the same as one that never heard of them, and `schemaVersion` is 1 (see [compatibility](../reference/compatibility.md)).
 
 - One `layers` mechanism serves the theme and the slide, and the title slide gets its picture through a layer, not a field of its own. Every layer is an `<img>` behind the frame, so an SVG never runs a script, and every attribute value is a closed name or a number the renderer formatted. An SVG with a script, a handler or a link to another file is refused anyway, because the multi-file output copies it next to the page.
 - Contrast over a picture is judged where it can be judged: the browser lint samples the rendered pixels behind text, layers included. The renderer only adds a default veil under a full-bleed picture and a warning for a strong one.
@@ -105,7 +105,7 @@ A designed deck needs pictures behind its slides, a slide number, a progress bar
 - Motion stays CSS. The ring of `flow: cycle` comes from a fixed table, the light of a flow is a CSS rule keyed on the build step, and the travelling dot uses CSS motion path. The one piece of script is the timer of `drive: auto`: a pure module on the injected clock that holds while the speaker timer is paused, so a moving slide never runs ahead of the talk.
 - Hard limits stay in the schema where a layout would overflow without them, such as six cards with eight-word bodies. Where the browser lint can judge the result, a check is a warning instead, such as the word count of a ring card. A theme cannot raise a limit, because the lint must be able to trust it.
 
-The flow timer and its wiring cost about 0.5 kB gzip of the deck runtime (budget 23.6 kB, from 22.9 kB), and the stylesheet of layers, numbers and flows is written only into decks that use them. The rules for five and six cards are in every deck, so the size report allows a theme stylesheet below 88 KB (from 87 KB), and the `render` package with its embedded runtime and fonts may reach 540 kB gzip (from 530 kB). The runtime budgets are in the [runtime contract](../reference/runtime-contract.md#policy-notes), the package budgets in `.size-limit.json`.
+The stylesheet of layers, numbers and flows is written only into decks that use them, which keeps the size of a plain deck down. The size budgets are in the [runtime contract](../reference/runtime-contract.md#policy-notes) and in `.size-limit.json`.
 
 ## What stays outside the packages?
 

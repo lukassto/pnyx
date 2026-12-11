@@ -26,7 +26,7 @@ Leads to: `deck_catalog` or `pnyx layout list`, then `pnyx layout new big-number
 Add a subtle fade-up entrance to every slide, and reveal the items of the cards slides one by one.
 ```
 
-Leads to: the `anim` and `build` look fields through `deck_apply` with `updateSlide`. See [add animations](add-animations.md).
+Leads to: the `anim` and `build` look fields through `deck_apply` with `updateSlide`. A flow that lights up step by step is a `steps` slide with `animate`, see [add animations](add-animations.md).
 
 ## Add icons
 
@@ -66,7 +66,7 @@ Leads to: `updateSlide` and `setNotes` for each slide, `setMeta` for `lang`, the
 Write speaker notes for every slide without any. Spoken language, short cues instead of a script, about 30 seconds per slide.
 ```
 
-Leads to: `setNotes`, checked by `pnyx lint`, which warns about slides without notes.
+Leads to: `setNotes`, checked by `pnyx lint`, which warns about slides without notes. Ask for cue lines such as `[do]` or `[ask]` when the speaker also acts, see [edit a deck](edit-a-deck.md#write-speaker-notes-with-cues).
 
 ## Make a handout
 
