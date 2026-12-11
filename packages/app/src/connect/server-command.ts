@@ -30,7 +30,7 @@ export async function chooseCommand(
   if (!port.has(GLOBAL_BIN)) return { spec: serverSpec(), source: 'npx', found: '' };
   const result = await port.run([GLOBAL_BIN, '--version'], APP_DEFAULTS.connect.listTimeoutMs);
   const found = (result.code === 0 ? result.stdout : '').trim().split('\n')[0] ?? '';
-  const same = new RegExp(`(^|[^\\d.])${version.replace(/\./g, '\\.')}($|[^\\d.])`).test(found);
+  const same = found.split(/[^\d.]+/).includes(version);
   return same
     ? { spec: { name: GLOBAL_BIN, command: GLOBAL_BIN, args: ['mcp'] }, source: 'global', found }
     : { spec: serverSpec(), source: 'mismatch', found };
