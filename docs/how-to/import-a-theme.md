@@ -75,7 +75,7 @@ The last line lists what was ignored for safety. With `--json`, `data.report.ite
 | Pictures copied | One logo and one picture, plus up to two generated gradient layers |
 | Picture formats | PNG, JPEG, WebP, GIF and SVG without scripts, styles or links, checked by their content |
 
-A gradient layer is drawn at an opacity just under the strength that the [browser lint](lint-a-deck.md) calls strong, so an import does not warn. Raise `opacity` in `theme.pnyx` for the full strength. A radial gradient is stretched over the slide, so a circle becomes an ellipse.
+A gradient layer is drawn at an opacity slightly under the strength that the [browser lint](lint-a-deck.md) calls strong, so an import does not warn. Raise `opacity` in `theme.pnyx` for the full strength. A radial gradient is stretched over the slide, so a circle becomes an ellipse.
 
 ## What if it fails?
 
