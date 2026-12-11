@@ -18,7 +18,7 @@ describe('cleanStyle', () => {
     const r = cleanStyle('position: fixed; color');
     expect(r.value).toBe('');
     expect(r.reasons).toEqual([
-      'property position is not allowed',
+      'position: position takes static, relative, absolute or sticky',
       'property color is not allowed',
     ]);
   });

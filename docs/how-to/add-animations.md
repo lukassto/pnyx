@@ -103,7 +103,7 @@ Give the theme pack or the project keyframes: `{ animations: { wobble: { keyfram
 | `scan` | A bright edge scans from top to bottom. |
 | `flip` | The slide turns over in 3D. |
 | `glitch` | The new slide arrives in torn horizontal slices with a small jitter, while the old one shifts its hue and fades. |
-| `morph` | A cross-fade in which scene nodes with the same `morph` id on both slides fly from one place to the other. |
+| `morph` | A cross-fade in which scene nodes with the same `morph` id, or HTML elements with the same `data-morph` id, on both slides fly from one place to the other. |
 | `none` | No transition. |
 
 Every kind runs as a view transition of the browser with fixed keyframes, so it needs no script of the deck and works at `strict`. Going back plays it reversed. Where the browser has no view transitions, and inside frames, the slides cross-fade. Reduced motion turns every kind into a short cross-fade. Presets, builds and the moving light of a flow are off with `?static`, `?print` and when the system asks for reduced motion, which shows a complete still view: every step lit, every arrow drawn. View transitions are skipped inside iframes, see the [runtime contract](../reference/runtime-contract.md#view-transitions-in-frames).

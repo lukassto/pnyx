@@ -75,4 +75,30 @@ describe('the open part of an inline style', () => {
     expect(out.html).toContain('offset-path:path(&#39;M0 0 L10 10&#39;)');
     expect(out.html).not.toContain('url(');
   });
+  it('keeps colours in custom properties and positions without fixed', () => {
+    expect(
+      cleanStyle('--glow: #3fd9c2; --ink: rgb(10, 20, 30); --soft: hsl(170 60% 50% / 0.4)').value,
+    ).toBe('--glow:#3fd9c2;--ink:rgb(10, 20, 30);--soft:hsl(170 60% 50% / 0.4)');
+    expect(
+      cleanStyle('position: absolute; left: 10%; top: 40px; font: 700 32px/1.1 serif').value,
+    ).toBe('position:absolute;left:10%;top:40px;font:700 32px/1.1 serif');
+    for (const bad of ['position: fixed', '--c: rgb(url(x))', '--c: #12345g', '--c: red; ']) {
+      expect(
+        cleanStyle(bad).value.includes('fixed') || cleanStyle(bad).value.includes('url'),
+        bad,
+      ).toBe(false);
+    }
+    expect(cleanStyle('position: fixed').value).toBe('');
+  });
+  it('drops only the refused declaration and keeps the rest of the attribute', () => {
+    const out = sanitizeHtml('<div style="color: red; position: fixed; --i: 2">x</div>');
+    expect(out.html).toContain('style="color:red;--i:2"');
+  });
+  it('keeps a morph id that is a slug and drops any other', () => {
+    expect(sanitizeHtml('<h2 data-morph="lead-number">x</h2>').html).toContain(
+      'data-morph="lead-number"',
+    );
+    for (const bad of ['a b', '"><x', 'pnx m', 'UPPER'])
+      expect(sanitizeHtml(`<h2 data-morph='${bad}'>x</h2>`).html, bad).not.toContain('data-morph');
+  });
 });

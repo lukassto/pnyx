@@ -66,13 +66,14 @@ function specFor(env: Env, p: TransitionPorts, from: number, slide: number) {
 const MORPH_ID = /^[a-z0-9]+(?:-[a-z0-9]+){0,15}$/;
 
 /**
- * Names the elements of one slide that carry `data-pnx-morph`, so the view transition pairs
+ * Names the elements of one slide that carry `data-pnx-morph` (scene nodes) or `data-morph`
+ * (sanitized HTML), so the view transition pairs
  * them with the same names on the other slide. Only one slide is named at a time, because a
  * name must be unique in the page. `on: false` clears the names.
  */
 function nameMorphs(slide: HTMLElement | undefined, on: boolean): void {
-  slide?.querySelectorAll<HTMLElement>('[data-pnx-morph]').forEach((el) => {
-    const id = el.getAttribute('data-pnx-morph') ?? '';
+  slide?.querySelectorAll<HTMLElement>('[data-pnx-morph],[data-morph]').forEach((el) => {
+    const id = el.getAttribute('data-pnx-morph') ?? el.getAttribute('data-morph') ?? '';
     el.style.setProperty('view-transition-name', on && MORPH_ID.test(id) ? `pnx-m-${id}` : 'none');
   });
 }

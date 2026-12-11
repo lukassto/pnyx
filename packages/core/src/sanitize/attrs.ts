@@ -35,6 +35,7 @@ const ENUMS: Readonly<Record<string, RegExp>> = {
   build: /^\d{1,2}$/,
   from: /^-?\d{1,9}(?:\.\d{1,4})?$/,
   ease: /^(?:linear|ease-in|ease-out|ease-in-out)$/,
+  morph: /^[a-z0-9]+(?:-[a-z0-9]+){0,15}$/,
 };
 
 const CLEANERS: Readonly<Record<string, (value: string) => Cleaned>> = {

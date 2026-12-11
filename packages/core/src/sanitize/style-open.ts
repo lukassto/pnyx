@@ -13,6 +13,12 @@ const AUTHOR_VAR = /^--(?!pnx-)[a-z][a-z0-9-]{0,24}$/;
 /** A number with an optional unit: what a delay, an index or a size needs, nothing more. */
 const NUMBER =
   /^-?(?:\d{1,6}(?:\.\d{1,4})?|\.\d{1,4})(?:px|%|ms|s|deg|turn|em|rem|ch|vw|vh|cqw|cqh|fr)?$/;
+/** A colour as a hex value or an rgb() or hsl() of plain numbers, for a custom property. */
+const COLOUR =
+  /^(?:#[0-9a-f]{3,8}|(?:rgb|rgba|hsl|hsla)\(\s*[-\d.%\s,/]{1,60}(?:deg)?[-\d.%\s,/]{0,40}\))$/i;
+/** Positioning without `fixed`, which would escape the slide and cover the chrome. */
+const POSITION = /^(?:static|relative|absolute|sticky)$/;
+
 /** Path data: commands, numbers, signs, dots, commas and spaces. */
 const PATH = /^path\(\s*(['"])[MmLlHhVvCcSsQqTtAaZz0-9\s,.eE+-]{1,1000}\1\s*\)$/;
 const ROTATE = /^(?:auto|reverse)?\s*(?:-?\d{1,4}(?:\.\d{1,3})?deg)?$/;
@@ -31,9 +37,13 @@ export function openDeclaration(
 ): { value: string } | { reason: string } | undefined {
   const value = rawValue.trim();
   if (AUTHOR_VAR.test(prop))
-    return NUMBER.test(value)
+    return NUMBER.test(value) || COLOUR.test(value)
       ? { value }
-      : { reason: 'a custom property takes a number or a length' };
+      : { reason: 'a custom property takes a number, a length or a colour' };
+  if (prop === 'position')
+    return POSITION.test(value)
+      ? { value }
+      : { reason: 'position takes static, relative, absolute or sticky' };
   const check = MOTION[prop];
   if (check === undefined) return undefined;
   return check(value) ? { value } : { reason: 'the value is not a path, a length or an angle' };
