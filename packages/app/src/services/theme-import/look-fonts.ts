@@ -28,7 +28,7 @@ const BY_CLASS: Readonly<Record<FontClass, string>> = {
   mono: 'JetBrains Mono',
 };
 
-const MONO_WORD = /mono|consol|courier|menlo|monaco|code|typewriter/i;
+const MONO_WORD = /mono|consolas|courier|menlo|monaco|code|typewriter/i;
 const SERIF_WORD =
   /garamond|georgia|times|palatino|baskerville|merriweather|playfair|lora|cambria|didot/i;
 

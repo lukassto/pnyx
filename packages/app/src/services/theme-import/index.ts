@@ -68,13 +68,19 @@ export interface ThemeImportResult {
 /** A slug from a file name: lowercase letters, digits and hyphens, starting with a letter. */
 export function slugOf(file: string): string {
   const base = (file.split('/').pop() ?? '').replace(/\.[^.]*$/, '');
-  const slug = base
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 40)
-    .replace(/-+$/, '');
-  return /^[a-z]/.test(slug) ? slug : `theme-${slug}`.replace(/-$/, '');
+  const slug = trimHyphens(
+    trimHyphens(base.toLowerCase().replace(/[^a-z0-9]+/g, '-')).slice(0, 40),
+  );
+  return /^[a-z]/.test(slug) ? slug : trimHyphens(`theme-${slug}`);
+}
+
+/** Removes hyphens at both ends without a pattern that can backtrack. */
+function trimHyphens(text: string): string {
+  let start = 0;
+  let end = text.length;
+  while (start < end && text[start] === '-') start += 1;
+  while (end > start && text[end - 1] === '-') end -= 1;
+  return text.slice(start, end);
 }
 
 /** The background that counts: the stage's own, else the page's. */
