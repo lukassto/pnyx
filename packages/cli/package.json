@@ -1,7 +1,7 @@
 {
   "name": "@pnyx/cli",
   "version": "0.2.0",
-  "description": "The pnyx command line: validate, build, serve, lint, render and export decks.",
+  "description": "The pnyx command line: create, validate, build, present, lint and export agent-made HTML slide decks with speaker notes.",
   "type": "module",
   "license": "MIT",
   "author": "Lukas Stoll",
@@ -10,7 +10,7 @@
     "url": "git+https://github.com/lukassto/pnyx.git",
     "directory": "packages/cli"
   },
-  "homepage": "https://github.com/lukassto/pnyx#readme",
+  "homepage": "https://lukassto.github.io/pnyx/",
   "bugs": {
     "url": "https://github.com/lukassto/pnyx/issues"
   },
@@ -22,7 +22,12 @@
     "cli",
     "markdown",
     "speaker-notes",
-    "agents"
+    "agents",
+    "html-slides",
+    "slide-deck",
+    "ai-agent",
+    "mcp",
+    "deck"
   ],
   "sideEffects": false,
   "bin": {

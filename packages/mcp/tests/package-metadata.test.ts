@@ -25,6 +25,8 @@ describe('package metadata', () => {
 
   it.each(dirs)('%s names its repository, homepage, bugs, author and keywords', (dir) => {
     expect(metaProblems(read(dir), dir)).toEqual([]);
+    expect(read(dir).homepage).toBe('https://lukassto.github.io/pnyx/');
+    expect(read(dir).funding).toBe('https://github.com/sponsors/lukassto');
     expect(read(dir).repository).toEqual({
       type: 'git',
       url: 'git+https://github.com/lukassto/pnyx.git',
