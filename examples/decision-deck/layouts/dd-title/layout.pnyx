@@ -1,0 +1,15 @@
+pnyx: layout
+v: 1
+name: dd-title
+title: "Decision title"
+description: "Two big words that morph apart, a question, three chips and the particle art."
+fields:
+  left: { type: text, max: 80 }
+  right: { type: text, max: 40 }
+  kicker: { type: text, max: 80 }
+  word1: { type: text, required: true, max: 12 }
+  word2: { type: text, max: 12 }
+  connector: { type: text, max: 12 }
+  sub: { type: markdown, max: 240 }
+  chips: { type: items, fields: [value, label, key], maxItems: 4 }
+  caption: { type: text, max: 40 }

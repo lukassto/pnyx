@@ -1,0 +1,12 @@
+pnyx: layout
+v: 1
+name: dd-breakdown
+title: "Cost breakdown"
+description: "A donut of the parts of one option with a legend."
+fields:
+  section: { type: text, required: true, max: 60 }
+  tag: { type: text, max: 80 }
+  heading: { type: text, required: true, max: 400 }
+  label: { type: text, max: 400 }
+  value: { type: text, max: 60 }
+  source: { type: markdown, max: 400 }

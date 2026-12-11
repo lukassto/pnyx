@@ -23,6 +23,11 @@ const names = readdirSync(examplesDir, { withFileTypes: true })
   .map((e) => e.name)
   .sort();
 const hasBrowser = existsSync(chromium.executablePath());
+/** A design that breaks the size and contrast rules on purpose says so in its config, `lint: false`. */
+const lintOff = (name: string): boolean => {
+  const config = path.join(examplesDir, name, 'pnyx.config.yaml');
+  return existsSync(config) && /^lint:\s*false\s*$/m.test(readFileSync(config, 'utf8'));
+};
 let work = '';
 
 beforeAll(() => {
@@ -87,15 +92,35 @@ describe('examples', () => {
       }
     });
 
-    it('builds and lints with the lint gate on', () => {
+    it('builds, and lints unless its config turns the lint off', () => {
       const build = run(name, 'build');
       expect(build.status, build.stdout + build.stderr).toBe(0);
       expect(existsSync(path.join(work, name, 'dist/index.html'))).toBe(true);
       expect(existsSync(path.join(work, name, 'dist/notes.html'))).toBe(true);
-      if (hasBrowser) {
+      if (hasBrowser && !lintOff(name)) {
         const lint = run(name, 'lint');
         expect(lint.status, lint.stdout.slice(0, 2000)).toBe(0);
       }
     });
+  });
+});
+
+describe('the project templates', () => {
+  it('creates a deck from the decision template that validates and builds', () => {
+    const home = path.join(work, 'template-home');
+    cpSync(path.join(examplesDir, 'templates'), path.join(home, 'templates'), { recursive: true });
+    const cli = (cwd: string, ...args: string[]) =>
+      spawnSync(process.execPath, [bin, ...args, '--json'], { cwd, encoding: 'utf8' });
+    const made = cli(home, 'new', 'proj', '--template', 'decision-deck', '--title', 'Test', '--yes');
+    expect(made.status, made.stdout + made.stderr).toBe(0);
+    const proj = path.join(home, 'proj');
+    const valid = cli(proj, 'validate');
+    expect(valid.status, valid.stdout + valid.stderr).toBe(0);
+    expect((JSON.parse(valid.stdout) as { warnings: unknown[] }).warnings).toEqual([]);
+    const build = cli(proj, 'build');
+    expect(build.status, build.stdout + build.stderr).toBe(0);
+    const page = readFileSync(path.join(proj, 'dist/index.html'), 'utf8');
+    expect(page).toContain('window.DD_MODEL');
+    expect(page).not.toMatch(/new Function|eval\(/);
   });
 });

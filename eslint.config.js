@@ -68,6 +68,8 @@ export default tseslint.config(
       'packages/*/build',
       'packages/runtime/src/generated',
       'site/dist',
+      // Project scripts of the example decks run in the deck page, not in Node.
+      'examples/**/scripts',
       'site/.astro',
       // Its `astro:content` types are generated into site/.astro by `astro sync`, absent in a fresh clone.
       'site/src/content.config.ts',

@@ -1,0 +1,16 @@
+pnyx: layout
+v: 1
+name: dd-whatif
+title: "What-if"
+description: "A toggle between the three options with live numbers, a cost stack and a comparison."
+fields:
+  section: { type: text, required: true, max: 60 }
+  tag: { type: text, max: 80 }
+  heading: { type: text, required: true, max: 400 }
+  l1: { type: text, max: 400 }
+  l2: { type: text, max: 400 }
+  l3: { type: text, max: 400 }
+  l4: { type: text, max: 400 }
+  stackLabel: { type: text, max: 400 }
+  cmpSuffix: { type: text, max: 40 }
+  source: { type: markdown, max: 400 }
