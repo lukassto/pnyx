@@ -25,6 +25,9 @@ Neutral example decks, written for this repository. Each one validates with no w
 | --- | --- |
 | `templates/transitions` | The `transitions` template: 14 slides that show 13 transitions, 12 from the script and the morph of pnyx, ten custom layouts, 45 line icons and a script for the transitions that pnyx lacks. Needs `trust: custom`. See [start from the transitions template](../docs/how-to/start-from-the-transitions-template.md). |
 | `templates/samples/from-bean-to-cup` | A deck made from the template: the journey of a coffee bean in 15 slides, with its own palette and pictures and a different transition on every slide. |
+## HTML templates
+
+`html-templates/` holds standalone single-file pages that pnyx does not render, for people and agents who want a starting point outside the deck format. `html-templates/decision-deck` is an interactive management decision deck with a live model: a template and a finished sample. See its [README](html-templates/decision-deck/README.md).
 
 ## Lint warnings
 
