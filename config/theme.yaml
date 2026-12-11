@@ -162,13 +162,14 @@ render:
   # Fixed colours of surfaces that no theme restyles: the QR card is always dark on light so scanners read it.
   # `shade` and `shadeCool` tint the drop shadows (black, and a blue-black for the light theme).
   colour: { paper: '#fff', ink: '#000', shade: '#000', shadeCool: '#0f172a' }
-  # The pnyx mark in the corner of every slide, in px at 1920 wide.
+  # The pnyx mark in the corner of every slide, in px at 1920 wide: the logo and the word side by side,
+  # small and in the muted text colour of the theme, on the baseline of the slide number.
   mark:
-    offset: { bottom: 20, top: 16 }
-    logoHeight: 36
-    gap: 4
-    fontSize: 20
-    opacity: 0.6
+    offset: { bottom: 26, top: 16 }
+    logoHeight: 22
+    gap: 8
+    fontSize: 16
+    opacity: 0.5
     # The highest z-index there is, so a slide stylesheet cannot cover the mark.
     zIndex: 2147483647
   themes:
@@ -191,7 +192,7 @@ render:
         bgAlt: '#F4F6F8'
         surface: '#F4F6F8'
         ink: '#0F172A'
-        muted: '#566274'
+        muted: '#4A5567'
         dim: '#8A94A3'
         accent: '#2563EB'
         accentAlt: '#7C3AED'
@@ -216,7 +217,7 @@ render:
         bgAlt: '#F4ECDD'
         surface: '#F2E9DA'
         ink: '#231A12'
-        muted: '#66564A'
+        muted: '#594A3F'
         dim: '#9A8A78'
         accent: '#A83E1A'
         accentAlt: '#2F5D50'

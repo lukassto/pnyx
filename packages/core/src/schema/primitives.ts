@@ -87,12 +87,15 @@ const withWords = (schema: z.ZodString, words: number | undefined): z.ZodString 
   return schema;
 };
 
-/** Display text on one line with the inline subset. `words` is the design-system word limit. */
-export const inline = (max: number, words?: number): z.ZodString =>
+/**
+ * Display text on one line with the inline subset. `words` is the design-system word limit.
+ * `min` is 0 only where an empty cell is meaningful, such as the corner of a table header.
+ */
+export const inline = (max: number, words?: number, min = 1): z.ZodString =>
   withWords(
     z
       .string()
-      .min(1)
+      .min(min)
       .max(max)
       .superRefine((v, ctx) => {
         checkText(v, ctx, { inline: true, ...(words === undefined ? {} : { words }) });

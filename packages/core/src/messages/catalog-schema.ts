@@ -55,7 +55,7 @@ export const SCHEMA_MESSAGES: Record<
   },
   E_SCHEMA_UNKNOWN_SLIDE_TYPE: {
     message: 'Unknown slide type "{type}".',
-    fix: 'Use one of {allowed}.',
+    fix: '{near}Use one of {allowed}.',
   },
   E_SCHEMA_INVALID_FORMAT: {
     message: 'The value of "{field}" has the wrong format.',
@@ -120,6 +120,20 @@ export const SCHEMA_MESSAGES: Record<
   E_SCHEMA_HIGHLIGHT_OUT_OF_RANGE: {
     message: 'Highlighted line {line} is outside the code ({count} lines).',
     fix: 'Use line numbers from 1 to {count}.',
+  },
+  E_SCHEMA_CALLOUT_LINES: {
+    message:
+      'The lines of a callout must be a line, a range or a list such as "6", "20-22" or "8,14".',
+    fix: 'Write up to {max} lines or upward ranges, joined by commas.',
+  },
+  E_SCHEMA_CALLOUT_OUT_OF_RANGE: {
+    message: 'Callout line {line} is outside the code ({count} lines).',
+    fix: 'Use line numbers from 1 to {count}.',
+  },
+  E_SCHEMA_CODE_TOO_BIG: {
+    message:
+      'The code has {count} lines and its longest line has {longest} characters, which does not fit at a readable size.',
+    fix: 'Keep to about {lines} lines of up to {length} characters, drop the caption or the callouts, or split the code over two slides.',
   },
   E_SCHEMA_DUPLICATE_KEY: { message: 'The key "{key}" appears twice.', fix: 'Remove one of them.' },
   E_SCHEMA_SCHEMA_INVALID: {

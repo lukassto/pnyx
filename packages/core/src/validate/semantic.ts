@@ -42,6 +42,10 @@ function* displayStrings(value: unknown, path: string): Generator<[string, strin
   }
 }
 
+/** An empty table header cell is the intended corner above a column of row labels, not a slip. */
+const isTableCorner = (type: string, path: string, text: string): boolean =>
+  type === 'table' && text === '' && /^columns\[\d+\]$/.test(path);
+
 /** Warnings that need the whole deck: missing notes, empty text, placeholder text, timing against duration. */
 export function semanticIssues(deck: Deck): Issue[] {
   const issues: Issue[] = [];
@@ -59,6 +63,7 @@ export function semanticIssues(deck: Deck): Issue[] {
         );
     };
     for (const [path, text] of displayStrings(slide, '')) {
+      if (isTableCorner(slide.type, path, text)) continue;
       if (isVisiblyEmpty(text))
         issues.push(warningIssue('E_LINT_EMPTY_TEXT', { field: path }, { slide: number, path }));
       else placeholder(path, text);

@@ -7,7 +7,7 @@ pnyx renders agent-written decks to self-contained HTML with a synced speaker-no
 - **You want to know why pnyx exists.** Read [Why pnyx](explanation/why-pnyx.md).
 - **You want a deck now.** Follow [your first deck](tutorials/first-deck.md), or let an agent do it with [build a deck with an agent](tutorials/with-an-agent.md).
 - **You compare tools.** Read [How pnyx compares](explanation/comparison.md).
-- **You are an AI coding agent.** Read [Using pnyx as an AI coding agent](agents/README.md), then [agent safety](agents/safety.md), [denials](agents/denials.md) and [the pnyx skill](agents/skill.md). The repository root has [llms-agents.txt](../llms-agents.txt), the skill, the tools and the error codes in one file.
+- **You are an AI coding agent.** Read [Using pnyx as an AI coding agent](agents/README.md), then [agent safety](agents/safety.md), [denials](agents/denials.md) and [the pnyx skill](agents/skill.md). The repository root has [llms-agents.txt](../llms-agents.txt), the skill, the slide types and the tools in one file.
 - **You maintain the repository.** Read [How releases work](how-to/release.md) and [Maintainer checklist for repository settings](how-to/repository-settings.md).
 
 ## Tutorials

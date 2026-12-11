@@ -77,7 +77,7 @@ describe('the pnyx mark', () => {
     for (const rule of [
       'display:flex',
       'visibility:visible',
-      'opacity:0.6',
+      `opacity:${M.opacity}`,
       'position:absolute',
       'transform:none',
       'clip-path:none',

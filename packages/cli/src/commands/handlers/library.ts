@@ -8,6 +8,7 @@ import {
   failWith,
   iconsAdd,
   layoutList,
+  layoutShow,
   scaffoldService,
   STDOUT_PATH,
 } from '@pnyx/app';
@@ -20,6 +21,16 @@ export const layoutListCmd: Handler = async (ctx) => {
     data: { layouts },
     lines: layouts.map((l) => `${l.type}  (${l.source})  ${l.fields.join(', ')}`),
   });
+};
+
+export const layoutShowCmd: Handler = (ctx) => {
+  const shown = layoutShow(ctx.req(0));
+  if (!shown.ok) return Promise.resolve(shown);
+  const v = shown.value;
+  const fields = v.fields.map((f) => `  ${f.name}${f.required ? '' : '?'}: ${f.shape}`);
+  return Promise.resolve(
+    ok({ data: { ...v }, lines: [say('layoutFields', { type: v.type }), ...fields, '', v.block] }),
+  );
 };
 
 const scaffold =

@@ -11,6 +11,7 @@ import {
   failWith,
   join,
   lintService,
+  parseViewport,
   shotsService,
   STDOUT_PATH,
 } from '@pnyx/app';
@@ -60,15 +61,23 @@ function stepFlag(ctx: CommandContext): Res<number | 'last' | undefined> {
 export const render: Handler = async (ctx) => {
   const deck = deckPath(ctx);
   const dir = pathFlag(ctx, 'output', APP_DEFAULTS.files.shotsDir);
+  const viewport = parseViewport({
+    size: ctx.str('size'),
+    width: ctx.str('width'),
+    height: ctx.str('height'),
+  });
   if (!deck.ok) return deck;
   if (!dir.ok) return dir;
   const step = stepFlag(ctx);
   if (!step.ok) return step;
+  if (!viewport.ok) return viewport;
   const result = await shotsService(ctx.deps, {
     deck: deck.value,
     output: outputDir(ctx, deck.value),
     theme: ctx.str('theme') ?? ctx.settings.theme,
     slide: ctx.str('slide'),
+    slides: ctx.str('slides'),
+    viewport: viewport.value,
     contactSheet: ctx.flag('contact-sheet'),
     dir: dir.value,
     step: step.value,

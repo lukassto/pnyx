@@ -16,8 +16,8 @@ export const APP_CATALOG = {
     fix: 'Check the path. Paths are relative to the project folder.',
   },
   E_FS_OUTSIDE_ROOT: {
-    message: 'The path "{path}" is outside the project folder.',
-    fix: 'Output and input stay inside the project folder {root}. Use a path below it, such as a folder next to deck.md.',
+    message: 'The path "{path}" is outside the project folder, so nothing was read or written.',
+    fix: 'Use a folder inside the project ({root}), or run pnyx from a parent folder that holds both the deck and this path.',
   },
   E_FS_SYMLINK_ESCAPE: {
     message: 'The path "{path}" leads through a link to a place outside the project folder.',
@@ -102,6 +102,10 @@ export const APP_CATALOG = {
   E_CLI_RECIPE_NOT_FOUND: {
     message: 'There is no recipe named "{name}".',
     fix: 'Use one of: {known}. Run `pnyx recipes` to list them.',
+  },
+  E_CLI_SIZE_INVALID: {
+    message: 'The size "{value}" is not valid.',
+    fix: 'Use --size WIDTHxHEIGHT such as 1280x720, or --width and --height alone, each from {min} to {max} pixels.',
   },
   E_CLI_SLIDE_NOT_FOUND: {
     message: 'There is no slide with the id "{id}".',

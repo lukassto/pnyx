@@ -31,7 +31,7 @@ const LAYER_CSS = `
 const NUMBER_CSS = `
 .pnx-foot[data-num="left"]{justify-content:flex-start}
 .pnx-foot[data-num="right"]>.pnx-slide-num:only-child{margin-left:auto}
-.pnx-slide:has(>[data-pnx-watermark]) .pnx-foot[data-num]{right:calc(var(--pnx-pad) + 96px)}
+.pnx-slide:has(>[data-pnx-watermark]) .pnx-foot[data-num]{right:calc(var(--pnx-pad) + 120px)}
 .pnx-slide-num{font-family:var(--pnx-font-mono);font-variant-numeric:tabular-nums;letter-spacing:.08em;color:var(--pnx-muted);white-space:nowrap}`;
 
 /** A bar along the top or bottom edge, as long as the share of slides shown so far. */

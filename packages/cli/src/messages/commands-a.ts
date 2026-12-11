@@ -38,7 +38,7 @@ export const COMMANDS_A: readonly CommandDef[] = [
     name: 'validate',
     summary: 'Check a deck against the schema and the semantic rules.',
     description:
-      'Reports every problem with slide, field path, code and fix. Unknown fields are errors. A deck with schema errors is still checked for missing images, and each missing image is reported once for every slide that uses it.',
+      'Reads the deck and writes nothing. Reports every problem with slide, field path, code and fix. Unknown fields are errors. A deck with schema errors is still checked for missing images, and each missing image is reported once for every slide that uses it.',
     args: [DECK],
     options: [{ name: 'strict', type: 'boolean', summary: 'Treat warnings as errors.' }],
     examples: ['pnyx validate --json'],
@@ -195,7 +195,7 @@ export const COMMANDS_A: readonly CommandDef[] = [
     name: 'lint',
     summary: 'Check the deck and the rendered page.',
     description:
-      'Runs the deck checks and, when `@pnyx/lint` and Playwright are installed, the browser lint.',
+      'Runs the deck checks and, when `@pnyx/lint` and Playwright are installed, the browser lint. The page is rendered in memory: lint writes no file, neither the deck nor a build.',
     args: [DECK],
     options: [THEME],
     examples: ['pnyx lint --json'],
@@ -207,6 +207,30 @@ export const COMMANDS_A: readonly CommandDef[] = [
     args: [DECK],
     options: [
       { name: 'slide', type: 'string', value: 'id', summary: 'Render one slide by id.' },
+      {
+        name: 'slides',
+        type: 'string',
+        value: 'range',
+        summary: 'Render these slide numbers, such as 3, 2-5 or 1,3-5.',
+      },
+      {
+        name: 'size',
+        type: 'string',
+        value: 'WxH',
+        summary: 'Browser window of each image, such as 1280x720. Default the stage size.',
+      },
+      {
+        name: 'width',
+        type: 'string',
+        value: 'px',
+        summary: 'Window width alone; the height follows the deck aspect ratio.',
+      },
+      {
+        name: 'height',
+        type: 'string',
+        value: 'px',
+        summary: 'Window height alone; the width follows the deck aspect ratio.',
+      },
       { name: 'contact-sheet', type: 'boolean', summary: 'Also write contact-sheet.png.' },
       {
         name: 'step',
@@ -224,7 +248,7 @@ export const COMMANDS_A: readonly CommandDef[] = [
       },
       THEME,
     ],
-    examples: ['pnyx render --contact-sheet'],
+    examples: ['pnyx render --contact-sheet', 'pnyx render --slides 1,3-5 --size 1280x720'],
     json: '{ files: [{ path, bytes }], contactSheet }',
   },
 ];

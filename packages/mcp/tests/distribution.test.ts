@@ -98,8 +98,9 @@ describe('the skill', () => {
   });
 
   it('stays small, because it competes for context', () => {
-    expect(text.split('\n').length).toBeLessThan(100);
-    expect(text.length).toBeLessThan(6000);
+    // Detail lives in reference files that are read on demand; the skill keeps the first-try path.
+    expect(text.split('\n').length).toBeLessThan(70);
+    expect(text.length).toBeLessThan(4000);
   });
 
   it('links only to reference files that exist', () => {

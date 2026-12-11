@@ -9,6 +9,7 @@ import { animationCss } from './animations';
 import type { AnimationPreset } from './animations';
 import { BASE_CSS } from './base';
 import { printCss } from './print';
+import { COMMAND_CSS } from '../layouts/command';
 import { fitCss } from '../layouts/fit';
 import { signatureCss } from './signature/index';
 import { liftCss, tokenCss } from './tokens';
@@ -38,6 +39,7 @@ export function buildDeckCss(theme: ResolvedTheme, options: DeckCssOptions): str
       compileThemeCss(theme, { fonts: options.fonts }),
       tokenCss(),
       BASE_CSS,
+      COMMAND_CSS,
       liftCss(options.aspect),
       fitCss(),
       ...options.layouts.list().map((layout) => layout.css),

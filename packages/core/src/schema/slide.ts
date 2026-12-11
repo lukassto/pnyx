@@ -5,10 +5,10 @@ import { z } from 'zod';
 import { DEFAULTS } from '../config/defaults';
 import { checkLayerOn, slideLayers } from './design';
 import { customShape, htmlShape, lookShape } from './extend';
-import { addCustom, inline, notesText, slideId, unit } from './primitives';
+import { inline, notesText, slideId, unit } from './primitives';
 import { chartShape, checkChart, checkDiagram, diagramShape, langTag } from './slides-visual';
-import { parseHighlightSpec, highestLine } from '../text/highlight-spec';
-import type { IssueSink, SlideId } from './primitives';
+import { checkCode } from './code-check';
+import type { SlideId } from './primitives';
 import {
   agendaShape,
   closingShape,
@@ -24,6 +24,7 @@ import {
 import { checkDemo, checkVideo, demoShape, videoShape } from './slides-media';
 import { sceneShape } from './scene';
 import { checkScene } from './scene-check';
+import { listShape } from './slides-list';
 import {
   cardsShape,
   checkCards,
@@ -85,6 +86,7 @@ export const SLIDE_SHAPES = {
   chart: chartShape,
   diagram: diagramShape,
   links: linksShape,
+  list: listShape,
   qr: qrShape,
   video: videoShape,
   demo: demoShape,
@@ -109,27 +111,6 @@ const withCommon = <T extends z.ZodRawShape, K extends SlideType | ExtendedSlide
   shape: T,
 ) => z.strictObject({ type: z.literal(type), id: slideId.optional(), ...shape, ...commonShape });
 
-const checkCode = (
-  value: { code: string; highlight?: number[] | string | undefined },
-  ctx: IssueSink,
-): void => {
-  const count = value.code.replace(/\n$/, '').split('\n').length;
-  const { highlight } = value;
-  if (typeof highlight === 'string') {
-    const spec = parseHighlightSpec(highlight);
-    if (!spec.ok) addCustom(ctx, 'E_SCHEMA_HIGHLIGHT_SPEC', { reason: spec.reason }, ['highlight']);
-    else if (highestLine(spec.groups) > count)
-      addCustom(ctx, 'E_SCHEMA_HIGHLIGHT_OUT_OF_RANGE', { line: highestLine(spec.groups), count }, [
-        'highlight',
-      ]);
-    return;
-  }
-  highlight?.forEach((line, index) => {
-    if (line > count)
-      addCustom(ctx, 'E_SCHEMA_HIGHLIGHT_OUT_OF_RANGE', { line, count }, ['highlight', index]);
-  });
-};
-
 /** Every slide shape, picked by `type`. */
 export const SlideSchema = z.discriminatedUnion('type', [
   withCommon('title', titleShape),
@@ -148,6 +129,7 @@ export const SlideSchema = z.discriminatedUnion('type', [
   withCommon('chart', chartShape).superRefine(checkChart),
   withCommon('diagram', diagramShape).superRefine(checkDiagram),
   withCommon('links', linksShape),
+  withCommon('list', listShape),
   withCommon('qr', qrShape),
   withCommon('video', videoShape).superRefine(checkVideo),
   withCommon('demo', demoShape).superRefine(checkDemo),

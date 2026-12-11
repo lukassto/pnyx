@@ -48,6 +48,10 @@ interface ShotsRequest {
   readonly deck: string | undefined;
   /** One slide id, or all slides when absent. */
   readonly slide: string | undefined;
+  /** Several slide ids, rendered alone instead of the whole deck. */
+  readonly ids?: readonly string[] | undefined;
+  /** Browser window of each image. A missing side follows the deck aspect ratio. */
+  readonly viewport?: { readonly width?: number; readonly height?: number } | undefined;
   readonly contactSheet: boolean;
 }
 

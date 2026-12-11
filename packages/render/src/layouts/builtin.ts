@@ -12,6 +12,7 @@ import { demoLayout } from './demo';
 import { diagramLayout } from './diagram';
 import { imageLayout } from './image';
 import { linksLayout } from './links';
+import { listLayout } from './list';
 import { qrLayout } from './qr';
 import { sceneLayout } from './scene';
 import { quoteLayout } from './quote';
@@ -42,6 +43,7 @@ export const BUILTIN_LAYOUTS: readonly Layout[] = [
   chartLayout,
   diagramLayout,
   linksLayout,
+  listLayout,
   qrLayout,
   videoLayout,
   demoLayout,

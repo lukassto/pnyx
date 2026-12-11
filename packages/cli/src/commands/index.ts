@@ -9,6 +9,7 @@ import {
   componentNewCmd,
   iconsAddCmd,
   layoutListCmd,
+  layoutShowCmd,
   layoutNewCmd,
   schemaCmd,
 } from './handlers/library';
@@ -71,6 +72,7 @@ export const HANDLERS: Readonly<Record<string, Handler>> = {
   'theme new': themeNewCmd,
   'theme import': themeImportCmd,
   'layout list': layoutListCmd,
+  'layout show': layoutShowCmd,
   'layout new': layoutNewCmd,
   'component new': componentNewCmd,
   'icons add': iconsAddCmd,

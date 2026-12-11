@@ -6,7 +6,8 @@ Two readers use these docs. If you are an agent that makes decks, start with the
 
 ## Agents first
 
-- [llms-agents.txt](llms-agents.txt): the skill, the slide types with a valid example each, the MCP tools and the error codes with their fixes, in one file. Read it before anything else when you make decks.
+- [The pnyx skill](skills/pnyx/SKILL.md): a short recipe for the first deck. Read it first. With a shell it is all you need: `pnyx layout show <type>` prints the fields of one slide type when you use it, and every error carries its fix.
+- [llms-agents.txt](llms-agents.txt): the skill, every slide type with a valid example and the MCP tools in one file, for an agent without a shell.
 
 ## For agents that make decks
 

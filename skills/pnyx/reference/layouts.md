@@ -2,7 +2,7 @@
 
 Generated from the schema and the render data. Do not edit by hand, run `pnpm --filter @pnyx/mcp docs:generate`.
 
-A deck has at most 60 slides. Every slide has an `id`, `notes` and a `type`. Call `deck_catalog` or `pnyx layout list --json` for project layouts and the exact fields.
+A deck has at most 60 slides. Every slide has an `id`, `notes` and a `type`. Read only the types you use: `pnyx layout show <type>` prints one type as a deck.md block, `deck_catalog` returns them over MCP, `pnyx layout list --json` adds project layouts.
 
 Text has a character limit and a word limit, and both apply. A statement of 30 words fails the word limit even when it is short in characters.
 
@@ -13,20 +13,21 @@ Text has a character limit and a word limit, and both apply. A statement of 30 w
 | `agenda` | After the title in talks over ten minutes. | `title`, `items` | 3 to 6 items of 8 words |
 | `statement` | One sentence that carries the point of a part. | `text`, `kicker` | 18 words |
 | `stat` | One number that matters, with a label. | `value`, `label`, `kicker` | value 6 characters, label 8 words |
-| `cards` | Two to six parallel points, optionally with icons. Five and six form a grid of three by two. | `title`, `cards` | 2 to 6 cards, heading 5 words, body 20 words (8 with 4 or more) |
+| `cards` | Two to six parallel points, optionally with icons, a number (`numbered: true`) or a short `code` line each. Five and six form a grid of three by two. | `title`, `cards`, `numbered` | 2 to 6 cards, heading 5 words, body 20 words (8 with 4 or more), code 48 characters |
 | `compare` | Two options side by side, such as before and after. | `title`, `left`, `right` | 1 to 5 items per side of 10 words |
-| `steps` | A process in order, as a row or as a ring (`flow: cycle`), lit step by step with `animate: pulse` or `travel`. | `title`, `steps`, `loop`, `flow`, `arrows`, `animate`, `drive`, `interval`, `repeat` | 3 to 5 steps, label 4 words, description 14 words (10 on a ring) |
+| `steps` | A process in order, as a row or as a ring (`flow: cycle`), lit step by step with `animate: pulse` or `travel`. In a row a step can show the `command` that does it, and `caption` adds a line under the row. | `title`, `steps`, `caption`, `loop`, `flow`, `arrows`, `animate`, `drive`, `interval`, `repeat` | 3 to 5 steps, label 4 words, description 14 words (10 on a ring), command up to 3 lines of 44 characters (one line less per step beyond 3) |
 | `table` | A small comparison of facts. | `title`, `columns`, `rows`, `highlight` | 2 to 5 columns, up to 6 rows, cells 6 words |
 | `timeline` | Dated events in order. | `title`, `events` | 4 to 6 events |
 | `quote` | A real quotation with its author. Never invent one. | `text`, `author`, `source` | 30 words |
-| `code` | A short code sample. | `title`, `language`, `code`, `caption`, `highlight` | 14 lines of 60 characters |
+| `code` | A short code sample. | `title`, `language`, `filename`, `code`, `caption`, `highlight`, `callouts` | 28 lines of 80 characters |
 | `image` | One to three local images with alt text. A `frame` (browser, device, shadow, round) and an `effect` (duotone) are optional. | `title`, `images`, `frame`, `effect` | 1 to 3 images, caption 20 words |
 | `chart` | A number story. One highlighted point. | `kind`, `title`, `labels`, `series`, `highlight`, `unit`, `caption` | 2 to 12 labels, 1 to 5 series, 8 donut segments, 24 bars |
 | `diagram` | A process or structure as a Mermaid diagram. Needs Playwright and mermaid at build time. | `title`, `source`, `caption` | 1500 characters, about 40 nodes, 11 kinds |
 | `links` | Resources for the audience, usually near the end. | `title`, `links` | 2 to 8 links |
+| `list` | Three to eight points with an optional icon, description and tone, such as takeaways or pitfalls. Fills the slide, in two columns from six items on. | `title`, `items` | 3 to 8 items of 8 words, description 14 words |
 | `qr` | A link the audience scans. | `title`, `url`, `caption` | one https address |
 | `video` | A video from a local mp4 or webm file, or from YouTube or Vimeo by id, with a local poster. A site player plays only after the person accepts the host, else the slide is a link card. | `title`, `src`, `youtube`, `vimeo`, `hash`, `poster`, `start`, `end`, `autoplay`, `muted`, `loop`, `caption`, `frame`, `effect` | exactly one of src, youtube and vimeo, caption 20 words, up to 36000 seconds for start and end |
-| `demo` | Something shown live: open a page in a window or inside the deck, or cue a program to switch to. Key U opens it. | `title`, `kicker`, `url`, `mode`, `app`, `text`, `qr` | url (https, or http on localhost) or app, text 18 words |
+| `demo` | Something shown live: open a page in a window or inside the deck, or cue a program to switch to, with an optional `command` to type. Key U opens it. | `title`, `kicker`, `url`, `mode`, `app`, `text`, `command`, `qr` | url (https, or http on localhost) or app, text 18 words |
 | `scene` |  | `title`, `caption`, `canvas`, `layout`, `lanes`, `nodes`, `edges`, `groups`, `packets`, `steps`, `drive`, `interval`, `repeat`, `summary`, `export` |  |
 | `closing` | The last slide: thanks and one call to action. | `title`, `text`, `url`, `qr` | headline 6 words |
 
@@ -89,7 +90,8 @@ Notes may hold cue lines for what the speaker does, one line each after the sent
 ### `cards`
 
 - `title?`: string (max 80 chars, max 10 words)
-- `cards`: array of { title: string (max 40 chars, max 5 words), text: string (max 160 chars, max 20 words, max 8 words with 4 or more cards), icon?: string (max 24 chars), tone?: "neutral" | "accent" | "good" | "bad", image?: { src: string (max 200 chars), alt: string (max 160 chars) }, animate?: string (max 48 chars) } (2 to 6 items). With 6 cards every text is at most 8 words
+- `cards`: array of { title: string (max 40 chars, max 5 words), text: string (max 160 chars, max 20 words, max 8 words with 4 or more cards), icon?: string (max 24 chars), tone?: "neutral" | "accent" | "good" | "bad", image?: { src: string (max 200 chars), alt: string (max 160 chars) }, code?: string (max 48 chars), animate?: string (max 48 chars) } (2 to 6 items). With 6 cards every text is at most 8 words
+- `numbered?`: boolean
 
 ```json
 {"type":"cards","cards":[{"title":"Builds take four minutes","text":"One clear sentence"},{"title":"Builds take four minutes","text":"One clear sentence"}]}
@@ -108,7 +110,8 @@ Notes may hold cue lines for what the speaker does, one line each after the sent
 ### `steps`
 
 - `title?`: string (max 80 chars, max 10 words)
-- `steps`: array of { title: string (max 30 chars, max 4 words), text?: string (max 100 chars, max 14 words, max 10 words with flow: cycle (a warning)), animate?: string (max 48 chars) } (3 to 5 items)
+- `steps`: array of { title: string (max 30 chars, max 4 words), text?: string (max 100 chars, max 14 words, max 10 words with flow: cycle (a warning)), command?: string (max 135 chars), animate?: string (max 48 chars) } (3 to 5 items). A command has up to 3 lines of 44 characters with 3 steps, one line less for each step more, and none with flow: cycle
+- `caption?`: string (max 120 chars, max 20 words)
 - `loop?`: boolean
 - `flow?`: "line" | "cycle"
 - `arrows?`: "chevron" | "line" | "curve" | "none"
@@ -155,9 +158,11 @@ Notes may hold cue lines for what the speaker does, one line each after the sent
 
 - `title?`: string (max 80 chars, max 10 words)
 - `language`: string
+- `filename?`: string (max 40 chars)
 - `code`: string (max 1200 chars)
 - `caption?`: string (max 120 chars, max 20 words)
-- `highlight?`: array of integer 1 to (at most 14 items) or string (max 60 chars)
+- `highlight?`: array of integer 1 to (at most 28 items) or string (max 60 chars)
+- `callouts?`: array of { lines: string (max 30 chars), title: string (max 32 chars, max 4 words), text: string (max 90 chars, max 12 words) } (1 to 5 items)
 
 ```json
 {"type":"code","language":"ts","code":"const total = 1 + 2;"}
@@ -207,6 +212,15 @@ Notes may hold cue lines for what the speaker does, one line each after the sent
 {"type":"links","links":[{"label":"Build time","url":"https://example.org"},{"label":"Build time","url":"https://example.org"}]}
 ```
 
+### `list`
+
+- `title?`: string (max 80 chars, max 10 words)
+- `items`: array of { text: string (max 80 chars, max 8 words), description?: string (max 100 chars, max 14 words), icon?: string (max 24 chars), tone?: "neutral" | "accent" | "good" | "bad" } (3 to 8 items)
+
+```json
+{"type":"list","items":[{"text":"One clear sentence"},{"text":"One clear sentence"},{"text":"One clear sentence"}]}
+```
+
 ### `qr`
 
 - `title?`: string (max 80 chars, max 10 words)
@@ -246,6 +260,7 @@ Notes may hold cue lines for what the speaker does, one line each after the sent
 - `mode?`: "window" | "embed"
 - `app?`: string (max 40 chars)
 - `text?`: string (max 160 chars, max 18 words)
+- `command?`: string (max 135 chars). A command has up to 3 lines of 44 characters
 - `qr?`: boolean
 
 ```json

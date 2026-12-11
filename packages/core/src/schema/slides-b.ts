@@ -6,6 +6,7 @@ import { DEFAULTS } from '../config/defaults';
 import { addCustom, countWords, inline, localRef, plain, slug, tone, url } from './primitives';
 import type { IssueSink } from './primitives';
 import { withWordsWhen } from './word-notes';
+import { cardCode, checkStepCommands, commandText } from './command';
 
 const T = DEFAULTS.text;
 const W = DEFAULTS.words;
@@ -28,13 +29,19 @@ const card = z.strictObject({
   tone: tone.optional(),
   /** A picture above the heading, from the deck folder. */
   image: z.strictObject({ src: localRef, alt: plain(T.alt) }).optional(),
+  /** One short line of code or a command in monospace at the foot of the card. */
+  code: cardCode.optional(),
   animate: itemAnimate,
 });
 
-/** Two to six cards with a heading and a short body. Five and six form a grid of three by two. */
+/**
+ * Two to six cards with a heading and a short body. Five and six form a grid of three by two.
+ * `numbered` puts the position of each card in its chip, in place of the icon.
+ */
 export const cardsShape = {
   title: slideTitle.optional(),
   cards: z.array(card).min(I.cards.min).max(I.cards.max),
+  numbered: z.boolean().optional(),
 };
 
 /** With four or more cards every body must be short, otherwise the cards overflow. */
@@ -72,6 +79,8 @@ const step = z.strictObject({
     words: W.stepCycleDescription,
     when: 'with flow: cycle (a warning)',
   }).optional(),
+  /** The command that does the step, in an inset panel at the foot of the card. Not on a ring. */
+  command: commandText.optional(),
   animate: itemAnimate,
 });
 
@@ -82,6 +91,8 @@ const step = z.strictObject({
 export const stepsShape = {
   title: slideTitle.optional(),
   steps: z.array(step).min(I.steps.min).max(I.steps.max),
+  /** One line under the row of steps: what to take away from the process. */
+  caption: inline(T.caption, W.caption).optional(),
   loop: z.boolean().optional(),
   flow: z.enum(D.flows).optional(),
   arrows: z.enum(D.arrows).optional(),
@@ -92,21 +103,31 @@ export const stepsShape = {
 };
 
 /**
- * Two drivers would fight over one slide. The softer checks of a flow (long ring texts, fields
- * that change nothing) are warnings, see `flowWarnings`.
+ * Two drivers would fight over one slide, and commands must fit their cards. The softer checks of a flow (long ring texts, fields that change nothing) are warnings, see
+ * `flowWarnings`.
  */
 export function checkSteps(
-  value: { drive?: string | undefined; build?: string | undefined },
+  value: {
+    drive?: string | undefined;
+    build?: string | undefined;
+    flow?: string | undefined;
+    steps: { command?: string | undefined }[];
+  },
   ctx: IssueSink,
 ): void {
   if (value.drive === 'auto' && value.build === 'items')
     addCustom(ctx, 'E_SCHEMA_STEPS_TWO_DRIVERS', {}, ['build']);
+  checkStepCommands(value, ctx);
 }
 
 /** A small table with an optional highlighted column. */
 export const tableShape = {
   title: slideTitle.optional(),
-  columns: z.array(inline(T.label, W.tableCell)).min(I.tableColumns.min).max(I.tableColumns.max),
+  /** Header cells. A cell may be empty, as the top-left corner above a column of row labels. */
+  columns: z
+    .array(inline(T.label, W.tableCell, 0))
+    .min(I.tableColumns.min)
+    .max(I.tableColumns.max),
   rows: z
     .array(z.array(inline(T.cell, W.tableCell)))
     .min(I.tableRows.min)

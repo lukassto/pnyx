@@ -59,11 +59,11 @@ export const LOOK_COLOUR = {
 } as const;
 
 export const LOOK_MARK = {
-  offset: { bottom: 20, top: 16 },
-  logoHeight: 36,
-  gap: 4,
-  fontSize: 20,
-  opacity: 0.6,
+  offset: { bottom: 26, top: 16 },
+  logoHeight: 22,
+  gap: 8,
+  fontSize: 16,
+  opacity: 0.5,
   zIndex: 2147483647,
 } as const;
 
@@ -89,7 +89,7 @@ export const LOOK_THEMES = {
       bgAlt: '#F4F6F8',
       surface: '#F4F6F8',
       ink: '#0F172A',
-      muted: '#566274',
+      muted: '#4A5567',
       dim: '#8A94A3',
       accent: '#2563EB',
       accentAlt: '#7C3AED',
@@ -117,7 +117,7 @@ export const LOOK_THEMES = {
       bgAlt: '#F4ECDD',
       surface: '#F2E9DA',
       ink: '#231A12',
-      muted: '#66564A',
+      muted: '#594A3F',
       dim: '#9A8A78',
       accent: '#A83E1A',
       accentAlt: '#2F5D50',

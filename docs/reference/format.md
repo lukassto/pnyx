@@ -223,9 +223,11 @@ A big number with a label.
 | `cards[].title` | Required, 5 words. |
 | `cards[].text` | Required, 20 words. With four to six cards, 8 words. |
 | `cards[].icon` | Optional plain text, 24 characters. |
-| `cards[].tone` | Optional: `neutral`, `accent`, `good`, `bad`. |
+| `cards[].tone` | Optional: `neutral`, `accent`, `good`, `bad`. Without an icon, `good` shows a check and `bad` a warning sign in the chip. |
 | `cards[].image` | Optional picture above the heading: `src` (a file inside the deck folder) and `alt` (required plain text, 160 characters). |
+| `cards[].code` | Optional plain text on one line, 48 characters: a short command or line of code at the foot of the card, in the code font. |
 | `cards[].animate` | Optional entrance preset of this card, in place of the slide's `anim`. |
+| `numbered` | Optional boolean. Puts the position of each card in its chip, in place of the icon. |
 
 ### `compare`
 
@@ -241,7 +243,9 @@ Two columns.
 | Field | Rule |
 | --- | --- |
 | `title` | Optional, 10 words. |
-| `steps` | 3 to 5 entries. `title` 4 words, optional `text` 14 words (with `flow: cycle` more than 10 words give the warning `E_SCHEMA_STEPS_CYCLE_WORDS`), optional `animate` (the entrance preset of this step). |
+| `steps` | 3 to 5 entries. `title` 4 words, optional `text` 14 words (with `flow: cycle` more than 10 words give the warning `E_SCHEMA_STEPS_CYCLE_WORDS`), optional `command`, optional `animate` (the entrance preset of this step). |
+| `steps[].command` | Optional shell command shown in an inset panel at the foot of the card, one `$` prompt per line. A line that starts with a space continues the line before it. Up to 3 lines of 44 characters with three steps, 2 lines with four and 1 line with five (`E_SCHEMA_STEPS_COMMAND_LINES`); no command on a ring (`E_SCHEMA_STEPS_CYCLE_COMMAND`). No tabs. |
+| `caption` | Optional, 20 words: one line under the row. |
 | `loop` | Optional boolean. Draws a return line from the last step to the first under the row. |
 | `flow` | `line` (default) or `cycle`: the steps on a ring at fixed places (triangle, square or pentagon), numbered, with arcs that lead back to the first step. |
 | `arrows` | `chevron` (default in a row), `line`, `curve` (default on a ring) or `none`. On a row `line` and `curve` both draw a straight arrow. |
@@ -257,7 +261,7 @@ Two columns.
 | Field | Rule |
 | --- | --- |
 | `title` | Optional, 10 words. |
-| `columns` | 2 to 5 headings, 6 words each. |
+| `columns` | 2 to 5 headings, 6 words each. A heading may be `""`, such as the top-left corner above a column of row labels: it renders as an empty header cell and raises no empty-text warning. Body cells may not be empty. |
 | `rows` | 1 to 6 rows. Each row has one cell per column, 6 words per cell. |
 | `highlight` | Optional column number, counted from 1, or a list of up to two. |
 
@@ -281,10 +285,14 @@ Two columns.
 | Field | Rule |
 | --- | --- |
 | `title` | Optional, 10 words. |
-| `language` | Required, lowercase letters, digits and `+#.-`, 20 characters. |
-| `code` | Required, 14 lines, 60 characters per line, 1200 characters. Tabs allowed. Use a YAML block scalar (`code: |`). |
+| `language` | Required, lowercase letters, digits and `+#.-`, 20 characters. Highlighted: `typescript` (`ts`, `mts`, `cts`), `javascript` (`js`, `mjs`, `cjs`), `tsx` (`jsx`), `json` (`jsonc`), `yaml` (`yml`), `bash` (`sh`, `shell`, `zsh`, `console`), `python` (`py`), `go` (`golang`), `rust` (`rs`), `markdown` (`md`), `html` (`htm`), `css`, `sql`, `diff` (`patch`), `toml` and `dockerfile` (`docker`, `containerfile`). Any other name shows plain text. |
+| `filename` | Optional plain text, 40 characters, shown in the panel bar, for example `deployment.yaml`. The language stays on the right of the bar. |
+| `code` | Required, 28 lines, 80 characters per line, 1200 characters. Tabs allowed and drawn two columns wide. Use a YAML block scalar (`code: |`). |
 | `caption` | Optional, 20 words. |
-| `highlight` | Optional. A list of line numbers, counted from 1, at most 14, each inside the code, marks those lines. A step spec such as `1-3\|5\|7-9` makes one build step per group: the lines of the current group stay bright, all other lines dim to 40 percent. `,` joins parts of one group (`1,3\|5`), at most 8 groups. In print and PDF every line is visible and all highlighted lines are marked. A bad spec is `E_SCHEMA_HIGHLIGHT_SPEC`, a line past the end of the code is `E_SCHEMA_HIGHLIGHT_OUT_OF_RANGE`. |
+| `highlight` | Optional. A list of line numbers, counted from 1, at most 28, each inside the code, marks those lines. A step spec such as `1-3\|5\|7-9` makes one build step per group: the lines of the current group get the accent bar and tint, all other lines dim towards the comment colour and stay readable. `,` joins parts of one group (`1,3\|5`), at most 8 groups. In print and PDF every line is visible and all highlighted lines are marked. A bad spec is `E_SCHEMA_HIGHLIGHT_SPEC`, a line past the end of the code is `E_SCHEMA_HIGHLIGHT_OUT_OF_RANGE`. |
+| `callouts` | Optional list of 1 to 5 cards in a column right of the code. Each has `lines` (`"6"`, `"8,14"` or `"20-22"`, at most 4 parts, every line inside the code), `title` (4 words, 32 characters, inline text, shown in the code font) and `text` (12 words, 90 characters). A card shows its range (`line 6`, `lines 8, 14`, `lines 20 to 22`) and its lines get the accent bar while the rest dims. With a `highlight` step spec the steps decide what is lit, and a card lights up in the steps that share its lines. A bad `lines` value is `E_SCHEMA_CALLOUT_LINES`, a line past the end is `E_SCHEMA_CALLOUT_OUT_OF_RANGE`. |
+
+The code size follows the content: from 30 px for short code down to 22 px, the smallest size the browser lint accepts, chosen from the number of lines, the longest line and what else is on the slide. At 22 px a slide holds 28 lines without a title, 24 under a one-line title, 22 with a title and a caption. Next to callouts, a line holds 70 characters at 22 px. Code that does not fit at 22 px is never cut or scrolled: the schema refuses it with `E_SCHEMA_CODE_TOO_BIG`, whose fix states how many lines and characters this slide holds.
 
 ### `image`
 
@@ -316,7 +324,7 @@ YAML 1.2 reads `2024` as a number and `"2024"` as text, and both work as labels.
 
 ### `diagram`
 
-A Mermaid diagram, drawn at build time. See [charts and diagrams](../how-to/charts-and-diagrams.md).
+A Mermaid diagram. pnyx draws the flowchart subset itself and hands every other source to Mermaid at build time. See [charts and diagrams](../how-to/charts-and-diagrams.md).
 
 | Field | Rule |
 | --- | --- |
@@ -330,6 +338,19 @@ A Mermaid diagram, drawn at build time. See [charts and diagrams](../how-to/char
 | --- | --- |
 | `title` | Optional, 10 words. |
 | `links` | 2 to 8 entries: `label` (6 words), `url` (https, mailto or relative), optional `note` (14 words). |
+
+### `list`
+
+Three to eight points that fill the slide: one column up to five items, two columns from six on.
+
+| Field | Rule |
+| --- | --- |
+| `title` | Optional, 10 words. |
+| `items` | 3 to 8 entries. |
+| `items[].text` | Required, 8 words, 80 characters. |
+| `items[].description` | Optional, 14 words, 100 characters: a quieter line under the point. |
+| `items[].icon` | Optional plain text, 24 characters: an icon name or a short glyph. |
+| `items[].tone` | Optional: `neutral`, `accent` (sets the point off), `good` (a check) or `bad` (a warning sign) when the item has no icon. |
 
 ### `qr`
 
@@ -367,6 +388,7 @@ A player of YouTube or Vimeo loads only after the owner accepted its host, see [
 | `mode` | Optional: `window` (default) opens a new window, `embed` shows the page inside the deck once the owner accepted its host, see [network](#network) (`E_SCHEMA_DEMO_EMBED_URL` without a `url`). |
 | `app` | Optional plain text, 40 characters: the program to switch to. It is a cue and pnyx never starts it. |
 | `text` | Optional, 18 words. |
+| `command` | Optional, a command to type during the demo, shown with a `$` prompt in the code font. Up to 3 lines of 44 characters, no tabs. It is shown only and never run. |
 | `qr` | Optional boolean. Needs an https `url` (`E_SCHEMA_DEMO_QR`). |
 
 ### `scene`

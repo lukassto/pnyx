@@ -14,7 +14,7 @@ Set it with `setTheme` (needs the person's agreement) or `theme: clean-light` in
 | `bgAlt` | `#F4F6F8` |
 | `surface` | `#F4F6F8` |
 | `ink` | `#0F172A` |
-| `muted` | `#566274` |
+| `muted` | `#4A5567` |
 | `dim` | `#8A94A3` |
 | `accent` | `#2563EB` |
 | `accentAlt` | `#7C3AED` |
