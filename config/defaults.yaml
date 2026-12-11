@@ -256,8 +256,23 @@ app:
         linux: []
   gitTimeoutMs: 10000
   # Timeouts of the commands that `pnyx init` runs in an agent client, and of the MCP handshake.
+  # `registeredTimeoutMs` is the handshake against the command an agent was given: npx may fetch the
+  # package first. `browserInstallTimeoutMs` is the Chromium download of `pnyx init --with-browser`.
   connect:
-    { addTimeoutMs: 60000, listTimeoutMs: 30000, removeTimeoutMs: 30000, handshakeTimeoutMs: 20000 }
+    {
+      addTimeoutMs: 60000,
+      listTimeoutMs: 30000,
+      removeTimeoutMs: 30000,
+      handshakeTimeoutMs: 20000,
+      registeredTimeoutMs: 90000,
+      browserInstallTimeoutMs: 600000,
+    }
+  # The skill that `pnyx skill install` copies: its folder name in a skill folder, the record of
+  # what was installed, and the package that holds it next to the binary.
+  skill: { dirName: pnyx, markerFile: .pnyx-skill.json, packageDir: skills }
+  # The optional browser peer that `pnyx init --with-browser` installs, with the exact version of
+  # the peer range of @pnyx/app (a test compares them).
+  browserInstall: { package: playwright-core@1.65.2, binary: playwright-core }
   # Seconds that an MCP client waits for the server to answer a call.
   clientTimeoutSec: 300
 

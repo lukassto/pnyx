@@ -32,7 +32,8 @@
     "dist",
     "pnyx.config.schema.json",
     "LICENSE",
-    "schemas"
+    "schemas",
+    "skills"
   ],
   "engines": {
     "node": ">=22.14"
@@ -49,7 +50,7 @@
     "./schemas/*": "./schemas/*.schema.json"
   },
   "scripts": {
-    "build": "tsdown",
+    "build": "node scripts/copy-skill.mjs && tsdown",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",

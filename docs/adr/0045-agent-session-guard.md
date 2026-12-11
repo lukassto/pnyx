@@ -15,6 +15,10 @@ Agents run the CLI. Three commands change the machine beyond the deck: they upda
 - pnyx never writes into Claude or other agent settings or hook files. `mcp config --output` refuses those paths, creates only new files and never overwrites.
 - The skill and the agent docs tell agents never to set the override and what to say to the person.
 
+## Update 2026-12-11
+
+- `pnyx skill install` without `--dry-run` is refused too, so five commands are guarded. The line "pnyx never writes into Claude or other agent settings or hook files" now reads: `mcp config --output` refuses those paths and never overwrites, and `init --write` edits only the pnyx entry of an MCP config file, with a shown diff and a backup, see [ADR 0056](0056-init-connects-agents-new-creates-decks.md#update-2026-12-11-init-may-edit-an-mcp-config-file-and-installs-the-skill).
+
 ## Consequences
 
 - A new client needs one line in the marker list and a doc update.

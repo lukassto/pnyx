@@ -4,6 +4,7 @@
 import { COMMANDS_A } from '../messages/commands-a';
 import { COMMAND_INIT } from '../messages/commands-init';
 import { COMMAND_NEW } from '../messages/commands-new';
+import { COMMAND_SKILL_INSTALL } from '../messages/commands-skill';
 import { COMMANDS_B } from '../messages/commands-b';
 import { COMMANDS_D } from '../messages/commands-d';
 import { COMMANDS_E } from '../messages/commands-e';
@@ -51,6 +52,7 @@ const NETWORK_OPTIONS: readonly OptionDef[] = [
 export const COMMAND_TABLE: readonly CommandDef[] = [
   COMMAND_NEW,
   COMMAND_INIT,
+  COMMAND_SKILL_INSTALL,
   ...COMMANDS_A,
   ...COMMANDS_C,
   ...COMMANDS_B,

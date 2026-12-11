@@ -2,10 +2,18 @@
 // SPDX-License-Identifier: MIT
 
 import { readFile, stat } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
 import { constants } from 'node:os';
 import * as nodePath from 'node:path';
 import process from 'node:process';
-import { createGit, createLog, createNodeDeps, createWindowLauncher } from '@pnyx/app/node';
+import { SKILL_DEFAULTS } from '@pnyx/app';
+import {
+  createGit,
+  createLog,
+  createNodeDeps,
+  createNodeFs,
+  createWindowLauncher,
+} from '@pnyx/app/node';
 import { createAgents } from './adapters/agents';
 import { createOpener } from './adapters/opener';
 import { createMcpLoader } from './adapters/mcp-loader';
@@ -23,6 +31,11 @@ import { run } from './main';
 import { CLI_DEFAULTS } from './config/defaults';
 import { findConfigFile } from './adapters/config-finder';
 import { readVersion } from './adapters/version';
+
+/** The skill that ships in this package, copied there at build time. Absent in a clone that was not built. */
+const skillFolder = fileURLToPath(
+  new URL(`../${SKILL_DEFAULTS.packageDir}/${SKILL_DEFAULTS.dirName}`, import.meta.url),
+);
 
 /** Composition root: the only place where real ports are chosen. */
 const host: Host = {
@@ -51,6 +64,7 @@ const host: Host = {
         process,
         log: createLog(log.write, log),
       }),
+      skillSource: createNodeFs(skillFolder),
       wizard: createWizardPorts(process),
       git: createGit(root),
       opener: createOpener(process.platform),

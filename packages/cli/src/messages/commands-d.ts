@@ -102,7 +102,7 @@ export const COMMANDS_D: readonly CommandDef[] = [
   },
   {
     name: 'mcp',
-    summary: 'Start the MCP server from @pnyx/mcp.',
+    summary: 'Start the MCP server from `@pnyx/mcp`.',
     description: 'Runs over stdio. Prints how to install the package when it is missing.',
     args: [],
     options: [],

@@ -59,7 +59,8 @@ export const COMMAND_NEW: CommandDef = {
       name: 'template',
       type: 'string',
       value: 'name',
-      summary: 'Template to start from. Default: blank.',
+      summary:
+        'Template to start from. Default: blank (a title and a closing slide). empty is one title slide and nothing else, talk is a short sample talk.',
     },
     {
       name: 'theme',

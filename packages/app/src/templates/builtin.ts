@@ -13,6 +13,17 @@ const VARIABLES: Template['variables'] = [
   { key: 'title', label: 'Deck title', type: 'text', default: 'My talk' },
 ];
 
+const EMPTY = `---
+title: "{{title}}"
+lang: en
+---
+
+::: title
+id: opening
+title: "{{title}}"
+:::
+`;
+
 const BLANK = `---
 title: "{{title}}"
 lang: en
@@ -72,7 +83,7 @@ Four parts, one sentence each.
 
 ::: statement
 id: the-point
-text: The one thing to remember goes here.
+text: One idea per slide keeps the room with you.
 :::
 
 Notes:
@@ -85,11 +96,11 @@ id: three-ideas
 title: Three ideas
 cards:
   - title: First
-    text: Explain the first idea in one line.
+    text: Name the problem in one line.
   - title: Second
-    text: Explain the second idea in one line.
+    text: Show what changes in one line.
   - title: Third
-    text: Explain the third idea in one line.
+    text: End with what to do next.
 :::
 
 Notes:
@@ -108,6 +119,16 @@ Leave this slide up during questions.
 `;
 
 export const BUILTIN_TEMPLATES: Readonly<Record<string, BuiltinTemplate>> = {
+  empty: {
+    template: {
+      name: 'empty',
+      title: 'Empty',
+      description: 'One title slide and nothing else. Add the other slides yourself.',
+      deck: APP_DEFAULTS.files.deck,
+      variables: VARIABLES,
+    },
+    deck: EMPTY,
+  },
   blank: {
     template: {
       name: 'blank',

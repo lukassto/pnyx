@@ -180,7 +180,16 @@ export const DefaultsSchema = z.strictObject({
       }),
     }),
     gitTimeoutMs: ms,
-    connect: times('addTimeoutMs', 'listTimeoutMs', 'removeTimeoutMs', 'handshakeTimeoutMs'),
+    connect: times(
+      'addTimeoutMs',
+      'listTimeoutMs',
+      'removeTimeoutMs',
+      'handshakeTimeoutMs',
+      'registeredTimeoutMs',
+      'browserInstallTimeoutMs',
+    ),
+    skill: names('dirName', 'markerFile', 'packageDir'),
+    browserInstall: names('package', 'binary'),
     clientTimeoutSec: z.number().int().positive().max(3600),
   }),
   cli: z.strictObject({

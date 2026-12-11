@@ -10,7 +10,7 @@ Everything that makes and checks a deck: `new`, `validate`, `lint`, `render`, `b
 - `pnyx update --check`, which asks the registry once and changes nothing.
 - `pnyx migrate --check` and `pnyx migrate --dry-run`.
 - `pnyx mcp config <client>` without `--output`, and `pnyx mcp config <client> --remove`, which only print.
-- `pnyx init --dry-run`, which only prints what it found and the commands.
+- `pnyx init --dry-run` and `pnyx skill install --dry-run`, which only print what they found and would do.
 
 ## What may an agent not run?
 
@@ -21,7 +21,8 @@ These change files outside the deck or change the tool itself. In an agent sessi
 | `pnyx update` without `--check` | The version of the tool is the person's decision. |
 | `pnyx migrate --write` | It rewrites files in bulk. |
 | `pnyx mcp config <client> --output` | It writes a client config. |
-| `pnyx init` without `--dry-run` | It runs the add command of each agent on the machine, which changes the agent's own settings. |
+| `pnyx init` without `--dry-run` | It runs the add command of each agent on the machine, or with `--write` edits the MCP config file of an agent, which changes the agent's own settings. |
+| `pnyx skill install` without `--dry-run` | It copies files into the skill folder of an agent. |
 | `pnyx present` | It opens a window on the person's screen. |
 
 Ask the person to run the command in their own terminal. What to say is in [denials](denials.md).

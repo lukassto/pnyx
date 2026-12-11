@@ -38,8 +38,8 @@ The level is set per deck, see [trust levels](../how-to/trust-levels.md).
 | Edits cannot write outside `deck.md` and the marks file | Not applicable | Holds: edits go through core operations on one file | Not applicable: no edit endpoints | Not applicable | Not applicable | Not applicable |
 | Paths confined to the project or workspace root, links that leave are refused | Not applicable | Holds | Holds | Holds | Holds | Not applicable |
 | Level capped by `PNYX_MCP_MAX_TRUST` | Not applicable | Not applicable | Not applicable | Not applicable | Holds, default `strict` | Not applicable |
-| `update`, `migrate --write`, `mcp config --output`, `init` refused | Not applicable | Not applicable | Not applicable | Not applicable | Not applicable | Limited: environment markers, a process can unset them, see [agent safety](../agents/safety.md) |
-| Never writes into agent settings or hook files | Not applicable | Not applicable | Not applicable | Not applicable | Not applicable | Holds: `mcp config --output` refuses those paths |
+| `update`, `migrate --write`, `mcp config --output`, `skill install`, `init` refused | Not applicable | Not applicable | Not applicable | Not applicable | Not applicable | Limited: environment markers, a process can unset them, see [agent safety](../agents/safety.md) |
+| Edits an agent's MCP config only with `init --write` or a yes to the shown diff, and only the pnyx entry | Not applicable | Not applicable | Not applicable | Not applicable | Not applicable | Holds: the diff comes first, a backup copy stays beside the file, a file that does not parse is refused. `mcp config --output` still refuses settings and hook files |
 
 ## What no setup covers
 

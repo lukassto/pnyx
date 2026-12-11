@@ -34,10 +34,11 @@ Export
   export ...  pdf, png, notes, script, handout, pptx, bundle
 
 Agents and tools
-  init    Connect the agents on this machine to pnyx. Run it once.
-  mcp     Start the MCP server from @pnyx/mcp.
-  apply   Apply a batch of operations to a deck.
-  schema  Print a JSON Schema for editor autocomplete.
+  init       Connect the agents on this machine to pnyx. Run it once.
+  skill ...  install
+  mcp        Start the MCP server from `@pnyx/mcp`.
+  apply      Apply a batch of operations to a deck.
+  schema     Print a JSON Schema for editor autocomplete.
 
 Maintenance
   update      Say whether a newer pnyx exists and how to get it. Never changes anything.

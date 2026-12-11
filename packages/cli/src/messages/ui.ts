@@ -54,6 +54,12 @@ const UI = {
   applyDry: 'Dry run: {count} changes to {file} would be applied. Nothing was written.',
   themeApplied: '{file} now uses the theme {theme}.',
   themeContrast: '{bad} of {total} colour pairs are below the contrast target.',
+  skillInstalled: 'Installed the pnyx skill for {label} in {path} ({count} files).',
+  skillUpdated: 'Updated the pnyx skill for {label} in {path} ({count} files).',
+  skillCurrent: 'The pnyx skill for {label} in {path} is already current.',
+  skillDry:
+    'Dry run: would copy {count} files of the pnyx skill for {label} to {path}. Nothing was written.',
+  skillReload: 'Start a new {label} session so it loads the skill.',
   doctorPassed: '{count} checks passed.',
   doctorHealthy: 'Everything required is in place.',
   doctorBroken: 'Something required is missing, see the lines marked fail.',

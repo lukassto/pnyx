@@ -97,6 +97,12 @@ at('validate');
 at('build', '--no-lint', '--quiet');
 console.log('pack: doctor, new, validate and build work from the tarballs');
 
+// The skill ships inside @pnyx/cli: a dry run reads it from the installed package and lists no write.
+const skill = JSON.parse(pnyx('skill', 'install', '--agent', 'claude-code', '--dry-run', '--json'));
+if (skill.data.status !== 'dry-run' || skill.data.fileCount < 2)
+  throw new Error(`the skill is not in the CLI package: ${JSON.stringify(skill)}`);
+console.log(`pack: the skill ships in @pnyx/cli (${skill.data.fileCount} files)`);
+
 /** Starts an MCP server over stdio, lists its tools and calls `deck_templates`, then stops it. */
 const handshake = (command, args, cwd) =>
   new Promise((resolve, reject) => {

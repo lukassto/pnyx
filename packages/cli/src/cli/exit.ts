@@ -32,6 +32,7 @@ export const EXIT_BY_CODE: Readonly<Record<string, ExitCode>> = {
   E_CLI_SHELL_UNKNOWN: E.usage,
   E_CLI_MCP_CONFIG_UNKNOWN_CLIENT: E.usage,
   E_CLI_NEEDS_TERMINAL: E.usage,
+  E_SKILL_UNSUPPORTED: E.usage,
   E_CLI_PRESENT_BROWSER_PATH: E.usage,
   // the deck or one of its files is invalid
   E_CLI_LINT_FAILED: E.invalid,
@@ -51,6 +52,7 @@ export const EXIT_BY_CODE: Readonly<Record<string, ExitCode>> = {
   E_CLI_DEP_LINT: E.environment,
   E_CLI_PRESENT_NO_BROWSER: E.environment,
   E_CLI_DEP_MCP: E.environment,
+  E_SKILL_SOURCE: E.environment,
   // a path left the project, or the guard refused
   E_FS_OUTSIDE_ROOT: E.security,
   E_FS_SYMLINK_ESCAPE: E.security,
@@ -75,6 +77,9 @@ export const EXIT_BY_CODE: Readonly<Record<string, ExitCode>> = {
   E_CLI_EDIT_BODY: E.failure,
   E_CLI_EDIT_NOT_FOUND: E.failure,
   E_CLI_NOT_CONFIRMED: E.failure,
+  E_CONNECT_WRITE_PARSE: E.failure,
+  E_CONNECT_WRITE_DENIED: E.failure,
+  E_SKILL_EXISTS: E.failure,
   E_CLI_UPDATE_FAILED: E.failure,
   E_CLI_NEW_DEFAULTS: E.failure,
   E_CLI_NEW_REQUEST_FILE: E.failure,

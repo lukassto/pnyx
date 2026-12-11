@@ -20,6 +20,6 @@ export const HELP_GROUPS: readonly { readonly title: UiKey; readonly heads: read
     { title: 'groupPresent', heads: ['dev', 'present', 'build', 'serve', 'render'] },
     { title: 'groupCheck', heads: ['validate', 'lint', 'doctor', 'diff'] },
     { title: 'groupExport', heads: ['export'] },
-    { title: 'groupAgents', heads: ['init', 'mcp', 'apply', 'schema'] },
+    { title: 'groupAgents', heads: ['init', 'skill', 'mcp', 'apply', 'schema'] },
     { title: 'groupMaintain', heads: ['update', 'migrate', 'completion'] },
   ];

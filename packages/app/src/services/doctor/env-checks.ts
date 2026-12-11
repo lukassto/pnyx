@@ -58,14 +58,15 @@ export const ENV_CHECKS: readonly CheckDef[] = [
     run: async () =>
       FONT_MANIFEST.length > 0 && FONT_MANIFEST.every((f) => f.data.length > 0)
         ? ok(String(FONT_MANIFEST.length))
-        : bad('0', 'Install @pnyx/render again.'),
+        : bad('0', 'Install `@pnyx/render` again.'),
   },
   {
     id: 'render',
     group: 'environment',
     summary: 'A built-in theme resolves, so the renderer works.',
     results: 'ok, fail',
-    run: async () => (resolveTheme('cyan-mint').ok ? ok() : bad('', 'Install @pnyx/render again.')),
+    run: async () =>
+      resolveTheme('cyan-mint').ok ? ok() : bad('', 'Install `@pnyx/render` again.'),
   },
   {
     id: 'playwright',
@@ -149,7 +150,7 @@ export const ENV_CHECKS: readonly CheckDef[] = [
     run: async (c) =>
       (await c.deps.system.hasModule('@pnyx/lint'))
         ? ok()
-        : warn('', 'Run "npm install -D @pnyx/lint" for the lint gate.'),
+        : warn('', 'Run `npm install -D @pnyx/lint` for the lint gate.'),
   },
   {
     id: 'mcp',
@@ -159,7 +160,7 @@ export const ENV_CHECKS: readonly CheckDef[] = [
     run: async (c) =>
       (await c.deps.system.hasModule('@pnyx/mcp'))
         ? ok()
-        : warn('', 'Run "npm install -D @pnyx/mcp" to use pnyx mcp.'),
+        : warn('', 'Run `npm install -D @pnyx/mcp` to use pnyx mcp.'),
   },
   {
     id: 'package.provenance',

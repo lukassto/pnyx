@@ -28,6 +28,7 @@ import {
 } from './handlers/templates';
 import { themeApplyCmd, themeListCmd, themeNewCmd, themeShowCmd } from './handlers/themes';
 import { init } from './handlers/connect';
+import { skillInstallCmd } from './handlers/skill';
 import { newDeck } from './handlers/new';
 import { build, validate } from './handlers/project';
 import { dev, present, serve } from './handlers/serving';
@@ -37,6 +38,7 @@ import type { Handler } from './types';
 export const HANDLERS: Readonly<Record<string, Handler>> = {
   new: newDeck,
   init,
+  'skill install': skillInstallCmd,
   validate,
   build,
   dev,
