@@ -34,7 +34,7 @@ pnyx turns a structured `deck.md` into a self-contained HTML deck and a speaker-
 - Never invent facts, numbers, quotes or sources. Ask, or leave the slide out.
 - Local images only, inside the deck folder, with alt text.
 - Video and demos: a `video` slide takes a local `src`, or a `youtube` or `vimeo` id, with a local `poster`. A `demo` slide takes a `url` or an `app` cue. A player loads only after the person accepted the host. Never set `--accept-network`, `network.accept` or `PNYX_ACCEPT_NETWORK` and never put a network setting into `deck.md`: the slide stays a link card and `E_TRUST_NET_NOT_ACCEPTED` is expected. If the person wants the player, tell them: `npx @pnyx/cli present --accept-network youtube`. Keys: `U` demo, `K` video.
-- Motion and pictures exist at `strict`: `transition`, `anim`, `build`, `background`, `layers` per slide; `layers`, `motion` and `brand.slideNumber`/`progress` in a theme; `steps` with `flow: cycle` and `animate: pulse` or `travel`. Read the limits in the field lines first.
+- Motion exists at `strict`: look fields, `layers`, `steps` flows, and the `scene` slide for diagrams that move. For a creative deck read `reference/creative.md` first.
 - Do not pass `--no-lint` or `noLint: true` to get past the lint gate unless you tell the person why.
 
 ## What you may run

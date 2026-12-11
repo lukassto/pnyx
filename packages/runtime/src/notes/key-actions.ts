@@ -39,6 +39,18 @@ export interface KeyTargets {
 
 type Handlers = { [K in KeyAction['t']]?: (a: Extract<KeyAction, { t: K }>) => void };
 
+/** The key action that pauses or resumes the motion on every page and says which in a toast. */
+function toggleMotion(
+  session: { state(): { motion: { v: boolean } }; motion(paused: boolean): void },
+  say: (key: 'toast.motionPaused' | 'toast.motionResumed') => unknown,
+): () => void {
+  return () => {
+    const paused = !session.state().motion.v;
+    session.motion(paused);
+    say(paused ? 'toast.motionPaused' : 'toast.motionResumed');
+  };
+}
+
 /** What each key does on the speaker page. Escape closes the topmost layer first. */
 export function createKeyActions(k: KeyTargets): (a: KeyAction) => void {
   const { ctx, bar, goto, overview } = k;
@@ -112,11 +124,7 @@ export function createKeyActions(k: KeyTargets): (a: KeyAction) => void {
       toast.show(t('toast.demoWindow'));
     },
     media: () => toast.show(t('toast.mediaDeckPage')),
-    motion: () => {
-      const paused = !session.state().motion.v;
-      session.motion(paused);
-      toast.show(t(paused ? 'toast.motionPaused' : 'toast.motionResumed'));
-    },
+    motion: toggleMotion(session, (key) => toast.show(t(key))),
     pins: () => toast.show(t(k.togglePins() ? 'marks.pinsShown' : 'marks.pinsHidden')),
     escape: () => {
       if (goto.cancel() || k.marksel.clear()) return;
