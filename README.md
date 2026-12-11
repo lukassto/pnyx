@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/readme-lockup-dark.svg">
-    <img src="assets/readme-lockup-light.svg" alt="pnyx" width="480">
+    <img src="assets/readme-lockup-light.svg" alt="pnyx" width="300">
   </picture>
 </p>
 
