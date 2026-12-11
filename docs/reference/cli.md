@@ -52,6 +52,8 @@ The `pnyx` command from `@pnyx/cli`. This page is generated from the command tab
 - [`migrate`](#migrate)
 - [`completion`](#completion)
 - [`diff`](#diff)
+- [`recipes`](#recipes)
+- [`scene check`](#scene-check)
 
 ### new
 
@@ -1028,6 +1030,52 @@ pnyx diff HEAD:deck.md deck.md
 pnyx diff old/deck.md deck.md --visual --json
 ```
 
+### recipes
+
+List small ready slides or print one to copy into deck.md.
+
+Without a name it lists the recipes: a cycle, a branch with packets, a layered flow, a pipeline, a compare slider, a checklist, a typing terminal, counters and a glow background. With a name it prints the slide block, ready to paste and adapt. Every recipe builds without a geometry warning.
+
+```text
+pnyx recipes [name]
+```
+
+| Argument | Meaning |
+| --- | --- |
+| `[name]` | The recipe to print. |
+
+With `--json`, `data` is `{ recipes: [{ name, type, summary, source }] }`.
+
+```sh
+pnyx recipes
+pnyx recipes branch >> deck.md
+```
+
+### scene check
+
+Check the geometry of the scenes of a deck, without a browser.
+
+Reads the deck with the schema, then lays out every scene and reports nodes outside the canvas, nodes on top of each other, edges that pass through a node, labels wider than their node and too much motion at once. The findings are warnings and the exit code is 0, so it fits into a quick loop: change the scene, check, render.
+
+```text
+pnyx scene check [deck] [options]
+```
+
+| Argument | Meaning |
+| --- | --- |
+| `[deck]` | A deck.md file or a folder with deck.md. Default deck.md. |
+
+| Option | Meaning |
+| --- | --- |
+| `--slide <id>` | Check one slide by id. |
+
+With `--json`, `data` is `{ scenes: [{ id, slide, findings }] }`.
+
+```sh
+pnyx scene check --json
+pnyx scene check --slide one-round
+```
+
 ## Options for every command
 
 | Option | Meaning |
@@ -1103,6 +1151,7 @@ Usage, config, missing tools and command failures.
 | `E_CLI_THEME_NOT_FOUND` | 2 | There is no theme "{name}". | Run `pnyx theme list` to see the themes. |
 | `E_CLI_NAME_INVALID` | 2 | The name "{name}" is not valid. | Use lowercase letters, digits and hyphens, starting with a letter, 48 characters at most. |
 | `E_CLI_RANGE_INVALID` | 2 | The range "{value}" is not valid. | Use slide numbers such as 3, 2-5 or 1,4-6. |
+| `E_CLI_RECIPE_NOT_FOUND` | 2 | There is no recipe named "{name}". | Use one of: {known}. Run `pnyx recipes` to list them. |
 | `E_CLI_SLIDE_NOT_FOUND` | 2 | There is no slide with the id "{id}". | Run `pnyx validate --json` to list the slide ids. |
 | `E_CLI_SERVE_PORT_IN_USE` | 1 | The port {port} is already in use. | Pass --port with another number. |
 | `E_CLI_SERVE_NO_BUILD` | 1 | There is nothing to serve in "{path}". | Run `pnyx build` first. |

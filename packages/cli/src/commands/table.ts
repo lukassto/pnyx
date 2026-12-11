@@ -10,6 +10,7 @@ import { COMMANDS_D } from '../messages/commands-d';
 import { COMMANDS_E } from '../messages/commands-e';
 import { COMMANDS_F } from '../messages/commands-f';
 import { COMMANDS_C } from '../messages/commands-c';
+import { COMMANDS_SCENE } from '../messages/commands-scene';
 import type { CommandDef, OptionDef } from './types';
 
 /** Commands that render pages, so they accept the options for the pnyx mark. */
@@ -70,6 +71,7 @@ export const COMMAND_TABLE: readonly CommandDef[] = [
   ...COMMANDS_D,
   ...COMMANDS_E,
   ...COMMANDS_F,
+  ...COMMANDS_SCENE,
 ].map((def) => ({
   ...def,
   options: [

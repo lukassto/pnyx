@@ -41,7 +41,7 @@ ${S} .pnx-sc-node[data-style="outline"]{background:none}
 ${S} .pnx-sc-node[data-style="dashed"]{border-style:dashed}
 ${S} .pnx-sc-node[data-style="ghost"]{border-color:transparent;background:color-mix(in srgb,var(--t) 16%,transparent)}
 ${S} .pnx-sc-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1}
-${S} .pnx-sc-label{font-family:var(--pnx-font-heading);font-weight:700;line-height:1.12;font-size:max(24px,calc(var(--pnx-sc-u)*30))}
+${S} .pnx-sc-label{font-family:var(--pnx-font-heading);font-weight:700;line-height:1.12;font-size:max(24px,calc(var(--pnx-sc-u)*var(--fs,30)))}
 ${S} .pnx-sc-sub{color:var(--pnx-muted);line-height:1.2;font-size:max(22px,calc(var(--pnx-sc-u)*22))}
 ${S} .pnx-sc-num{font-family:var(--pnx-font-mono);font-weight:700;color:var(--t);font-size:max(24px,calc(var(--pnx-sc-u)*36));line-height:1}
 ${S} .pnx-sc-node[data-shape="image"] .pnx-sc-label{width:100%;padding:8px 12px;background:color-mix(in srgb,var(--pnx-bg) 72%,transparent)}

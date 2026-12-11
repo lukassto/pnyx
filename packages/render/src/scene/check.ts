@@ -3,6 +3,7 @@
 
 import { SCENE_LIMITS, warningIssue } from '@pnyx/core';
 import type { Issue, SceneFields } from '@pnyx/core';
+import { buildScene } from './build';
 import type { SceneModel } from './build';
 import { plainOf } from './effects';
 import type { Box, Pt } from './place';
@@ -148,4 +149,9 @@ export function sceneFindings(scene: SceneFields, model: SceneModel): Issue[] {
     ...labelFit(scene, model),
     ...density(scene),
   ];
+}
+
+/** The geometry lint of one scene slide, for `pnyx scene check`: no browser and no render. */
+export function checkSceneSlide(scene: SceneFields): Issue[] {
+  return sceneFindings(scene, buildScene(scene));
 }

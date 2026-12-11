@@ -46,6 +46,16 @@ function sliderBody(node: SceneNode, ctx: LayoutContext): Html {
   return html`${pane('before', node.before)}${pane('after', node.after)}<i class="pnx-sc-knob" aria-hidden="true"></i>`;
 }
 
+/**
+ * A text node (`shape: label`) sizes its label by its own height, so a big number is big. Other
+ * shapes keep the common label size, which reads the same across a scene.
+ */
+function labelSize(node: SceneNode, box: Box): string {
+  if (box.shape !== 'label') return '';
+  const lines = node.sub === undefined ? 1 : 1.6;
+  return `;--fs:${Math.round(Math.min(140, Math.max(24, (box.h * 0.62) / lines)))}`;
+}
+
 /** One node: its box, its glows (one per packet that passes it), its badge, picture and text. */
 export function nodeHtml(
   node: SceneNode,
@@ -71,7 +81,7 @@ export function nodeHtml(
     'data-style',
     node.style,
   )}${attr('data-idle', node.idle === 'none' ? undefined : node.idle)}${slider ? html` data-no-advance data-prevent-swipe` : NONE} style="${text(
-    boxStyle(box, p),
+    `${boxStyle(box, p)}${labelSize(node, box)}`,
   )}">${glow}${body}</div>`;
 }
 

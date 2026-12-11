@@ -21,6 +21,7 @@ describe('public entry point', () => {
         "applyTheme",
         "assembleExtensions",
         "checkContrast",
+        "checkSceneSlide",
         "compileThemeCss",
         "contrastRatio",
         "createIconRegistry",

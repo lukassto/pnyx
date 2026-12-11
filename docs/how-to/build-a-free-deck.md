@@ -49,11 +49,20 @@ summary: Four steps in order, then back to the first until done.
 - Steps show, hide and light parts, start packets and change the caption. `drive: auto` moves them by a timer, `drive: click` (the default) by the keys and the speaker page.
 - `effect: { kind: type }`, `scramble` or `count` on a node animates its label. A node with `shape: slider` compares two panes, and the presenter can drag its divider.
 
-Every field is in the [format reference](../reference/format.md#scene). Render and look at the result after each change:
+Every field is in the [format reference](../reference/format.md#scene).
+
+## How do I start quickly and check as I go?
+
+Start from a recipe. `pnyx recipes` lists them (cycle, branch, layers, pipeline, compare, checklist, terminal, counters, glow), and `pnyx recipes branch` prints one slide block to paste into `deck.md` and adapt. Every recipe builds without a geometry warning.
+
+Then loop: change the scene, check its geometry without a browser, render it and look at the picture.
 
 ```sh
+pnyx scene check --slide one-round
 pnyx render --slide one-round
 ```
+
+`pnyx scene check` reports nodes outside the canvas, nodes on top of each other, edges through a node, labels wider than their node and too much motion, as warnings.
 
 ## What happens with reduced motion, print and export?
 

@@ -16,6 +16,7 @@ Create
   layout ...     list, new
   component ...  new
   icons ...      add
+  recipes        List small ready slides or print one to copy into deck.md.
 
 Build and present
   dev      Build, serve and rebuild on every change.
@@ -25,10 +26,11 @@ Build and present
   render   Render a PNG per slide and an optional contact sheet.
 
 Check
-  validate  Check a deck against the schema and the semantic rules.
-  lint      Check the deck and the rendered page.
-  doctor    Check Node, the browser, optional packages, the project files, the licence and the install.
-  diff      Compare two decks slide by slide.
+  validate   Check a deck against the schema and the semantic rules.
+  lint       Check the deck and the rendered page.
+  scene ...  check
+  doctor     Check Node, the browser, optional packages, the project files, the licence and the install.
+  diff       Compare two decks slide by slide.
 
 Export
   export ...  pdf, png, notes, script, handout, pptx, bundle
