@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 export const MARKER: string;
 export function previousTag(tags: string[], current: string): string;
+export function compareBase(tags: string[], current: string, anchor?: string): string;
 export function renderFooter(input: {
   template: string;
   version: string;

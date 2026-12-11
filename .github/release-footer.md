@@ -17,5 +17,5 @@ All packages share the version {{version}} and carry npm provenance, so `npm aud
 ## Links
 
 - [Live site](https://lukassto.github.io/pnyx/) and [documentation](https://lukassto.github.io/pnyx/docs/)
-{{#if previousTag}}- [Full changelog](https://github.com/{{repo}}/compare/{{previousTag}}...{{tag}}), from {{previousTag}} to {{tag}}
+{{#if previousTag}}- [Full changelog](https://github.com/{{repo}}/compare/{{previousTag}}...{{tag}}), from {{previousLabel}} to {{tag}}
 {{/if}}

@@ -29,6 +29,13 @@ export function previousTag(tags, current) {
   return older.at(-1) ?? '';
 }
 
+/** The compare base: the previous `v` tag, else the anchor commit of the first release, else none. */
+export function compareBase(tags, current, anchor) {
+  return previousTag(tags, current) || anchor || '';
+}
+
+const shortRef = (ref) => (/^[0-9a-f]{40}$/.test(ref) ? ref.slice(0, 7) : ref);
+
 const fill = (text, values) =>
   text.replace(/\{\{(\w+)\}\}/g, (_, key) => String(values[key] ?? ''));
 
@@ -37,7 +44,7 @@ const fill = (text, values) =>
  * once per package, and `{{#if previousTag}}...{{/if}}` is dropped when there is no previous tag.
  */
 export function renderFooter({ template, version, tag, previousTag: previous, repo, packages }) {
-  const values = { version, tag, previousTag: previous, repo };
+  const values = { version, tag, previousTag: previous, previousLabel: shortRef(previous), repo };
   const withRows = template.replace(/\{\{#each packages\}\}([\s\S]*?)\{\{\/each\}\}/g, (_, row) =>
     packages.map((name) => fill(row, { ...values, name })).join(''),
   );
@@ -71,11 +78,13 @@ function main(argv) {
   const root = fileURLToPath(new URL('..', import.meta.url));
   const tag = option(argv, 'tag');
   if (!parts(tag)) throw new Error(`--tag must look like v1.2.3, got "${tag}"`);
+  const config = JSON.parse(readFileSync(join(root, 'release-please-config.json'), 'utf8'));
+  const anchor = config['bootstrap-sha'] ?? '';
   const footer = renderFooter({
     template: readFileSync(join(root, '.github', 'release-footer.md'), 'utf8'),
     version: tag.slice(1),
     tag,
-    previousTag: previousTag(option(argv, 'tags').split(/\s+/), tag),
+    previousTag: compareBase(option(argv, 'tags').split(/\s+/), tag, anchor),
     repo: option(argv, 'repo'),
     packages: publishedPackages(join(root, 'packages')),
   });

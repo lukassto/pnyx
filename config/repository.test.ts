@@ -128,6 +128,7 @@ describe('release configuration', () => {
   const config = JSON.parse(text(resolve(root, 'release-please-config.json'))) as {
     'include-component-in-tag': boolean;
     plugins?: unknown;
+    'bootstrap-sha'?: string;
     packages: Record<string, { 'extra-files': (string | { path: string; glob?: boolean })[] }>;
   };
   const manifest = JSON.parse(text(resolve(root, '.release-please-manifest.json'))) as Record<
@@ -142,8 +143,12 @@ describe('release configuration', () => {
     expect(config.plugins).toBeUndefined();
   });
 
+  it('anchors the first release of the new tag line at a commit', () => {
+    expect(config['bootstrap-sha']).toMatch(/^[0-9a-f]{40}$/);
+  });
+
   it('bumps every package.json under packages by glob', () => {
-    const files = config.packages['.']['extra-files'];
+    const files = config.packages['.']?.['extra-files'] ?? [];
     expect(files).toContainEqual(
       expect.objectContaining({ path: '/packages/*/package.json', glob: true }),
     );

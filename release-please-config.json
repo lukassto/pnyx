@@ -3,6 +3,7 @@
   "bump-minor-pre-major": true,
   "bump-patch-for-minor-pre-major": false,
   "include-component-in-tag": false,
+  "bootstrap-sha": "74302628ff0db902abe969b985faed5a15d11b6a",
   "pull-request-title-pattern": "chore: release v${version}",
   "packages": {
     ".": {

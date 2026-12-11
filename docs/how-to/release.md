@@ -28,17 +28,13 @@ The packages `@pnyx/core`, `@pnyx/runtime`, `@pnyx/render`, `@pnyx/lint`, `@pnyx
 3. Start the checks, see [start the checks of a bot pull request](#start-the-checks-of-a-bot-pull-request), and wait for `gate`. This pull request runs the full tier: Node 22 and 24, the CLI tests on Ubuntu, macOS and Windows, and e2e in three browser engines. A failure that the lean tier on `next` did not show is fixed with a pull request into `next` first.
 4. Merge it with Merge pull request, never Squash or Rebase. The squash commits of `next` stay in the history of `main` through the second parent of the merge commit, and release-please builds the changelog and counts the commit types from them. A rebase merge would give them new SHAs, so `next` and `main` would diverge.
 
-## Anchor tag for the single release line
+## Anchor of the single release line
 
-release-please finds the last release by the tag `v0.2.0`, which matches the manifest entry `".": "0.2.0"`. The maintainer creates it once, on the commit that released 0.2.0 on `main`, before the first release pull request is merged:
+No tag has to be created by hand. release-please looks for the last release by a tag of the new pattern, `v0.2.0`, which does not exist because releases up to 0.2.0 used one tag per package. The config therefore sets `bootstrap-sha` to the commit tagged `core-v0.2.0`, the merge commit of the 0.2.0 release pull request. For the first release only, release-please then reads the commits after that commit, so the first release pull request lists only changes after 0.2.0 (see the [release-please manifest documentation](https://github.com/googleapis/release-please/blob/main/docs/manifest-releaser.md)).
 
-```sh
-git fetch origin
-git tag -a v0.2.0 <sha> -m "v0.2.0"
-git push origin v0.2.0
-```
+`bootstrap-sha` applies only while no previous release is found, so after `v0.3.0` exists it has no effect and the second release does not need it. It can stay or be removed in a later cleanup pull request. Do not use `last-release-sha` instead: it applies to every release and would keep listing commits back to the anchor.
 
-`<sha>` is the merge commit of the 0.2.0 release pull request. Tag creation is not restricted by the `tags` ruleset, only update and deletion are, so the push needs no bypass. Check the first release pull request afterwards: it must bump all seven packages and list only commits after 0.2.0.
+Two details of the first release: the compare link that release-please writes at the top of the notes points to `v0.2.0...`, which does not exist, so use the `Full changelog` link of the footer, which falls back to the anchor commit when there is no previous `v` tag. Check the first release pull request before you merge it: it must bump all seven packages and list only commits after 0.2.0.
 
 ## Start the checks of a bot pull request
 

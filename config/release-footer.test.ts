@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import {
   appendFooter,
+  compareBase,
   MARKER,
   previousTag,
   publishedPackages,
@@ -27,6 +28,28 @@ describe('previousTag', () => {
   it('returns an empty string without an older tag or for a bad tag', () => {
     expect(previousTag(['v0.3.0'], 'v0.3.0')).toBe('');
     expect(previousTag(['v0.1.0'], 'next')).toBe('');
+  });
+});
+
+describe('compareBase', () => {
+  const anchor = 'e1873ea1d3e04c5f240229998689a01c9d6185fb';
+
+  it('prefers the previous version tag over the anchor', () => {
+    expect(compareBase(['core-v0.2.0', 'v0.3.0'], 'v0.4.0', anchor)).toBe('v0.3.0');
+  });
+
+  it('falls back to the anchor commit when no version tag exists', () => {
+    expect(compareBase(['core-v0.2.0', ''], 'v0.3.0', anchor)).toBe(anchor);
+  });
+
+  it('is empty without a tag and without an anchor', () => {
+    expect(compareBase([], 'v0.3.0', undefined)).toBe('');
+  });
+
+  it('renders a compare link with a short label for an anchor commit', () => {
+    const footer = renderFooter({ ...input, previousTag: anchor });
+    expect(footer).toContain(`compare/${anchor}...v0.3.0`);
+    expect(footer).toContain('from e1873ea to v0.3.0');
   });
 });
 
