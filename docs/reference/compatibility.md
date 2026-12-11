@@ -1,6 +1,6 @@
 # Compatibility
 
-What stays the same between versions, what may change before 1.0, how a change is announced, and how to go back. Which file carries which version is in [versions](versions.md). The reasons are in [ADR 0041](../adr/0041-compatibility-policy.md).
+What stays the same between versions, what may change before 1.0, how a change is announced, and how to go back. Which file carries which version is in [versions](versions.md). The reasons are in [design decisions](../explanation/design-decisions.md#updates-and-compatibility).
 
 ## What is stable
 

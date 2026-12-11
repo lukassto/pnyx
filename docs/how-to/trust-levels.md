@@ -44,4 +44,4 @@ Set `trust` in the frontmatter yourself. An agent that changes it through a batc
 
 Content from other sources, such as a template you downloaded, should be read before you raise the level. Files in your own deck folder count as written by you or your agent.
 
-See also: [threat model](../explanation/threat-model.md), [ADR 0028](../adr/0028-html-sanitizer-allowlist.md) and [ADR 0030](../adr/0030-scoped-author-css.md).
+See also: [threat model](../explanation/threat-model.md) and [design decisions](../explanation/design-decisions.md#rendering-and-safety).

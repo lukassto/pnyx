@@ -1,6 +1,6 @@
 # Architecture
 
-This page explains how pnyx is built: the packages, which one may depend on which, how a `deck.md` becomes an HTML page, and how the deck page and the speaker page stay in step. The reasons for single choices are in the [decision records](../README.md#decisions).
+This page explains how pnyx is built: the packages, which one may depend on which, how a `deck.md` becomes an HTML page, and how the deck page and the speaker page stay in step. The reasons for single choices are in the [design decisions](design-decisions.md).
 
 ## What are the layers?
 
@@ -51,9 +51,9 @@ The diagram shows the skill, the MCP server and the CLI on top. `@pnyx/mcp` and 
 | `@pnyx/cli` | The `pnyx` command: argument parsing, commands, the wizard, the terminal, the dev server and the phone clicker. | `app`, `mcp` (loaded at run time) |
 | `@pnyx/mcp` | The MCP server: the tools, resources and prompts over the services of `app`. It runs without the CLI. | `app`, `core`, `render` |
 
-Environment and design values (hosts, ports, URLs, file names, timeouts, colours) are not typed into the packages. They live in `config/defaults.yaml` and `config/theme.yaml`, one schema validates them, and a generator writes a constants module per package, see [ADR 0058](../adr/0058-yaml-config-for-environment-and-design-values.md).
+Environment and design values (hosts, ports, URLs, file names, timeouts, colours) are not typed into the packages. They live in `config/defaults.yaml` and `config/theme.yaml`, one schema validates them, and a generator writes a constants module per package.
 
-Dependencies point down only: a package never imports one that sits above it, and nothing imports `@pnyx/cli`. The package graph has no cycle. The only link from the CLI to the MCP server is not an import: `@pnyx/cli` lists `@pnyx/mcp` as a dependency and loads it with a dynamic import when you run `pnyx mcp`, so `npx -y @pnyx/cli mcp` installs both. `npx -y @pnyx/mcp` starts the same server without the CLI. ESLint enforces the direction in `eslint.config.js`, and packages import each other only through their `exports`. The services are factory functions that take their ports as arguments. Only the bin files of `cli` and `mcp` choose real ports, and they take them from `@pnyx/app/node`, see [ADR 0010](../adr/0010-dependency-injection.md) and [ADR 0057](../adr/0057-application-layer-package.md).
+Dependencies point down only: a package never imports one that sits above it, and nothing imports `@pnyx/cli`. The package graph has no cycle. The only link from the CLI to the MCP server is not an import: `@pnyx/cli` lists `@pnyx/mcp` as a dependency and loads it with a dynamic import when you run `pnyx mcp`, so `npx -y @pnyx/cli mcp` installs both. `npx -y @pnyx/mcp` starts the same server without the CLI. ESLint enforces the direction in `eslint.config.js`, and packages import each other only through their `exports`. The services are factory functions that take their ports as arguments. Only the bin files of `cli` and `mcp` choose real ports, and they take them from `@pnyx/app/node`.
 
 ## How does a deck become a page?
 
@@ -68,9 +68,9 @@ flowchart TD
 
 The diagram shows the build as one line: `deck.md` is parsed and validated in core, resolved and rendered to HTML in render, and optionally measured by lint before it lands in `dist/`.
 
-Errors at any step are values, not exceptions: `{ ok: false, error }` with a stable code, a slide, a field path and a fix. The same data comes back from the CLI, from `--json` and from the MCP tools. See [ADR 0011](../adr/0011-result-type.md) and [error codes](../reference/error-codes.md).
+Errors at any step are values, not exceptions: `{ ok: false, error }` with a stable code, a slide, a field path and a fix. The same data comes back from the CLI, from `--json` and from the MCP tools. See [error codes](../reference/error-codes.md).
 
-Three rules shape the render step. All text is escaped and Markdown is a small subset, so a deck holds data and not markup. The Content-Security-Policy of each page sets `default-src 'none'` and `connect-src 'none'`, so a built deck loads and sends nothing over a network, see [ADR 0023](../adr/0023-csp-static-pages.md). A deck at the default trust level runs only the pnyx runtime and no author code, see [trust levels](../how-to/trust-levels.md) and [ADR 0009](../adr/0009-safe-rendering.md).
+Three rules shape the render step. All text is escaped and Markdown is a small subset, so a deck holds data and not markup. The Content-Security-Policy of each page sets `default-src 'none'` and `connect-src 'none'`, so a built deck loads and sends nothing over a network. A deck at the default trust level runs only the pnyx runtime and no author code, see [trust levels](../how-to/trust-levels.md), and [design decisions](design-decisions.md#rendering-and-safety).
 
 ## How do the deck page and the speaker page stay in sync?
 
@@ -91,7 +91,7 @@ sequenceDiagram
 
 The diagram shows both transports carrying every message, a new page sending `hello` and any peer answering with a `state` snapshot, then both pages exchanging a `beat` with a state digest every 2 seconds, which triggers a snapshot only when the digests differ.
 
-A receiver drops a message it has seen, validates every field against its type and range, and merges it. Merging is commutative, associative and idempotent, so any delivery order ends in the same state. Positions and the timer are last-writer-wins registers ordered by a Lamport counter, and strokes and marks are grow-only sets, so a lost message heals at the next beat. The wire format, limits and transports are in the [sync protocol](../reference/sync-protocol.md), and the reasons in [ADR 0005](../adr/0005-presenter-sync.md) and [ADR 0015](../adr/0015-sync-transports-and-convergence.md).
+A receiver drops a message it has seen, validates every field against its type and range, and merges it. Merging is commutative, associative and idempotent, so any delivery order ends in the same state. Positions and the timer are last-writer-wins registers ordered by a Lamport counter, and strokes and marks are grow-only sets, so a lost message heals at the next beat. The wire format, limits and transports are in the [sync protocol](../reference/sync-protocol.md), and the reasons in [design decisions](design-decisions.md#runtime-sync-and-presenting).
 
 With `pnyx dev` the speaker page also edits notes and writes marks to a file. That path goes through the dev server and is described in the [dev server reference](../reference/dev-server.md).
 

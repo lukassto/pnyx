@@ -10,7 +10,7 @@ A hotfix does not wait for Tuesday. Merge the `fix:` pull request into `next`, t
 
 ## What is the flow?
 
-The model is in [ADR 0059](../adr/0059-next-and-main-branches-and-hand-releases.md). Nobody pushes to `main` or `next`.
+The reasons are in [design decisions](../explanation/design-decisions.md#branches-releases-and-ci). Nobody pushes to `main` or `next`.
 
 1. Every change is a pull request into `next`, squash-merged. The PR title is a [Conventional Commit](https://www.conventionalcommits.org/) and becomes the commit. The `pr-title` workflow checks it.
 2. Testing, freeze, rehearsal and upgrade tests happen on `next`. `main` holds the last release.
@@ -30,7 +30,7 @@ The packages `@pnyx/core`, `@pnyx/runtime`, `@pnyx/render`, `@pnyx/lint`, `@pnyx
 
 ## Cut the release
 
-release-please opens the release pull request with the default token. Since June 2026 the workflow runs of a pull request that `github-actions[bot]` opens or updates wait in the state `action_required` until someone with write access starts them, so the required `gate` check stays pending. The release pull request targets `main`, so it runs the full tier, see [ADR 0062](../adr/0062-ci-tiers-and-triggers.md). Start the checks in one of two ways:
+release-please opens the release pull request with the default token. Since June 2026 the workflow runs of a pull request that `github-actions[bot]` opens or updates wait in the state `action_required` until someone with write access starts them, so the required `gate` check stays pending. The release pull request targets `main`, so it runs the full tier. Start the checks in one of two ways:
 
 1. Update the branch with `gh pr update-branch <number>` (or the Update branch button). The new head commit comes from you, so the checks start without an approval.
 2. Or approve the waiting runs. Repeat for each run in the state `action_required`:

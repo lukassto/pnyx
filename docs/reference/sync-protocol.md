@@ -1,6 +1,6 @@
 # Sync protocol
 
-How the deck page and the speaker page keep slide, timer, pointer and drawings in step. Implemented in `packages/runtime/src/logic`. The reasons are in [ADR 0015](../adr/0015-sync-transports-and-convergence.md).
+How the deck page and the speaker page keep slide, timer, pointer and drawings in step. Implemented in `packages/runtime/src/logic`. The reasons are in [design decisions](../explanation/design-decisions.md#runtime-sync-and-presenting).
 
 ## Transports
 
@@ -17,7 +17,7 @@ The speaker page also has `reconnect`, which sends `hello` and a snapshot at onc
 
 ### Server transport
 
-`pnyx dev` and `pnyx serve` add a third transport to the pages they serve: server-sent events at `/__pnyx/events` in, POST `/__pnyx/command` with a bearer token out. It is a separate script, `/__pnyx/sync.js`, that hands the transport to the page by a `pnyx:transport` event, so the static bundles carry no network code. It has the name `server`, reconnects with exponential backoff from 500 ms to 15 s with jitter, and carries the same JSON messages as the other transports, which receivers validate in the same way. The phone clicker is a peer that sends `nav`. The endpoints are in the [dev server reference](dev-server.md), the reasons in [ADR 0044](../adr/0044-server-transport-and-budgets.md).
+`pnyx dev` and `pnyx serve` add a third transport to the pages they serve: server-sent events at `/__pnyx/events` in, POST `/__pnyx/command` with a bearer token out. It is a separate script, `/__pnyx/sync.js`, that hands the transport to the page by a `pnyx:transport` event, so the static bundles carry no network code. It has the name `server`, reconnects with exponential backoff from 500 ms to 15 s with jitter, and carries the same JSON messages as the other transports, which receivers validate in the same way. The phone clicker is a peer that sends `nav`. The endpoints are in the [dev server reference](dev-server.md).
 
 ### Browser matrix
 

@@ -128,4 +128,4 @@ A page on `localhost` is an app on your machine. Accept only ports you started.
 
 ## Where are the limits?
 
-The fields and limits are in the [deck format reference](../reference/format.md#video), the keys in the [keyboard reference](../reference/keyboard.md), the codes in [error codes](../reference/error-codes.md) and the reasons in [ADR 0063](../adr/0063-video-and-demo-slides-with-opt-in-network.md). The [threat model](../explanation/threat-model.md) says what an accepted host can and cannot do.
+The fields and limits are in the [deck format reference](../reference/format.md#video), the keys in the [keyboard reference](../reference/keyboard.md), the codes in [error codes](../reference/error-codes.md). The [threat model](../explanation/threat-model.md) says what an accepted host can and cannot do.

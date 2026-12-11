@@ -62,7 +62,7 @@ A printable PDF with the deck title, page numbers and, with `--date`, a date. Th
 | `grid` | Thumbnails in a grid with lines below each for your own notes. |
 | `notes-only` | The notes as text that runs over as many pages as it needs. It needs no browser. |
 
-`--per-page` takes 2, 3, 4 or 6. The default is 3 for `slides-notes` and 6 for `grid`. `--paper` is `a4` (default) or `letter`. `--date today` prints the date of the day, any other text is printed as it is. Notes that are too long for their place shrink to 7 points and then end with an ellipsis, with a warning that counts the cut slides. Use `notes-only` for the full text. Latin text is selectable in the PDF. Text outside Latin is drawn as outlines of the embedded font and is not selectable, see [decision 0052](../adr/0052-own-pptx-and-zip-writers-and-handout-text.md).
+`--per-page` takes 2, 3, 4 or 6. The default is 3 for `slides-notes` and 6 for `grid`. `--paper` is `a4` (default) or `letter`. `--date today` prints the date of the day, any other text is printed as it is. Notes that are too long for their place shrink to 7 points and then end with an ellipsis, with a warning that counts the cut slides. Use `notes-only` for the full text. Latin text is selectable in the PDF. Text outside Latin is drawn as outlines of the embedded font and is not selectable.
 
 ## Export PowerPoint
 

@@ -10,7 +10,7 @@ The **program** is the npm package, with a version. The **files** are your decks
 
 pnyx is an npm package, so it cannot replace itself the way a single binary can, and it should not. `pnyx update --check` asks the registry once, shows the changelog between your version and the latest, marks security entries, and prints the exact command for how pnyx was installed: npx, a local dev dependency (with the package manager of the project), a global install, the Claude Code plugin or an MCP bundle. You run that command.
 
-There is no background process, no scheduled check, no start-up check, no telemetry and no counter. Knowing that a newer version exists is opt-in: `pnyx update --check` or `pnyx doctor --update-check`. The request carries nothing but the package name. Background checks like those of `update-notifier` are rejected in [ADR 0040](../adr/0040-updates-are-explicit.md).
+There is no background process, no scheduled check, no start-up check, no telemetry and no counter. Knowing that a newer version exists is opt-in: `pnyx update --check` or `pnyx doctor --update-check`. The request carries nothing but the package name. Background checks like those of `update-notifier` are not used.
 
 An agent cannot run `pnyx update`, because a tool that changes the version of the tool is the person's decision, see [agent safety](../agents/safety.md).
 

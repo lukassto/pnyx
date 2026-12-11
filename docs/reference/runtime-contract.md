@@ -15,7 +15,7 @@ Both pages are static HTML. The head holds the charset, the viewport, the title,
 - **Deck page** (`index.html`): `<main class="pnx-viewport">` holds `<div class="pnx-stage">` with one `<section class="pnx-slide" id="s-<id>" data-index data-type>` per slide. The runtime scales the stage with a CSS variable and letterboxes it, shows the current slide and builds the chrome: progress bar, counter, toasts, help and overview grid.
 - **Speaker page** (`notes.html`): the same data element, a `<template id="pnx-slides">` with the same slide sections, so the runtime can clone the current and the next slide as previews, and `<main id="pnx-notes-root">`, where the runtime builds the speaker UI.
 
-Each page includes its runtime inline in single-file mode and as `assets/*.js` otherwise, and the script is covered by the Content-Security-Policy, see [ADR 0023](../adr/0023-csp-static-pages.md).
+Each page includes its runtime inline in single-file mode and as `assets/*.js` otherwise, and the script is covered by the Content-Security-Policy.
 
 ## What the runtime does
 

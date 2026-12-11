@@ -13,7 +13,7 @@ import type { Fontkit, PdfLib } from './pdf-lib-types';
 
 const NOTE = { size: 24, margin: 16 };
 
-/** PDF post-processing with pdf-lib, loaded on first use. See ADR 0026 for the choice of the fork. */
+/** PDF post-processing with pdf-lib, loaded on first use. The maintained fork `@cantoo/pdf-lib` is used because the original has no recent releases. */
 export function createPdfLibPort(importer: Importer = defaultImporter): PdfPort {
   const load = () => tryImport<PdfLib>(importer, '@cantoo/pdf-lib');
   const loadFontkit = async () => {

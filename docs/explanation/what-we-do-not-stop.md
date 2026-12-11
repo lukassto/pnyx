@@ -17,7 +17,7 @@ pnyx limits what a deck and an agent can do. This page lists where the limits en
 
 ## The guards around agents
 
-- **The agent-session markers are a second line of defence.** A process can unset `CLAUDECODE` or any other marker, and a client that sets none is not detected. The permission system of the client is the first line, see [ADR 0045](../adr/0045-agent-session-guard.md).
+- **The agent-session markers are a second line of defence.** A process can unset `CLAUDECODE` or any other marker, and a client that sets none is not detected. The permission system of the client is the first line.
 - **`PNYX_ALLOW_IN_AGENT_SESSION` is an override by design.** Whoever controls the environment of the shell can set it.
 - **`PNYX_MCP_MAX_TRUST` is read from the environment of the server.** An agent that can edit the client's MCP config can change it. That is why `mcp config --output` refuses settings and hook files, and why `init --write` edits only the pnyx entry of an MCP config, after showing the diff and with a backup copy, never a permission or hook setting.
 - **Read-only commands stay open.** `update --check`, `migrate --check`, `migrate --dry-run` and `doctor` run in an agent session. They write nothing, and `update --check` makes one registry request.

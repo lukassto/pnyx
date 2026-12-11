@@ -13,7 +13,7 @@ Seven packages: `@pnyx/cli`, `@pnyx/app`, `@pnyx/core`, `@pnyx/render`, `@pnyx/r
 - **No install scripts.** The packages declare no `postinstall` or other lifecycle scripts, so installing pnyx runs none of its code.
 - **Pinned dependencies.** The repository installs with `pnpm install --frozen-lockfile`. Builds of dependencies are allowed only for reviewed packages, each with a reason (`allowBuilds` in `pnpm-workspace.yaml`).
 - **Release age policy.** A dependency version must be at least seven days old before pnpm or Renovate takes it (`minimumReleaseAge`). A compromised release is often found within days.
-- **Few runtime dependencies.** Each one needs an ADR, see [AGENTS.md](../../AGENTS.md).
+- **Few runtime dependencies.** Each one is discussed in the pull request first, see [AGENTS.md](../../AGENTS.md).
 - **No SBOM yet.** pnyx does not publish one. The lockfile is the list of what was built.
 
 ## How do I check what I installed?
@@ -26,7 +26,7 @@ npm audit signatures     # registry signatures and provenance of every installed
 
 ## How do updates arrive?
 
-Only when you ask. `pnyx update --check` asks the npm registry once and prints the command for your install method. pnyx never replaces itself. See [upgrading](upgrading.md) and [ADR 0040](../adr/0040-updates-are-explicit.md).
+Only when you ask. `pnyx update --check` asks the npm registry once and prints the command for your install method. pnyx never replaces itself. See [upgrading](upgrading.md).
 
 ## What does this not protect against?
 

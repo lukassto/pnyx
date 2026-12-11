@@ -1,6 +1,6 @@
 # Dev server reference
 
-`pnyx dev` and `pnyx serve` run a small HTTP server for the deck folder. This page lists what it serves and which checks every request passes. The reasons are in [ADR 0027](../adr/0027-optional-peers-and-local-server.md) and, for the transport, [ADR 0044](../adr/0044-server-transport-and-budgets.md). `pnyx dev` builds, serves and rebuilds on change and adds live reload and editing. `pnyx serve` serves a finished build.
+`pnyx dev` and `pnyx serve` run a small HTTP server for the deck folder. This page lists what it serves and which checks every request passes. The reasons are in [design decisions](../explanation/design-decisions.md#runtime-sync-and-presenting). `pnyx dev` builds, serves and rebuilds on change and adds live reload and editing. `pnyx serve` serves a finished build.
 
 ## Checks on every request
 

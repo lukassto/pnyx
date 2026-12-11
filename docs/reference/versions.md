@@ -1,6 +1,6 @@
 # Versions
 
-Every file type carries its own format version, independent of the package version. A release can leave a format at the same version for a long time. The policy is in [compatibility](compatibility.md) and [ADR 0042](../adr/0042-format-versioning-for-all-files.md).
+Every file type carries its own format version, independent of the package version. A release can leave a format at the same version for a long time. The policy is in [compatibility](compatibility.md).
 
 ## What carries which version?
 

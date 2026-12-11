@@ -54,7 +54,7 @@ If one of these needs a change, describe it to the person and let them make it.
 | Goose | `GOOSE_TERMINAL` |
 | any agent | `AGENT`, `PNYX_AGENT_SESSION` |
 
-This is a second line of defence, not a boundary. The permission system of your client is the first line. A process can unset a marker, and a client that sets none is not detected. See [ADR 0045](../adr/0045-agent-session-guard.md).
+This is a second line of defence, not a boundary. The permission system of your client is the first line. A process can unset a marker, and a client that sets none is not detected.
 
 The person can run a guarded command from such a shell on purpose by setting `PNYX_ALLOW_IN_AGENT_SESSION=1`. An agent must never set it.
 

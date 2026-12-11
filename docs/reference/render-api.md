@@ -14,7 +14,7 @@
 | `createLayoutRegistry(layers)` | Merges layouts, see [layouts](#layouts). |
 | `createIconRegistry(...packs)` | An icon registry with the built-in icons and optional packs. |
 | `qrSvg(text, label)` | A QR code as inline SVG, or `undefined` when the text is longer than 271 bytes. |
-| `@pnyx/render/shiki` | `createShikiHighlight(languages?)` builds the highlight port, see [ADR 0022](../adr/0022-highlighting-port.md). |
+| `@pnyx/render/shiki` | `createShikiHighlight(languages?)` builds the highlight port. |
 
 ## Render input
 
@@ -72,7 +72,7 @@ Failures come back as issues with stable codes, see [error codes](error-codes.md
 - Images come only from the assets map, are recognised by their first bytes and need alt text.
 - Theme values are validated by core and checked again before they reach CSS. No raw string reaches a style element.
 - JSON in the data element escapes `<`, `>`, `&` and the two line separator characters.
-- The Content-Security-Policy and its reasons are in [ADR 0023](../adr/0023-csp-static-pages.md).
+- The reasons for the Content-Security-Policy are in [design decisions](../explanation/design-decisions.md#rendering-and-safety).
 
 ## Extensions
 
@@ -109,4 +109,4 @@ The stylesheet sets `@page` to the stage size, one slide per page, `print-color-
 
 ## Icons
 
-`createIconRegistry` ships a few small icons (check, x, arrow-right, dot, star, bolt, shield, file) and a subset of 114 Lucide icons (ISC, see [ADR 0031](../adr/0031-bundled-icon-set.md)) as inline SVG with `currentColor`. The small set wins over Lucide for the same name. A card icon is looked up by name in the registry and otherwise shown as a short glyph such as an emoji. Packs are plain objects from name to SVG markup.
+`createIconRegistry` ships a few small icons (check, x, arrow-right, dot, star, bolt, shield, file) and a subset of 114 Lucide icons (ISC) as inline SVG with `currentColor`. The small set wins over Lucide for the same name. A card icon is looked up by name in the registry and otherwise shown as a short glyph such as an emoji. Packs are plain objects from name to SVG markup.

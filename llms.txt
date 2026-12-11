@@ -54,6 +54,7 @@ Two readers use these docs. If you are an agent that makes decks, start with the
 
 - [Why pnyx](docs/explanation/why-pnyx.md): the problem, the design and its limits.
 - [Architecture](docs/explanation/architecture.md): packages, dependency direction, data flow and the sync protocol.
+- [Design decisions](docs/explanation/design-decisions.md): the choices behind the format, safety, sync and releases, and why.
 - [Threat model](docs/explanation/threat-model.md): trust boundaries and limits.
 - [What we do not stop](docs/explanation/what-we-do-not-stop.md): the honest gaps.
 - [Supply chain](docs/explanation/supply-chain.md) and [upgrading](docs/explanation/upgrading.md)
@@ -71,10 +72,6 @@ Two readers use these docs. If you are an agent that makes decks, start with the
 
 - [How releases work and how to set them up](docs/how-to/release.md)
 - [Maintainer checklist for repository settings](docs/how-to/repository-settings.md)
-
-## Decisions
-
-- [Architecture decision records](docs/README.md#decisions): one page per decision, starting with TypeScript on Node.
 
 ## Optional
 

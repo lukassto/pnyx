@@ -50,7 +50,7 @@ pnpm check           # everything CI runs for one Node version
 - New behaviour comes with tests. Pure logic goes into `packages/core` and gets unit tests without a DOM.
 - Keep `docs/reference/` in step with the code. It is the single source for the format, the CLI and the MCP tools.
 - Respect the layers: `core` imports nothing of ours, `render` imports `core`, `app` imports `core` and `render`, `cli` and `mcp` import `app`, and nothing imports `cli`.
-- No new runtime dependencies without an ADR. Open an issue first if you think one is needed.
+- No new runtime dependencies without a discussion in the pull request first. Open an issue first if you think one is needed.
 - Comments are code: keep them true and explain why, not what. The size limits, comment rules and the no-hardcoded-values rule that `pnpm lint` enforces are in [Code standards](AGENTS.md#code-standards).
 - Docs use sentence-case headings, no em dashes and no spaced en dashes.
 - Example decks use neutral content written for this repository.

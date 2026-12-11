@@ -1,6 +1,6 @@
 name: ci
 
-# Each distinct state of the code runs the suite once, on the pull request, see ADR 0062.
+# Each distinct state of the code runs the suite once, on the pull request.
 #
 # There is no push trigger. A push to `next` after a squash merge would repeat the checks of the
 # pull request that was just merged, and a push to `main` would repeat the promotion pull request

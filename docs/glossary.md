@@ -28,7 +28,7 @@ One term per concept across the docs. Each entry has one sentence and a link to 
 
 **Safe area.** The part of the stage inside a 96 px margin at the sides and an 80 px margin at the top and bottom, where text may sit. See [slide types](reference/slide-types.md#shared-rules).
 
-**Schema version.** The `schemaVersion` of a deck, the number of the format it was written for, which tools migrate when it is old. See [the schema version ADR](adr/0013-schema-version-policy.md).
+**Schema version.** The `schemaVersion` of a deck, the number of the format it was written for, which tools migrate when it is old. See [versions](reference/versions.md).
 
 **Skill.** The short instruction folder `skills/pnyx` that teaches an agent the loop of asking, outlining, writing, checking and delivering. See [using pnyx as an AI coding agent](agents/README.md).
 
