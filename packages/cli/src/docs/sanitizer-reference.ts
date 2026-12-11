@@ -4,7 +4,7 @@
 import { describeSanitizer } from '@pnyx/core';
 
 const code = (items: readonly string[]): string => items.map((i) => `\`${i}\``).join(', ');
-const cell = (text: string): string => text.replace(/\|/g, '\\|');
+const cell = (text: string): string => text.replace(/\\/g, '\\\\').replace(/\|/g, '\\|');
 
 /** Common tags that are named as examples of what is not kept. Only those that really are removed show. */
 const EXAMPLES = ['kbd', 'tfoot', 'caption', 'details', 'summary', 'abbr', 'cite', 'q', 'time'];
