@@ -106,7 +106,7 @@ export const ruSpeaker: Record<keyof typeof enSpeaker, string> = {
   'layout.desc.next': 'Без текущего слайда, для экрана, который видит зал',
   'layout.desc.notes-only': 'Только заметки, для чтения за кафедрой',
   'layouts.search': 'Поиск расположений',
-  'tools.clearMarks': 'Стереть метки этого слайда (инструменты)',
+  'tools.clearMarks': 'Стереть метки этого слайда',
   'pal.title': 'Команды',
   'pal.placeholder': 'Введите команду или настройку',
   'pal.none': 'Ничего не найдено',

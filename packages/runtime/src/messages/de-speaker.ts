@@ -107,7 +107,7 @@ export const deSpeaker: Record<keyof typeof enSpeaker, string> = {
   'layout.desc.next': 'Ohne aktuelle Folie, für einen Bildschirm, den das Publikum sieht',
   'layout.desc.notes-only': 'Nur die Notizen, zum Lesen am Pult',
   'layouts.search': 'Anordnungen suchen',
-  'tools.clearMarks': 'Markierungen dieser Folie löschen (Werkzeuge)',
+  'tools.clearMarks': 'Markierungen dieser Folie entfernen',
   'pal.title': 'Befehle',
   'pal.placeholder': 'Befehl oder Einstellung eingeben',
   'pal.none': 'Nichts gefunden',

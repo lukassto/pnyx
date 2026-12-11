@@ -101,7 +101,7 @@ export const enSpeaker = {
   'layout.desc.next': 'No current slide, for a screen the audience sees',
   'layout.desc.notes-only': 'Only the notes, for reading at the lectern',
   'layouts.search': 'Search layouts',
-  'tools.clearMarks': 'Clear marks on this slide (tools)',
+  'tools.clearMarks': 'Clear marks on this slide',
   'pal.title': 'Commands',
   'pal.placeholder': 'Type a command or a setting',
   'pal.none': 'Nothing matches',
