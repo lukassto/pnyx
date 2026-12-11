@@ -15,6 +15,8 @@ Options
       --notes              Speaker notes as annotations.
       --outline            PDF outline from the slide titles.
       --theme <name|file>  Built-in theme name or theme file path. Overrides the deck.
+      --aspect <shape>     Stage shape: 16:9, 16:10, 4:3 or fill (the stage takes the shape of the browser window). Overrides the deck and the theme.
+      --size <w,h>         Window size a fill deck exports at, such as 2560,1080. Default 1920,1080. A fixed shape keeps its own size.
       --no-watermark       Leave the pnyx mark out. Env: PNYX_WATERMARK=false. Config: watermark.
       --json               Print one compact JSON document on stdout.
       --pretty             Indent the JSON of --json.

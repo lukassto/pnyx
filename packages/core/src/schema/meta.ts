@@ -77,6 +77,8 @@ export const DeckMetaSchema = z.strictObject({
     .default(DEFAULTS.deck.lang),
   duration: z.number().int().min(1).max(DEFAULTS.deck.maxDurationMinutes).optional(),
   theme: themeRef.optional(),
+  /** The stage shape of this deck. It wins over the theme, a render option wins over it. */
+  aspect: z.enum(DEFAULTS.theme.aspectRatios).optional(),
   brand: brandSchema.optional(),
   timing: timingDefaultsSchema.optional(),
   presenter: presenterSchema.optional(),

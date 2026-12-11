@@ -179,6 +179,19 @@ shared:
   stage:
     width: 1920
     heights: { '16:9': 1080, '16:10': 1200, '4:3': 1440 }
+    # The fill stage (`aspect: fill`) takes the window's shape between `narrowest` and `widest`
+    # (width:height) and letterboxes beyond. Its design canvas is never smaller than `base`: wider
+    # windows widen it, taller windows make it taller. `content` caps the width of the content area
+    # and `measure` the width of a line of running text, in canvas px. Exports and the speaker
+    # preview use `export` unless a size is given, and lint measures at each of `lint`.
+    fill:
+      base: [1920, 1080]
+      narrowest: [4, 3]
+      widest: [21, 9]
+      content: 2160
+      measure: 1500
+      export: [1920, 1080]
+      lint: [[1920, 1080], [1440, 900], [2560, 1080]]
     # Safe area in px. The footer lives in the bottom margin.
     safe: { x: 96, top: 80, bottom: 80, footer: 56 }
 

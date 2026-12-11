@@ -10,6 +10,8 @@ import { LOOK_STAGE } from './generated';
  */
 export const THRESHOLDS = {
   stage: { width: LOOK_STAGE.width, height: LOOK_STAGE.heights['16:9'], deviceScaleFactor: 1 },
+  /** The windows a `fill` deck is measured at. */
+  fillViewports: LOOK_STAGE.fill.lint,
   /** Safe area in px: sides and top/bottom. The footer lives in the bottom margin. */
   safe: { x: LOOK_STAGE.safe.x, y: LOOK_STAGE.safe.top },
   font: { min: 22, bodyMin: 32, bodyMinWords: 6, sizeTolerance: 2 },

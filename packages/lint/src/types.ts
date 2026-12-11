@@ -144,6 +144,8 @@ export interface LintFinding extends Issue {
   readonly selector: string;
   readonly measured?: number | string;
   readonly limit?: number | string;
+  /** The window sizes a `fill` deck showed the finding at, such as `2560x1080`. */
+  readonly viewports?: readonly string[];
 }
 
 /** The result of one lint run. */

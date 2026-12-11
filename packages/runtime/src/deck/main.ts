@@ -48,11 +48,21 @@ export function bootDeck(env: Env, mode: Mode = readMode(env)): DeckHandle | nul
     return null;
   }
   prepareDocument(env, data, mode);
-  const fit = mountStage(env, viewport, data.aspect);
+  // The live stage size: a `fill` stage changes it with the window, and the overlay and the
+  // pointer place their 0..1 coordinates on it.
+  const size = { w: data.aspect.w, h: data.aspect.h };
+  const overlay = createPageOverlay(env, size);
+  const fit = mountStage(env, viewport, data.aspect, {
+    stage,
+    onCanvas: (w, h) => {
+      size.w = w;
+      size.h = h;
+      overlay.resize(w, h);
+    },
+  });
   const slides = createSlides(env, stage, data, mode, viewport.getAttribute('data-transition'));
-  const overlay = createPageOverlay(env, data.aspect);
   stage.append(overlay.el);
-  const cursor = createCursor(env, overlay.el, data.aspect);
+  const cursor = createCursor(env, overlay.el, size);
   if (mode.print) {
     revealAllForPrint(stage);
     return { onSlideActivate: slides.onActivate, destroy: () => fit.stop() };

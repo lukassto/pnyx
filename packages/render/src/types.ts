@@ -67,8 +67,13 @@ export interface RenderOptions {
   assetBase?: string;
   /** Allow a connection to the dev server for live reload. */
   liveReload?: boolean;
-  /** Overrides the aspect ratio of the theme. */
-  aspect?: '16:9' | '16:10' | '4:3';
+  /** Overrides the aspect ratio of the deck and the theme. `fill` takes the shape of the window. */
+  aspect?: '16:9' | '16:10' | '4:3' | 'fill';
+  /**
+   * The size in px that exports and the speaker preview of a `fill` deck render at. Default
+   * 1920 x 1080. A fixed aspect keeps its own stage size and ignores it.
+   */
+  size?: { readonly w: number; readonly h: number };
   /** Colour scheme: the theme colours (default) or its `colorsAlt` overrides. */
   scheme?: 'primary' | 'alt';
   /** `false` leaves the pnyx mark out. Default `true`. */

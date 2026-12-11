@@ -17,7 +17,7 @@ To use a browser that is already installed, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_
 npx @pnyx/cli lint
 ```
 
-`lint` runs the deck checks and, when the browser lint is installed, the browser lint. `dev` and `present` run it on every rebuild, and `--no-lint` or `PNYX_LINT=false` turns that off. See the [CLI reference](../reference/cli.md#lint).
+`lint` runs the deck checks and, when the browser lint is installed, the browser lint. `dev` and `present` run it on every rebuild, and `--no-lint` or `PNYX_LINT=false` turns that off. See the [CLI reference](../reference/cli.md#lint). A deck on the `fill` stage is measured at three window sizes, and a finding names the sizes it came up at, see the [stage reference](../reference/stage.md#lint).
 
 ## Lint from code
 

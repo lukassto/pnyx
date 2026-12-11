@@ -50,6 +50,7 @@ const themeColours = colours(
   'line',
 );
 const themeSet = z.strictObject({ colors: themeColours, colorsAlt: themeColours.optional() });
+const pair = z.tuple([z.number().int().positive(), z.number().int().positive()]);
 const stageHeights = z.strictObject({ '16:9': px, '16:10': px, '4:3': px });
 
 export const DefaultsSchema = z.strictObject({
@@ -249,6 +250,15 @@ export const ThemeSchema = z.strictObject({
     stage: z.strictObject({
       width: px,
       heights: stageHeights,
+      fill: z.strictObject({
+        base: pair,
+        narrowest: pair,
+        widest: pair,
+        content: px,
+        measure: px,
+        export: pair,
+        lint: z.array(pair).min(1),
+      }),
       safe: group(px, 'x', 'top', 'bottom', 'footer'),
     }),
   }),

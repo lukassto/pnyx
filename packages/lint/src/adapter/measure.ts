@@ -17,11 +17,18 @@ export type OpenDeck = (
   mode: { print: boolean; reducedMotion: boolean },
 ) => Promise<PageSession>;
 
+/** The stage size from the data element of the page. `fill` marks a stage that follows the window. */
+export interface PageStage {
+  readonly w: number;
+  readonly h: number;
+  readonly fill?: unknown;
+}
+
 /** The stage size from the data element of the page, so a 4:3 deck gets a 4:3 viewport. */
-export function stageOf(index: string): { w: number; h: number } {
+export function stageOf(index: string): PageStage {
   const match = /id="pnx-data"[^>]*>([^<]*)</.exec(index);
   try {
-    const aspect = (JSON.parse(match?.[1] ?? '{}') as { aspect?: { w: number; h: number } }).aspect;
+    const aspect = (JSON.parse(match?.[1] ?? '{}') as { aspect?: PageStage }).aspect;
     if (aspect !== undefined) return aspect;
   } catch {
     // an unreadable data element falls back to the default stage
@@ -36,6 +43,15 @@ async function withPage<T>(page: PageSession, use: (page: PageSession) => Promis
   } finally {
     await page.close();
   }
+}
+
+/**
+ * The window sizes a deck is measured at: its stage, or for a `fill` stage each reference window
+ * of the config, because the layout changes with the window.
+ */
+export function viewportsOf(stage: PageStage): { w: number; h: number }[] {
+  if (stage.fill === undefined) return [{ w: stage.w, h: stage.h }];
+  return THRESHOLDS.fillViewports.map(([w, h]) => ({ w, h }));
 }
 
 /** Measures the deck in print mode, then asks a reduced-motion page which animations still run. */

@@ -142,3 +142,28 @@ export function pairFlag(
     });
   return ok([a, b]);
 }
+
+/** The stage shapes `--aspect` takes. */
+const ASPECTS = ['16:9', '16:10', '4:3', 'fill'] as const;
+
+/** Bounds of `--size`, so a typo cannot ask the browser for a giant page. */
+const SIZE_RANGE = { min: 320, max: 7680 } as const;
+
+/** `--aspect` and `--size` as build options, without the keys of flags that are absent. */
+export function stageFlags(
+  ctx: CommandContext,
+  withSize = true,
+): Res<{
+  aspect?: (typeof ASPECTS)[number];
+  size?: { w: number; h: number };
+}> {
+  const aspect =
+    ctx.str('aspect') === undefined ? ok(undefined) : choiceFlag(ctx, 'aspect', ASPECTS, 'fill');
+  if (!aspect.ok) return aspect;
+  const size = withSize ? pairFlag(ctx, 'size', SIZE_RANGE) : ok(undefined);
+  if (!size.ok) return size;
+  return ok({
+    ...(aspect.value === undefined ? {} : { aspect: aspect.value }),
+    ...(size.value === undefined ? {} : { size: { w: size.value[0], h: size.value[1] } }),
+  });
+}

@@ -130,7 +130,8 @@ export const DEFAULTS = {
       'bold-gradient',
       'mono-bw',
     ],
-    aspectRatios: ['16:9', '16:10', '4:3'],
+    /** `fill` takes the shape of the window within a range, see the fill stage in config/theme.yaml. */
+    aspectRatios: ['16:9', '16:10', '4:3', 'fill'],
     maxColors: 24,
     maxFontFiles: 8,
     minScale: 0.6,

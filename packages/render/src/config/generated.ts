@@ -176,5 +176,18 @@ export const LOOK_THEMES = {
 export const LOOK_STAGE = {
   width: 1920,
   heights: { '16:9': 1080, '16:10': 1200, '4:3': 1440 },
+  fill: {
+    base: [1920, 1080],
+    narrowest: [4, 3],
+    widest: [21, 9],
+    content: 2160,
+    measure: 1500,
+    export: [1920, 1080],
+    lint: [
+      [1920, 1080],
+      [1440, 900],
+      [2560, 1080],
+    ],
+  },
   safe: { x: 96, top: 80, bottom: 80, footer: 56 },
 } as const;

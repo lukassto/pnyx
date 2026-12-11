@@ -25,8 +25,15 @@ export async function collect(opts: CollectOptions, h: Helpers): Promise<RawMeas
   const slides = Array.from(document.querySelectorAll(opts.selectors.slide)).map((slide) =>
     h.measureSlide(slide, data, opts.selectors, opts.maxWords, h),
   );
+  // A `fill` stage takes its size from the window, so the live size on the stage is the truth.
+  const stageEl = document.querySelector('.pnx-stage');
+  const css = stageEl === null ? undefined : getComputedStyle(stageEl);
+  const live = {
+    w: Number(css?.getPropertyValue('--pnx-w').trim()),
+    h: Number(css?.getPropertyValue('--pnx-h').trim()),
+  };
   return {
-    stage: data.aspect ?? { w: 1920, h: 1080 },
+    stage: live.w > 0 && live.h > 0 ? live : (data.aspect ?? { w: 1920, h: 1080 }),
     tokens,
     slides,
   };

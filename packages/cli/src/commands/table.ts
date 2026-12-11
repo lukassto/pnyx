@@ -11,6 +11,7 @@ import { COMMANDS_E } from '../messages/commands-e';
 import { COMMANDS_F } from '../messages/commands-f';
 import { COMMANDS_C } from '../messages/commands-c';
 import { COMMANDS_SCENE } from '../messages/commands-scene';
+import { ASPECT_OPTION, SIZE_OPTION } from '../messages/commands-stage';
 import type { CommandDef, OptionDef } from './types';
 
 /** Commands that render pages, so they accept the options for the pnyx mark. */
@@ -34,6 +35,12 @@ const MARK_OPTIONS: readonly OptionDef[] = [
     summary: 'Leave the pnyx mark out. Env: PNYX_WATERMARK=false. Config: watermark.',
   },
 ];
+
+/** Commands that render a deck and take `--aspect`. */
+const STAGED = new Set(['build', 'dev', 'present', 'lint', 'render', 'export pdf', 'export png']);
+
+/** Exports that take `--size`. `render` has its own `--size`, the browser window of each image. */
+const SIZED = new Set(['export pdf', 'export png']);
 
 /** Commands that build a deck and can show content from the network, once the owner accepted a host. */
 const NETWORKED = new Set(['build', 'dev', 'present', 'serve', 'lint']);
@@ -76,6 +83,8 @@ export const COMMAND_TABLE: readonly CommandDef[] = [
   ...def,
   options: [
     ...def.options,
+    ...(STAGED.has(def.name) ? [ASPECT_OPTION] : []),
+    ...(SIZED.has(def.name) ? [SIZE_OPTION] : []),
     ...(MARKED.has(def.name) ? MARK_OPTIONS : []),
     ...(NETWORKED.has(def.name) ? [...NETWORK_OPTIONS, ...TRUST_OPTIONS] : []),
   ],

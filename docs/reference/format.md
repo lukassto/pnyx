@@ -52,6 +52,7 @@ title: Why text decks
 | `lang` | string | Language tag such as `en` or `ru`. Default `en`. |
 | `duration` | integer | Planned length in minutes, 1 to 480. |
 | `theme` | string | One of the built-in themes (`cyan-mint`, `clean-light`, `warm-editorial`, `mono-terminal`, `bold-gradient`, `mono-bw`) or a local `.pnyx` file, see the [theme schema](theme-schema.md). |
+| `aspect` | `16:9`, `16:10`, `4:3` or `fill` | The stage shape. It wins over the theme, and `--aspect` wins over it. `fill` takes the shape of the browser window, see the [stage reference](stage.md). Optional. |
 | `brand.name` | plain text | 40 characters. |
 | `brand.logo` | local file | Image inside the deck folder. |
 | `brand.footer` | text | 80 characters. |

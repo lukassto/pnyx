@@ -3,7 +3,6 @@
 
 import { fail, hasErrors, networkIssues, ok, planNetwork, warningIssue } from '@pnyx/core';
 import type { Issue, NetworkPlan, Result } from '@pnyx/core';
-import { RENDER_DEFAULTS } from '../config/defaults';
 import { buildDeckCss } from '../css/index';
 import { diagramRequests } from '../diagram/request';
 import type { DiagramRequest } from '../diagram/types';
@@ -28,6 +27,8 @@ import { buildPages } from './pages';
 import { prepare, usesVideo } from './prepare';
 import type { Prepared } from './prepare';
 import { renderSlides } from './slides';
+import { layoutStage, stageFor } from './stage';
+import type { Stage } from './stage';
 import type { RenderedSlides } from './slides';
 
 /** Layouts of this render: project, theme and built-in, with the html layout only when used. */
@@ -40,11 +41,6 @@ function layoutRegistryFor(input: RenderInput, ext: Prepared['ext']): LayoutRegi
     theme: ext.theme,
     builtin,
   });
-}
-
-interface Stage {
-  readonly w: number;
-  readonly h: number;
 }
 
 /** Problems found before any slide renders. */
@@ -86,7 +82,7 @@ function renderDeckSlides(
   const ctx = createLayoutContext({
     input,
     lang: deck.meta.lang,
-    stage,
+    stage: layoutStage(stage),
     icons: input.icons ?? ext.icons ?? DEFAULT_ICONS,
     images,
     videos: prepared.videos,
@@ -186,8 +182,8 @@ export function renderDeck(input: RenderInput): Result<RenderOutput, Issue[]> {
   const { deck, theme } = input;
   const options = input.options ?? {};
   const single = options.singleFile === true;
-  const aspectName = options.aspect ?? theme.theme.aspect;
-  const stage = { w: RENDER_DEFAULTS.stage.width, h: RENDER_DEFAULTS.stage.heights[aspectName] };
+  const aspectName = options.aspect ?? deck.meta.aspect ?? theme.theme.aspect;
+  const stage = stageFor(aspectName, options.size);
 
   const prepared = prepare(input, single);
   const { images, ext } = prepared;
@@ -211,6 +207,7 @@ export function renderDeck(input: RenderInput): Result<RenderOutput, Issue[]> {
   const css = `${buildDeckCss(theme, {
     fonts: single ? 'inline' : 'files',
     aspect: aspectName,
+    stage,
     layouts: registry,
     extra: extraCss(sections, rendered.backgrounds, ext.css, rendered.css),
   })}\n${CHROME_CSS}`;

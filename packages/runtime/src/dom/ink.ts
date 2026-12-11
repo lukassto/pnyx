@@ -36,6 +36,8 @@ export interface PageOverlay {
     label: string,
     eased: boolean,
   ): void;
+  /** A new stage size (a `fill` stage follows the window): redraws the strokes at that size. */
+  resize(w: number, h: number): void;
 }
 
 /** The overlay of the speaker page, which also lights, selects and outlines marks. */
@@ -61,7 +63,8 @@ export function createPageOverlay(
   selected: () => string | null = () => null,
 ): PageOverlay {
   const { doc } = env;
-  const board = svg(doc, 'svg', { class: 'pnx-ink', viewBox: `0 0 ${aspect.w} ${aspect.h}` });
+  const size = { w: aspect.w, h: aspect.h };
+  const board = svg(doc, 'svg', { class: 'pnx-ink', viewBox: `0 0 ${size.w} ${size.h}` });
   const committed = svg(doc, 'g');
   const draft = svg(doc, 'g');
   board.append(committed, draft);
@@ -76,25 +79,29 @@ export function createPageOverlay(
   const path = (t: 'pen' | 'highlighter', color: number, pts: readonly number[]): SVGElement => {
     const hl = t === 'highlighter';
     return svg(doc, 'path', {
-      d: strokePath(pts, aspect.w, aspect.h),
+      d: strokePath(pts, size.w, size.h),
       class: hl ? 'pnx-stroke pnx-hl' : 'pnx-stroke',
       stroke: colorValue(look?.[PEN_COLORS[color] ?? 'penColor1']),
     });
   };
 
+  let last: Parameters<PageOverlay['render']> | null = null;
+  const render: PageOverlay['render'] = (state, slide, o = {}) => {
+    last = [state, slide, o];
+    committed.replaceChildren(
+      ...(o.strokes === false
+        ? []
+        : visibleStrokes(state, slide).map((s) => path(s.tool, s.color, s.pts))),
+    );
+    const list = visibleMarks(state, slide);
+    marks.replaceChildren(
+      ...(o.marks === false ? [] : (o.only ? o.only(list) : list).flatMap(markNodes)),
+    );
+  };
+
   return {
     el,
-    render: (state, slide, o = {}) => {
-      committed.replaceChildren(
-        ...(o.strokes === false
-          ? []
-          : visibleStrokes(state, slide).map((s) => path(s.tool, s.color, s.pts))),
-      );
-      const list = visibleMarks(state, slide);
-      marks.replaceChildren(
-        ...(o.marks === false ? [] : (o.only ? o.only(list) : list).flatMap(markNodes)),
-      );
-    },
+    render,
     style: (s) => {
       look = s;
       laser.style(s);
@@ -107,6 +114,14 @@ export function createPageOverlay(
       if (at) place(ghost, at[0], at[1]);
     },
     region: region.show,
+    resize: (w, h) => {
+      if (w === size.w && h === size.h) return;
+      size.w = w;
+      size.h = h;
+      board.setAttribute('viewBox', `0 0 ${w} ${h}`);
+      draft.replaceChildren();
+      if (last) render(...last);
+    },
   };
 }
 
