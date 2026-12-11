@@ -24,7 +24,7 @@ const NEEDS_TEXT: ReadonlySet<CueKind> = new Set(['do', 'demo', 'ask', 'point'])
 const DURATION = /^(?=\d)(\d{1,3}m)?(\d{1,3}s)?$/;
 const ITEM = /^[1-9]\d?$/;
 /** A line that looks like a cue: a lowercase word in brackets, not a link or a reference. */
-const CUE_LINE = /^\[([A-Za-z][A-Za-z-]{0,15})(?:[ \t]+([^\]\s]{1,12}))?\](?![([:])[ \t]*(.*)$/;
+const CUE_LINE = /^\[([A-Za-z][A-Za-z-]{0,15})(?:[ \t]+([^\]\s]{1,12}))?\](?![([:])(.*)$/;
 
 /** One piece of the notes, in reading order. Text keeps its original characters. */
 export type NoteSegment =

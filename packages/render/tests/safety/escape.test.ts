@@ -183,7 +183,7 @@ describe('cues in notes', () => {
     const html = notesHtml(
       '[do] <img src=x onerror=alert(1)> [x](javascript:alert(1))\n[point "><script>] x\n[do pnx-cue-ask] y\n[<b>] z',
     );
-    expect(html).not.toMatch(/<img|<script|<b>|javascript:/);
+    expect(html).not.toMatch(/<img|<script|<b>|javascript:/i);
     expect(html.match(/class="pnx-cue /g)).toHaveLength(1);
   });
 });
