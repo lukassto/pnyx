@@ -23,7 +23,10 @@ const names = readdirSync(examplesDir, { withFileTypes: true })
   .map((e) => e.name)
   .sort();
 const hasBrowser = existsSync(chromium.executablePath());
-/** A design that breaks the size and contrast rules on purpose says so in its config, `lint: false`. */
+/**
+ * A design that breaks the size and contrast rules on purpose says so in its config, `lint: false`.
+ * The 3D journey does: its text sits on a city drawn behind the slides, with small type and scene labels.
+ */
 const lintOff = (name: string): boolean => {
   const config = path.join(examplesDir, name, 'pnyx.config.yaml');
   return existsSync(config) && /^lint:\s*false\s*$/m.test(readFileSync(config, 'utf8'));
@@ -58,10 +61,27 @@ describe('examples', () => {
         'media',
         'showcase',
         'starter',
+        'space-journey',
         'talk-30min',
       ]),
     );
     for (const name of names) expect(readme, name).toContain(`\`${name}\``);
+  });
+
+  it('keeps the engine and the theme pack of space-journey equal to the world-journey template', () => {
+    const pack = path.join(root, 'packages/app/builtin-templates/world-journey');
+    const sample = path.join(examplesDir, 'space-journey');
+    for (const file of [
+      'scripts/engine.js',
+      'themes/journey/theme.pnyx',
+      'themes/journey/custom.css',
+      ...readdirSync(path.join(pack, 'themes/journey/layouts'), { recursive: true, encoding: 'utf8' })
+        .filter((f) => f.includes('.'))
+        .map((f) => `themes/journey/layouts/${f}`),
+    ])
+      expect(readFileSync(path.join(sample, file), 'utf8'), file).toBe(
+        readFileSync(path.join(pack, file), 'utf8'),
+      );
   });
 
   describe.each(names)('%s', (name) => {

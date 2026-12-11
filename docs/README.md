@@ -39,6 +39,7 @@ Style:
 - [Restyle a deck](how-to/restyle-a-deck.md)
 - [Import a theme from an existing deck](how-to/import-a-theme.md)
 - [Write a layout](how-to/write-a-layout.md)
+- [Start from the 3D journey template](how-to/start-from-the-3d-journey-template.md)
 - [Start from the transitions template](how-to/start-from-the-transitions-template.md)
 - [Start from the decision template](how-to/start-from-the-decision-template.md)
 

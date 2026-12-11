@@ -16,11 +16,16 @@ extend-exclude = [
   "examples/templates/**/*.css",
   "examples/templates/**/*.html",
   "examples/templates/**/*.svg",
+  # The engine of the 3D journey: GLSL shaders and short variable names in a browser script.
+  "packages/app/builtin-templates/**/*.js",
+  "examples/space-journey/**/*.js",
 ]
 
 [default.extend-words]
 # Project and product names that look like typos.
 pnyx = "pnyx"
+# A name in the space journey sample (Alan Shepard).
+Shepard = "Shepard"
 Pnyx = "Pnyx"
 Diataxis = "Diataxis"
 Slidev = "Slidev"

@@ -77,7 +77,7 @@ pnyx new [name] [options]
 | `--agent <name>` | Start this agent in the new folder with the prompt: claude, codex, gemini, hermes or opencode. Default: no agent is started. |
 | `-y`, `--yes` | Accept every default and ask nothing. |
 | `--no-launch` | With --agent: do not start the agent, only print the command. |
-| `--template <name>` | Template to start from. Default: blank (a title and a closing slide). empty is one title slide and nothing else, talk is a short sample talk. |
+| `--template <name>` | Template to start from. Default: blank (a title and a closing slide). empty is one title slide and nothing else, talk is a short sample talk, world-journey is a flight through a 3D city with a script (trust custom). |
 | `--theme <name>` | Built-in theme for the deck, like --look <theme>. |
 | `--eject` | Copy the theme to theme.pnyx so you can edit it. |
 | `--force` | Replace existing files. |

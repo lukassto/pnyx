@@ -54,6 +54,7 @@ export const DOC_PAGES: readonly DocPage[] = [
   doc('How-to', 'how-to', 'migrate-a-deck'),
   doc('How-to', 'how-to', 'trust-levels'),
   doc('How-to', 'how-to', 'write-a-layout'),
+  doc('How-to', 'how-to', 'start-from-the-3d-journey-template'),
   doc('Reference', 'reference', 'format'),
   doc('Reference', 'reference', 'slide-types'),
   doc('Reference', 'reference', 'themes'),

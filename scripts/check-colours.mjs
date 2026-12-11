@@ -11,7 +11,16 @@ import { stylesheetColours } from '../tools/eslint-rules/colour-literals.mjs';
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 // Where stylesheets live. The e2e fixtures, the examples and the generated site output are not ours to police.
 const ROOTS = ['packages', 'site/src'];
-const SKIP = new Set(['node_modules', 'dist', 'build', 'coverage', 'tests', 'generated']);
+// builtin-templates holds theme packs for new projects: a theme pack carries its own colours.
+const SKIP = new Set([
+  'node_modules',
+  'dist',
+  'build',
+  'coverage',
+  'tests',
+  'generated',
+  'builtin-templates',
+]);
 // The token files: the only places a colour may be written. Each entry says why.
 const TOKEN_FILES = new Map([
   [

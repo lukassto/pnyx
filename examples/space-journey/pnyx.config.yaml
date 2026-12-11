@@ -1,0 +1,7 @@
+# yaml-language-server: $schema=node_modules/@pnyx/cli/pnyx.config.schema.json
+deck: deck.md
+output: dist
+# The lint gate judges text on the theme background, not on the 3D city behind the slides, and it
+# wants a 22 px minimum, a 80 px safe area and one layout per run of slides. This design uses
+# smaller type, labels in the scene and one layout for most stops, so the gate is off here.
+lint: false

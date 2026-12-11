@@ -15,6 +15,11 @@ describe('createNodeDeps', () => {
     expect(deps.log).toBe(log);
   });
 
+  it('finds the template folders that ship with the package', () => {
+    const deps = createNodeDeps({ ...base, env: {} });
+    expect(deps.packageTemplates?.root).toMatch(/builtin-templates$/);
+  });
+
   it('puts the user folders where the XDG variables say, and leaves them out without a home', () => {
     const xdg = createNodeDeps({
       ...base,
