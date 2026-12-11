@@ -84,4 +84,4 @@ The Pnyx (Greek Πνύξ) is the hill in Athens where citizens gathered to hear 
 
 ## Licence
 
-pnyx is open source under the [MIT License](LICENSE). Builds carry a small pnyx mark by default; `--no-watermark` switches it off, see [support pnyx](docs/how-to/support-pnyx.md). Your decks and content are yours, see [licensing](docs/explanation/licensing.md). The Pnyx is the hill in Athens where citizens gathered to hear speeches and vote: [about the name](docs/explanation/about-the-name.md).
+pnyx is open source under the [MIT License](LICENSE). Your decks and content are yours, see [licensing](docs/explanation/licensing.md).
