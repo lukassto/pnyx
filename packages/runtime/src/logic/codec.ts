@@ -58,6 +58,7 @@ const READERS: Readonly<Record<string, PayloadReader>> = {
   blackout: (x) => (typeof x.mode === 'string' && MODES.includes(x.mode) ? { mode: x.mode } : null),
   timer: (x) => wrap('timer', validTimer(x.timer)),
   demo: (x) => (typeof x.open === 'boolean' ? { open: x.open } : null),
+  motion: (x) => (typeof x.paused === 'boolean' ? { paused: x.paused } : null),
   stroke: (x) => wrap('stroke', validStroke(x.stroke)),
   mark: (x) => wrap('mark', validMark(x.mark)),
   del: readDelete,

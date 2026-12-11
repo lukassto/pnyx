@@ -7,6 +7,7 @@ import { preparePresets } from './presets';
 import { createAnimationStarter } from './slide-animation';
 import { createSlideTransition } from './slide-transition';
 import type { Env } from '../dom/env';
+import { setVar } from '../dom/h';
 import type { Mode } from '../dom/data';
 import type { TbData } from '../types';
 
@@ -50,6 +51,44 @@ function startEntrance(node: HTMLElement, run: Run): void {
   });
 }
 
+/** What a slide change tells author CSS and scripts. */
+interface Change {
+  readonly slide: number;
+  readonly step: number;
+  readonly steps: number;
+  readonly total: number;
+  readonly dir: 'forward' | 'back';
+}
+
+/**
+ * Publishes the position for CSS: `data-pnx-step` and `data-pnx-dir` on the slide, with
+ * `--pnx-step`, `--pnx-steps` and `--pnx-progress` (0 to 1 through its build steps), and
+ * `--pnx-index` and `--pnx-deck-progress` on the stage, so layouts and scenes can follow the talk.
+ */
+function expose(stage: HTMLElement, node: HTMLElement, c: Change): void {
+  node.setAttribute('data-pnx-step', String(c.step));
+  node.setAttribute('data-pnx-dir', c.dir);
+  setVar(node, '--pnx-step', c.step);
+  setVar(node, '--pnx-steps', c.steps);
+  setVar(node, '--pnx-progress', c.steps > 0 ? Math.min(1, c.step / c.steps) : 1);
+  setVar(stage, '--pnx-index', c.slide);
+  setVar(stage, '--pnx-deck-progress', c.total > 1 ? c.slide / (c.total - 1) : 1);
+}
+
+/** Fires `pnx:leave` on the slide that was on show, and `pnx:enter` or `pnx:step` on the new one. */
+function announce(
+  env: Env,
+  left: HTMLElement | undefined,
+  node: HTMLElement,
+  c: Change,
+  entering: boolean,
+): void {
+  const detail = { index: c.slide, step: c.step, steps: c.steps, dir: c.dir };
+  if (entering && left !== undefined)
+    left.dispatchEvent(new env.win.CustomEvent('pnx:leave', { detail }));
+  node.dispatchEvent(new env.win.CustomEvent(entering ? 'pnx:enter' : 'pnx:step', { detail }));
+}
+
 /** Slide visibility, build steps, animation triggers and transitions.
  * Animations and transitions are skipped in `?static`, `?print` and with reduced motion.
  */
@@ -81,8 +120,17 @@ export function createSlides(
     markActive(nodes, slide, entering);
     const node = nodes[slide];
     if (!node) return;
-    // Layouts light a part per step with CSS, such as the flows of `steps`.
-    node.setAttribute('data-pnx-step', String(step));
+    const forward = slide > current || (slide === current && step >= currentStep);
+    const change: Change = {
+      slide,
+      step,
+      steps: steps[slide] ?? 0,
+      total: nodes.length,
+      dir: forward ? 'forward' : 'back',
+    };
+    // Layouts light a part per step with CSS, such as the flows of `steps` and the scenes.
+    expose(stage, node, change);
+    if (entering || step !== currentStep) announce(env, nodes[current], node, change, entering);
     revealBuilds(node, step, run);
     if (entering) startEntrance(node, run);
     if (entering || step !== currentStep)

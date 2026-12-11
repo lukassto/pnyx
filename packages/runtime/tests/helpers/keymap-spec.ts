@@ -23,6 +23,7 @@ export const KEY_SPEC: Record<string, { docs: string; action: KeyAction['t']; sa
   'key.speaker': { docs: 'S', action: 'speaker', sample: { key: 's' } },
   'key.demo': { docs: 'U', action: 'demo', sample: { key: 'u' } },
   'key.media': { docs: 'K', action: 'media', sample: { key: 'k' } },
+  'key.motion': { docs: 'Shift+P, Pause', action: 'motion', sample: { key: 'P', shiftKey: true } },
   'key.help': { docs: '?, F1', action: 'help', sample: { key: '?' } },
   'key.escape': { docs: 'Esc', action: 'escape', sample: { key: 'Escape' } },
   'key.pointer': { docs: 'P', action: 'tool', sample: { key: 'p' } },

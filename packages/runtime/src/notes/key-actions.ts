@@ -112,6 +112,11 @@ export function createKeyActions(k: KeyTargets): (a: KeyAction) => void {
       toast.show(t('toast.demoWindow'));
     },
     media: () => toast.show(t('toast.mediaDeckPage')),
+    motion: () => {
+      const paused = !session.state().motion.v;
+      session.motion(paused);
+      toast.show(t(paused ? 'toast.motionPaused' : 'toast.motionResumed'));
+    },
     pins: () => toast.show(t(k.togglePins() ? 'marks.pinsShown' : 'marks.pinsHidden')),
     escape: () => {
       if (goto.cancel() || k.marksel.clear()) return;

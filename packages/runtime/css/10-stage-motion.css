@@ -136,6 +136,11 @@ html:not(.pnx-print) {
     filter: blur(18px);
   }
 }
+html[data-pnx-paused] .pnx-stage *,
+html[data-pnx-paused] .pnx-stage ::before,
+html[data-pnx-paused] .pnx-stage ::after {
+  animation-play-state: paused !important;
+}
 .pnx-static *,
 .pnx-static ::before,
 .pnx-static ::after {

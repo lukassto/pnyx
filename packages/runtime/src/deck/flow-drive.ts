@@ -8,7 +8,10 @@ import type { FlowTicker } from '../logic/flow-tick';
 import type { PageSession } from '../logic/session-types';
 import { timerStarted } from '../logic/timer';
 
-/** The self-moving lights of `steps` slides with `drive: auto`. */
+/** The parts that move by themselves: `steps` flows and scenes with `drive: auto`. */
+const AUTO = '.pnx-wrap[data-drive="auto"],.pnx-scene[data-drive="auto"]';
+
+/** The self-moving lights of `steps` and `scene` slides with `drive: auto`. */
 export interface FlowDriver {
   /** The slide on show and whether the speaker's timer is paused. */
   show(slide: number, timerPaused: boolean): void;
@@ -16,12 +19,21 @@ export interface FlowDriver {
 }
 
 const MIN_MS = 800;
-const MAX_MS = 6000;
+const MAX_MS = 8000;
+/** The most steps a self-moving part can have, so a page that is data cannot ask for more. */
+const MAX_STEPS = 24;
 
 /** The interval written by the renderer, clamped again because the page is data. */
 function intervalOf(el: Element): number {
   const ms = Number(el.getAttribute('data-interval'));
   return Number.isFinite(ms) ? Math.min(MAX_MS, Math.max(MIN_MS, ms)) : MIN_MS * 2;
+}
+
+/** Steps of a self-moving part: the count the renderer wrote, or the cards of a `steps` flow. */
+function countOf(el: Element): number {
+  const written = Number(el.getAttribute('data-count'));
+  if (Number.isInteger(written) && written > 0 && written <= MAX_STEPS) return written;
+  return el.querySelectorAll('.pnx-flow > li').length;
 }
 
 /**
@@ -45,9 +57,9 @@ export function createFlowDriver(
   env.doc.addEventListener('visibilitychange', onVisibility);
 
   const start = (slide: number): void => {
-    const flows = nodes[slide]?.querySelectorAll('.pnx-wrap[data-drive="auto"]') ?? [];
+    const flows = nodes[slide]?.querySelectorAll(AUTO) ?? [];
     running = Array.from(flows, (el) => {
-      const count = el.querySelectorAll('.pnx-flow > li').length;
+      const count = countOf(el);
       const repeat = el.getAttribute('data-repeat') === 'loop' ? 'loop' : 'once';
       const ticker = startFlowTicker(
         env.clock,
@@ -80,8 +92,18 @@ export function createFlowDriver(
 }
 
 /**
- * The flows of the deck page, kept in step with the session: the slide on show and whether the
- * speaker's timer is paused (it ran and stands still now).
+ * Whether the motion of the slides holds still: the presenter paused it, or the talk timer ran
+ * and stands still now. Both are one pause for the audience.
+ */
+export function motionPaused(session: Pick<PageSession, 'state'>): boolean {
+  const s = session.state();
+  const t = s.timer.v;
+  return s.motion.v || (timerStarted(t) && !t.running);
+}
+
+/**
+ * The flows of the deck page, kept in step with the session: the slide on show and the pause.
+ * `data-pnx-paused` on the root tells the stylesheet, layouts and scenes to hold every animation.
  */
 export function deckFlows(
   env: Env,
@@ -91,10 +113,15 @@ export function deckFlows(
 ): { sync(): void; stop(): void } {
   const nodes = Array.from(stage.querySelectorAll<HTMLElement>('.pnx-slide'));
   const driver = createFlowDriver(env, nodes, mode.isStatic || mode.print || mode.reduced);
+  let was = false;
   return {
     sync: () => {
-      const t = session.state().timer.v;
-      driver.show(session.nav().slide, timerStarted(t) && !t.running);
+      const paused = motionPaused(session);
+      env.doc.documentElement.toggleAttribute('data-pnx-paused', paused);
+      if (paused !== was)
+        env.doc.dispatchEvent(new env.win.CustomEvent(paused ? 'pnx:pause' : 'pnx:resume'));
+      was = paused;
+      driver.show(session.nav().slide, paused);
     },
     stop: driver.stop,
   };

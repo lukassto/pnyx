@@ -74,10 +74,16 @@ export function validState(x: unknown): SyncState | null {
     x.demo === undefined
       ? initialState(0).demo
       : reg(x.demo, (v) => (typeof v === 'boolean' ? v : null));
+  // A state from a page without the motion pause has none: the motion runs.
+  const motion =
+    x.motion === undefined
+      ? initialState(0).motion
+      : reg(x.motion, (v) => (typeof v === 'boolean' ? v : null));
   const strokes = table(x.strokes, validStroke);
   const marks = table(x.marks, validMark);
   const clears = validClears(x.clears);
   const dead = isObj(x.dead) ? deadSet(x.dead) : null;
-  if (!nav || !blackout || !timer || !demo || !strokes || !marks || !clears || !dead) return null;
-  return { nav, blackout, timer, demo, strokes, marks, clears, dead };
+  if (!nav || !blackout || !timer || !demo || !motion || !strokes || !marks || !clears || !dead)
+    return null;
+  return { nav, blackout, timer, demo, motion, strokes, marks, clears, dead };
 }
