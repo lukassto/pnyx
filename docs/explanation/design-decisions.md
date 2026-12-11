@@ -44,6 +44,10 @@ A diagram that moves is built from a few primitives: positioned shapes, routed e
 
 The runtime publishes the position of the talk as attributes and custom properties (step, step count, progress, direction, slide index, deck progress, pause), so a layout at `extended` can follow the talk with CSS alone. The motion pause is one state for the audience: the pause key and a paused talk timer both hold it. It travels as its own register, which older pages drop as an unknown kind.
 
+Slide transitions are a closed list of named kinds (`wipe`, `iris`, `diag`, `scan`, `flip`, `glitch`, `morph` and the older ones). Each is a pair of fixed keyframes for the view transition of the browser, and going back plays the pair reversed with the leaving slide on top, so a deck names a kind and never ships code. Where the browser has no view transitions the slides cross-fade, and reduced motion turns every kind into a short cross-fade. `morph` pairs elements through a checked id that the runtime turns into a `view-transition-name` on one slide at a time, because the name must be unique in the page.
+
+The size budgets grew with these features and stay measured sizes plus a small margin: the deck runtime to 24.8 KB and the chrome stylesheet to 10.5 KB (gzip), core to 107 KB and the renderer to 558 KB (gzip), and the starter page, which holds every slide type, to 432 KB as one file with a 112 KB stylesheet. The scene stylesheet is only added to a deck that has a scene.
+
 The `steps` ring keeps its own geometry table. Moving it onto the scene engine would change its markup and its tests for no gain in what it can do.
 
 ## Runtime, sync and presenting
