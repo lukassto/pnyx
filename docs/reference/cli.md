@@ -357,7 +357,6 @@ pnyx render [deck] [options]
 | `-o`, `--output <dir>` | Folder for the images, inside the project folder. Default shots. |
 | `--theme <name\|file>` | Built-in theme name or theme file path. Overrides the deck. Env: `PNYX_THEME`. |
 | `--aspect <shape>` | Stage shape: fill (the default, the slides fill the browser window), or 16:9, 16:10 and 4:3 for older projectors and fixed-format exports. Overrides the deck, the theme and the config. |
-| `--size <w,h>` | Window size the export renders at, such as 2560,1080. Default 1920,1080. A fixed shape keeps its own size. |
 | `--no-watermark` | Leave the pnyx mark out. Env: PNYX_WATERMARK=false. Config: watermark. |
 
 With `--json`, `data` is `{ files: [{ path, bytes }], contactSheet }`.
