@@ -36,7 +36,7 @@
   position: relative;
   z-index: 50;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(max-content, 1fr);
+  grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
   align-items: center;
   gap: 16px;
   height: var(--pnx-ui-bar-h);
@@ -387,5 +387,16 @@ html:not([data-pnx-layout='mark']) .pnx-bar-tools {
 @media (max-width: 1360px) {
   .pnx-bar-start .pnx-title {
     display: none;
+  }
+}
+/* High contrast has larger controls, so its words give way to the icons a step earlier. */
+@media (max-width: 1439px) {
+  html[data-pnx-skin='contrast'] .pnx-bar-label {
+    display: none;
+  }
+  html[data-pnx-skin='contrast'] .pnx-bar .pnx-btn.pnx-ib.has-label {
+    width: var(--pnx-ui-hit);
+    padding: 0;
+    justify-content: center;
   }
 }
