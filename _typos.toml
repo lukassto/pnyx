@@ -11,6 +11,11 @@ extend-exclude = [
   "packages/runtime/src/messages/de*.ts",
   "examples/intro-de/",
   "examples/intro-ru/",
+  # Scripts, stylesheets, layouts and icons of the transitions template: short names and CSS words look like typos.
+  "examples/templates/**/*.js",
+  "examples/templates/**/*.css",
+  "examples/templates/**/*.html",
+  "examples/templates/**/*.svg",
 ]
 
 [default.extend-words]

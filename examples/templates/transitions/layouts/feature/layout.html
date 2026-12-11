@@ -1,0 +1,15 @@
+<div class="tx-root tx-feature{{#if tone}} tx-{{tone}}{{/if}}">
+<span class="tx-meta tx-t-{{transition}}"><b>{{chapter}}</b></span>
+<div class="panelD tx-dark">
+<div class="kicker fade">{{kicker}}</div>
+<div class="mega"><span class="rise"><span><span class="tx-count">{{number}}</span>{{numberSuffix}}</span></span></div>
+<p class="h-m sub">{{#each subtitle}}<span class="rise"><span>{{{md this}}}</span></span>{{/each}}</p>
+<p class="lead fade">{{{md lead}}}</p>
+</div>
+<div class="hold">
+<div class="kicker fade">{{listTitle}}</div>
+<div class="chips">
+{{#each tiles}}<div class="chip glow" data-build="{{@number}}"><span class="ic">{{icon icon}}</span><b>{{{md title}}}</b><span>{{{md text}}}</span></div>{{/each}}
+</div>
+</div>
+</div>

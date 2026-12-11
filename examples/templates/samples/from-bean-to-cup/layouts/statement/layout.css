@@ -1,0 +1,8 @@
+:scope .pnx-frame{padding:0;display:block}
+:scope .tx-root{position:absolute;inset:0}
+:scope .tx-meta{display:none}
+:scope .wrap{position:absolute;left:9%;right:9%;top:22%}
+:scope .hd{font-size:calc(var(--u)*6.2);margin-top:calc(var(--u)*2)}
+:scope .hd em{color:var(--accent)}
+:scope .dotend{display:inline-block;width:.2em;height:.2em;border-radius:50%;background:var(--accent);margin-left:.06em;vertical-align:baseline}
+:scope .lead{margin-top:calc(var(--u)*3);font-style:italic;max-width:30em;--i:3}

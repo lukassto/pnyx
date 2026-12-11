@@ -1,0 +1,38 @@
+pnyx: theme
+v: 1
+name: bean-to-cup
+label: Bean to cup
+mode: light
+aspect: 16:9
+colors:
+  bg: "#F4EADB"
+  bgAlt: "#E7D5BC"
+  surface: "#FBF5EA"
+  ink: "#2B1B12"
+  muted: "#4B3426"
+  dim: "#76604E"
+  accent: "#9A4A1E"
+  accentAlt: "#34503A"
+  good: "#34503A"
+  bad: "#A8321F"
+  line: "#D6C3A5"
+fonts:
+  body:
+    family: Geist
+    fallback: serif
+    cyrillicFallback: Manrope
+  heading:
+    family: Geist
+    fallback: serif
+    cyrillicFallback: Manrope
+  mono:
+    family: Geist Mono
+    fallback: monospace
+    cyrillicFallback: JetBrains Mono
+scale:
+  title: 1
+  body: 1
+radius:
+  card: 2px
+motion:
+  transition: fade

@@ -1,0 +1,19 @@
+:scope .pnx-frame{padding:0;display:block}
+:scope .tx-root{position:absolute;inset:0}
+:scope .tx-meta{display:none}
+:scope .left{position:absolute;left:7.5%;top:13%;width:38%}
+:scope .hd{margin-top:calc(var(--u)*1.4)}
+:scope .lead{margin-top:calc(var(--u)*2.2);--i:2}
+:scope .note{margin-top:calc(var(--u)*2.4);font-style:italic;font-size:max(calc(14*var(--px)),calc(var(--u)*1.15));border-left:2px solid var(--accent);padding-left:1em;max-width:24em}
+:scope .diagram{position:absolute;right:5%;top:50%;width:calc(var(--u)*46);height:calc(var(--u)*46);margin-top:calc(var(--u)*-23)}
+:scope .ring-a,:scope .ring-b{position:absolute;inset:0;transform:none!important;transition:opacity .6s var(--out)}
+:scope .diagram svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+:scope .diagram text{paint-order:stroke;stroke:var(--paper);stroke-width:7px;stroke-linejoin:round;font-family:var(--sans);font-size:13px;letter-spacing:.14em;text-transform:uppercase;fill:var(--ink2)}
+:scope .ring{stroke:var(--accent);stroke-width:1.5;fill:none}
+:scope .it{position:absolute;left:calc(50% + var(--x,0)*.208333%);top:calc(50% + var(--y,0)*.208333%);width:0;height:0}
+:scope .it .ic{position:absolute;left:calc(var(--u)*-1.7);top:calc(var(--u)*-1.7);width:calc(var(--u)*3.4);height:calc(var(--u)*3.4);color:var(--ink)}
+:scope .it .ic .pnx-ico{width:100%;height:100%;stroke-width:2}
+:scope .it .lb{position:absolute;left:0;top:calc(var(--u)*2.2);transform:translateX(-50%);white-space:nowrap;font-family:var(--sans);font-size:calc(var(--u)*1.246);letter-spacing:.14em;text-transform:uppercase;color:var(--ink2);-webkit-text-stroke:calc(var(--u)*.67) var(--paper);paint-order:stroke fill}
+:scope .c0{--x:0;--y:0}:scope .c0 .lb{top:calc(var(--u)*3.0)}
+:scope .a1{--x:-104;--y:60}:scope .a2{--x:104;--y:60}:scope .a3{--x:0;--y:120}:scope .a4{--x:-60;--y:-100}:scope .a5{--x:60;--y:-100}:scope .a6{--x:0;--y:-30}
+:scope .b1{--x:-190;--y:-110}:scope .b2{--x:190;--y:-110}:scope .b3{--x:-150;--y:160}:scope .b4{--x:150;--y:160}:scope .b5{--x:-215;--y:30}:scope .b6{--x:215;--y:30}

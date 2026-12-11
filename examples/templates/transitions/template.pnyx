@@ -1,0 +1,12 @@
+pnyx: template
+v: 1
+name: transitions
+title: Transitions
+description: A deck whose slides arrive in fifteen different ways, with ten layouts and a script. Needs trust custom.
+version: 1.0.0
+deck: deck.md
+variables:
+  - key: title
+    label: Deck title
+    type: text
+    default: Slides that move

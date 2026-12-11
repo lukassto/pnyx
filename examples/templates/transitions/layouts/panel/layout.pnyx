@@ -1,0 +1,24 @@
+pnyx: layout
+v: 1
+name: panel
+title: Panel
+description: "A panel beside the picture: heading, lead, figure, numbered points and a button."
+fields:
+  chapter: { type: text, max: 40 }
+  transition: { type: text, max: 20 }
+  tone: { type: text, max: 6 }
+  side: { type: text, max: 5 }
+  width: { type: text, max: 2 }
+  glass: { type: text, max: 3 }
+  kicker: { type: text, max: 80 }
+  heading: { type: list, maxItems: 4, max: 60 }
+  size: { type: text, max: 2 }
+  lead: { type: markdown, max: 300 }
+  statValue: { type: text, max: 12 }
+  statText: { type: text, max: 80 }
+  items: { type: items, fields: [title, text], maxItems: 4 }
+  button: { type: text, max: 30 }
+  action: { type: text, max: 6 }
+  footnote: { type: text, max: 60 }
+  sun: { type: text, max: 3 }
+  rule: { type: text, max: 3 }

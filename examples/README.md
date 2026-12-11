@@ -16,6 +16,15 @@ Neutral example decks, written for this repository. Each one validates with no w
 | `scenes` | The `scene` slide at `strict`: a cycle with a travelling dot, a branch with packets, a layered flow, a before and after slider with a drawn picture, a pipeline, counters, typing commands, and one slide per transition kind, including `glitch` and `morph`. | 10 | 9 | `cyan-mint` |
 | `agent-brief` | The optional `brief` in the frontmatter: thesis, audience, `mustInclude` and `mustAvoid`. | 7 | 8 | `cyan-mint` |
 
+## Templates and samples
+
+`templates/` holds a project template and a sample made from it. They are not decks of their own, so the examples test skips them. `templates/pnyx.config.yaml` makes the folder a template folder: run `pnyx new` from there.
+
+| Folder | What it shows |
+| --- | --- |
+| `templates/transitions` | The `transitions` template: 14 slides that show 13 transitions, 12 from the script and the morph of pnyx, ten custom layouts, 45 line icons and a script for the transitions that pnyx lacks. Needs `trust: custom`. See [start from the transitions template](../docs/how-to/start-from-the-transitions-template.md). |
+| `templates/samples/from-bean-to-cup` | A deck made from the template: the journey of a coffee bean in 15 slides, with its own palette and pictures and a different transition on every slide. |
+
 ## Lint warnings
 
 `pnyx build` prints the browser lint warnings of a deck. Warnings never fail a build. The examples are written so that content causes none. The warnings that remain come from the layouts, not from the text:

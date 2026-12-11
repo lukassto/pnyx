@@ -1,0 +1,19 @@
+pnyx: layout
+v: 1
+name: orbit
+title: Orbit
+description: "Text beside a diagram of one or two rings that draw themselves step by step."
+fields:
+  chapter: { type: text, max: 40 }
+  transition: { type: text, max: 20 }
+  tone: { type: text, max: 6 }
+  kicker: { type: text, max: 80 }
+  heading: { type: list, maxItems: 4, max: 60 }
+  lead: { type: markdown, max: 300 }
+  note: { type: text, max: 120 }
+  centerIcon: { type: icon }
+  centerLabel: { type: text, max: 20 }
+  ring1Label: { type: text, max: 24 }
+  ring1: { type: items, fields: [icon, label], maxItems: 6 }
+  ring2Label: { type: text, max: 24 }
+  ring2: { type: items, fields: [icon, label], maxItems: 6 }

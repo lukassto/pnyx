@@ -1,0 +1,16 @@
+pnyx: layout
+v: 1
+name: figure
+title: Figure
+description: "A large counted number and a block of dots. The block is shared by the morph transition."
+fields:
+  chapter: { type: text, max: 40 }
+  transition: { type: text, max: 20 }
+  tone: { type: text, max: 6 }
+  kicker: { type: text, max: 80 }
+  number: { type: text, max: 8 }
+  numberSmall: { type: text, max: 20 }
+  lead: { type: markdown, max: 300 }
+  dotsOn: { type: text, max: 3 }
+  dotsTotal: { type: text, max: 3 }
+  caption: { type: text, max: 100 }
