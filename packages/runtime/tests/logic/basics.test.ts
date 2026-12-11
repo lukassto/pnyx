@@ -99,8 +99,8 @@ describe('grid', () => {
 
 describe('mapKey', () => {
   it('maps clicker keys', () => {
-    expect(mapKey({ key: 'PageDown' }, 'deck')).toEqual({ t: 'nav', to: 'next' });
-    expect(mapKey({ key: 'PageUp' }, 'deck')).toEqual({ t: 'nav', to: 'prev' });
+    expect(mapKey({ key: 'PageDown' }, 'deck')).toEqual({ t: 'nav', to: 'next', via: 'page' });
+    expect(mapKey({ key: 'PageUp' }, 'deck')).toEqual({ t: 'nav', to: 'prev', via: 'page' });
     expect(mapKey({ key: '.' }, 'deck')).toEqual({ t: 'blackout', mode: 'black' });
     expect(mapKey({ key: 'F5' }, 'deck')).toEqual({ t: 'fullscreen' });
     expect(mapKey({ key: 'Escape' }, 'deck')).toEqual({ t: 'escape' });

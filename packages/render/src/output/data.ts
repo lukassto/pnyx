@@ -49,6 +49,8 @@ export interface PageData {
   network: { hosts: readonly string[] };
   /** Which tool and version built the page. */
   generator: Identity;
+  /** What the deck suggests for the arrangement of the speaker page, when it says anything. */
+  presenter?: NonNullable<Deck['meta']['presenter']>;
 }
 
 interface TrustRecord {
@@ -157,5 +159,6 @@ export function buildPageData(input: DataInput): PageData {
     watermark: input.watermark ?? true,
     network: { hosts: input.network ?? [] },
     generator: input.generator,
+    ...(deck.meta.presenter === undefined ? {} : { presenter: deck.meta.presenter }),
   };
 }

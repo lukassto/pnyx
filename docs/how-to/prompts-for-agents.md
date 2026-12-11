@@ -68,6 +68,14 @@ Write speaker notes for every slide without any. Spoken language, short cues ins
 
 Leads to: `setNotes`, checked by `pnyx lint`, which warns about slides without notes. Ask for cue lines such as `[do]` or `[ask]` when the speaker also acts, see [edit a deck](edit-a-deck.md#write-speaker-notes-with-cues).
 
+## Arrange the speaker page for a lectern
+
+```text
+I will present this from the notes at a lectern. Make the speaker page stage-first with large notes text.
+```
+
+Leads to: `setMeta` with `presenter` set to `layout: stage` and `notesSize: 2`, see [deck settings](../reference/format.md#deck-settings-frontmatter). It is a suggestion: a presenter who chose an arrangement of their own keeps it.
+
 ## Make a handout
 
 ```text

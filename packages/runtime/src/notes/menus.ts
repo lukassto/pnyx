@@ -4,6 +4,7 @@
 import { toggleFullscreen } from '../dom/wake';
 import { viewUrl } from '../logic/view';
 import type { Ctx } from './ctx';
+import type { LayoutControl } from './layout-control';
 import type { MarkExport } from './mark-export';
 import type { MenuActions } from './topbar';
 
@@ -12,6 +13,7 @@ export function createMenuActions(
   ctx: Ctx,
   exporter: MarkExport,
   sendMarks: () => void,
+  layout: LayoutControl,
 ): MenuActions {
   const { env, t, toast, session } = ctx;
   const open = (
@@ -53,5 +55,8 @@ export function createMenuActions(
       toast.show(t('toast.timerReset'));
     },
     sendMarks,
+    layoutNext: layout.cycle,
+    layoutSwap: layout.swap,
+    layoutReset: layout.reset,
   };
 }

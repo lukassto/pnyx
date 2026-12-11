@@ -146,6 +146,13 @@ export const COMMANDS_A: readonly CommandDef[] = [
         summary: `Window size in pixels. Default ${APP_DEFAULTS.present.window.width},${APP_DEFAULTS.present.window.height}. Chrome, Edge and Brave only.`,
       },
       {
+        name: 'layout',
+        type: 'string',
+        value: 'name',
+        summary:
+          'Arrangement of the speaker page for this run: balanced, stage, notes, preview, next or notes-only. It goes into the speaker page address as ?layout= and is not stored.',
+      },
+      {
         name: 'no-speaker',
         type: 'boolean',
         summary: 'Do not open the speaker page. Its URL is still printed.',
@@ -161,6 +168,7 @@ export const COMMANDS_A: readonly CommandDef[] = [
     ],
     examples: [
       'pnyx present',
+      'pnyx present --layout notes',
       'pnyx present --fullscreen --position 1920,0',
       'pnyx present --browser firefox --no-speaker',
     ],

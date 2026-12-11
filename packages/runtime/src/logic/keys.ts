@@ -7,7 +7,9 @@ export type Page = 'deck' | 'notes';
 
 export type KeyAction =
   /** `via` names the key when Enter or Backspace is also part of typing a slide number. */
-  | { t: 'nav'; to: 'next' | 'prev' | 'first' | 'last'; via?: 'enter' | 'backspace' }
+  | { t: 'nav'; to: 'next' | 'prev' | 'first' | 'last'; via?: 'enter' | 'backspace' | 'page' }
+  /** Scroll the notes by a page. */
+  | { t: 'notesScroll'; dir: 1 | -1 }
   | { t: 'digit'; d: number }
   | { t: 'blackout'; mode: 'black' | 'white' }
   | { t: 'fullscreen' }
@@ -31,7 +33,9 @@ export type KeyAction =
   | { t: 'demo' }
   /** Play or pause the video of the slide on show. */
   | { t: 'media' }
-  | { t: 'tab'; index: number };
+  | { t: 'tab'; index: number }
+  /** The arrangement of the speaker page: next preset, swap sides, preview width, next slide on or off. */
+  | { t: 'layout'; op: 'cycle' | 'swap' | 'narrower' | 'wider' | 'nextPreview' };
 
 export interface KeyInfo {
   readonly key: string;
@@ -72,6 +76,8 @@ function navAction(k: string): KeyAction | null {
   if (to === undefined) return null;
   if (k === 'Enter') return { t: 'nav', to, via: 'enter' };
   if (k === 'Backspace') return { t: 'nav', to, via: 'backspace' };
+  // A clicker sends these, and the speaker page may use them to scroll long notes first.
+  if (k === 'PageDown' || k === 'PageUp') return { t: 'nav', to, via: 'page' };
   return { t: 'nav', to };
 }
 
@@ -101,6 +107,13 @@ const NOTES: Readonly<Record<string, KeyAction>> = {
   c: { t: 'clear' },
   t: { t: 'timer', op: 'toggle' },
   r: { t: 'timer', op: 'reset' },
+  a: { t: 'layout', op: 'cycle' },
+  n: { t: 'layout', op: 'nextPreview' },
+  // The angle brackets are the same keys on layouts where a bracket needs AltGr, which Alt rules out.
+  '[': { t: 'layout', op: 'narrower' },
+  '<': { t: 'layout', op: 'narrower' },
+  ']': { t: 'layout', op: 'wider' },
+  '>': { t: 'layout', op: 'wider' },
   '+': { t: 'font', dir: 1 },
   '=': { t: 'font', dir: 1 },
   '-': { t: 'font', dir: -1 },
@@ -112,6 +125,7 @@ const lookup = (table: Readonly<Record<string, KeyAction>>, key: string): KeyAct
 
 function notesAction(k: string, low: string, shift: boolean): KeyAction | null {
   if (low === 'e' && shift) return { t: 'edit' };
+  if (low === 'a' && shift) return { t: 'layout', op: 'swap' };
   if (low === 'z') return shift ? { t: 'redo' } : { t: 'undo' };
   const tool = (TOOLS as Record<string, ToolName | undefined>)[low];
   if (tool !== undefined) return { t: 'tool', tool };
@@ -152,7 +166,10 @@ export const mapDeckKey = (e: KeyInfo): KeyAction | null =>
 export function mapKey(e: KeyInfo, page: Page): KeyAction | null {
   if (page === 'deck') return mapDeckKey(e);
   if (e.ctrlKey === true || e.metaKey === true) return null;
-  return e.altKey === true ? altAction(e) : mapWith(e, notesAction);
+  if (e.altKey === true) return altAction(e);
+  if (e.shiftKey === true && (e.key === 'PageDown' || e.key === 'PageUp'))
+    return { t: 'notesScroll', dir: e.key === 'PageDown' ? 1 : -1 };
+  return mapWith(e, notesAction);
 }
 
 const VIDEO_KEYS: readonly string[] = [' ', 'ArrowLeft', 'ArrowRight'];

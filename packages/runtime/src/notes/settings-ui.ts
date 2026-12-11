@@ -6,11 +6,13 @@ import type { FieldGroup } from '../logic/fields';
 import type { Ctx } from './ctx';
 import { filesSection, settingsFooter, syncSection } from './settings-footer';
 import { fieldRows } from './settings-look';
+import type { LayoutControl } from './layout-control';
+import { layoutGroup } from './settings-layout';
 import { presenterGroup } from './settings-presenter';
 import { createRows } from './settings-rows';
 import { bindDrop, profileBar } from './settings-transfer';
 
-const GROUPS = ['marks', 'pointer', 'laser', 'pen', 'presenter', 'deck'] as const;
+const GROUPS = ['marks', 'pointer', 'laser', 'pen', 'layout', 'presenter', 'deck'] as const;
 
 export interface SettingsUi {
   readonly panel: HTMLElement;
@@ -24,7 +26,13 @@ export interface SettingsUi {
  */
 export function createSettingsUi(
   ctx: Ctx,
-  on: { keys(): void; reconnect(): void; transports(): string; status(): string },
+  on: {
+    keys(): void;
+    reconnect(): void;
+    transports(): string;
+    status(): string;
+    layout: LayoutControl;
+  },
 ): SettingsUi {
   const { doc } = ctx.env;
   const { t } = ctx;
@@ -59,6 +67,7 @@ export function createSettingsUi(
       row(t('set.mirrorDraw'), onOff('mirrorDraw'), 'mirrorDraw'),
     ]),
     presenterGroup(ctx, rows, presenter),
+    layoutGroup(ctx, rows, f.layout, on.layout),
     group(t('set.deck'), deck.main, deck.more),
     sync.el,
     filesSection(ctx),

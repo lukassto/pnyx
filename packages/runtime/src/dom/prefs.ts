@@ -6,8 +6,12 @@ import { type Settings, createSettings } from '../logic/settings';
 import type { Env } from './env';
 
 /** The settings store of this page. Changes made in another window arrive through `storage`. */
-export function createPrefs(env: Env, deckId: string): { settings: Settings; stop: () => void } {
-  const settings = createSettings(env.storage, deckId);
+export function createPrefs(
+  env: Env,
+  deckId: string,
+  layers: { deck?: Record<string, string>; once?: Record<string, string> } = {},
+): { settings: Settings; stop: () => void } {
+  const settings = createSettings(env.storage, deckId, layers.deck, layers.once);
   const onStorage = (e: StorageEvent): void => settings.refresh(e.key);
   env.win.addEventListener('storage', onStorage);
   return { settings, stop: () => env.win.removeEventListener('storage', onStorage) };

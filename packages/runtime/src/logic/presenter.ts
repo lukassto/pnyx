@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Lukas Stoll
 // SPDX-License-Identifier: MIT
 
-import { type Field, ON_OFF, fieldValue } from './fields';
+import { type Field, ON_OFF, fieldValue, stepped } from './fields';
+import { PRESET_NAMES, SPLIT } from './layout';
 
 /**
  * The settings that stay on the presenter's machine and are not mirrored: drawing input, the
@@ -11,7 +12,33 @@ import { type Field, ON_OFF, fieldValue } from './fields';
 const LOCAL_ROWS = [
   { id: 'smoothing', group: 'pen', values: ['off', 'normal', 'strong'], fallback: 'normal' },
   { id: 'keepDrawings', group: 'pen', more: true, values: ON_OFF, fallback: 'on' },
-  { id: 'nextPreview', group: 'presenter', values: ON_OFF, fallback: 'on' },
+  {
+    id: 'layout',
+    group: 'layout',
+    values: [...PRESET_NAMES, 'custom'],
+    fallback: 'balanced',
+  },
+  { id: 'previewSide', group: 'layout', values: ['left', 'right'], fallback: 'left' },
+  {
+    id: 'splitX',
+    group: 'layout',
+    slider: true,
+    values: stepped(SPLIT.xMin, SPLIT.xMax, SPLIT.step),
+    fallback: '65',
+  },
+  { id: 'nextPreview', group: 'layout', values: ON_OFF, fallback: 'on' },
+  {
+    id: 'splitY',
+    group: 'layout',
+    more: true,
+    slider: true,
+    values: stepped(SPLIT.yMin, SPLIT.yMax, SPLIT.step),
+    fallback: '35',
+  },
+  { id: 'showCurrent', group: 'layout', more: true, values: ON_OFF, fallback: 'on' },
+  { id: 'showNotes', group: 'layout', more: true, values: ON_OFF, fallback: 'on' },
+  { id: 'showTimer', group: 'layout', more: true, values: ON_OFF, fallback: 'on' },
+  { id: 'showSlides', group: 'layout', more: true, values: ON_OFF, fallback: 'on' },
   {
     id: 'density',
     group: 'presenter',
@@ -38,6 +65,13 @@ const LOCAL_ROWS = [
     more: true,
     values: ['corner', '2', '3', '5', 'never'],
     fallback: 'corner',
+  },
+  {
+    id: 'notesScroll',
+    group: 'presenter',
+    more: true,
+    values: ['page', 'shift'],
+    fallback: 'page',
   },
   { id: 'keyAccel', group: 'presenter', more: true, values: ON_OFF, fallback: 'on' },
   { id: 'touchNav', group: 'presenter', more: true, values: ON_OFF, fallback: 'on' },

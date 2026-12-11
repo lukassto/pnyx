@@ -7,6 +7,9 @@ import type { Ctx } from './ctx';
 import type { DrawState } from './draw';
 import type { DevApi } from './host';
 import { createJump } from './jump';
+import { createNotesScroll } from './notes-scroll';
+import { createLayoutControl } from './layout-control';
+import { bindSplitters } from './layout-splitters';
 import { createMarkParts } from './marks-setup';
 import { createPanel } from './panel';
 import type { Preview } from './preview';
@@ -49,6 +52,14 @@ export function assembleParts(p: PageInputs) {
     overview.isOpen() ? overview.close() : overview.open(session.nav().slide),
   );
   const marks = createMarkParts(ctx, current, p.draw, p.bar);
+  const layout = createLayoutControl(ctx, {
+    draw: p.draw,
+    leaveTool: p.bar.leave,
+    tab: tabs.current,
+    showNotesTab: () => tabs.select('notes'),
+  });
+  bindSplitters(ctx, layout);
+  const notesScroll = createNotesScroll(ctx);
   const shell = createShell(
     ctx,
     p.pops,
@@ -60,6 +71,7 @@ export function assembleParts(p: PageInputs) {
       tabs.refresh();
       render();
     },
+    layout,
   );
   const { topbar, settingsUi } = shell;
   const render = createRenderer({
@@ -76,5 +88,17 @@ export function assembleParts(p: PageInputs) {
     dev: () => live.dev,
     pins: () => live.pinsOn,
   });
-  return { ...marks, overview, goto, tabs, panel, shell, topbar, settingsUi, render };
+  return {
+    ...marks,
+    overview,
+    goto,
+    tabs,
+    panel,
+    shell,
+    topbar,
+    settingsUi,
+    layout,
+    notesScroll,
+    render,
+  };
 }

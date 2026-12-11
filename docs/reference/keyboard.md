@@ -69,8 +69,13 @@ A click on a pin or a box selects it (an outline and a round x appear), Del or B
 | R | Reset the timer | speaker |
 | Alt+1, Alt+2, Alt+3 | Notes, marks or slides tab | speaker |
 | Shift+E | Edit the notes of this slide (only with `pnyx dev`) | speaker |
+| A | Next layout: balanced, stage, notes, preview, next slide, notes only | speaker |
+| Shift+A | Swap the preview to the other side | speaker |
+| [ and ] | Preview one step narrower or wider (`<` and `>` do the same, for keyboards where a bracket needs Alt) | speaker |
+| N | Show or hide the next slide | speaker |
+| Shift+Page Down, Shift+Page Up | Scroll the notes by a page. Plain Page Down and Page Up do it too while the notes run on, see [long notes](presenter-settings.md#long-notes) | speaker |
 
-The tab list also takes Left and Right arrows when focused.
+The tab list also takes Left and Right arrows when focused. The layout keys change the same settings as the Layout section of the settings, see [layout](presenter-settings.md#layout). A resize handle that has focus takes the arrow keys for itself, so they move the handle and not the slide.
 
 ## Touch
 

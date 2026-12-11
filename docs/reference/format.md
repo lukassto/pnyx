@@ -59,6 +59,9 @@ title: Why text decks
 | `brand.progress` | `bar` or `none` | A thin bar on every slide that grows with the slide number. It is part of the slide, so PDF and PNG exports show it, and the deck page then hides its own bar. Off by default. |
 | `timing.defaultSeconds` | integer | Seconds assumed for slides without `timing`, 5 to 3600. |
 | `timing.tolerance` | number | Share of `duration` the timings may differ by before a warning. Default 0.15. |
+| `presenter.layout` | `balanced`, `stage`, `notes`, `preview`, `next` or `notes-only` | How the speaker page is arranged when the person who presents has not chosen an arrangement of their own, see [layout](presenter-settings.md#layout). Optional. |
+| `presenter.side` | `left` or `right` | The side of the preview. Optional. |
+| `presenter.notesSize` | number | Notes text size in rem, 0.9 to 3.5. Optional. |
 | `trust` | `strict`, `extended` or `custom` | What the deck may use. Missing means `strict`. See [trust levels](../how-to/trust-levels.md). |
 | `brief` | mapping | Optional: `request` (what the deck is about, in the person's own words, several lines, 4000 characters), `look` (a free-text wish for the look, 400 characters), `thesis`, `audience`, `mustInclude`, `mustAvoid` (lists of up to 10). `pnyx new` writes `request` and `look` from the answers of the person. Used by the skill and lint, never required. |
 
