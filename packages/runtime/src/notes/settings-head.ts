@@ -66,7 +66,7 @@ export function drawerHead(
     h(
       doc,
       'button',
-      { type: 'button', class: 'pnx-schip' },
+      { type: 'button', class: 'pnx-section-chip' },
       s.querySelector('h3')?.textContent ?? '',
     ),
   );

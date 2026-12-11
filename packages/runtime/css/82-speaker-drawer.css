@@ -68,7 +68,7 @@
   overflow-x: auto;
   scrollbar-width: none;
 }
-.pnx-schip {
+.pnx-section-chip {
   flex: none;
   height: 26px;
   padding: 0 10px;
@@ -79,7 +79,7 @@
   font: 500 var(--pnx-ui-text-sm) var(--pnx-ui-font);
   cursor: pointer;
 }
-.pnx-schip:hover {
+.pnx-section-chip:hover {
   color: var(--pnx-chrome-text);
 }
 .pnx-sbody {
@@ -219,7 +219,7 @@
   );
   padding: 0 14px 0 2px;
 }
-.pnx-schip.is-on {
+.pnx-section-chip.is-on {
   background: var(--pnx-ui-accent);
   color: var(--pnx-ui-on-accent);
 }
