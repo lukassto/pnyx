@@ -854,13 +854,16 @@ function createFlat(canvas) {
 /* =========================================================================
    The layers behind the slides: GL canvas, flat canvas, projected labels
    ========================================================================= */
-const LBOX = { w: 1920, h: 1080 };
+const VBOX = { x: 0, y: 0, w: 1920, h: 1080 }; // the window: where the world is drawn and the camera is framed
+const hostEl = stageEl.parentElement;
 const CLOSE = { seconds: 6.5, ...DECK.closing };
 const mk = (tag, cls, parent) => { const e = document.createElement(tag); if (cls) e.className = cls; if (parent) parent.appendChild(e); return e; };
 const glCanvas = mk('canvas', 'jr-gl'), flatCanvas = mk('canvas', 'jr-flat'), labelsEl = mk('div', 'ov jr-labels');
-glCanvas.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;display:block';
-flatCanvas.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;display:none';
-stageEl.prepend(labelsEl); stageEl.prepend(flatCanvas); stageEl.prepend(glCanvas);
+glCanvas.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;display:block;pointer-events:none';
+flatCanvas.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;display:none;pointer-events:none';
+// The world fills the whole window behind the stage, whatever the shape of the stage.
+hostEl.insertBefore(flatCanvas, stageEl); hostEl.insertBefore(glCanvas, flatCanvas);
+stageEl.prepend(labelsEl);
 document.documentElement.classList.add('jr-on');
 const html = document.documentElement;
 const CALM = () => html.classList.contains('pnx-static') || html.classList.contains('pnx-print');
@@ -1094,7 +1097,7 @@ function buildCamera(w, h) {
   return { cam: pos, fwd: f, up, right, vp, aspect, tanH, focal: h / (2 * tanH) };
 }
 function updateLabels(C) {
-  const w = LBOX.w, h = LBOX.h;
+  const w = VBOX.w, h = VBOX.h;
   for (const L of W.labels) {
     let target = 0, x = 0, y = 0;
     const active = ST.shown === L.stop && (L.step === undefined || ST.shownStep >= L.step);
@@ -1106,7 +1109,7 @@ function updateLabels(C) {
         if (y < 200) target *= clamp((y - 130) / 70, 0, 1);
       }
     }
-    if (target > 0) L.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(0,-100%)`;
+    if (target > 0) L.el.style.transform = `translate(${(x - VBOX.x).toFixed(1)}px,${(y - VBOX.y).toFixed(1)}px) translate(0,-100%)`;
     if (Math.abs(target - L.op) > .02) { L.op = target; L.el.style.opacity = target.toFixed(2); }
   }
 }
@@ -1142,15 +1145,16 @@ function initRenderer() {
 const perf = { acc: 0, n: 0, q: QS.has('q') ? clamp(+QS.get('q') || 1, .3, 1) : (devicePixelRatio > 1.5 ? .8 : 1), fixed: QS.has('q'), last: 0 };
 let size = [0, 0], boxH = 1080;
 function resize() {
-  const r = stageEl.getBoundingClientRect(), pr = Math.min(devicePixelRatio || 1, 2) * perf.q * (flat ? .75 : 1);
-  boxH = PRINT ? 1080 : r.height; LBOX.w = labelsEl.clientWidth; LBOX.h = labelsEl.clientHeight;
-  const w = Math.max(2, Math.round((PRINT ? 1920 : r.width) * pr)), h = Math.max(2, Math.round(boxH * pr));
+  const v = hostEl.getBoundingClientRect(), r = stageEl.getBoundingClientRect(), pr = Math.min(devicePixelRatio || 1, 2) * perf.q * (flat ? .75 : 1);
+  VBOX.x = r.left - v.left; VBOX.y = r.top - v.top; VBOX.w = v.width; VBOX.h = v.height;
+  boxH = PRINT ? 1080 : v.height;
+  const w = Math.max(2, Math.round((PRINT ? 1920 : v.width) * pr)), h = Math.max(2, Math.round(boxH * pr));
   if (w === size[0] && h === size[1]) return;
   size = [w, h];
   if (flat) R.resize(w, h); else { glCanvas.width = w; glCanvas.height = h; R.resize(w, h); }
 }
 window.addEventListener('resize', resize);
-if (window.ResizeObserver) new ResizeObserver(() => resize()).observe(stageEl);
+if (window.ResizeObserver) { const ro = new ResizeObserver(() => resize()); ro.observe(hostEl); ro.observe(stageEl); }
 function adapt(dt) {
   if (perf.fixed || document.hidden) return;
   perf.acc += dt; perf.n++;

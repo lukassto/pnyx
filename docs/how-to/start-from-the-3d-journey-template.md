@@ -1,6 +1,6 @@
 # Start from the 3D journey template
 
-The `world-journey` template makes a deck that is a flight. The camera moves through a procedural 3D city behind the slides, and each slide is a stop with its own sky, fog and landmark. pnyx still owns the slides, the steps, the speaker notes, the overview, the keyboard and the export. A script draws the city and flies the camera to the stop of the slide that is on show. `examples/space-journey` is a complete deck made from the template.
+The `world-journey` template makes a deck that is a flight. The camera moves through a procedural 3D city that fills the whole window behind the slides, and each slide is a stop with its own sky, fog and landmark. pnyx still owns the slides, the steps, the speaker notes, the overview, the keyboard and the export. A script draws the city and flies the camera to the stop of the slide that is on show. `examples/space-journey` is a complete deck made from the template.
 
 The template needs `trust: custom`, because the world is drawn by a script, see [trust levels](trust-levels.md#how-do-scripts-work-at-custom). Read the scripts before you present a deck that someone else made.
 
@@ -65,7 +65,7 @@ The keys, the overview, the speaker window, the notes, sync, the progress bar an
 
 The page falls back to a flat 2D version when WebGL2 is missing or with `?flat`. With reduced motion, `?static` and in print the flights become cuts and the scene freezes. An export draws one still frame of the city behind every slide.
 
-Drag the mouse to look around. The view returns by itself. The render scale adapts to the frame rate, between half and full resolution, and `?q=0.6` fixes it.
+The camera is framed by the window, so a wide window shows more of the city at the sides and a tall one less, while the slide text stays in the stage. Drag the mouse to look around. The view returns by itself. The render scale adapts to the frame rate, between half and full resolution, and `?q=0.6` fixes it.
 
 ## What cannot pnyx do yet?
 
