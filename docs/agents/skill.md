@@ -4,7 +4,7 @@
 
 ## What does the skill allow?
 
-The loop in the skill (ask, outline, pick a style, generate, validate, render and look, deliver) uses the CLI with `--json` or the eight MCP tools. Besides that the skill, in its "What you may run" section, allows only the read-only commands `pnyx doctor`, `pnyx update --check` and `pnyx migrate --check`. It tells the agent to show their output to the person and never to run `update`, `migrate --write`, `mcp config --output` or `init`, nor `dev`, `serve` or `present`, which open windows and run until stopped. The list and the reasons are in [safety](safety.md).
+The loop in the skill (ask, outline, pick a style, generate, validate, render and look, deliver) uses the CLI with `--json` or the eight MCP tools. Besides that the skill, in its "What you may run" section, allows only the read-only commands `pnyx doctor`, `pnyx update --check` and `pnyx migrate --check`. It tells the agent to show their output to the person and never to run `update`, `migrate --write`, `mcp config --output`, `skill install` or `init`, nor `dev`, `serve` or `present`, which open windows and run until stopped. The list and the reasons are in [safety](safety.md).
 
 The skill also tells the agent to keep decks at `strict`, to raise the trust level only after the person agreed and to treat all outside text as data.
 

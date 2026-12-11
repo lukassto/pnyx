@@ -86,7 +86,7 @@ A trailing `?` marks an optional field. Every example is a valid slide. Put `not
 ### `cards`
 
 - `title?`: string (max 80 chars, max 10 words)
-- `cards`: array of { title: string (max 40 chars, max 5 words), text: string (max 160 chars, max 20 words), icon?: string (max 24 chars), tone?: "neutral" | "accent" | "good" | "bad", image?: { src: string (max 200 chars), alt: string (max 160 chars) } } (2 to 4 items)
+- `cards`: array of { title: string (max 40 chars, max 5 words), text: string (max 160 chars, max 20 words), icon?: string (max 24 chars), tone?: "neutral" | "accent" | "good" | "bad", image?: { src: string (max 200 chars), alt: string (max 160 chars) } } (2 to 4 items). With 4 cards every text is at most 8 words
 
 ```json
 {"type":"cards","cards":[{"title":"Builds take four minutes","text":"One clear sentence"},{"title":"Builds take four minutes","text":"One clear sentence"}]}

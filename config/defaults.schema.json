@@ -1170,9 +1170,65 @@
               "type": "integer",
               "exclusiveMinimum": 0,
               "maximum": 600000
+            },
+            "registeredTimeoutMs": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 600000
+            },
+            "browserInstallTimeoutMs": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 600000
             }
           },
-          "required": ["addTimeoutMs", "listTimeoutMs", "removeTimeoutMs", "handshakeTimeoutMs"],
+          "required": [
+            "addTimeoutMs",
+            "listTimeoutMs",
+            "removeTimeoutMs",
+            "handshakeTimeoutMs",
+            "registeredTimeoutMs",
+            "browserInstallTimeoutMs"
+          ],
+          "additionalProperties": false
+        },
+        "skill": {
+          "type": "object",
+          "properties": {
+            "dirName": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "markerFile": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "packageDir": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            }
+          },
+          "required": ["dirName", "markerFile", "packageDir"],
+          "additionalProperties": false
+        },
+        "browserInstall": {
+          "type": "object",
+          "properties": {
+            "package": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "binary": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            }
+          },
+          "required": ["package", "binary"],
           "additionalProperties": false
         },
         "clientTimeoutSec": {
@@ -1195,6 +1251,8 @@
         "present",
         "gitTimeoutMs",
         "connect",
+        "skill",
+        "browserInstall",
         "clientTimeoutSec"
       ],
       "additionalProperties": false

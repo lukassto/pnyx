@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // Entry point `@pnyx/app`: the services behind the CLI and the MCP server, over ports. Nothing here reads `process` or prints.
 export { APP_DEFAULTS } from './config/defaults';
+export { SKILL_DEFAULTS } from './config/connect-defaults';
 export { planLines, serverFailText } from './connect/render';
 export type { Status } from './connect/types';
 export { failWith, makeProblem, problem } from './errors';
@@ -61,6 +62,12 @@ export { buildService } from './services/build';
 export type { BuildInput, BuildOutput } from './services/build';
 export { connectService } from './services/connect';
 export type { ConnectOutput } from './services/connect';
+export { initExtrasService } from './services/init-extras';
+export type { BrowserRun, ExtraMode, ExtrasOutput, SkillRun } from './services/init-extras';
+export { skillInstallService } from './services/skill-install';
+export type { SkillInstallOutput } from './services/skill-install';
+export { skillClients } from './clients/skill-dirs';
+export type { SkillScope } from './clients/skill-dirs';
 export { loadDeck } from './services/deck';
 export type { LoadedDeck } from './services/deck';
 export { devService } from './services/dev';

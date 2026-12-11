@@ -52,7 +52,8 @@ export const TOOL_TEXT = {
 export const FIELD_TEXT = {
   deck: 'Deck file or folder with deck.md, relative to the workspace root. Default: deck.md.',
   dir: 'Folder for the new project, relative to the workspace root.',
-  template: 'Template name from deck_templates. Default: blank, a title and a closing slide.',
+  template:
+    'Template name from deck_templates. Default: blank, a title and a closing slide. empty is one title slide only.',
   theme: 'Built-in theme name from deck_catalog.',
   title: 'Deck title.',
   request:

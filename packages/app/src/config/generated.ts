@@ -187,6 +187,19 @@ export const ENV_CONNECT = {
   listTimeoutMs: 30000,
   removeTimeoutMs: 30000,
   handshakeTimeoutMs: 20000,
+  registeredTimeoutMs: 90000,
+  browserInstallTimeoutMs: 600000,
+} as const;
+
+export const ENV_SKILL = {
+  dirName: 'pnyx',
+  markerFile: '.pnyx-skill.json',
+  packageDir: 'skills',
+} as const;
+
+export const ENV_BROWSER_INSTALL = {
+  package: 'playwright-core@1.65.2',
+  binary: 'playwright-core',
 } as const;
 
 export const ENV_CLIENT_TIMEOUT_SEC = 300 as const;

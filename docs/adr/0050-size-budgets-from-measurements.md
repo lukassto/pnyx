@@ -28,6 +28,18 @@ Reasons for the two new figures:
 
 `core` measures 92.7 KB (gzip, with `zod` and `yaml` bundled), so its budget goes from 84 KB to 102 KB, about 10 percent above the measurement. The growth comes from the schemas and code that arrived since the first measurement: the chart, diagram, icon and frame schemas, the SVG sanitizer for diagrams, and the `.pnyx` design files (theme, template and layout kinds, the YAML body reader and the header edit). No other budget was lowered.
 
+## Amendment of three budgets, 2026-12-11
+
+Connecting agents grew three bundles by more than 10 percent of their budget. The new limits are the measurement plus about 10 percent.
+
+| Bundle (gzip) | Measured | Old limit | New limit |
+| --- | --- | --- | --- |
+| `app` services | 51.8 KB | 46 KB | 57 KB |
+| `app` node ports | 16.3 KB | 16 KB | 18 KB |
+| `cli` without dependencies | 51.3 KB | 50 KB | 56.5 KB |
+
+The growth comes from `pnyx init --write` (the merge of one entry into JSON, YAML and TOML files, the line diff, the backup and the read-back), `pnyx skill install`, the command choice for the agents, the three-level check and the init messages. No other budget changed.
+
 ## Consequences
 
 - A change that grows `core` or `render` by more than about 10 percent has to say so in an ADR.

@@ -173,8 +173,11 @@ export interface AgentsPort {
   has(bin: string): boolean;
   /** Runs a command with a time limit and without a terminal on stdin. */
   run(argv: readonly string[], timeoutMs: number): Promise<RunResult>;
-  /** Starts this package's own MCP server, or undefined when it cannot be started. */
-  startServer(): Promise<ServerSession | undefined>;
+  /**
+   * Starts an MCP server as a child process: the command given, or without one this package's own
+   * server. Undefined when it cannot be started.
+   */
+  startServer(command?: readonly string[]): Promise<ServerSession | undefined>;
 }
 
 /** The npm registry, asked only by `update`. */

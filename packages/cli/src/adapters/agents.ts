@@ -80,10 +80,14 @@ function runCommand(
   });
 }
 
-function startSession(env: AgentsEnv, exists: Exists): Promise<ServerSession | undefined> {
+function startSession(
+  command: readonly string[],
+  env: AgentsEnv,
+  exists: Exists,
+): Promise<ServerSession | undefined> {
   return new Promise((resolve) => {
-    const plan = planSpawn(env.server, env, exists);
-    if (env.server[0] === undefined || !plan.ok) {
+    const plan = planSpawn(command, env, exists);
+    if (command[0] === undefined || !plan.ok) {
       resolve(undefined);
       return;
     }
@@ -142,6 +146,6 @@ export function createAgents(env: AgentsEnv, exists: Exists = isExecutable): Age
   return {
     has: (bin) => onPath(bin, env, exists),
     run: (argv, ms) => runCommand(argv, ms, env, exists),
-    startServer: () => startSession(env, exists),
+    startServer: (command) => startSession(command ?? env.server, env, exists),
   };
 }

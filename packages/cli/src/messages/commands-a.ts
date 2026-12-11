@@ -187,7 +187,7 @@ export const COMMANDS_A: readonly CommandDef[] = [
     name: 'lint',
     summary: 'Check the deck and the rendered page.',
     description:
-      'Runs the deck checks and, when @pnyx/lint and Playwright are installed, the browser lint.',
+      'Runs the deck checks and, when `@pnyx/lint` and Playwright are installed, the browser lint.',
     args: [DECK],
     options: [THEME],
     examples: ['pnyx lint --json'],

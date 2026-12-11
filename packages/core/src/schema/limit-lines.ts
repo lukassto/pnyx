@@ -17,3 +17,13 @@ export function limitLines(): string[] {
     `List item: ${t.listItem} characters. Paragraph: ${t.paragraph} characters.`,
   ];
 }
+
+/**
+ * Rules between fields that the shape of one field cannot show, keyed by `type.field`. An agent
+ * reads them next to the field, so it does not meet them first as an error.
+ */
+export function fieldRule(type: string, field: string): string | undefined {
+  if (type === 'cards' && field === 'cards')
+    return `With ${DEFAULTS.items.cards.max} cards every text is at most ${DEFAULTS.words.cardBodyWithFour} words`;
+  return undefined;
+}

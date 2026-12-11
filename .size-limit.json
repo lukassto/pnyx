@@ -54,7 +54,7 @@
   {
     "name": "app services (gzip)",
     "path": "packages/app/dist/index.js",
-    "limit": "46 kB",
+    "limit": "57 kB",
     "gzip": true,
     "ignore": [
       "@pnyx/core",
@@ -84,7 +84,7 @@
   {
     "name": "app node ports (gzip)",
     "path": "packages/app/dist/node.js",
-    "limit": "16 kB",
+    "limit": "18 kB",
     "gzip": true,
     "ignore": [
       "@pnyx/core",
@@ -144,7 +144,7 @@
   {
     "name": "cli without dependencies (gzip)",
     "path": "packages/cli/dist/start.js",
-    "limit": "50 kB",
+    "limit": "56.5 kB",
     "gzip": true,
     "ignore": [
       "@pnyx/app",

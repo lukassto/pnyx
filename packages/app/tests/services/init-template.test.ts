@@ -52,7 +52,7 @@ describe('templates', () => {
   it('lists built-in templates and shows one', async () => {
     const { deps } = makeDeps({});
     const list = await templateList(deps, 'templates');
-    expect(list.map((t) => t.name)).toEqual(['blank', 'talk']);
+    expect(list.map((t) => t.name)).toEqual(['blank', 'empty', 'talk']);
     const shown = await templateShow(deps, 'templates', 'talk');
     expect(shown.ok && shown.value.template.variables.map((v) => v.key)).toEqual(['title']);
   });

@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Lukas Stoll
 // SPDX-License-Identifier: MIT
 
+import { AGENT_CATALOG } from './catalog-agents';
 import { EXPORT_CATALOG } from './catalog-export';
 
 export interface MessageEntry {
@@ -51,7 +52,7 @@ export const APP_CATALOG = {
     fix: 'Run `npm install @cantoo/pdf-lib` or leave out those options.',
   },
   E_CLI_DEP_LINT: {
-    message: 'The browser lint needs the package @pnyx/lint, which is not installed.',
+    message: 'The browser lint needs the package `@pnyx/lint`, which is not installed.',
     fix: 'Run `npm install @pnyx/lint playwright-core`.',
   },
   E_CLI_DEP_MCP: {
@@ -171,6 +172,7 @@ export const APP_CATALOG = {
     message: 'The value "{value}" is not valid for {option}.',
     fix: '{expected}',
   },
+  ...AGENT_CATALOG,
   ...EXPORT_CATALOG,
 } as const satisfies Record<string, MessageEntry>;
 
