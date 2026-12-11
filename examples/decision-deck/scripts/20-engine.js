@@ -358,16 +358,21 @@ ddSlides.forEach(bindText);
 /* ---- colours ---- */
 ['--o1','--o2','--o3'].forEach((v,i)=>stage.style.setProperty(v,OC[i]));
 
-/* ---- background, grain, vignette ---- */
+/* ---- background, grain, vignette: full-bleed behind the stage, so letterbox bars match ---- */
+const vp=stage.parentElement;
+const bgCss=document.createElement('style');
+bgCss.textContent='.dd-bg{position:absolute;inset:-6%;pointer-events:none;z-index:0;background:var(--pnx-bg,#05060a)}.dd-bg .layer{position:absolute;inset:0;will-change:transform;transition:transform 1.2s cubic-bezier(.2,.8,.2,1)}.dd-bg .grid{background-size:calc(96px*var(--pnx-scale,1)) calc(96px*var(--pnx-scale,1));opacity:.45;mask-image:radial-gradient(ellipse 70% 60% at 50% 45%,#000 30%,transparent 80%);-webkit-mask-image:radial-gradient(ellipse 70% 60% at 50% 45%,#000 30%,transparent 80%)}.dd-bg .glow1{background:radial-gradient(circle at 18% 22%,color-mix(in srgb,var(--dd-o2) 13%,transparent),transparent 32%),radial-gradient(circle at 85% 78%,color-mix(in srgb,var(--dd-o1) 13%,transparent),transparent 34%)}.dd-bg .glow2{background:radial-gradient(circle at 70% 18%,color-mix(in srgb,var(--dd-o3) 10%,transparent),transparent 28%)}.dd-bg .glyphs{font:800 calc(520px*var(--pnx-scale,1))/1 ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:rgba(255,255,255,.018);display:flex;align-items:center;justify-content:flex-end;padding-right:4%;letter-spacing:-.06em}.dd-grain{position:absolute;inset:-50%;pointer-events:none;z-index:50;opacity:.045;will-change:transform;animation:dd-grain 1.2s steps(6) infinite}@keyframes dd-grain{0%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-3%)}60%{transform:translate(-2%,-1%)}80%{transform:translate(3%,3%)}100%{transform:translate(0,0)}}.dd-vignette{position:absolute;inset:0;pointer-events:none;z-index:40;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.55))}html.pnx-static .dd-grain,html.pnx-print .dd-grain{display:none}';
+document.head.appendChild(bgCss);
+vp.style.setProperty('--dd-o1',OC[0]);vp.style.setProperty('--dd-o2',OC[1]);vp.style.setProperty('--dd-o3',OC[2]);
 const bg=document.createElement('div');bg.className='dd-bg';bg.setAttribute('aria-hidden','true');
 bg.innerHTML='<div class="layer glow1" data-depth="10"></div><div class="layer grid" data-depth="22"></div><div class="layer glyphs" data-depth="40"><span class="dd-glyph">01</span></div><div class="layer glow2" data-depth="60"></div>';
-stage.insertBefore(bg,stage.firstChild);
-bg.insertAdjacentHTML('afterend',`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${CT}" stop-opacity=".35"/><stop offset="1" stop-color="${CT}" stop-opacity="0"/></linearGradient></defs></svg>`);
-$('.grid',bg).style.backgroundImage='linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px)';
+vp.insertBefore(bg,vp.firstChild);
+$('.grid',bg).style.backgroundImage='linear-gradient(rgba(255,255,255,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.09) 1px,transparent 1px)';
+stage.insertAdjacentHTML('beforebegin',`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${CT}" stop-opacity=".35"/><stop offset="1" stop-color="${CT}" stop-opacity="0"/></linearGradient></defs></svg>`);
 const grain=document.createElement('div');grain.className='dd-grain';grain.setAttribute('aria-hidden','true');
 const vig=document.createElement('div');vig.className='dd-vignette';vig.setAttribute('aria-hidden','true');
 grain.style.backgroundImage="url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>\")";
-stage.append(grain,vig);
+vp.append(grain,vig);
 let mx=0,my=0;
 function parallax(){const i=Math.max(0,slides.indexOf(Q('.pnx-slide.is-active')));$$('.layer',bg).forEach(l=>{const d=+l.dataset.depth;l.style.transform=`translate3d(${(-mx*d)-i*d*.6}px,${-my*d}px,0)`;l.dataset.at='1'})}
 addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5;if(!isStill())parallax()});
@@ -541,7 +546,7 @@ function onEnter(ev){
     $$('.dd-count .dd-b',sl).forEach(el=>{const v=valOf(el);if(!first||true)tween(el,v,1300,0)});
   }
   applySteps(sl,ev.step||0);
-  const g=Q('.dd-glyph');if(g)g.textContent=pad2(slides.indexOf(sl)+1);
+  const g=$('.dd-glyph');if(g)g.textContent=pad2(slides.indexOf(sl)+1);
   parallax();prevEl=sl;
 }
 

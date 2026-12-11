@@ -11,4 +11,4 @@
 .mcell{border:1px solid var(--line);border-radius:12px;background:var(--panel);height:212px;position:relative;transition:border-color .3s,transform .3s var(--ease)}
 .mcell:hover{border-color:var(--line2);transform:scale(1.03)}
 .mcell svg{position:absolute;inset:0;width:100%;height:100%}
-.dd-k-waterfall{height:640px}.dd-k-tornado{height:660px}
+.mbt .card.dd-s1:not(.on){opacity:1;transform:none;filter:none;background:none;box-shadow:none;border:2px dashed rgba(255,255,255,.1)}.mbt .card.dd-s1:not(.on)>*{opacity:0}.dd-k-waterfall{height:640px}.dd-k-tornado{height:660px}

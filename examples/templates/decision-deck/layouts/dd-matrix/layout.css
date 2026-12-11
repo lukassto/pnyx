@@ -12,4 +12,4 @@ table.mx{border-collapse:collapse;width:100%;font:400 25px/1.2 var(--disp)}
 .tot b{font:800 32px/1 var(--mono)}
 .rec{border-left:4px solid var(--o3);padding:8px 0 8px 28px}
 .rec .mid{font-size:84px;color:var(--o3)}
-.mx-row{gap:60px}.mx-l{flex:1}.mx-r{width:470px;flex:none}.rec-text{font-size:22px;margin-top:16px}.rec-foot{font-size:19px;color:var(--mute);margin-top:18px}
+.mx-row{position:relative}.mx-gh{position:absolute;right:0;top:0;width:470px;height:330px;border:2px dashed rgba(255,255,255,.1);border-radius:14px}.mx-row{gap:60px}.mx-l{flex:1}.mx-r{width:470px;flex:none}.rec-text{font-size:22px;margin-top:16px}.rec-foot{font-size:19px;color:var(--mute);margin-top:18px}

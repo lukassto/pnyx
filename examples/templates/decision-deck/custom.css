@@ -3,15 +3,6 @@
 :scope[data-sel="2"]{--sel:var(--o3)}
 *{box-sizing:border-box}
 .num,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
-.dd-bg{position:absolute;inset:-6%;pointer-events:none;z-index:0}
-.dd-bg .layer{position:absolute;inset:0;will-change:transform;transition:transform 1.2s var(--ease)}
-.dd-bg .grid{background-size:96px 96px;opacity:.45; mask-image:radial-gradient(ellipse 70% 60% at 50% 45%,#000 30%,transparent 80%);-webkit-mask-image:radial-gradient(ellipse 70% 60% at 50% 45%,#000 30%,transparent 80%)}
-.dd-bg .glow1{background:radial-gradient(circle at 18% 22%,color-mix(in srgb,var(--o2) 13%,transparent),transparent 32%),radial-gradient(circle at 85% 78%,color-mix(in srgb,var(--o1) 13%,transparent),transparent 34%)}
-.dd-bg .glow2{background:radial-gradient(circle at 70% 18%,color-mix(in srgb,var(--o3) 10%,transparent),transparent 28%)}
-.dd-bg .glyphs{font:800 520px/1 var(--mono);color:rgba(255,255,255,.018);display:flex;align-items:center;justify-content:flex-end;padding-right:4%;letter-spacing:-.06em}
-.dd-grain{position:absolute;inset:-50%;pointer-events:none;z-index:50;opacity:.045;will-change:transform; animation:grain 1.2s steps(6) infinite}
-@keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-3%)}60%{transform:translate(-2%,-1%)}80%{transform:translate(3%,3%)}100%{transform:translate(0,0)}}
-.dd-vignette{position:absolute;inset:0;pointer-events:none;z-index:40;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.55))}
 .slide{position:absolute;inset:0;padding:92px 120px 110px;visibility:hidden;opacity:0;overflow:hidden;background:transparent}
 .pnx-slide.is-active{z-index:3}
 .slide.leaving{z-index:2;pointer-events:none}
@@ -85,7 +76,6 @@ h2.act code{font:inherit;color:var(--o1)}
 .src code,h2.act code{background:none;padding:0;border:0;border-radius:0;font:inherit}
 .seal.still .ring,.seal.still .tick{stroke-dashoffset:0}.seal.still .stamp{opacity:1;transform:rotate(-8deg)}
 
-.dd-bg{background:var(--bg)}
 .c-bg-1{background:var(--o1)}.c-bg-2{background:var(--o2)}.c-bg-3{background:var(--o3)}.c-bg-w{background:var(--warn)}
 .rise:nth-child(1){--d:.1s}.rise:nth-child(2){--d:.2s}.rise:nth-child(3){--d:.3s}.rise:nth-child(4){--d:.4s}.rise:nth-child(5){--d:.5s}.rise:nth-child(6){--d:.6s}.rise:nth-child(7){--d:.7s}.rise:nth-child(8){--d:.8s}
 .body.sm{font-size:21px}

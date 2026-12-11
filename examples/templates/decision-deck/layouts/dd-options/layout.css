@@ -5,3 +5,4 @@
 .opts p{font:400 25px/1.45 var(--disp);color:#c3c7d2;margin:0 0 26px;min-height:144px}
 .drivers{font:500 17px/1.5 var(--mono);color:var(--mute);letter-spacing:.04em;border-top:1px solid var(--line);padding-top:14px}
 .badge{position:absolute;top:24px;right:26px;font:800 22px/1 var(--mono);width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:#05060a}
+.opts .gh{grid-row:1;min-height:740px;border:2px dashed rgba(255,255,255,.1);border-radius:18px}.opts .gh:nth-child(1){grid-column:1}.opts .gh:nth-child(2){grid-column:2}.opts .gh:nth-child(3){grid-column:3}.opts .card{grid-row:1}.opts .card:nth-child(4){grid-column:1}.opts .card:nth-child(5){grid-column:2}.opts .card:nth-child(6){grid-column:3}
