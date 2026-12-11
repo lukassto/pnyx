@@ -1,6 +1,6 @@
 # Build a free, creative deck
 
-pnyx is open in steps. Each step keeps the guarantees of the one below it where it can, and the build says what it gives up. Use the lowest step that does the job, and move up per slide, not per deck.
+pnyx is open in steps. Each step keeps the safety checks of the one below it where it can, and the build says what it gives up. Use the lowest step that does the job, and move up per slide, not per deck.
 
 | Step | What it is | Trust level | What you get |
 | --- | --- | --- | --- |
