@@ -15,6 +15,7 @@ describe('public entry points', () => {
         "ISSUE_CODES",
         "KINDS",
         "MarksPayload",
+        "SCENE_LIMITS",
         "SLIDE_TYPES",
         "SessionPayload",
         "SettingsPayload",

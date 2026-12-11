@@ -11,13 +11,23 @@ import type { Html } from '../html/safe';
 const usedPresets = (sections: readonly Html[]): Set<string> =>
   new Set([...sections.join('').matchAll(/ data-anim="([a-z0-9-]+)"/g)].map((m) => m[1] ?? ''));
 
-/** Stylesheet parts that depend on what the deck uses: presets, backgrounds and author CSS. */
+/**
+ * Stylesheet parts that depend on what the deck uses: presets, backgrounds, the rules single
+ * slides added (scenes), and author CSS last.
+ */
 export function extraCss(
   sections: readonly Html[],
   backgrounds: ReadonlySet<string>,
   author: string,
+  slides: readonly string[] = [],
 ): string {
-  return [presetCss(usedPresets(sections)), backgroundCss(backgrounds), designCss(sections), author]
+  return [
+    presetCss(usedPresets(sections)),
+    backgroundCss(backgrounds),
+    designCss(sections),
+    ...slides,
+    author,
+  ]
     .filter((part) => part !== '')
     .join('\n');
 }

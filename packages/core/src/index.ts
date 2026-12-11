@@ -100,3 +100,5 @@ export {
   slideOrigin,
 } from './media/network';
 export type { NetworkPlan } from './media/network';
+export { SCENE_LIMITS } from './config/scene-limits';
+export type { SceneFields } from './schema/scene';

@@ -27,6 +27,7 @@ Text has a character limit and a word limit, and both apply. A statement of 30 w
 | `qr` | A link the audience scans. | `title`, `url`, `caption` | one https address |
 | `video` | A video from a local mp4 or webm file, or from YouTube or Vimeo by id, with a local poster. A site player plays only after the person accepts the host, else the slide is a link card. | `title`, `src`, `youtube`, `vimeo`, `hash`, `poster`, `start`, `end`, `autoplay`, `muted`, `loop`, `caption`, `frame`, `effect` | exactly one of src, youtube and vimeo, caption 20 words, up to 36000 seconds for start and end |
 | `demo` | Something shown live: open a page in a window or inside the deck, or cue a program to switch to. Key U opens it. | `title`, `kicker`, `url`, `mode`, `app`, `text`, `qr` | url (https, or http on localhost) or app, text 18 words |
+| `scene` |  | `title`, `caption`, `canvas`, `layout`, `lanes`, `nodes`, `edges`, `groups`, `packets`, `steps`, `drive`, `interval`, `repeat`, `summary`, `export` |  |
 | `closing` | The last slide: thanks and one call to action. | `title`, `text`, `url`, `qr` | headline 6 words |
 
 ## Field shapes and examples
@@ -249,6 +250,28 @@ Notes may hold cue lines for what the speaker does, one line each after the sent
 
 ```json
 {"type":"demo","url":"https://example.org"}
+```
+
+### `scene`
+
+- `title?`: string (max 80 chars, max 10 words)
+- `caption?`: string (max 160 chars, max 24 words)
+- `canvas?`: { w: integer 400 to 2000, h: integer 200 to 1200 }
+- `layout?`: "free" | "row" | "ring" | "grid" | "lanes"
+- `lanes?`: array of { id: string (max 32 chars), label: string (max 60 chars, max 6 words), tone?: "accent" | "accent-alt" | "good" | "bad" | "muted" | "ink" } (1 to 5 items)
+- `nodes`: array of { id: string (max 32 chars), shape?: "rect" | "pill" | "circle" | "diamond" | "label" | "image" | "slider", label?: string (max 60 chars, max 6 words), sub?: string (max 100 chars, max 12 words), number?: string (max 4 chars, max 1 words), image?: string (max 200 chars), alt?: string (max 160 chars), at?: value, size?: value, lane?: string (max 32 chars), tone?: "accent" | "accent-alt" | "good" | "bad" | "muted" | "ink", style?: "solid" | "outline" | "dashed" | "ghost", enter?: "pop" | "fade" | "rise" | "draw" | "none", idle?: "none" | "pulse" | "halo" | "breathe", effect?: { kind: "type" | "scramble" | "count", ms?: integer 200 to 4000 }, before?: { label: string (max 60 chars, max 6 words), image?: string (max 200 chars) }, after?: { label: string (max 60 chars, max 6 words), image?: string (max 200 chars) }, value?: number 0 to 100 } (1 to 24 items)
+- `edges?`: array of { id?: string (max 32 chars), from: string (max 32 chars), to: string (max 32 chars), route?: "line" | "orthogonal" | "curve" | "arc-over" | "arc-under", via?: array of value (at most 4 items), arrow?: "end" | "start" | "both" | "none", tone?: "accent" | "accent-alt" | "good" | "bad" | "muted" | "ink", label?: string (max 60 chars, max 3 words), dashed?: boolean, flow?: boolean, draw?: boolean } (at most 32 items)
+- `groups?`: array of { id: string (max 32 chars), label?: string (max 60 chars, max 6 words), nodes: array of string (max 32 chars) (1 to 24 items), tone?: "accent" | "accent-alt" | "good" | "bad" | "muted" | "ink" } (at most 6 items)
+- `packets?`: array of { id: string (max 32 chars), path: array of string (max 32 chars) (2 to 12 items), alt?: array of string (max 32 chars) (2 to 12 items), mode?: "loop" | "once" | "alternate", speed?: number 40 to 1200, dwell?: integer 0 to 3000, count?: integer 1 to 4, trail?: integer 0 to 6, tone?: "accent" | "accent-alt" | "good" | "bad" | "muted" | "ink", lights?: boolean } (at most 4 items)
+- `steps?`: array of { show?: array of string (max 32 chars) (1 to 56 items), hide?: array of string (max 32 chars) (1 to 56 items), highlight?: array of string (max 32 chars) (1 to 56 items), play?: array of string (max 32 chars) (1 to 4 items), caption?: string (max 160 chars, max 24 words), slider?: number 0 to 100 } (at most 12 items)
+- `drive?`: "click" | "auto"
+- `interval?`: integer 800 to 8000
+- `repeat?`: "once" | "loop"
+- `summary?`: string (max 200 chars, max 30 words)
+- `export?`: "final" or integer 0 to 12
+
+```json
+{"type":"scene","nodes":[{"id":"write","label":"Write"},{"id":"build","label":"Build"}],"layout":"row","edges":[{"from":"write","to":"build"}]}
 ```
 
 ### `closing`

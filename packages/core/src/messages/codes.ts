@@ -137,8 +137,23 @@ const DESIGN_CODES = [
   'E_RENDER_LAYER_STRONG',
 ] as const;
 
-/** Codes of free mode: the owner's trust setting. */
-const OPEN_CODES = ['E_TRUST_FREE_MODE', 'E_TRUST_CAPPED', 'E_TRUST_CONFIG_IGNORED'] as const;
+/** Codes of free mode, the owner's trust setting, and the `scene` slide type. */
+const OPEN_CODES = [
+  'E_TRUST_FREE_MODE',
+  'E_TRUST_CAPPED',
+  'E_TRUST_CONFIG_IGNORED',
+  'E_SCHEMA_SCENE_REF',
+  'E_SCHEMA_SCENE_DUPLICATE_ID',
+  'E_SCHEMA_SCENE_ROUTE',
+  'E_SCHEMA_SCENE_LAYOUT',
+  'E_SCHEMA_SCENE_DRIVE',
+  'E_SCHEMA_SCENE_STEP',
+  'E_LINT_SCENE_OUTSIDE_CANVAS',
+  'E_LINT_SCENE_NODE_OVERLAP',
+  'E_LINT_SCENE_EDGE_CROSSES',
+  'E_LINT_SCENE_LABEL_FIT',
+  'E_LINT_SCENE_MOTION_DENSITY',
+] as const;
 
 /** Every code an issue can carry. Codes are stable API for agents; message texts may change. */
 export const ISSUE_CODES = [

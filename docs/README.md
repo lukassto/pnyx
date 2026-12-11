@@ -32,6 +32,7 @@ Build and edit:
 - [Embed video and live demos](how-to/embed-video-and-demos.md)
 - [Add icons](how-to/add-icons.md)
 - [Add animations](how-to/add-animations.md)
+- [Build a free, creative deck](how-to/build-a-free-deck.md)
 
 Style:
 

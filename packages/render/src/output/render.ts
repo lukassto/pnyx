@@ -212,7 +212,7 @@ export function renderDeck(input: RenderInput): Result<RenderOutput, Issue[]> {
     fonts: single ? 'inline' : 'files',
     aspect: aspectName,
     layouts: registry,
-    extra: extraCss(sections, rendered.backgrounds, ext.css),
+    extra: extraCss(sections, rendered.backgrounds, ext.css, rendered.css),
   })}\n${CHROME_CSS}`;
   const pages = buildPages({
     lang: deck.meta.lang,

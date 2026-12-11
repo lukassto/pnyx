@@ -94,11 +94,11 @@ describe('the pause', () => {
   });
   it('drives a scene by the count the renderer wrote, clamped because the page is data', () => {
     const env = makeEnv(
-      '<section class="pnx-slide"><div class="pnx-scene" data-drive="auto" data-count="3" data-interval="1" data-repeat="once"></div></section><section class="pnx-slide"><div class="pnx-scene" data-drive="auto" data-count="999999"></div></section>',
+      '<section class="pnx-slide"><div class="pnx-sc" data-drive="auto" data-count="3" data-interval="1" data-repeat="once"></div></section><section class="pnx-slide"><div class="pnx-sc" data-drive="auto" data-count="999999"></div></section>',
     );
     const nodes = Array.from(document.querySelectorAll<HTMLElement>('.pnx-slide'));
     const driver = createFlowDriver(env, nodes, false);
-    const scene = (i: number) => nodes[i]?.querySelector('.pnx-scene')?.getAttribute('data-tick');
+    const scene = (i: number) => nodes[i]?.querySelector('.pnx-sc')?.getAttribute('data-tick');
     driver.show(0, false);
     expect(scene(0)).toBe('1');
     env.clock.advance(800);

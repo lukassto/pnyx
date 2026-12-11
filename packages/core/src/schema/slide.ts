@@ -22,6 +22,8 @@ import {
   titleShape,
 } from './slides-a';
 import { checkDemo, checkVideo, demoShape, videoShape } from './slides-media';
+import { sceneShape } from './scene';
+import { checkScene } from './scene-check';
 import {
   cardsShape,
   checkCards,
@@ -86,6 +88,7 @@ export const SLIDE_SHAPES = {
   qr: qrShape,
   video: videoShape,
   demo: demoShape,
+  scene: sceneShape,
   closing: closingShape,
 } as const;
 
@@ -96,7 +99,7 @@ const EXTENDED_SHAPES = { html: htmlShape, custom: customShape } as const;
 export type SlideType = keyof typeof SLIDE_SHAPES;
 /** A slide type that needs the `extended` trust level. */
 export type ExtendedSlideType = keyof typeof EXTENDED_SHAPES;
-/** The twenty built-in types. `EXTENDED_SLIDE_TYPES` are listed apart so strict decks stay unchanged. */
+/** The built-in types. `EXTENDED_SLIDE_TYPES` are listed apart so strict decks stay unchanged. */
 export const SLIDE_TYPES = Object.keys(SLIDE_SHAPES) as SlideType[];
 /** The names of the extended slide types. */
 export const EXTENDED_SLIDE_TYPES = Object.keys(EXTENDED_SHAPES) as ExtendedSlideType[];
@@ -148,6 +151,7 @@ export const SlideSchema = z.discriminatedUnion('type', [
   withCommon('qr', qrShape),
   withCommon('video', videoShape).superRefine(checkVideo),
   withCommon('demo', demoShape).superRefine(checkDemo),
+  withCommon('scene', sceneShape).superRefine(checkScene),
   withCommon('closing', closingShape),
   withCommon('html', htmlShape),
   withCommon('custom', customShape),

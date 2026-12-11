@@ -880,6 +880,30 @@
           },
           "additionalProperties": false
         },
+        "scene": {
+          "type": "object",
+          "properties": {
+            "align": {
+              "type": "string",
+              "enum": [
+                "left",
+                "center"
+              ]
+            },
+            "density": {
+              "type": "string",
+              "enum": [
+                "compact",
+                "comfortable",
+                "spacious"
+              ]
+            },
+            "accent": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
         "closing": {
           "type": "object",
           "properties": {

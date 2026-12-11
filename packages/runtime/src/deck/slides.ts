@@ -85,8 +85,10 @@ function announce(
 ): void {
   const detail = { index: c.slide, step: c.step, steps: c.steps, dir: c.dir };
   if (entering && left !== undefined)
-    left.dispatchEvent(new env.win.CustomEvent('pnx:leave', { detail }));
-  node.dispatchEvent(new env.win.CustomEvent(entering ? 'pnx:enter' : 'pnx:step', { detail }));
+    left.dispatchEvent(new env.win.CustomEvent('pnx:leave', { detail, bubbles: true }));
+  node.dispatchEvent(
+    new env.win.CustomEvent(entering ? 'pnx:enter' : 'pnx:step', { detail, bubbles: true }),
+  );
 }
 
 /** Slide visibility, build steps, animation triggers and transitions.

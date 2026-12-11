@@ -29,6 +29,14 @@ const EXAMPLE_FIXES: Readonly<Record<string, Readonly<Record<string, unknown>>>>
   video: { youtube: 'a1B2c3D4ecQ' },
   demo: { url: 'https://example.org' },
   diagram: { source: 'flowchart LR\n  A[Write] --> B[Build]' },
+  scene: {
+    layout: 'row',
+    nodes: [
+      { id: 'write', label: 'Write' },
+      { id: 'build', label: 'Build' },
+    ],
+    edges: [{ from: 'write', to: 'build' }],
+  },
   table: {
     columns: ['Option', 'Cost'],
     rows: [

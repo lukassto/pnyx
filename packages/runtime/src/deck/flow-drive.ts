@@ -9,7 +9,7 @@ import type { PageSession } from '../logic/session-types';
 import { timerStarted } from '../logic/timer';
 
 /** The parts that move by themselves: `steps` flows and scenes with `drive: auto`. */
-const AUTO = '.pnx-wrap[data-drive="auto"],.pnx-scene[data-drive="auto"]';
+const AUTO = '.pnx-wrap[data-drive="auto"],.pnx-sc[data-drive="auto"]';
 
 /** The self-moving lights of `steps` and `scene` slides with `drive: auto`. */
 export interface FlowDriver {
