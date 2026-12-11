@@ -18,6 +18,9 @@ jobs:
       pull-requests: write
     outputs:
       releases_created: ${{ steps.rp.outputs.releases_created }}
+      tag_name: ${{ steps.rp.outputs.tag_name }}
+      version: ${{ steps.rp.outputs.version }}
+      html_url: ${{ steps.rp.outputs.html_url }}
     steps:
       - id: rp
         uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
@@ -27,6 +30,28 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
+      # release-please writes the notes and has no body template, so the standard footer (install
+      # block, npm links, changelog link) is appended here. The script skips notes that already
+      # carry the footer, so a re-run does not add it twice.
+      - if: ${{ steps.rp.outputs.releases_created == 'true' }}
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+      - if: ${{ steps.rp.outputs.releases_created == 'true' }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Append the release footer
+        if: ${{ steps.rp.outputs.releases_created == 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ steps.rp.outputs.tag_name }}
+        run: |
+          tags=$(gh api --paginate "repos/${GH_REPO}/git/matching-refs/tags/v" --jq '.[].ref | ltrimstr("refs/tags/")')
+          gh release view "$TAG" --json body --jq .body > notes.md
+          node scripts/release-footer.mjs --tag "$TAG" --repo "$GH_REPO" --tags "$tags" < notes.md > notes-with-footer.md
+          gh release edit "$TAG" --notes-file notes-with-footer.md
 
   # Gated off: the job runs only when the repository variable PUBLISH_ENABLED is "true".
   # Set it only after the npm trusted publishers are configured. The publish job is the only one with id-token: write. It runs in
