@@ -12,7 +12,7 @@ Examples
 Create
   new            Create a deck folder, with a few questions in a terminal.
   template ...   list, show, save, apply
-  theme ...      list, show, apply, new
+  theme ...      list, show, apply, new, import
   layout ...     list, new
   component ...  new
   icons ...      add

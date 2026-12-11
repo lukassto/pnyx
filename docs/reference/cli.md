@@ -40,7 +40,7 @@ The `pnyx` command from `@pnyx/cli`. This page is generated from the command tab
 - [`render`](#render)
 - [`export pdf`](#export-pdf), [`export png`](#export-png), [`export notes`](#export-notes), [`export script`](#export-script), [`export handout`](#export-handout), [`export pptx`](#export-pptx), [`export bundle`](#export-bundle)
 - [`template list`](#template-list), [`template show`](#template-show), [`template save`](#template-save), [`template apply`](#template-apply)
-- [`theme list`](#theme-list), [`theme show`](#theme-show), [`theme apply`](#theme-apply), [`theme new`](#theme-new)
+- [`theme list`](#theme-list), [`theme show`](#theme-show), [`theme apply`](#theme-apply), [`theme new`](#theme-new), [`theme import`](#theme-import)
 - [`apply`](#apply)
 - [`layout list`](#layout-list), [`layout new`](#layout-new)
 - [`component new`](#component-new)
@@ -608,6 +608,33 @@ With `--json`, `data` is `{ file }`.
 pnyx theme new brand --from clean-light
 ```
 
+### theme import
+
+Create a theme file from an existing HTML deck or page.
+
+Reads the page statically: its style elements, linked local stylesheets, custom properties, fonts, radius, gradients and a logo or picture. Scripts, event handlers, remote addresses and imports are counted and never used. The result is a theme pack that maps what fits and a report of what was taken, approximated and not mapped.
+
+```text
+pnyx theme import <file> [options]
+```
+
+| Argument | Meaning |
+| --- | --- |
+| `<file>` | The .html file to read. |
+
+| Option | Meaning |
+| --- | --- |
+| `--out <dir>` | Folder of the new theme pack. Default themes/<name>. |
+| `--name <slug>` | Name of the theme. Default: the file name. |
+| `--dry-run` | Print the report without writing any file. |
+| `--force` | Replace existing files. |
+
+With `--json`, `data` is `{ name, dir, file, dryRun, mode, theme, files: [{ path, bytes }], report: { items: [{ status, field, note }], ignored, counts } }`.
+
+```sh
+pnyx theme import reference/index.html --name house --dry-run
+```
+
 ### apply
 
 Apply a batch of operations to a deck.
@@ -1122,3 +1149,13 @@ File access, always confined to the project folder.
 | `E_FS_NOT_EMPTY` | 1 | The folder "{path}" is not empty. | Choose an empty folder or pass --force. |
 | `E_FS_TOO_LARGE` | 1 | The file "{path}" is larger than {max} bytes. | Use a smaller file. |
 | `E_FS_IO` | 1 | Could not access "{path}": {detail} | Check the permissions of the folder. |
+
+### Theme import errors
+
+Reasons `pnyx theme import` refuses a page.
+
+| Code | Exit | Message | Fix |
+| --- | --- | --- | --- |
+| `E_THEME_IMPORT_UNSUPPORTED` | 2 | "{path}" is not an HTML page, so no theme can be read from it. | Pass the .html file of the deck or page. Screenshots and other files are not read, and no page is fetched from the network. |
+| `E_THEME_IMPORT_EMPTY` | 3 | Nothing usable was found in "{path}": no colours, no fonts and no background. | Check that the page sets its look in CSS, in a style element or a linked local stylesheet. Scripts are never run. |
+| `E_THEME_IMPORT_TOO_LARGE` | 3 | The page "{path}" is larger than {max} bytes. | Import a smaller page, or save the deck without embedded pictures. |

@@ -38,6 +38,7 @@ export const DOC_PAGES: readonly DocPage[] = [
   doc('How-to', 'how-to', 'edit-a-deck'),
   doc('How-to', 'how-to', 'prompts-for-agents'),
   doc('How-to', 'how-to', 'restyle-a-deck'),
+  doc('How-to', 'how-to', 'import-a-theme'),
   doc('How-to', 'how-to', 'add-animations'),
   doc('How-to', 'how-to', 'add-icons'),
   doc('How-to', 'how-to', 'mark-up-slides'),

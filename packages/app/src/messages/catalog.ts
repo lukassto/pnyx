@@ -79,6 +79,18 @@ export const APP_CATALOG = {
     message: 'There is no theme "{name}".',
     fix: 'Run `pnyx theme list` to see the themes.',
   },
+  E_THEME_IMPORT_UNSUPPORTED: {
+    message: '"{path}" is not an HTML page, so no theme can be read from it.',
+    fix: 'Pass the .html file of the deck or page. Screenshots and other files are not read, and no page is fetched from the network.',
+  },
+  E_THEME_IMPORT_EMPTY: {
+    message: 'Nothing usable was found in "{path}": no colours, no fonts and no background.',
+    fix: 'Check that the page sets its look in CSS, in a style element or a linked local stylesheet. Scripts are never run.',
+  },
+  E_THEME_IMPORT_TOO_LARGE: {
+    message: 'The page "{path}" is larger than {max} bytes.',
+    fix: 'Import a smaller page, or save the deck without embedded pictures.',
+  },
   E_CLI_NAME_INVALID: {
     message: 'The name "{name}" is not valid.',
     fix: 'Use lowercase letters, digits and hyphens, starting with a letter, 48 characters at most.',

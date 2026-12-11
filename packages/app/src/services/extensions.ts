@@ -72,7 +72,8 @@ export async function layoutList(
 }
 
 const MAX_ICON_BYTES = 20_000;
-const FORBIDDEN =
+/** What an svg must not hold to be inlined or copied: scripts, styles, handlers, outside references. */
+export const UNSAFE_SVG =
   /<script|<foreignObject|<style|<iframe|<!ENTITY|\son\w+\s*=|javascript:|(?:href|src)\s*=\s*["'](?!#)/i;
 
 /** Copies a safe SVG into the icons folder of the project. */
@@ -93,7 +94,7 @@ export async function iconsAdd(
         ? 'not an svg element'
         : !/viewBox\s*=/.test(svg)
           ? 'no viewBox'
-          : FORBIDDEN.test(svg)
+          : UNSAFE_SVG.test(svg)
             ? 'contains script, style, event handlers or external references'
             : undefined;
   if (reason !== undefined)

@@ -26,7 +26,13 @@ import {
   templateSaveCmd,
   templateShowCmd,
 } from './handlers/templates';
-import { themeApplyCmd, themeListCmd, themeNewCmd, themeShowCmd } from './handlers/themes';
+import {
+  themeApplyCmd,
+  themeImportCmd,
+  themeListCmd,
+  themeNewCmd,
+  themeShowCmd,
+} from './handlers/themes';
 import { init } from './handlers/connect';
 import { skillInstallCmd } from './handlers/skill';
 import { newDeck } from './handlers/new';
@@ -62,6 +68,7 @@ export const HANDLERS: Readonly<Record<string, Handler>> = {
   'theme show': themeShowCmd,
   'theme apply': themeApplyCmd,
   'theme new': themeNewCmd,
+  'theme import': themeImportCmd,
   'layout list': layoutListCmd,
   'layout new': layoutNewCmd,
   'component new': componentNewCmd,
