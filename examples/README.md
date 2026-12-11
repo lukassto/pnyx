@@ -14,6 +14,7 @@ Neutral example decks, written for this repository. Each one validates with no w
 | `media` | Video and live demos: a local video, YouTube and Vimeo slides that stay link cards until a host is accepted, a demo in an embedded page, a demo cue for a program, a QR code and cards with pictures. | 9 | 8 | `cyan-mint` |
 | `atelier` | A theme pack with a faded line drawing behind every slide (`layers`), a slide number and a progress bar, motion defaults, six cards, a table with two highlighted columns, a ring of steps with a travelling dot and a row that lights up by itself. Needs `trust: extended` for the stylesheet of the pack. | 15 | 10 | `themes/atelier` |
 | `scenes` | The `scene` slide at `strict`: a cycle with a travelling dot, a branch with packets, a layered flow, a before and after slider with a drawn picture, a pipeline, counters, typing commands, and one slide per transition kind, including `glitch` and `morph`. | 10 | 9 | `cyan-mint` |
+| `tech-talk` | A technical talk: a flowchart with subgraphs drawn without a browser, a code slide with a filename and callouts, steps with commands, numbered cards with code, a table with an empty corner and a list of pitfalls. | 8 | 10 | `cyan-mint` |
 | `agent-brief` | The optional `brief` in the frontmatter: thesis, audience, `mustInclude` and `mustAvoid`. | 7 | 8 | `cyan-mint` |
 
 ## Templates and samples

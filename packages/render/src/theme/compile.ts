@@ -5,6 +5,7 @@ import { validateTheme } from '@pnyx/core';
 import type { Theme } from '@pnyx/core';
 import type { ResolvedFont, ResolvedTheme } from '../types';
 import { parseColor, toOklch } from './color';
+import { codePaletteCss } from './code-palette';
 import { onAccent } from './contrast';
 
 type Colors = Theme['colors'];
@@ -39,6 +40,15 @@ function colorDeclarations(colors: Partial<Record<keyof Colors, string | undefin
   return out.join(';');
 }
 
+/** The alternate scheme over the main colours: a partial `colorsAlt` keeps the other tokens. */
+const altColors = (
+  main: Colors,
+  alt: Partial<Record<keyof Colors, string | undefined>>,
+): Colors => ({
+  ...main,
+  ...Object.fromEntries(Object.entries(alt).filter(([, value]) => value !== undefined)),
+});
+
 const stack = (family: string, fallback: string, generic: string): string =>
   `'${family}','${fallback}',${generic}`;
 
@@ -66,6 +76,7 @@ export function compileThemeCss(resolved: ResolvedTheme, options: CompileOptions
   const root = [
     colorDeclarations(theme.colors),
     `--pnx-on-accent:${toOklch(parseColor(onAccent(theme.colors)) ?? { r: 0, g: 0, b: 0, a: 1 })}`,
+    codePaletteCss(theme.colors),
     fontVars(theme),
     `--pnx-radius-card:${theme.radius.card}`,
     `--pnx-radius-image:${theme.radius.image ?? theme.radius.card}`,
@@ -80,7 +91,7 @@ export function compileThemeCss(resolved: ResolvedTheme, options: CompileOptions
   const alt =
     theme.colorsAlt === undefined
       ? ''
-      : `:root[data-scheme="alt"]{${colorDeclarations(theme.colorsAlt)};color-scheme:${theme.mode === 'dark' ? 'light' : 'dark'}}`;
+      : `:root[data-scheme="alt"]{${colorDeclarations(theme.colorsAlt)};${codePaletteCss(altColors(theme.colors, theme.colorsAlt))};color-scheme:${theme.mode === 'dark' ? 'light' : 'dark'}}`;
   const faces = resolved.fonts.map((font) => fontFace(font, options.fonts ?? 'inline'));
   return [...faces, `:root{${root}}`, alt].filter((part) => part !== '').join('\n');
 }

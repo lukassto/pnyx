@@ -33,6 +33,7 @@ export const compareLayout = defineLayout('compare', {
 .pnx-compare .pnx-versus{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:var(--pnx-gap);align-items:stretch;width:100%;position:relative;min-height:78%}
 .pnx-compare .pnx-side{display:flex;flex-direction:column;background:var(--pnx-surface);border:var(--pnx-bd);border-radius:var(--pnx-radius-card);padding:56px 56px}
 .pnx-compare .pnx-side-title{font-family:var(--pnx-font-heading);font-size:var(--pnx-fs-title);line-height:1.1;font-weight:700;color:var(--pnx-tone);padding-bottom:28px;margin-bottom:12px;border-bottom:2px solid color-mix(in srgb,var(--pnx-tone) 40%,transparent)}
+.pnx-compare [data-tone="neutral"] .pnx-side-title{color:var(--pnx-ink)}
 .pnx-compare ul{list-style:none;padding:0;display:flex;flex-direction:column;flex:1;justify-content:space-evenly;gap:6px}
 .pnx-compare li{position:relative;padding:16px 0 16px 64px;font-size:var(--pnx-fs-body);line-height:1.28}
 .pnx-compare [data-size="dense"] li{font-size:calc(34px*var(--pnx-scale-body));padding:8px 0 8px 64px;line-height:1.22}

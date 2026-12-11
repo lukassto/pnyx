@@ -13,7 +13,7 @@ Create
   new            Create a deck folder, with a few questions in a terminal.
   template ...   list, show, save, apply
   theme ...      list, show, apply, new, import
-  layout ...     list, new
+  layout ...     list, show, new
   component ...  new
   icons ...      add
   recipes        List small ready slides or print one to copy into deck.md.

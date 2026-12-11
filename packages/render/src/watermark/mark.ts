@@ -16,7 +16,7 @@ const boxStyle = (): string => {
   return important({
     position: 'absolute',
     display: 'flex',
-    'flex-direction': 'column',
+    'flex-direction': 'row',
     'align-items': 'center',
     gap: `${M.gap}px`,
     [vertical]: `${vertical === 'top' ? M.offset.top : M.offset.bottom}px`,
@@ -25,7 +25,7 @@ const boxStyle = (): string => {
     height: 'auto',
     margin: 0,
     padding: 0,
-    color: 'var(--pnx-ink)',
+    color: 'var(--pnx-muted)',
     opacity: M.opacity,
     visibility: 'visible',
     transform: 'none',
@@ -57,7 +57,7 @@ const logoStyle = important({
 });
 
 /**
- * The corner mark: the logo mark with the wordmark under it. It sits last in the slide, so it
+ * The corner mark: the logo mark with the wordmark beside it, in the theme's muted text colour. It sits last in the slide, so it
  * wins every tie in stacking order, and it has no link: a deck never navigates anywhere. `label`
  * is the localized "Made with pnyx".
  */

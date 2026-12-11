@@ -22,6 +22,8 @@ export interface BuildRequest {
   readonly singleFile: boolean;
   readonly liveReload?: boolean;
   readonly print?: boolean;
+  /** False renders in memory only, for checks that must leave the project untouched. */
+  readonly write?: boolean;
 }
 
 export interface BuiltDeck {
@@ -101,6 +103,17 @@ async function drawDiagrams(deps: CoreDeps, input: RenderInput): Promise<Res<Ren
   return ok({ ...input, diagrams });
 }
 
+/** Writes one output file, or only counts it when the request renders in memory. */
+const put = (
+  deps: CoreDeps,
+  request: BuildRequest,
+  path: string,
+  bytes: Uint8Array,
+): Promise<Res<void>> =>
+  request.write === false
+    ? Promise.resolve(ok(undefined))
+    : deps.fs.writeBytes(join(request.output, path), bytes);
+
 async function writeOutputs(
   deps: CoreDeps,
   request: BuildRequest,
@@ -111,14 +124,14 @@ async function writeOutputs(
   for (const file of rendered.files) {
     const bytes =
       typeof file.content === 'string' ? new TextEncoder().encode(file.content) : file.content;
-    const result = await deps.fs.writeBytes(join(request.output, file.path), bytes);
+    const result = await put(deps, request, file.path, bytes);
     if (!result.ok) return result;
     written.push({ path: file.path, bytes: bytes.length });
   }
   // Images stay where the deck refers to them, so the page keeps working from the output folder.
   if (request.singleFile) return ok(written);
   for (const [path, bytes] of Object.entries(assetBytes)) {
-    const result = await deps.fs.writeBytes(join(request.output, path), bytes);
+    const result = await put(deps, request, path, bytes);
     if (!result.ok) return result;
     written.push({ path, bytes: bytes.length });
   }

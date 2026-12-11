@@ -102,7 +102,7 @@ export const MARK_DEFAULTS = {
   corner: 'bottom-right',
   /** Offsets from the stage edge. Sideways it follows the slide padding, which is the safe margin. */
   offset: LOOK_MARK.offset,
-  /** Height of the logo mark, the gap and the size of the wordmark under it. */
+  /** Height of the logo mark, the gap and the size of the wordmark beside it. */
   logoHeight: LOOK_MARK.logoHeight,
   gap: LOOK_MARK.gap,
   fontSize: LOOK_MARK.fontSize,

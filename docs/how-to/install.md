@@ -65,7 +65,7 @@ With a global install, `pnyx init --with-browser` does both steps for you: it ru
 
 To use a browser you already have, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to its binary. Without a browser the other tools keep working and the tools that need one say so.
 
-Decks with `diagram` slides also need `mermaid` (optional, installed next to the CLI) next to Playwright, at build time only. A built deck needs neither, see [charts and diagrams](charts-and-diagrams.md). `doctor` checks for it.
+Decks with `diagram` slides other than plain flowcharts also need `mermaid` (optional, installed next to the CLI) next to Playwright, at build time only. A built deck needs neither, see [charts and diagrams](charts-and-diagrams.md). `doctor` checks for it.
 
 ## Where do the skill and plugin files go?
 

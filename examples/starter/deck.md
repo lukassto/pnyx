@@ -292,6 +292,28 @@ Links may be https, mailto or relative.
 
 ---
 
+::: list
+id: before-you-present
+title: Before you present
+items:
+  - text: Validate the deck
+    description: Every problem comes with a fix hint.
+    icon: check
+  - text: Rehearse with the notes page
+    description: The timer shows how far ahead or behind you are.
+    icon: timer
+  - text: Keep one idea per slide
+    tone: accent
+  - text: Check the room
+    description: Test the projector and the clicker early.
+    icon: monitor
+:::
+
+Notes:
+A list slide fills the frame with three to eight points.
+
+---
+
 ::: qr
 id: try-it
 title: Try it

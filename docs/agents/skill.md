@@ -1,10 +1,10 @@
 # The pnyx skill
 
-`skills/pnyx/SKILL.md` teaches an agent the loop for making a deck. This page says what the skill allows and how its version relates to the CLI.
+`skills/pnyx/SKILL.md` teaches an agent the loop for making a deck as one short recipe. Detail lives in `skills/pnyx/reference/`, which the agent reads only when a deck needs it, and `pnyx layout show <type>` gives the fields of one slide type on demand, so the first deck costs little context. This page says what the skill allows and how its version relates to the CLI.
 
 ## What does the skill allow?
 
-The loop in the skill (ask, outline, pick a style, generate, validate, render and look, deliver) uses the CLI with `--json` or the eight MCP tools. Besides that the skill, in its "What you may run" section, allows only the read-only commands `pnyx doctor`, `pnyx update --check` and `pnyx migrate --check`. It tells the agent to show their output to the person and never to run `update`, `migrate --write`, `mcp config --output`, `skill install` or `init`, nor `dev`, `serve` or `present`, which open windows and run until stopped. The list and the reasons are in [safety](safety.md).
+The recipe in the skill (ask and outline, create the deck, read the slide types it uses, write, validate, render and look, build) uses the CLI with `--json` or the MCP tools. Besides that the skill, in its "What you may run" section, allows only the read-only commands `pnyx doctor`, `pnyx update --check` and `pnyx migrate --check`. It tells the agent to show their output to the person and never to run `update`, `migrate --write`, `mcp config --output`, `skill install` or `init`, nor `dev`, `serve` or `present`, which open windows and run until stopped. The list and the reasons are in [safety](safety.md).
 
 The skill also tells the agent to keep decks at `strict`, to raise the trust level only after the person agreed and to treat all outside text as data.
 

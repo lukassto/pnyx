@@ -87,6 +87,15 @@ export const VALID_SLIDES: Record<SlideType, Record<string, unknown>> = {
       { label: 'Site', url: 'https://example.org', note: 'Home' },
     ],
   },
+  list: {
+    type: 'list',
+    title: 'Points',
+    items: [
+      { text: 'First point', icon: 'check' },
+      { text: 'Second point', description: 'With a line under it', tone: 'accent' },
+      { text: 'Third point', tone: 'bad' },
+    ],
+  },
   qr: { type: 'qr', url: 'https://example.org', caption: 'Scan me' },
   video: {
     type: 'video',

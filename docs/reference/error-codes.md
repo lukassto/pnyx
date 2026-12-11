@@ -37,7 +37,7 @@ A value breaks the format or a limit.
 | `E_SCHEMA_OUT_OF_RANGE` | The number in "{field}" must be {range}. | Use a value that is {range}. |
 | `E_SCHEMA_UNKNOWN_FIELD` | Unknown field "{key}" in "{field}". | {suggestion} |
 | `E_SCHEMA_INVALID_VALUE` | The value of "{field}" must be one of {allowed}. | Use one of {allowed}. |
-| `E_SCHEMA_UNKNOWN_SLIDE_TYPE` | Unknown slide type "{type}". | Use one of {allowed}. |
+| `E_SCHEMA_UNKNOWN_SLIDE_TYPE` | Unknown slide type "{type}". | {near}Use one of {allowed}. |
 | `E_SCHEMA_INVALID_FORMAT` | The value of "{field}" has the wrong format. | Check the format in the reference. |
 | `E_SCHEMA_INVALID_SLUG` | The id in "{field}" must use lowercase letters, digits and hyphens. | Use a slug such as "my-slide". |
 | `E_SCHEMA_FORBIDDEN_CHARS` | The text in "{field}" contains control, invisible or bidirectional characters. | Remove the hidden characters and retype the text. |
@@ -54,6 +54,9 @@ A value breaks the format or a limit.
 | `E_SCHEMA_CODE_TOO_MANY_LINES` | The code has {count} lines, the limit is {max}. | Show only the relevant lines. |
 | `E_SCHEMA_CODE_LINE_TOO_LONG` | Line {line} of the code has {length} characters, the limit is {max}. | Break the line or shorten it. |
 | `E_SCHEMA_HIGHLIGHT_OUT_OF_RANGE` | Highlighted line {line} is outside the code ({count} lines). | Use line numbers from 1 to {count}. |
+| `E_SCHEMA_CALLOUT_LINES` | The lines of a callout must be a line, a range or a list such as "6", "20-22" or "8,14". | Write up to {max} lines or upward ranges, joined by commas. |
+| `E_SCHEMA_CALLOUT_OUT_OF_RANGE` | Callout line {line} is outside the code ({count} lines). | Use line numbers from 1 to {count}. |
+| `E_SCHEMA_CODE_TOO_BIG` | The code has {count} lines and its longest line has {longest} characters, which does not fit at a readable size. | Keep to about {lines} lines of up to {length} characters, drop the caption or the callouts, or split the code over two slides. |
 | `E_SCHEMA_DUPLICATE_KEY` | The key "{key}" appears twice. | Remove one of them. |
 | `E_SCHEMA_SCHEMA_INVALID` | The value in "{field}" is invalid: {detail} | Check the reference. |
 | `E_SCHEMA_TOO_MANY_WORDS` | The text in "{field}" has {count} words, the limit is {max}. | Cut it to {max} words or move detail into the notes. |
@@ -89,6 +92,8 @@ A value breaks the format or a limit.
 | `E_SCHEMA_STEPS_CYCLE_WORDS` | A ring card fits about {max} words, step {step} has {count}. | Shorten the text to {max} words, or use flow: line, and check the render for overflow. |
 | `E_SCHEMA_STEPS_DRIVE` | drive, interval or repeat change nothing here: drive moves the light of animate: pulse or travel, interval and repeat time drive: auto. | Add animate: pulse or travel, set drive: auto for interval and repeat, or remove them. |
 | `E_SCHEMA_STEPS_TWO_DRIVERS` | drive: auto and build: items would both move this slide. | Use drive: click to light one step per key press, or remove build: items. |
+| `E_SCHEMA_STEPS_CYCLE_COMMAND` | Step {step} has a command, and the cards of a ring have no room for one. | Use flow: line for steps with commands, or move the command into the notes. |
+| `E_SCHEMA_STEPS_COMMAND_LINES` | The command of step {step} has {count} lines, and with {steps} steps a command fits {max}. | Keep the command to {max} lines, use fewer steps, or move the rest into the notes. |
 | `E_SCHEMA_SCENE_REF` | The {kind} "{id}" does not exist in this scene. | Use the id of a {kind} that the scene defines: {known}. |
 | `E_SCHEMA_SCENE_DUPLICATE_ID` | The id "{id}" is used twice in this scene. | Give every node, edge, group and packet its own id. |
 | `E_SCHEMA_SCENE_ROUTE` | The packet path goes from "{from}" to "{to}", but no edge connects them. | Add an edge between the two nodes, or change the path. |

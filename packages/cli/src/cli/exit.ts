@@ -25,6 +25,7 @@ export const EXIT_BY_CODE: Readonly<Record<string, ExitCode>> = {
   E_CLI_CONFIG_INVALID: E.usage,
   E_CLI_ENV_INVALID: E.usage,
   E_CLI_RANGE_INVALID: E.usage,
+  E_CLI_SIZE_INVALID: E.usage,
   E_CLI_SLIDE_NOT_FOUND: E.usage,
   E_CLI_RECIPE_NOT_FOUND: E.usage,
   E_CLI_NAME_INVALID: E.usage,

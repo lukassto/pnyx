@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Lukas Stoll
 // SPDX-License-Identifier: MIT
 
-import { checkDiagramSource } from '@pnyx/core';
-import type { Deck } from '@pnyx/core';
+import { checkDiagramSource, parseFlow } from '@pnyx/core';
+import type { Deck, Slide } from '@pnyx/core';
 import { RENDER_DEFAULTS } from '../config/defaults';
 import { sha256, toHex } from '../csp/sha256';
 import type { RenderOptions, ResolvedTheme } from '../types';
@@ -10,6 +10,18 @@ import type { DiagramRequest, DiagramTokens } from './types';
 
 const RESERVED = { base: 218, title: 170, caption: 80 };
 const DIAGRAM_WIDTH = 1728;
+
+/** The room a diagram has on the slide, in px of the stage: the full width, the height left over. */
+export function diagramArea(
+  slide: Pick<Extract<Slide, { type: 'diagram' }>, 'title' | 'caption'>,
+  stageHeight: number,
+): { w: number; h: number } {
+  const reserved =
+    RESERVED.base +
+    (slide.title === undefined ? 0 : RESERVED.title) +
+    (slide.caption === undefined ? 0 : RESERVED.caption);
+  return { w: DIAGRAM_WIDTH, h: Math.round(Math.min(1000, Math.max(420, stageHeight - reserved))) };
+}
 
 const stack = (family: string, fallback: string, generic: string): string =>
   `'${family}','${fallback}',${generic}`;
@@ -53,19 +65,16 @@ export function diagramRequests(
   return deck.slides.flatMap((slide) => {
     if (slide.type !== 'diagram') return [];
     const kind = checkDiagramSource(slide.source).kind;
-    if (kind === undefined) return [];
-    const reserved =
-      RESERVED.base +
-      (slide.title === undefined ? 0 : RESERVED.title) +
-      (slide.caption === undefined ? 0 : RESERVED.caption);
-    const h = Math.round(Math.min(1000, Math.max(420, height - reserved)));
+    // pnyx draws the flowchart subset itself, so those slides need no browser.
+    if (kind === undefined || parseFlow(slide.source).ok) return [];
+    const size = diagramArea(slide, height);
     return [
       {
         slide: slide.id,
         source: slide.source,
         kind,
         tokens: colours,
-        size: { w: DIAGRAM_WIDTH, h },
+        size,
         fonts,
       },
     ];
