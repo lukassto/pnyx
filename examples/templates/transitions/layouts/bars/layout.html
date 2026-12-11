@@ -6,6 +6,6 @@
 <p class="lead fade">{{{md lead}}}</p>
 </div>
 <div class="bars">
-{{#each bars}}<div class="bar c-{{tone}}"><div class="num fade">{{prefix}}<span class="tx-count">{{value}}</span>{{suffix}}</div><div class="fill{{#if share}} tx-block{{/if}}" style="height:{{level}}%"></div><div class="cap fade">{{caption}}<br>{{captionB}}</div></div>{{/each}}
+{{#each bars}}<div class="bar c-{{tone}}"><div class="num fade">{{prefix}}<span class="tx-count">{{value}}</span>{{suffix}}</div><div class="fill" {{#if share}}data-morph="block" {{/if}}style="height:{{level}}%"></div><div class="cap fade">{{caption}}<br>{{captionB}}</div></div>{{/each}}
 </div>
 </div>

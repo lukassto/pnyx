@@ -53,9 +53,9 @@ The share is approximate and moves from year to year. Arabica grows best at alti
 id: in-the-cup
 layout: bars
 background: image:assets/crema.jpg
+_transition: morph
 data:
   chapter: Start
-  transition: morph
   kicker: What is in your cup
   heading: ["Almost all", "of it is *water.*"]
   lead: A good filter coffee holds only about one percent dissolved coffee. The rest is the water you brewed with, so the water matters as much as the bean.
@@ -65,7 +65,7 @@ data:
 :::
 
 Notes:
-The green block from the last slide became the tall bar. Filter coffee is usually brewed to about 1.15 to 1.35 percent dissolved solids.
+The green block from the last slide became the tall bar, a morph of pnyx. Filter coffee is usually brewed to about 1.15 to 1.35 percent dissolved solids.
 
 ---
 
@@ -304,16 +304,16 @@ A page of the book turned over. Slow down here: the last step is yours.
 id: one-cup
 layout: statement
 background: image:assets/dawn.jpg
+_transition: slide
 data:
   chapter: Epilogue
-  transition: push
   kicker: One last thought
   heading: ["A whole year of work,", "a hillside and a ship", "in one *small cup*"]
   lead: Next time you drink one, think of the hands that picked it, the sun that dried it and the person who roasted it.
 :::
 
 Notes:
-The slide pushed the last one aside. Leave a moment of quiet before the final slide.
+The slide pushed the last one aside, a slide transition of pnyx. Leave a moment of quiet before the final slide.
 
 ---
 

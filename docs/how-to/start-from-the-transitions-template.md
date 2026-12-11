@@ -1,10 +1,10 @@
 # Start from the transitions template
 
-The transitions template is a project template for a deck whose slides each arrive in a different way: an iris from a sun, a cube, a page turn, water rising, a card flip and ten more. It is a normal pnyx deck, so notes, timing, the speaker page, the overview, sync and export all work. A script, ten layouts, 45 line icons and a stylesheet make the look and the motion.
+The transitions template is a project template for a deck whose slides each arrive in a different way: an iris from a sun, a cube, a page turn, water rising, a card flip and more. It is a normal pnyx deck, so notes, timing, the speaker page, the overview, sync and export all work. A script, ten layouts, 45 line icons and a stylesheet make the look and the motion.
 
 ## What do I get?
 
-The folder `examples/templates/transitions` holds `template.pnyx` and a deck of 14 slides that explains itself. The slides use ten custom layouts (`panel`, `figure`, `bars`, `chapter`, `cards`, `feature`, `orbit`, `columns`, `layers` and `statement`). `scripts/transitions.js` draws the 15 transitions and the parts that stay on screen while slides move: the brand chip, the chapter chip, the odometer and stretching progress bar, grain and a custom cursor. `examples/templates/samples/from-bean-to-cup` is a second deck made from the template with another topic, palette and set of pictures.
+The folder `examples/templates/transitions` holds `template.pnyx` and a deck of 14 slides that explains itself. The slides use ten custom layouts (`panel`, `figure`, `bars`, `chapter`, `cards`, `feature`, `orbit`, `columns`, `layers` and `statement`). `scripts/transitions.js` draws 13 transitions that pnyx does not have and the parts that stay on screen while slides move: the brand chip, the chapter chip, the odometer and stretching progress bar, grain and a custom cursor. `examples/templates/samples/from-bean-to-cup` is a second deck made from the template with another topic, palette and set of pictures.
 
 The deck needs `trust: custom`, because the script runs in the page. It cannot reach the network, see [trust levels](trust-levels.md#how-do-scripts-work-at-custom). The template turns the browser lint off in `pnyx.config.yaml`: full-bleed slides over pictures break the safe area and contrast rules on purpose.
 
@@ -30,7 +30,7 @@ The fields of every layout, the names of the transitions and what each looks lik
 
 ## What does pnyx do and what does the script do?
 
-pnyx owns the keys, the build steps, the address, the overview, the speaker page, the pnyx mark and export. When pnyx moves to another slide it asks the browser for a view transition. The script takes that call over and draws the move itself, so each transition is a function of its progress: a move can be reversed halfway by the opposite key or cut short by the next key, and no key press is dropped. A jump over several slides cross-fades.
+pnyx owns the keys, the build steps, the address, the overview, the speaker page, the pnyx mark, export, the pause and its own transitions (`slide`, `morph` and the rest, set with the `transition` look field, see [add animations](add-animations.md#what-about-transitions-and-reduced-motion)). The template uses `morph` and `slide` from pnyx. When pnyx moves to a slide that leaves the field at `fade`, it asks the browser for a view transition. The script takes that call over and draws the move named in the layout data, so each of its transitions is a function of its progress: a move can be reversed halfway by the opposite key or cut short by the next key, and no key press is dropped. A jump over several slides cross-fades.
 
 Where pnyx does not play transitions, the script does nothing. That is the case with `?static`, `?print`, reduced motion and a deck inside a frame. The slides then show complete, and a framed deck changes slides with the cross-fade of pnyx.
 

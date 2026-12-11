@@ -22,7 +22,7 @@ Neutral example decks, written for this repository. Each one validates with no w
 
 | Folder | What it shows |
 | --- | --- |
-| `templates/transitions` | The `transitions` template: 14 slides that show 13 of its 15 transitions, ten custom layouts, 45 line icons and a script for the transitions. Needs `trust: custom`. See [start from the transitions template](../docs/how-to/start-from-the-transitions-template.md). |
+| `templates/transitions` | The `transitions` template: 14 slides that show 13 transitions, 12 from the script and the morph of pnyx, ten custom layouts, 45 line icons and a script for the transitions that pnyx lacks. Needs `trust: custom`. See [start from the transitions template](../docs/how-to/start-from-the-transitions-template.md). |
 | `templates/samples/from-bean-to-cup` | A deck made from the template: the journey of a coffee bean in 15 slides, with its own palette and pictures and a different transition on every slide. |
 
 ## Lint warnings

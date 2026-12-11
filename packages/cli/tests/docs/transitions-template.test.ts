@@ -50,9 +50,15 @@ const scriptNames = (dir: string): string[] =>
     (m) => m[1] ?? '',
   );
 
-/** The transition names the slides of a deck ask for. */
-const deckNames = (dir: string): string[] =>
-  [...read(path.join(dir, 'deck.md')).matchAll(/^ {2}transition: (\w+)$/gm)].map((m) => m[1] ?? '');
+/** The transitions of pnyx itself, chosen with the `_transition:` look field of a slide. */
+const NATIVE = ['fade', 'slide', 'rise', 'zoom', 'wipe', 'iris', 'diag', 'scan', 'flip', 'glitch', 'morph'];
+
+/** The transition names the layout data of a deck asks for, and those of pnyx it chooses. */
+const deckNames = (dir: string): { script: string[]; native: string[] } => {
+  const text = read(path.join(dir, 'deck.md'));
+  const all = (re: RegExp): string[] => [...text.matchAll(re)].map((m) => m[1] ?? '');
+  return { script: all(/^ {2}transition: (\w+)$/gm), native: all(/^_transition: ([\w-]+)$/gm) };
+};
 
 describe('the transitions template', () => {
   it('lists the template in the template folder', () => {
@@ -101,17 +107,21 @@ describe('the transitions template', () => {
     expect(body(read(path.join(sample, 'custom.css')))).toBe(body(read(path.join(template, 'custom.css'))));
   });
 
-  it('asks only for transitions that the script defines, and every one is documented', () => {
+  it('asks only for transitions that exist, and documents those of the script', () => {
     const known = scriptNames(template);
-    expect(known.length).toBeGreaterThanOrEqual(15);
-    for (const dir of [template, sample])
-      for (const name of deckNames(dir)) expect(known, `${dir}: ${name}`).toContain(name);
+    expect(known.length).toBeGreaterThanOrEqual(13);
+    for (const dir of [template, sample]) {
+      const { script, native } = deckNames(dir);
+      for (const name of script) expect(known, `${dir}: ${name}`).toContain(name);
+      for (const name of native) expect(NATIVE, `${dir}: ${name}`).toContain(name);
+    }
     const readme = read(path.join(template, 'README.md'));
     for (const name of known) expect(readme, name).toContain(`| \`${name}\` |`);
   });
 
   it('keeps the sample on a different transition for every slide after the first', () => {
-    const names = deckNames(sample);
+    const { script, native } = deckNames(sample);
+    const names = [...script, ...native];
     expect(new Set(names).size).toBe(names.length);
     expect(names.length).toBe(14);
   });

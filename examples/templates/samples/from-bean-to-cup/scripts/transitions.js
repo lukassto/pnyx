@@ -1,10 +1,12 @@
-/* Transitions for a pnyx deck: fifteen named slide transitions, the persistent chrome (brand and
-   chapter chips, the odometer and the stretchy progress bar), counters, dots, ripples, grain and a
-   custom cursor. It needs `trust: custom`. Every slide names its transition in its layout data
-   (`transition: iris`). Navigation, build steps, the overview, the speaker page and the address
-   stay with pnyx: the script wraps `document.startViewTransition`, which pnyx calls for each move,
-   and draws the move itself. Each transition is a pure function of progress t, so a move can be
-   reversed or interrupted at any moment. */
+/* Transitions for a pnyx deck that pnyx does not have itself: thirteen named slide transitions, the
+   persistent chrome (brand and chapter chips, the odometer and the stretchy progress bar), counters,
+   dots, ripples, grain and a custom cursor. It needs `trust: custom`.
+   A slide chooses between two sources. With a `transition:` look field of pnyx (`slide`, `flip`,
+   `morph`, ...) pnyx plays its own view transition, and this script only gives it a longer duration.
+   With the default `fade` the slide names its transition in its layout data (`transition: iris`)
+   and this script draws it: it wraps `document.startViewTransition`, which pnyx calls for each move.
+   Each of these is a pure function of progress t, so a move can be reversed or interrupted at any
+   moment. Navigation, build steps, the overview, the speaker page and the address stay with pnyx. */
 (() => {
 'use strict';
 const stage = document.querySelector('.pnx-stage');
@@ -216,40 +218,6 @@ const TR = {
       c.Ar.forEach(el => c.S(el, { transition: 'none', opacity: 1 - seg(t, 0, .35) }));
       c.rings[0].setAttribute('r', r + 10 * Math.sin(Math.PI * t)); c.rings[1].setAttribute('r', r * 1.06 + 26 * Math.sin(Math.PI * t));
       c.svg.style.opacity = Math.sin(Math.PI * cl(t * 1.05));
-    }
-  },
-  /* the coloured block is a shared element: it travels and reshapes into the block of the next slide */
-  morph: {
-    dur: 1600, enterAt: .38, about: 'A shared block (class tx-block) flies from its place on one slide to its place on the next.',
-    can: (A, B) => !!(shared(A, 'tx-block') && shared(B, 'tx-block')),
-    setup(c) {
-      const ea = shared(c.A, 'tx-block'), eb = shared(c.B, 'tx-block');
-      c.ra = rectOf(ea); c.rb = rectOf(eb);
-      const g = ea.cloneNode(true); g.classList.add('tx-ghost'); g.classList.remove('tx-block');
-      g.removeAttribute('id'); g.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
-      Object.assign(g.style, { position: 'absolute', left: c.ra.left + 'px', top: c.ra.top + 'px', width: c.ra.width + 'px', height: c.ra.height + 'px', right: 'auto', bottom: 'auto', margin: 0, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', overflow: 'hidden', color: tok('--paper') });
-      /* the ghost lives in a bare copy of the slide, so the layout styles still reach it */
-      const w = document.createElement('section');
-      w.className = 'pnx-slide tx-live tx-js tx-entered tx-instant'; w.setAttribute('data-layout', c.A.getAttribute('data-layout'));
-      Object.assign(w.style, { background: 'none', zIndex: 30, pointerEvents: 'none', overflow: 'visible' });
-      w.appendChild(g); c.add(w); c.g = g; c.gin = [...g.children];
-      c.col0 = getComputedStyle(ea).backgroundColor; c.col1 = getComputedStyle(eb).backgroundColor;
-      c.S(ea, { visibility: 'hidden' }); c.S(eb, { visibility: 'hidden' });
-      c.S(c.A, { zIndex: 2 }); c.S(c.B, { zIndex: 3 });
-      c.Al = linesOf(c.A); c.Ar = restOf(c.A);
-    },
-    render(c, t) {
-      const p = E.io(seg(t, .12, .92));
-      const arc = Math.sin(Math.PI * p) * -c.H * .06;
-      const x = lerp(c.ra.left, c.rb.left, p) - c.ra.left, y = lerp(c.ra.top, c.rb.top, p) - c.ra.top + arc;
-      const sx = lerp(c.ra.width, c.rb.width, p) / c.ra.width, sy = lerp(c.ra.height, c.rb.height, p) / c.ra.height;
-      c.g.style.transform = `translate(${x}px,${y}px) scale(${sx},${sy})`;
-      c.g.style.backgroundColor = mix(c.col0, c.col1, p);
-      c.gin.forEach(n => n.style.opacity = 1 - seg(t, 0, .16));
-      c.S(c.B, { opacity: E.soft(seg(t, .3, .78)) });
-      c.S(bgOf(c.B), { transform: `translateX(${lerp(6, 0, E.out(seg(t, .3, 1)))}%)` });
-      c.Al.forEach((l, i) => c.S(l, { transition: 'none', transform: `translateY(${108 * E.in(seg(t, i * .04, .34 + i * .04))}%)` }));
-      c.Ar.forEach(el => c.S(el, { transition: 'none', opacity: 1 - seg(t, 0, .3) }));
     }
   },
   /* the slide shears along a diagonal seam and both halves slide apart */
@@ -512,17 +480,6 @@ const TR = {
       c.S(c.Bp, { transform: `translateX(${-100 * (1 - E.out(seg(t, .45, 1)))}%)` });
     }
   },
-  /* the next slide pushes the current one aside */
-  push: {
-    dur: 1100, enterAt: .4, about: 'The next slide slides in from the right and pushes the current one aside, with a soft shadow.',
-    setup(c) { c.S(c.A, { zIndex: 2 }); c.S(c.B, { zIndex: 3 }); c.sh = shadeIn(c, c.A); },
-    render(c, t) {
-      const p = E.io(t);
-      c.S(c.A, { transform: `translateX(${-28 * p}%)` });
-      c.S(c.B, { transform: `translateX(${(1 - p) * 100}%)`, boxShadow: `-${c.u}px 0 ${c.u * 3}px rgba(20,18,15,${(.3 * (1 - p)).toFixed(2)})` });
-      c.sh.style.opacity = .5 * p;
-    }
-  },
   /* a plain cross-fade with a slow settle; also used for jumps over several slides */
   fade: {
     dur: 700, enterAt: .3, about: 'A cross-fade with a slow settle. Moves over several slides use it, whatever the slide asks for.',
@@ -533,9 +490,6 @@ const TR = {
     }
   }
 };
-/* colours come back as oklch from the theme, so mixing is left to the browser */
-const mix = (a, b, t) => `color-mix(in srgb, ${a} ${((1 - t) * 100).toFixed(1)}%, ${b})`;
-
 /* ---------- the engine: a move is a function of progress, reversible and interruptible ---------- */
 const nameFor = (a, b, jump) => {
   if (jump || b - a > 1) return 'fade';
@@ -594,7 +548,19 @@ function move(from, to) {
 }
 const activeIndex = () => Math.max(0, slides.findIndex(s => s.classList.contains('is-active')));
 const doneVT = () => ({ ready: Promise.resolve(), finished: Promise.resolve(), updateCallbackDone: Promise.resolve(), skipTransition() {} });
+/* how long pnyx's own transitions run here, in ms; the others use the pnyx default */
+const NATIVE_MS = { flip: 1600, morph: 1600, iris: 1400, wipe: 1200, diag: 1200, scan: 1200, glitch: 1000, zoom: 1200, slide: 1100, 'slide-y': 1100 };
+const nativeVT = document.startViewTransition ? document.startViewTransition.bind(document) : null;
+const rootEl = document.documentElement;
 document.startViewTransition = function (change) {
+  /* pnyx wrote the transition of the coming slide on <html> just before this call: `fade` is the
+     default, which hands the move to this script; any other kind is pnyx's own */
+  const kind = rootEl.getAttribute('data-pnx-vt') || 'fade';
+  if (nativeVT && kind !== 'fade') {
+    if (anim) { anim.t = anim.v > 0 ? 1 : 0; anim.T.render(anim.ctx, anim.t); finish(anim.v > 0 ? anim.ctx.b : anim.ctx.a); }
+    if (NATIVE_MS[kind]) rootEl.style.setProperty('--pnx-vt-ms', NATIVE_MS[kind] + 'ms');
+    return nativeVT(change);
+  }
   const from = activeIndex();
   inMove = true; try { change(); } finally { inMove = false; }
   move(from, activeIndex());
@@ -649,12 +615,12 @@ function blobLoop() {
 }
 
 /* ---------- ambient motion: rain ripples on slides that ask for them ---------- */
-let ripOn = false, paused = false;
+let ripOn = false;
 function ripLoop(now) {
   const live = info.map((m, i) => ({ m, i })).filter(({ m, i }) => m.ripples && (slides[i].classList.contains('is-active') || slides[i].classList.contains('tx-live')));
   if (!live.length) { ripOn = false; return; }
   requestAnimationFrame(ripLoop);
-  if (paused || (lowq && (now | 0) % 2)) return;
+  if (rootEl.hasAttribute('data-pnx-paused') || (lowq && (now | 0) % 2)) return;
   for (const { m } of live) {
     const r = m.ripples, cv = r.cv, g = cv.getContext('2d'), box = cv.parentNode.getBoundingClientRect();
     const s = lowq ? .5 : Math.min(1, devicePixelRatio || 1) * .75;
@@ -711,16 +677,6 @@ stage.addEventListener('click', e => {
   const key = b.classList.contains('tx-act-home') ? 'Home' : 'ArrowRight';
   document.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
 });
-/* P pauses the ambient motion: the picture drift, the grain, the ripples. The words of the toast live here. */
-const MSG = { paused: 'Ambient motion paused', on: 'Ambient motion on' };
-const toastEl = mk('div', { class: 'tx-chrome tx-chip', id: 'tx-toast', 'aria-live': 'polite' });
-let toastT;
-function toast(msg) { toastEl.textContent = msg; toastEl.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('show'), 1600); }
-addEventListener('keydown', e => {
-  if ((e.key !== 'p' && e.key !== 'P') || e.metaKey || e.ctrlKey || e.altKey) return;
-  paused = !paused; stage.classList.toggle('tx-paused', paused); toast(paused ? MSG.paused : MSG.on);
-});
-
 /* ---------- start ---------- */
 const hooks = window.pnyx && window.pnyx.onSlideActivate;
 if (hooks) hooks(({ index, step }) => {

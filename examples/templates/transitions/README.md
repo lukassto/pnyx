@@ -1,6 +1,6 @@
 # Transitions template
 
-A pnyx deck whose slides arrive in fifteen different ways. Ten layouts, line icons, counters, a stretching progress bar and a custom cursor come with it. Notes, timing, the speaker page, the overview and export stay with pnyx.
+A pnyx deck whose slides arrive in different ways: thirteen transitions of its own beside those of pnyx. Ten layouts, line icons, counters, a stretching progress bar and a custom cursor come with it. Notes, timing, the speaker page, the overview and export stay with pnyx.
 
 It needs `trust: custom` because a script draws the transitions. The browser lint is off in `pnyx.config.yaml`, because full-bleed slides over pictures break its safe area and contrast rules by design.
 
@@ -24,7 +24,7 @@ To use the template from any folder, copy this folder to `~/.config/pnyx/templat
 
 | Field | Meaning |
 | --- | --- |
-| `transition` | How this slide arrives. One of the names below. Missing means `fade`. The first slide ignores it. |
+| `transition` | How this slide arrives, when it uses a transition of the script. One of the names below. Missing means `fade`. For a transition of pnyx itself use the `_transition:` look field of the slide instead, see [Transitions of pnyx](#transitions-of-pnyx). The first slide ignores it. |
 | `chapter` | The label in the chip at the top right. It rolls to the new text when the chapter changes. |
 | `tone` | `light`, `dark` or `cool`. Each layout has a default. |
 
@@ -35,8 +35,8 @@ The picture of a slide is its `background`, a look field of pnyx. Text fields ta
 | Layout | Fields |
 | --- | --- |
 | `panel` | `kicker`, `heading` (lines), `size` (`xl`, `lg`, `l`, `sm`), `lead`, `rule`, `statValue` and `statText`, `items` (each `title`, `text`, one per build step), `button` and `action` (`home` or empty) and `footnote`, `side` (`right`), `width` (`44`, `48`, `50`, `56`), `glass`, `sun`. |
-| `figure` | `kicker`, `number`, `numberSmall`, `lead`, `dotsOn`, `dotsTotal`, `caption`. The block of dots is shared with the morph transition. |
-| `bars` | `kicker`, `heading`, `lead`, `bars` (up to three, each `value`, `prefix`, `suffix`, `caption`, `captionB`, `level` in percent, `tone` `ink`, `deep`, `accent` or `gold`, `share`). A bar with `share` is the shared block. |
+| `figure` | `kicker`, `number`, `numberSmall`, `lead`, `dotsOn`, `dotsTotal`, `caption`. The block of dots carries `data-morph="block"`, so a `morph` of pnyx moves it. |
+| `bars` | `kicker`, `heading`, `lead`, `bars` (up to three, each `value`, `prefix`, `suffix`, `caption`, `captionB`, `level` in percent, `tone` `ink`, `deep`, `accent` or `gold`, `share`). A bar with `share` carries `data-morph="block"`. |
 | `chapter` | `kicker`, `numeral`, `heading`, `subtitle` (lines), `lead`, `icon`, `iconPos` (`bl` or `tr`), `veilLeft`, `veilVertical` or `veilSide`, `high`, `ripples`. The icon is the focal point of the zoom transition. |
 | `cards` | `kicker`, `heading`, `veilVertical`, `cards` (up to four, each `icon`, `title`, `text`, one per build step). |
 | `feature` | `kicker`, `number`, `numberSuffix`, `subtitle`, `lead`, `listTitle`, `tiles` (up to four, each `icon`, `title`, `text`, one per build step). |
@@ -52,7 +52,6 @@ The limits of every field are in `layouts/<name>/layout.pnyx`. `pnyx lint` is no
 | Name | What it looks like | Needs |
 | --- | --- | --- |
 | `iris` | A circle opens from the sun and reveals the next slide, ringed by two thin lines. | The sun of a `panel` is used when present. |
-| `morph` | A shared block flies from its place on one slide to its place on the next. | `tx-block` on both slides: the `figure` block or a `bars` bar with `share`. |
 | `split` | The slide breaks along a diagonal seam and the two halves slide away. | |
 | `tiles` | A grid of tiles grows over the slide in a diagonal wave. | |
 | `liquid` | Water rises over the slide with a foam line, and the old text wobbles under the surface. | |
@@ -64,14 +63,19 @@ The limits of every field are in `layouts/<name>/layout.pnyx`. `pnyx lint` is no
 | `parallax` | The camera moves sideways and layers slide at different speeds. | Depth classes of the `layers` layout. |
 | `curl` | The right page of a book turns over the spine. | |
 | `dot` | A dot flies along an arc and grows into the sun of the next slide. | `tx-sun` on both slides: the end of a `statement` and the sun of a `panel`. |
-| `push` | The next slide pushes the current one aside. | |
 | `fade` | A cross-fade with a slow settle. A jump over several slides always uses it. | |
 
-A name that does not exist, or a `morph` or `dot` without its shared elements, falls back to `fade`. Every transition is a function of its progress, so a move can be reversed halfway with the opposite key or cut short by the next key. Moves are never dropped.
+A name that does not exist, or a `dot` without its sun on both slides, falls back to `fade`. Every transition is a function of its progress, so a move can be reversed halfway with the opposite key or cut short by the next key. Moves are never dropped.
+
+## Transitions of pnyx
+
+pnyx has transitions of its own: `slide`, `rise`, `zoom`, `wipe`, `iris`, `diag`, `scan`, `flip`, `glitch`, `morph` and `fade`, see [add animations](../../../docs/how-to/add-animations.md#what-about-transitions-and-reduced-motion). They are chosen with the `transition:` look field of a slide, which holds for the following slides, so write `_transition: morph` for one slide. A slide that sets one plays it, with a duration from the script. A slide that leaves the field at the default `fade` hands the move to the script, which reads the `transition` of its layout data.
+
+The template and the sample use two of them. `_transition: morph` flies the elements with the same `data-morph` id from one slide to the next, here the coloured block of `figure` and the highlighted bar of `bars`. `_transition: slide` pushes the next slide in from the right. The script keeps its own `iris` (it opens from the sun), `zoom` (it dives through an icon) and `flip` (the card of pnyx shows a blank frame mid-way), because pnyx does not have these.
 
 ## Keys and addresses
 
-The keys, the overview (`G`), the speaker page (`S`), the address (`#3`, `#3.2`, `?step=2`), swipes and export are pnyx's. See the [keyboard reference](../../../docs/reference/keyboard.md). The script adds `P` to pause the ambient motion.
+The keys, the overview (`G`), the speaker page (`S`), the address (`#3`, `#3.2`, `?step=2`), swipes and export are pnyx's. See the [keyboard reference](../../../docs/reference/keyboard.md). `Shift+P` pauses the ambient motion, including the ripples.
 
 With `?static`, `?print` or reduced motion the script does nothing and every slide shows complete and still.
 

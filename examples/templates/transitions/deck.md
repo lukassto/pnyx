@@ -17,7 +17,7 @@ data:
   heading: ["Moving", "*slides*"]
   size: xl
   rule: "yes"
-  lead: Fifteen ways for a slide to arrive, ten layouts, counters, line icons and a progress bar that stretches. Press the right arrow to begin.
+  lead: Thirteen transitions of its own next to those of pnyx, ten layouts, counters, line icons and a progress bar that stretches. Press the right arrow to begin.
   button: Begin
   footnote: "No. 01 · 14 slides"
   sun: "yes"
@@ -36,12 +36,12 @@ data:
   chapter: Start
   transition: iris
   kicker: The idea
-  number: "15"
+  number: "13"
   numberSmall: transitions
   lead: Every slide names the way it arrives. This one opened like an *iris* from the sun on the cover.
-  dotsOn: "15"
+  dotsOn: "13"
   dotsTotal: "20"
-  caption: One dot for each transition, room for five more
+  caption: One dot for each transition of the script, room for seven more
 :::
 
 Notes:
@@ -53,11 +53,11 @@ The number counts up when the slide arrives. Each dot is one transition. Adding 
 id: in-the-box
 layout: bars
 background: image:assets/warm.jpg
+_transition: morph
 data:
   chapter: Start
-  transition: morph
   kicker: What is in the box
-  heading: ["Ten layouts.", "*Fifteen* ways", "to arrive."]
+  heading: ["Ten layouts.", "*Thirteen* ways", "to arrive."]
   lead: Layouts decide where things go. Transitions decide how a slide gets there. They never depend on each other.
   bars:
     - { value: "10", caption: layouts, captionB: in layouts/, level: "22", tone: ink }
@@ -65,7 +65,7 @@ data:
 :::
 
 Notes:
-The green block travelled from the previous slide to this bar. A shared element needs the class tx-block on both slides.
+The green block travelled from the previous slide to this bar. A shared element is marked with data-morph on both slides, and the slide asks pnyx for the morph with _transition: morph.
 
 ---
 
@@ -143,9 +143,9 @@ data:
   chapter: III · Names
   transition: zoom
   kicker: Chapter three
-  number: "15"
+  number: "13"
   subtitle: ["transitions,", "by name."]
-  lead: Set transition in the data of a slide. The name is the only thing the slide needs to know.
+  lead: Set transition in the data of a slide. The name is the only thing the slide needs to know. The transitions of pnyx work beside them.
   listTitle: A few of them
   tiles:
     - { icon: sun, title: Iris, text: "A circle opens from a sun." }
