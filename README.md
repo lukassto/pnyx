@@ -78,7 +78,9 @@ PNG and PDF export, `render` and `lint` use Chromium through Playwright. Run `np
 
 ## About the name
 
-The Pnyx (Greek Πνύξ, say "p-niks") is the hill in Athens where citizens gathered to hear speeches and vote. Speakers stepped onto a stone platform, the bema, and addressed the assembly. pnyx the tool gets a speaker onto that platform with a deck and the notes to go with it. More in [about the name](docs/explanation/about-the-name.md).
+Say **"p-niks"**, in IPA `/ˈpnɪks/`, one syllable with the p pronounced. In ancient Greek it was `[pnýks]`.
+
+The Pnyx (Greek Πνύξ) is the hill in Athens where citizens gathered to hear speeches and vote. Speakers stepped onto a stone platform, the bema, and addressed the assembly. pnyx the tool gets a speaker onto that platform with a deck and the notes to go with it. More in [about the name](docs/explanation/about-the-name.md).
 
 ## Licence
 
