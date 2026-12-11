@@ -11,12 +11,17 @@ export interface TransitionSpec {
   readonly flip: boolean;
 }
 
-/** Reads a `data-transition` value: fade, zoom, none, slide, slide-left, -right, -up or -down. */
+/**
+ * Reads a `data-transition` value: fade, zoom, none, slide, rise, slide-left, -right, -up or -down.
+ * `slide` and `rise` follow the direction of the move: going back runs them the other way.
+ */
 export function parseTransitionSpec(
   value: string | null | undefined,
   fallback: TransitionStyle = 'fade',
 ): TransitionSpec {
-  const direction = /^slide-(left|right|up|down)$/.exec(value ?? '')?.[1];
+  const direction = /^slide-(left|right|up|down)$/.exec(
+    value === 'rise' ? 'slide-up' : (value ?? ''),
+  )?.[1];
   if (direction === undefined) return { style: parseTransition(value, fallback), flip: false };
   const vertical = direction === 'up' || direction === 'down';
   return {

@@ -3,33 +3,43 @@
 
 import { z } from 'zod';
 import { DEFAULTS } from '../config/defaults';
-import { addCustom, countWords, inline, localRef, plain, tone, url } from './primitives';
+import { addCustom, countWords, inline, localRef, plain, slug, tone, url } from './primitives';
 import type { IssueSink } from './primitives';
+import { withWordsWhen } from './word-notes';
 
 const T = DEFAULTS.text;
 const W = DEFAULTS.words;
 const I = DEFAULTS.items;
 
+const D = DEFAULTS.design;
+
 const slideTitle = inline(T.title, W.title);
+
+/** The entrance preset of one item, in place of the slide's `anim`. */
+const itemAnimate = slug.optional();
 
 const card = z.strictObject({
   title: inline(T.label, W.cardHeading),
-  text: inline(T.cardText, W.cardBody),
+  text: withWordsWhen(inline(T.cardText, W.cardBody), {
+    words: W.cardBodyWithFour,
+    when: `with ${I.cardsDense} or more cards`,
+  }),
   icon: plain(T.short).optional(),
   tone: tone.optional(),
   /** A picture above the heading, from the deck folder. */
   image: z.strictObject({ src: localRef, alt: plain(T.alt) }).optional(),
+  animate: itemAnimate,
 });
 
-/** Two to four cards with a heading and a short body. */
+/** Two to six cards with a heading and a short body. Five and six form a grid of three by two. */
 export const cardsShape = {
   title: slideTitle.optional(),
   cards: z.array(card).min(I.cards.min).max(I.cards.max),
 };
 
-/** With four cards every body must be short, otherwise the cards overflow. */
+/** With four or more cards every body must be short, otherwise the cards overflow. */
 export function checkCards(value: { cards: { text: string }[] }, ctx: IssueSink): void {
-  if (value.cards.length < I.cards.max) return;
+  if (value.cards.length < I.cardsDense) return;
   value.cards.forEach((entry, index) => {
     const count = countWords(entry.text);
     if (count > W.cardBodyWithFour) {
@@ -58,15 +68,40 @@ export const compareShape = {
 
 const step = z.strictObject({
   title: inline(T.stepTitle, W.stepLabel),
-  text: inline(T.note, W.stepDescription).optional(),
+  text: withWordsWhen(inline(T.note, W.stepDescription), {
+    words: W.stepCycleDescription,
+    when: 'with flow: cycle (a warning)',
+  }).optional(),
+  animate: itemAnimate,
 });
 
-/** An ordered process. */
+/**
+ * An ordered process. `flow: cycle` puts the steps on a ring, `animate` lights them in turn,
+ * and `drive` says whether a key press or a timer moves the light.
+ */
 export const stepsShape = {
   title: slideTitle.optional(),
   steps: z.array(step).min(I.steps.min).max(I.steps.max),
   loop: z.boolean().optional(),
+  flow: z.enum(D.flows).optional(),
+  arrows: z.enum(D.arrows).optional(),
+  animate: z.enum(D.flowAnimations).optional(),
+  drive: z.enum(D.drives).optional(),
+  interval: z.number().int().min(D.interval.min).max(D.interval.max).optional(),
+  repeat: z.enum(D.repeats).optional(),
 };
+
+/**
+ * Two drivers would fight over one slide. The softer checks of a flow (long ring texts, fields
+ * that change nothing) are warnings, see `flowWarnings`.
+ */
+export function checkSteps(
+  value: { drive?: string | undefined; build?: string | undefined },
+  ctx: IssueSink,
+): void {
+  if (value.drive === 'auto' && value.build === 'items')
+    addCustom(ctx, 'E_SCHEMA_STEPS_TWO_DRIVERS', {}, ['build']);
+}
 
 /** A small table with an optional highlighted column. */
 export const tableShape = {
@@ -76,12 +111,22 @@ export const tableShape = {
     .array(z.array(inline(T.cell, W.tableCell)))
     .min(I.tableRows.min)
     .max(I.tableRows.max),
-  highlight: z.number().int().min(1).max(I.tableColumns.max).optional(),
+  /** One column number, or a list of up to two. */
+  highlight: z
+    .union([
+      z.number().int().min(1).max(I.tableColumns.max),
+      z.array(z.number().int().min(1).max(I.tableColumns.max)).min(1).max(I.tableHighlights),
+    ])
+    .optional(),
 };
 
-/** Rows must be as wide as the header and the highlighted column must exist. */
+/** The highlighted column numbers of a table, as a list. */
+export const highlightedColumns = (highlight: number | readonly number[] | undefined): number[] =>
+  highlight === undefined ? [] : typeof highlight === 'number' ? [highlight] : [...highlight];
+
+/** Rows must be as wide as the header and the highlighted columns must exist. */
 export function checkTable(
-  value: { columns: unknown[]; rows: unknown[][]; highlight?: number | undefined },
+  value: { columns: unknown[]; rows: unknown[][]; highlight?: number | number[] | undefined },
   ctx: IssueSink,
 ): void {
   const columns = value.columns.length;
@@ -93,10 +138,9 @@ export function checkTable(
       ]);
     }
   });
-  if (value.highlight !== undefined && value.highlight > columns) {
-    addCustom(ctx, 'E_SCHEMA_TABLE_HIGHLIGHT_RANGE', { index: value.highlight, columns }, [
-      'highlight',
-    ]);
+  for (const index of highlightedColumns(value.highlight)) {
+    if (index > columns)
+      addCustom(ctx, 'E_SCHEMA_TABLE_HIGHLIGHT_RANGE', { index, columns }, ['highlight']);
   }
 }
 

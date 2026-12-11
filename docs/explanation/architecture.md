@@ -95,6 +95,18 @@ A receiver drops a message it has seen, validates every field against its type a
 
 With `pnyx dev` the speaker page also edits notes and writes marks to a file. That path goes through the dev server and is described in the [dev server reference](../reference/dev-server.md).
 
+## How do layers, slide numbers and flows stay safe?
+
+A designed deck needs pictures behind its slides, a slide number, a progress bar and motion that shows an order. Each of these is a typed, optional field, and a deck without them renders exactly as before, so `schemaVersion` stays 1 (see [compatibility](../reference/compatibility.md)).
+
+- One `layers` mechanism serves the theme and the slide, and the title slide gets its picture through a layer, not a field of its own. Every layer is an `<img>` behind the frame, so an SVG never runs a script, and every attribute value is a closed name or a number the renderer formatted. An SVG with a script, a handler or a link to another file is refused anyway, because the multi-file output copies it next to the page.
+- Contrast over a picture is judged where it can be judged: the browser lint samples the rendered pixels behind text, layers included. The renderer only adds a default veil under a full-bleed picture and a warning for a strong one.
+- The slide number and the progress bar are part of the slide markup, filled at build time, so print and export show them. The number sits beside the pnyx mark, so the quiet deck controls keep their corner. Both are opt-in: no built-in theme turns them on.
+- Motion stays CSS. The ring of `flow: cycle` comes from a fixed table, the light of a flow is a CSS rule keyed on the build step, and the travelling dot uses CSS motion path. The one piece of script is the timer of `drive: auto`: a pure module on the injected clock that holds while the speaker timer is paused, so a moving slide never runs ahead of the talk.
+- Hard limits stay in the schema where a layout would overflow without them, such as six cards with eight-word bodies. Where the browser lint can judge the result, a check is a warning instead, such as the word count of a ring card. A theme cannot raise a limit, because the lint must be able to trust it.
+
+The flow timer and its wiring cost about 0.5 kB gzip of the deck runtime (budget 23.6 kB, from 22.9 kB), and the stylesheet of layers, numbers and flows is written only into decks that use them. The rules for five and six cards are in every deck, so the size report allows a theme stylesheet below 88 KB (from 87 KB), and the `render` package with its embedded runtime and fonts may reach 540 kB gzip (from 530 kB). The runtime budgets are in the [runtime contract](../reference/runtime-contract.md#policy-notes), the package budgets in `.size-limit.json`.
+
 ## What stays outside the packages?
 
 - `skills/pnyx` holds the agent skill. Its layout and theme files are generated from the schema.

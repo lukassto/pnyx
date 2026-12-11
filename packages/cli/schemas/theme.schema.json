@@ -379,6 +379,44 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 80
+        },
+        "slideNumber": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 24
+            }
+          ]
+        },
+        "progress": {
+          "type": "string",
+          "enum": [
+            "bar",
+            "none"
+          ]
+        },
+        "slideNumberPosition": {
+          "type": "string",
+          "enum": [
+            "bottom-right",
+            "bottom-left"
+          ]
+        },
+        "progressPosition": {
+          "type": "string",
+          "enum": [
+            "top",
+            "bottom"
+          ]
+        },
+        "progressSize": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 12
         }
       },
       "additionalProperties": false
@@ -865,6 +903,127 @@
             }
           },
           "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "layers": {
+      "minItems": 1,
+      "maxItems": 3,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "image": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "position": {
+            "type": "string",
+            "enum": [
+              "full",
+              "center",
+              "left",
+              "right",
+              "top",
+              "bottom",
+              "top-left",
+              "top-right",
+              "bottom-left",
+              "bottom-right"
+            ]
+          },
+          "size": {
+            "type": "number",
+            "minimum": 10,
+            "maximum": 120
+          },
+          "opacity": {
+            "type": "number",
+            "minimum": 0.02,
+            "maximum": 1
+          },
+          "fade": {
+            "type": "string",
+            "enum": [
+              "none",
+              "left",
+              "right",
+              "top",
+              "bottom"
+            ]
+          },
+          "blur": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 40
+          },
+          "scrim": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 0.9
+          },
+          "on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "all",
+                  "content"
+                ]
+              },
+              {
+                "type": "string",
+                "minLength": 2,
+                "maxLength": 12
+              },
+              {
+                "minItems": 1,
+                "maxItems": 8,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 2,
+                  "maxLength": 12
+                }
+              }
+            ]
+          }
+        },
+        "required": [
+          "image"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "motion": {
+      "type": "object",
+      "properties": {
+        "transition": {
+          "type": "string",
+          "enum": [
+            "fade",
+            "slide",
+            "rise",
+            "zoom",
+            "none"
+          ]
+        },
+        "enter": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48
+        },
+        "stagger": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 300
+        },
+        "duration": {
+          "type": "integer",
+          "minimum": 150,
+          "maximum": 1200
         }
       },
       "additionalProperties": false

@@ -124,6 +124,18 @@ const MEDIA_CODES = [
   'E_TRUST_NET_CONFIG_IGNORED',
 ] as const;
 
+/** Codes of layers, slide numbers, motion and flows. */
+const DESIGN_CODES = [
+  'E_SCHEMA_LAYER_IMAGE',
+  'E_SCHEMA_LAYER_TYPE',
+  'E_SCHEMA_SLIDE_NUMBER_FORMAT',
+  'E_SCHEMA_STEPS_CYCLE_WORDS',
+  'E_SCHEMA_STEPS_DRIVE',
+  'E_SCHEMA_STEPS_TWO_DRIVERS',
+  'E_RENDER_LAYER_UNSAFE',
+  'E_RENDER_LAYER_STRONG',
+] as const;
+
 /** Every code an issue can carry. Codes are stable API for agents; message texts may change. */
 export const ISSUE_CODES = [
   // structure of deck.md
@@ -207,6 +219,7 @@ export const ISSUE_CODES = [
   ...VISUAL_CODES,
   ...MEDIA_CODES,
   ...FILE_CODES,
+  ...DESIGN_CODES,
 ] as const;
 
 /** Any code an issue can carry. */
@@ -217,6 +230,8 @@ export type ExtendCode = (typeof EXTEND_CODES)[number];
 export type VisualCode = (typeof VISUAL_CODES)[number];
 /** A code of the video and demo slides and the network opt-in. */
 export type MediaCode = (typeof MEDIA_CODES)[number];
+/** A code of layers, slide numbers, motion and flows. */
+export type DesignCode = (typeof DESIGN_CODES)[number];
 /** A code of the `.pnyx` files. */
 export type FileCode = (typeof FILE_CODES)[number];
 

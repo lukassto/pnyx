@@ -28,6 +28,7 @@ These change only in a major version, or before 1.0 after the announcement descr
 
 - Every breaking change appears in the changelog with the commit type `!`.
 - A change to a file format ships with a migration step. Older files keep working without any action, see [migrate a deck](../how-to/migrate-a-deck.md).
+- New optional fields keep `schemaVersion: 1` when their absence renders exactly as before, such as `layers`, `brand.slideNumber` and the flow fields of `steps`. An older tool refuses a deck that uses them with `E_SCHEMA_UNKNOWN_FIELD`, it never renders it differently. The version rises only when a field is renamed or removed.
 - A key, flag, tool, field or code that goes away stays for at least one minor release. Before the first release, names were renamed outright, without aliases.
 - MCP changes are additive: new optional input fields, new output fields. A rename keeps the old name as an alias for one minor release.
 - A lint rule added later starts as a warning for one minor release before it can become an error.

@@ -4,6 +4,7 @@
 import { z } from 'zod';
 import { DEFAULTS } from '../config/defaults';
 import { isLocalRef } from '../text/url';
+import { numberFields } from './design';
 import { brief, trustLevel } from './extend';
 import { addCustom, inline, localRef, plain } from './primitives';
 
@@ -31,6 +32,7 @@ const brandSchema = z.strictObject({
   name: plain(DEFAULTS.text.label).optional(),
   logo: localRef.optional(),
   footer: inline(DEFAULTS.text.meta).optional(),
+  ...numberFields,
 });
 
 const timingDefaultsSchema = z.strictObject({

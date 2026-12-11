@@ -136,7 +136,9 @@ Dense variants keep the old sizes: five or six timeline events, five steps, four
 
 Every theme can set `align`, `density` and `accent` per slide type in its `layouts` field, see the [theme schema](theme-schema.md#layout-options). `align: center` centres the content of that slide type, `density` scales the gaps by 0.75 or 1.35 and `accent: true` colours titles with the accent. Built-in themes use this sparingly: `warm-editorial` aligns statements and quotes left, `mono-bw` and `mono-terminal` align titles left.
 
-Entrance animation, stagger, reduced motion and `?static` are the same in all themes. The moving signatures (the turning gradient of `bold-gradient`, the glow of `cyan-mint` and the caret of `mono-terminal`) stop under `prefers-reduced-motion: reduce` and under `?static`. They are described in the [render API](render-api.md#motion).
+Entrance animation, stagger, reduced motion and `?static` are the same in all built-in themes. A theme file can change the entrance preset, the stagger, the length and the transition with `motion`, see the [theme schema](theme-schema.md#motion).
+
+None of the built-in themes draws layers, a slide number or a progress bar on the slides: all three are opt-in, in a theme file (`layers`, `brand.slideNumber`, `brand.progress`) or in the deck. `examples/atelier` is a theme pack that uses them, with a faded line drawing behind every slide, a slide number and a progress bar. The moving signatures (the turning gradient of `bold-gradient`, the glow of `cyan-mint` and the caret of `mono-terminal`) stop under `prefers-reduced-motion: reduce` and under `?static`. They are described in the [render API](render-api.md#motion).
 
 ## Theme packs
 

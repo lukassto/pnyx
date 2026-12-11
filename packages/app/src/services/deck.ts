@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 import { errorIssue, fail, ok, parseDeck, slideFiles } from '@pnyx/core';
-import type { Deck } from '@pnyx/core';
+import type { Deck, Theme } from '@pnyx/core';
 import { APP_DEFAULTS } from '../config/defaults';
 import { asProblems } from '../errors';
 import type { Problem, Res } from '../errors';
@@ -54,19 +54,30 @@ export async function loadDeck(
   });
 }
 
+/** The files a theme names that live next to the deck: its logo and its layer pictures. */
+export function themeFiles(theme: Pick<Theme, 'brand' | 'layers'> | undefined): string[] {
+  if (theme === undefined) return [];
+  const logo = theme.brand?.logo;
+  return [...(logo === undefined ? [] : [logo]), ...(theme.layers ?? []).map((l) => l.image)];
+}
+
 /** Names the source file on each problem, so output from several files stays clear. */
 function withFile(list: readonly Problem[], file: string): Problem[] {
   return list.map((p) => ({ ...p, file }));
 }
 
-/** Local files a deck refers to: images, card images, posters, videos and the brand logo. Paths are relative to the deck folder. */
-export function referencedPaths(deck: Deck, themeLogo?: string): string[] {
+/**
+ * Local files a deck refers to: images, card images, posters, videos, backgrounds, layers and the
+ * brand logo, plus `themeFiles` (the theme's logo and layers when the deck folder holds them).
+ * Paths are relative to the deck folder.
+ */
+export function referencedPaths(deck: Deck, themeFiles: readonly string[] = []): string[] {
   const paths = new Set<string>();
   for (const slide of deck.slides) {
     const files = slideFiles(slide);
     for (const src of [...files.images, ...files.videos]) paths.add(src);
   }
-  for (const p of [deck.meta.brand?.logo, themeLogo]) if (p !== undefined) paths.add(p);
+  for (const p of [deck.meta.brand?.logo, ...themeFiles]) if (p !== undefined) paths.add(p);
   return [...paths];
 }
 

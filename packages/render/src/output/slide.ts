@@ -11,6 +11,8 @@ import type { ImageRef, LayoutContext } from '../layouts/context';
 import type { Layout } from '../layouts/registry';
 import { NO_LOOK } from '../extend/look';
 import type { SlideLook } from '../extend/look';
+import { numberHtml, progressHtml } from './numbering';
+import type { Numbering } from './numbering';
 
 type LayoutOptions = NonNullable<Theme['layouts']>[keyof NonNullable<Theme['layouts']>];
 
@@ -26,6 +28,10 @@ export interface SlideDeps {
   readonly look?: SlideLook;
   /** The corner mark, last in the section so it wins stacking ties. Absent with `watermark: false`. */
   readonly mark?: Html;
+  /** Pictures behind the frame, from the theme or the slide. */
+  readonly layers?: Html;
+  readonly numbering?: Numbering;
+  readonly total?: number;
 }
 
 /** Layouts that have a clean page without the footer. */
@@ -36,7 +42,18 @@ function options(theme: Theme, type: string): LayoutOptions {
   return layouts?.[type];
 }
 
-function footer({ deck, theme, logo }: SlideDeps, type: string): Html {
+/** The footer row: brand text and the slide number, the number on the side of its corner. */
+function footLine(left: readonly string[], num: Html, corner: string | undefined): Html {
+  if (left.length === 0 && num === NONE) return NONE;
+  const words =
+    left.length === 0 ? NONE : html`<span>${withDefaultIcons(inline(left.join('  /  ')))}</span>`;
+  if (num === NONE) return html`<footer class="pnx-foot">${words}</footer>`;
+  const side = corner === 'bottom-left' ? 'left' : 'right';
+  const parts = side === 'left' ? html`${num}${words}` : html`${words}${num}`;
+  return html`<footer class="pnx-foot" data-num="${text(side)}">${parts}</footer>`;
+}
+
+function footer({ deck, theme, logo, numbering, total }: SlideDeps, type: string, n: number): Html {
   const brand = deck.meta.brand;
   const left = [brand?.name, brand?.footer ?? theme.brand?.footer].filter(
     (value): value is string => value !== undefined,
@@ -50,12 +67,13 @@ function footer({ deck, theme, logo }: SlideDeps, type: string): Html {
           src="${text(logo.url)}"
           alt=""
         />`;
-  const line =
-    left.length === 0 || NO_FOOTER.has(type)
-      ? NONE
-      : html`<footer class="pnx-foot"><span>${withDefaultIcons(inline(left.join('  /  ')))}</span></footer>`;
+  const num = numbering === undefined ? NONE : numberHtml(numbering, n, total ?? n);
+  const line = NO_FOOTER.has(type) ? NONE : footLine(left, num, numbering?.corner);
   return html`${mark}${line}`;
 }
+
+const progressOf = (deps: SlideDeps, n: number): Html =>
+  deps.numbering === undefined ? NONE : progressHtml(deps.numbering, n, deps.total ?? n);
 
 const langAttr = (slide: Slide, deckLang: string): Html =>
   slide.lang === undefined || slide.lang === deckLang ? NONE : html` lang="${text(slide.lang)}"`;
@@ -83,9 +101,9 @@ export function renderSlideHtml(slide: Slide, index: number, deps: SlideDeps): H
     data-type="${text(slide.type)}"${langAttr(slide, deps.deck.meta.lang)}
     ${slideAttrs(slide, deps, look)}${look.attrs}
   >
-    ${look.background}
+    ${look.background}${deps.layers ?? NONE}
     <div class="pnx-frame">${deps.body ?? deps.layout.render(slide, deps.ctx)}</div>
-    ${footer(deps, slide.type)}${deps.mark ?? NONE}
+    ${footer(deps, slide.type, index + 1)}${progressOf(deps, index + 1)}${deps.mark ?? NONE}
   </section>`;
 }
 

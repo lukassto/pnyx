@@ -4,6 +4,7 @@
 import type { MessageEntry } from './catalog';
 import type {
   BrowserLintCode,
+  DesignCode,
   ExtendCode,
   FileCode,
   MediaCode,
@@ -22,6 +23,7 @@ export const OTHER_MESSAGES: Record<
     | FileCode
     | MediaCode
     | VisualCode
+    | DesignCode
   >,
   MessageEntry
 > = {

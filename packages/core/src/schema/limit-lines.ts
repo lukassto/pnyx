@@ -13,7 +13,8 @@ export function limitLines(): string[] {
   return [
     'Text has a character limit and a word limit, and both apply.',
     `Title: ${t.title} characters and ${w.title} words. Statement: ${t.statement} characters and ${w.statement} words. Subtitle: ${t.subtitle} characters and ${w.subtitle} words. Quote: ${t.quote} characters and ${w.quote} words.`,
-    `Card heading: ${w.cardHeading} words. Card text: ${t.cardText} characters and ${w.cardBody} words (${w.cardBodyWithFour} with four cards).`,
+    `Card heading: ${w.cardHeading} words. Card text: ${t.cardText} characters and ${w.cardBody} words (${w.cardBodyWithFour} with ${DEFAULTS.items.cardsDense} to ${DEFAULTS.items.cards.max} cards).`,
+    `Step text: ${t.note} characters and ${w.stepDescription} words (${w.stepCycleDescription} on a ring with flow: cycle, a warning).`,
     `List item: ${t.listItem} characters. Paragraph: ${t.paragraph} characters.`,
   ];
 }

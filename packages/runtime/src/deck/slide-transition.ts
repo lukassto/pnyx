@@ -48,8 +48,9 @@ function announce(env: Env, spec: TransitionSpec, forward: boolean): void {
 /** The transition of a move, or null when the move must not animate. */
 function specFor(env: Env, p: TransitionPorts, from: number, slide: number) {
   if (slide === from || from < 0 || p.calm || !isAllowed(env)) return null;
+  // A slide without its own transition takes the deck's, which may be a directed one such as `rise`.
   const spec = parseTransitionSpec(
-    p.nodes[slide]?.getAttribute('data-transition'),
+    p.nodes[slide]?.getAttribute('data-transition') ?? p.fallback,
     parseTransition(p.fallback),
   );
   return spec.style === 'none' ? null : spec;

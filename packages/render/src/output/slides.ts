@@ -5,10 +5,12 @@ import type { Deck, Issue, Look, Theme, TrustLevel } from '@pnyx/core';
 import { resolveInlineIcons } from '../html/inline-icons';
 import { html } from '../html/safe';
 import type { Html } from '../html/safe';
+import { layersFor, layersHtml, strongLayerIssues } from '../extend/layers';
 import { applyMotion } from '../extend/motion';
 import { renderLook } from '../extend/look';
 import type { LayoutContext, ImageRef } from '../layouts/context';
 import type { Layout, LayoutRegistry } from '../layouts/registry';
+import { numberingOf } from './numbering';
 import { renderSlideHtml } from './slide';
 import {
   layoutKey,
@@ -68,6 +70,7 @@ function drawLayout(
 export function renderSlides(input: SlidesInput): RenderedSlides {
   const { deck, ctx, registry, looks } = input;
   const out: Collected = { errors: [], warnings: [], steps: [], backgrounds: new Set() };
+  const numbering = numberingOf(deck, input.theme, input.mark !== undefined);
   const sections = deck.slides.map((slide, index) => {
     const number = index + 1;
     out.steps.push(0);
@@ -79,7 +82,14 @@ export function renderSlides(input: SlidesInput): RenderedSlides {
       return html``;
     }
     const look = looks[index] ?? {};
-    const motion = applyMotion(drawLayout(layout, slide, ctx, number, out), look.anim, look.build);
+    const motion = applyMotion(
+      drawLayout(layout, slide, ctx, number, out),
+      look.anim,
+      look.build,
+      input.theme.motion,
+    );
+    if (Array.isArray(slide.layers))
+      out.warnings.push(...strongLayerIssues(layersFor(slide, undefined), { slide: number }));
     out.steps[index] = motion.steps;
     const slideLook = renderLook(look, (src) => ctx.image(src), input.video);
     slideLook.used.forEach((name) => out.backgrounds.add(name));
@@ -93,6 +103,9 @@ export function renderSlides(input: SlidesInput): RenderedSlides {
       logo: input.logo,
       body: motion.html as Html,
       look: slideLook,
+      layers: layersHtml(layersFor(slide, input.theme.layers), (src) => ctx.image(src)),
+      numbering,
+      total: deck.slides.length,
       ...(input.mark === undefined ? {} : { mark: input.mark }),
     });
   });

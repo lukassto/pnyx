@@ -232,6 +232,7 @@ export function renderDeck(input: RenderInput): Result<RenderOutput, Issue[]> {
     singleFile: single,
     assetBase: options.assetBase,
     brand: schemeColors(theme.theme, options.scheme ?? 'primary'),
+    transition: theme.theme.motion?.transition,
   });
   return ok({
     files: collectFiles({

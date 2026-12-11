@@ -31,9 +31,11 @@ A focused video keeps Space and the left and right arrows for itself, so clickin
 
 Every key works while the controls of the deck page are hidden, which is the default. Tab moves focus into them and shows them, see [show the controls](../how-to/present.md#show-the-controls-on-the-deck-page).
 
+On a `steps` slide with `animate: pulse` or `travel` and `drive: click`, each build step lights the next step of the flow. A flow with `drive: auto` moves by itself and holds while the speaker timer is paused (T on the speaker page), see [steps](format.md#steps).
+
 Clickers usually send Page Up and Page Down, sometimes arrows or Space. Many send the period key for a black screen and F5 or Esc to start and end a show. All of these are mapped.
 
-In the overview (G or O on either page), arrow keys move the selection, Enter, Space or a click opens the slide, Esc closes it. The Slides tab of the speaker page shows the same thumbnails with their titles.
+In the overview (G or O on either page), arrow keys move the selection, Home and End select the first and last slide, Page up and Page down move by one visible page of rows, and Tab and Shift+Tab step through the slides without leaving the overview. Enter, Space or a click opens the slide. Esc or a click on the background closes it and returns the focus to where it was. The page behind the overview is inert while it is open. The Slides tab of the speaker page shows the same thumbnails with their titles.
 
 ### Go to a slide by number
 

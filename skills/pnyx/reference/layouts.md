@@ -13,9 +13,9 @@ Text has a character limit and a word limit, and both apply. A statement of 30 w
 | `agenda` | After the title in talks over ten minutes. | `title`, `items` | 3 to 6 items of 8 words |
 | `statement` | One sentence that carries the point of a part. | `text`, `kicker` | 18 words |
 | `stat` | One number that matters, with a label. | `value`, `label`, `kicker` | value 6 characters, label 8 words |
-| `cards` | Two to four parallel points, optionally with icons. | `title`, `cards` | 2 to 4 cards, heading 5 words, body 20 words (8 with four) |
+| `cards` | Two to six parallel points, optionally with icons. Five and six form a grid of three by two. | `title`, `cards` | 2 to 6 cards, heading 5 words, body 20 words (8 with 4 or more) |
 | `compare` | Two options side by side, such as before and after. | `title`, `left`, `right` | 1 to 5 items per side of 10 words |
-| `steps` | A process in order. | `title`, `steps`, `loop` | 3 to 5 steps, label 4 words, description 14 words |
+| `steps` | A process in order, as a row or as a ring (`flow: cycle`), lit step by step with `animate: pulse` or `travel`. | `title`, `steps`, `loop`, `flow`, `arrows`, `animate`, `drive`, `interval`, `repeat` | 3 to 5 steps, label 4 words, description 14 words (10 on a ring) |
 | `table` | A small comparison of facts. | `title`, `columns`, `rows`, `highlight` | 2 to 5 columns, up to 6 rows, cells 6 words |
 | `timeline` | Dated events in order. | `title`, `events` | 4 to 6 events |
 | `quote` | A real quotation with its author. Never invent one. | `text`, `author`, `source` | 30 words |
@@ -86,7 +86,7 @@ A trailing `?` marks an optional field. Every example is a valid slide. Put `not
 ### `cards`
 
 - `title?`: string (max 80 chars, max 10 words)
-- `cards`: array of { title: string (max 40 chars, max 5 words), text: string (max 160 chars, max 20 words), icon?: string (max 24 chars), tone?: "neutral" | "accent" | "good" | "bad", image?: { src: string (max 200 chars), alt: string (max 160 chars) } } (2 to 4 items). With 4 cards every text is at most 8 words
+- `cards`: array of { title: string (max 40 chars, max 5 words), text: string (max 160 chars, max 20 words, max 8 words with 4 or more cards), icon?: string (max 24 chars), tone?: "neutral" | "accent" | "good" | "bad", image?: { src: string (max 200 chars), alt: string (max 160 chars) }, animate?: string (max 48 chars) } (2 to 6 items). With 6 cards every text is at most 8 words
 
 ```json
 {"type":"cards","cards":[{"title":"Builds take four minutes","text":"One clear sentence"},{"title":"Builds take four minutes","text":"One clear sentence"}]}
@@ -105,8 +105,14 @@ A trailing `?` marks an optional field. Every example is a valid slide. Put `not
 ### `steps`
 
 - `title?`: string (max 80 chars, max 10 words)
-- `steps`: array of { title: string (max 30 chars, max 4 words), text?: string (max 100 chars, max 14 words) } (3 to 5 items)
+- `steps`: array of { title: string (max 30 chars, max 4 words), text?: string (max 100 chars, max 14 words, max 10 words with flow: cycle (a warning)), animate?: string (max 48 chars) } (3 to 5 items)
 - `loop?`: boolean
+- `flow?`: "line" | "cycle"
+- `arrows?`: "chevron" | "line" | "curve" | "none"
+- `animate?`: "none" | "sequence" | "pulse" | "travel"
+- `drive?`: "click" | "auto"
+- `interval?`: integer 800 to 6000
+- `repeat?`: "once" | "loop"
 
 ```json
 {"type":"steps","steps":[{"title":"Builds take four minutes"},{"title":"Builds take four minutes"},{"title":"Builds take four minutes"}]}
@@ -117,7 +123,7 @@ A trailing `?` marks an optional field. Every example is a valid slide. Put `not
 - `title?`: string (max 80 chars, max 10 words)
 - `columns`: array of string (max 40 chars, max 6 words) (2 to 5 items)
 - `rows`: array of array of string (max 60 chars, max 6 words) (1 to 6 items)
-- `highlight?`: integer 1 to 5
+- `highlight?`: integer 1 to 5 or array of integer 1 to 5 (1 to 2 items)
 
 ```json
 {"type":"table","columns":["Option","Cost"],"rows":[["Small","10"],["Large","40"]]}

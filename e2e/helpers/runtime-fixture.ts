@@ -25,6 +25,8 @@ export interface FixtureOptions {
   readonly scheme?: Scheme;
   readonly aspect?: { w: number; h: number };
   readonly lang?: string;
+  /** Number of slides; the seven base titles repeat with a number. Default: seven. */
+  readonly count?: number;
   /** Corner of the pnyx mark, as the renderer exposes it on the mark element. */
   readonly markCorner?: 'bottom-right' | 'bottom-left' | 'top-right' | 'top-left';
 }
@@ -47,7 +49,10 @@ export function buildPages(opts: FixtureOptions = {}): { deck: string; notes: st
   const scheme = opts.scheme ?? 'dark';
   const aspect = opts.aspect ?? { w: 1920, h: 1080 };
   const lang = opts.lang ?? 'en';
-  const slides = TITLES.map((title, i) => ({
+  const titles = Array.from({ length: opts.count ?? TITLES.length }, (_, i) =>
+    i < TITLES.length ? TITLES[i]! : `${TITLES[i % TITLES.length]} ${i + 1}`,
+  );
+  const slides = titles.map((title, i) => ({
     id: `s${i}`,
     index: i,
     type: i === 0 ? 'title' : 'cards',
@@ -71,7 +76,7 @@ export function buildPages(opts: FixtureOptions = {}): { deck: string; notes: st
   const css = `:root{${TOKENS[scheme]}}.pnx-slide{font-family:system-ui,sans-serif;color:var(--pnx-ink);background:var(--pnx-bg);padding:140px 160px;box-sizing:border-box}.pnx-slide h1{font-size:140px;margin:240px 0 24px}.pnx-slide h2{font-size:84px;margin:0 0 64px}.pnx-slide p,.pnx-slide li{font-size:44px;color:var(--pnx-muted)}.pnx-slide li{margin:0 0 28px}`;
   const head = `<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Introduction to pnyx</title><style>${css}</style><style>${CHROME_CSS}</style>`;
   const attrs = `lang="${lang}" data-theme="${scheme}" data-aspect="${aspect.w}:${aspect.h}"`;
-  const slideMarkup = TITLES.map((title, i) => slideHtml(i, title, opts.markCorner ?? 'bottom-right')).join('');
+  const slideMarkup = titles.map((title, i) => slideHtml(i, title, opts.markCorner ?? 'bottom-right')).join('');
   const dataEl = `<script type="application/json" id="pnx-data">${data}</script>`;
   return {
     deck: `<!doctype html><html ${attrs}><head>${head}</head><body><main class="pnx-viewport"><div class="pnx-stage" style="--pnx-w:${aspect.w};--pnx-h:${aspect.h}">${slideMarkup}</div></main>${dataEl}<script>${DECK_RUNTIME_JS}</script></body></html>`,

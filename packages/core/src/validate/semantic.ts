@@ -6,6 +6,7 @@ import { warningIssue } from '../issues/make';
 import type { Issue } from '../issues/types';
 import type { Deck } from '../model/deck';
 import { isVisiblyEmpty } from '../schema/primitives';
+import { flowWarnings } from './flow-warnings';
 import { mediaIssues } from './media';
 import { findPlaceholder } from './placeholder';
 
@@ -62,6 +63,7 @@ export function semanticIssues(deck: Deck): Issue[] {
       else placeholder(path, text);
     }
     placeholder('notes', slide.notes);
+    issues.push(...flowWarnings(slide, number));
   });
   const planned = (deck.meta.duration ?? 0) * 60;
   const fallback = deck.meta.timing?.defaultSeconds ?? 0;

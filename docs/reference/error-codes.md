@@ -50,7 +50,7 @@ A value breaks the format or a limit.
 | `E_SCHEMA_INVALID_FONT` | The font name in "{field}" may only contain letters, digits, spaces and hyphens. | Use a plain family name such as "Inter". |
 | `E_SCHEMA_INVALID_LENGTH` | The length in "{field}" must be a number with rem, em or px. | Use a value such as "0.75rem". |
 | `E_SCHEMA_TABLE_ROW_WIDTH` | Row {row} has {count} cells but the table has {columns} columns. | Give every row exactly {columns} cells. |
-| `E_SCHEMA_TABLE_HIGHLIGHT_RANGE` | The highlighted column {index} does not exist. | Use a column number from 1 to {columns}. |
+| `E_SCHEMA_TABLE_HIGHLIGHT_RANGE` | The highlighted column {index} does not exist. | Use a column number from 1 to {columns}, or a list of up to two such numbers. |
 | `E_SCHEMA_CODE_TOO_MANY_LINES` | The code has {count} lines, the limit is {max}. | Show only the relevant lines. |
 | `E_SCHEMA_CODE_LINE_TOO_LONG` | Line {line} of the code has {length} characters, the limit is {max}. | Break the line or shorten it. |
 | `E_SCHEMA_HIGHLIGHT_OUT_OF_RANGE` | Highlighted line {line} is outside the code ({count} lines). | Use line numbers from 1 to {count}. |
@@ -59,7 +59,7 @@ A value breaks the format or a limit.
 | `E_SCHEMA_TOO_MANY_WORDS` | The text in "{field}" has {count} words, the limit is {max}. | Cut it to {max} words or move detail into the notes. |
 | `E_SCHEMA_VERSION_INVALID` | schemaVersion must be a whole number of 1 or more. | Set "schemaVersion: {current}". |
 | `E_SCHEMA_VERSION_UNSUPPORTED` | The deck uses schemaVersion {found}, this pnyx reads up to {current}. | Update pnyx to a newer version. |
-| `E_SCHEMA_CARDS_FOUR_WORDS` | Four cards are only allowed with at most {max} words in each body, card {card} has {count}. | Use three cards or shorten every body to {max} words. |
+| `E_SCHEMA_CARDS_FOUR_WORDS` | Four to six cards are only allowed with at most {max} words in each body, card {card} has {count}. | Use three cards or shorten every body to {max} words. |
 | `E_SCHEMA_NOTES_RESERVED` | The notes contain a line that is only "---", which would end the slide. | Remove the line or write it as "- - -". |
 | `E_SCHEMA_RESERVED_NAME` | The name "{name}" is reserved for the renderer. | Do not start class names or ids with "pnx-" or "s-". |
 | `E_SCHEMA_BACKGROUND_INVALID` | The background "{detail}" is not a preset, a colour, "image:<path>" or "video:<path>". | Use a preset such as "aurora", a colour such as "#112233", or "image:images/bg.jpg". |
@@ -83,6 +83,12 @@ A value breaks the format or a limit.
 | `E_SCHEMA_DEMO_URL` | The address in "{field}" is not allowed. Only https, and http on this computer, are. | Use an https:// address without a user name, or http:// with localhost, 127.0.0.1 or [::1]. |
 | `E_SCHEMA_DEMO_EMBED_URL` | The mode "embed" shows a page, so it needs a "url". | Set "url" or use the mode "window". |
 | `E_SCHEMA_DEMO_QR` | A QR code needs a public https address, a local address means nothing to the audience. | Use an https:// "url" or set "qr" to false. |
+| `E_SCHEMA_LAYER_IMAGE` | The layer "{src}" is not a picture file. | Use a PNG, JPEG, WebP, GIF or SVG file from the deck or theme folder. |
+| `E_SCHEMA_LAYER_TYPE` | The layer names the slide type "{name}", which does not exist. | Use "all", "content" or slide types from: {types}. |
+| `E_SCHEMA_SLIDE_NUMBER_FORMAT` | The slide number format can only hold plain text and the tokens {tokens} in braces. | Write it like "{n} / {total}", with at least {n} or {nn}, or use true for that format. |
+| `E_SCHEMA_STEPS_CYCLE_WORDS` | A ring card fits about {max} words, step {step} has {count}. | Shorten the text to {max} words, or use flow: line, and check the render for overflow. |
+| `E_SCHEMA_STEPS_DRIVE` | drive, interval or repeat change nothing here: drive moves the light of animate: pulse or travel, interval and repeat time drive: auto. | Add animate: pulse or travel, set drive: auto for interval and repeat, or remove them. |
+| `E_SCHEMA_STEPS_TWO_DRIVERS` | drive: auto and build: items would both move this slide. | Use drive: click to light one step per key press, or remove build: items. |
 
 ## Theme errors
 
@@ -235,3 +241,5 @@ The deck is valid but the output has a problem or a limit was reached.
 | `E_RENDER_VIDEO_INVALID` | The video "{src}" is not a supported video: {detail} | Use an mp4 or webm file. |
 | `E_RENDER_VIDEO_TOO_LARGE` | The video "{src}" is {size} MB, more than the {max} MB that {output} takes. | Use a smaller video, or build a folder instead of a single file. |
 | `E_RENDER_VIDEO_UNUSED` | The video "{src}" is not used by any slide. | Remove the file or reference it from a video slide. |
+| `E_RENDER_LAYER_UNSAFE` | The layer "{src}" is an SVG with scripts, event handlers or links to other files. | Export the drawing as a plain SVG with shapes only, or as a PNG. |
+| `E_RENDER_LAYER_STRONG` | The layer "{src}" sits at opacity {opacity} behind text with no scrim, so the text can be hard to read. | Lower the opacity, add a scrim of at least {scrim}, or place the layer in a corner. |

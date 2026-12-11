@@ -12,6 +12,7 @@ Neutral example decks, written for this repository. Each one validates with no w
 | `intro-ru` | Russian, in Cyrillic, with a theme whose fonts draw every letter (the `cyrillic-glyphs` lint rule checks that). | 8 | 8 | `clean-light` |
 | `visuals` | Charts (bar, line, donut), a Mermaid diagram, inline icons, image frames and duotone, code steps and a slide in another language. Building it needs Playwright and `mermaid`. | 9 | 8 | `cyan-mint` |
 | `media` | Video and live demos: a local video, YouTube and Vimeo slides that stay link cards until a host is accepted, a demo in an embedded page, a demo cue for a program, a QR code and cards with pictures. | 9 | 8 | `cyan-mint` |
+| `atelier` | A theme pack with a faded line drawing behind every slide (`layers`), a slide number and a progress bar, motion defaults, six cards, a table with two highlighted columns, a ring of steps with a travelling dot and a row that lights up by itself. Needs `trust: extended` for the stylesheet of the pack. | 15 | 10 | `themes/atelier` |
 | `agent-brief` | The optional `brief` in the frontmatter: thesis, audience, `mustInclude` and `mustAvoid`. | 7 | 8 | `cyan-mint` |
 
 ## Lint warnings

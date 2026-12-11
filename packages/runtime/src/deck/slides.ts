@@ -81,6 +81,8 @@ export function createSlides(
     markActive(nodes, slide, entering);
     const node = nodes[slide];
     if (!node) return;
+    // Layouts light a part per step with CSS, such as the flows of `steps`.
+    node.setAttribute('data-pnx-step', String(step));
     revealBuilds(node, step, run);
     if (entering) startEntrance(node, run);
     if (entering || step !== currentStep)

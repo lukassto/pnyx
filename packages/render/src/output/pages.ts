@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 import { RENDER_DEFAULTS } from '../config/defaults';
-import { html, join } from '../html/safe';
+import { html, join, text } from '../html/safe';
 import type { Html } from '../html/safe';
 import { DECK_RUNTIME_JS, NOTES_RUNTIME_JS } from '../runtime/bridge';
 import type { BrandColors } from './brand-head';
@@ -32,6 +32,8 @@ export interface PagesInput {
   readonly assetBase: string | undefined;
   /** The background and text colour of the scheme the pages open in. */
   readonly brand: BrandColors;
+  /** The theme's transition between slides, used where a slide names none. */
+  readonly transition?: string | undefined;
 }
 
 /** The deck page and the speaker page. Single-file output inlines the CSS and the runtime. */
@@ -52,7 +54,9 @@ export function buildPages(input: PagesInput): { deckHtml: string; notesHtml: st
     brand: input.brand,
     css: singleFile ? { inline: input.css } : { href: `${base}deck.css` },
   };
-  const stage = html`<main class="pnx-viewport">
+  const vt =
+    input.transition === undefined ? html`` : html` data-transition="${text(input.transition)}"`;
+  const stage = html`<main class="pnx-viewport"${vt}>
     <div class="pnx-stage" style="--pnx-w:${input.stage.w};--pnx-h:${input.stage.h}">${join(sections)}</div>
   </main>`;
   const notesBody = html`<template id="pnx-slides">${join(input.speakerSections)}</template>

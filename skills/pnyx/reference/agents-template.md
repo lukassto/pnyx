@@ -25,7 +25,8 @@ Instructions for AI coding agents working on the deck "{title}".
 
 - Text has a character limit and a word limit, and both apply.
 - Title: 80 characters and 10 words. Statement: 200 characters and 18 words. Subtitle: 160 characters and 18 words. Quote: 240 characters and 30 words.
-- Card heading: 5 words. Card text: 160 characters and 20 words (8 with four cards).
+- Card heading: 5 words. Card text: 160 characters and 20 words (8 with 4 to 6 cards).
+- Step text: 100 characters and 14 words (10 on a ring with flow: cycle, a warning).
 - List item: 120 characters. Paragraph: 280 characters.
 - At most 60 slides. Unknown fields are errors.
 - Split a slide that is too full. Never shrink text and never look for a way around a limit.

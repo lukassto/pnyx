@@ -24,6 +24,7 @@ import { createActions } from './actions';
 import { createChrome } from './chrome';
 import type { DeckCtx } from './ctx';
 import { createDraftView } from './draft';
+import { deckFlows } from './flow-drive';
 import { bindCorner } from './corner';
 import { createIdleWatcher } from './idle';
 import { bindInput } from './input';
@@ -74,7 +75,8 @@ function followHash(c: DeckCtx): void {
 /** The slide overview and the go-to-slide box, both leading to a `goto` on the session. */
 function mountNavigators(c: DeckCtx, stage: HTMLElement) {
   const { env, session } = c;
-  const nodes = Array.from(stage.querySelectorAll<HTMLElement>('.pnx-slide'));
+  // Read on every open, so a slide that was swapped in the page shows up in the grid.
+  const nodes = (): HTMLElement[] => Array.from(stage.querySelectorAll<HTMLElement>('.pnx-slide'));
   const overview = createOverview(env, c.data, nodes, c.t, (i) => {
     overview.close();
     session.go({ t: 'goto', slide: i });
@@ -124,7 +126,11 @@ export function bootLive(
   const { overview, goto } = mountNavigators(c, stage);
   const gate = createMarksGate(env.clock, () => render());
   const media = createMedia(c, toast);
-  const render = createDeckRenderer(c, gate, lastKey, media.sync);
+  const flows = deckFlows(env, stage, mode, session);
+  const render = createDeckRenderer(c, gate, lastKey, () => {
+    media.sync();
+    flows.sync();
+  });
   const showLook = createLookView(doc.documentElement, overlay, gate);
   bindSessionEvents(c, {
     cursor: parts.cursor,
@@ -177,10 +183,6 @@ export function bootLive(
   followHash(c);
   return {
     session,
-    stopInput: () => {
-      stopInput();
-      stopCorner();
-      media.stop();
-    },
+    stopInput: () => [stopInput, stopCorner, media.stop, flows.stop].forEach((stop) => stop()),
   };
 }
