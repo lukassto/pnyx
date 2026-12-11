@@ -63,6 +63,13 @@ describe('README.md', () => {
     expect(readme).toContain('assets/agent-demo-static.png');
     expect(readme).toContain('open source under the [MIT License]');
   });
+  it('shows the animated showcase, which stays a self-contained SVG', () => {
+    expect(readme).toContain('assets/readme-showcase.svg');
+    expect(existsSync(path.join(root, 'assets/readme-showcase.svg'))).toBe(true);
+    const svg = read('assets/readme-showcase.svg');
+    expect(svg).not.toContain('<script');
+    expect(svg.match(/https?:\/\/[^"'\s)]+/g)).toEqual(['http://www.w3.org/2000/svg']);
+  });
   it('shows a quick start that names the scoped package', () => {
     expect(readme).toMatch(/npx @pnyx\/cli init/);
   });
