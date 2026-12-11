@@ -29,9 +29,16 @@ export const SCHEME_TOKENS = [
   'accent-alt',
   'shadow',
   'overlay',
+  'cue-do',
+  'cue-ask',
+  'cue-point',
+  'cue-pause',
+  'cue-demo',
 ] as const;
-/** The tokens that the deck theme can supply, so `auto` follows the deck. */
-export const DECK_TOKENS = SCHEME_TOKENS.filter((key) => key !== 'shadow' && key !== 'overlay');
+/** The tokens that the deck theme can supply, so `auto` follows the deck. The cue colours are the chrome's own. */
+export const DECK_TOKENS = SCHEME_TOKENS.filter(
+  (key) => key !== 'shadow' && key !== 'overlay' && !key.startsWith('cue-'),
+);
 
 const schemeValues = z.strictObject(
   Object.fromEntries(SCHEME_TOKENS.map((key) => [key, cssValue])) as Record<

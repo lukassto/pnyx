@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { Deck, Slide } from '@pnyx/core';
 import { esc } from '../../src/html/safe';
 import { safeJson } from '../../src/html/json';
-import { notesHtml } from '../../src/output/data';
+import { notesHtml } from '../../src/output/notes-html';
 import { STARTER, fileOf, mustRender } from '../fixtures/deck';
 
 // Hostile text: tag openers, closers, quotes, protocol prefixes and event handler names.
@@ -164,5 +164,26 @@ describe('escaping', () => {
     expect(html).toBe(
       '<p>One <strong>bold</strong> link &lt;b&gt;x&lt;/b&gt;<br>second line</p><p>Two <code>code</code></p>',
     );
+  });
+});
+
+describe('cues in notes', () => {
+  it('renders cue lines as marked paragraphs with the kind from the closed set', () => {
+    const html = notesHtml('Say it.\n[do] Click **here**\n[point 2] Item\n[pause 5s]\nMore.');
+    expect(html).toBe(
+      '<p>Say it.</p>' +
+        '<p class="pnx-cue pnx-cue-do"><span class="pnx-cue-label"></span><span class="pnx-cue-text">Click <strong>here</strong></span></p>' +
+        '<p class="pnx-cue pnx-cue-point"><span class="pnx-cue-label">2</span><span class="pnx-cue-text">Item</span></p>' +
+        '<p class="pnx-cue pnx-cue-pause"><span class="pnx-cue-label">5s</span></p>' +
+        '<p>More.</p>',
+    );
+  });
+
+  it('escapes injection attempts in the text and refuses them as words or arguments', () => {
+    const html = notesHtml(
+      '[do] <img src=x onerror=alert(1)> [x](javascript:alert(1))\n[point "><script>] x\n[do pnx-cue-ask] y\n[<b>] z',
+    );
+    expect(html).not.toMatch(/<img|<script|<b>|javascript:/);
+    expect(html.match(/class="pnx-cue /g)).toHaveLength(1);
   });
 });

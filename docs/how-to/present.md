@@ -70,6 +70,8 @@ Type a slide number and press Enter to jump there, on either page, with a small 
 
 ## Notes at the lectern
 
+Cue lines in the notes (`[do]`, `[ask]`, `[point 2]`, `[pause]`) show as marked lines in their own colour, so you see what to say and what to do at a glance. See [write speaker notes with cues](edit-a-deck.md#write-speaker-notes-with-cues).
+
 Notes can grow to 56 px with A+, the `+` key or the settings, and the size is remembered. At a lectern 40 px or more reads well from a step back. Turn on Click to advance in the settings if you want a mouse click on the deck to move forward (right two thirds) and back (left third). With Remember last slide on, a reopened deck returns to its slide and the speaker page offers Start from slide 1.
 
 ## Point and draw

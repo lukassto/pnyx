@@ -17,7 +17,7 @@ describe('bundle contract', () => {
     expect(gz(NOTES_RUNTIME_JS)).toBeLessThanOrEqual(40 * 1000);
     expect(gz(EDIT_RUNTIME_JS)).toBeLessThanOrEqual(6 * 1000);
     expect(gz(SYNC_RUNTIME_JS)).toBeLessThanOrEqual(2.1 * 1000);
-    expect(gz(CHROME_CSS)).toBeLessThanOrEqual(9.25 * 1000);
+    expect(gz(CHROME_CSS)).toBeLessThanOrEqual(9.55 * 1000);
   });
   it('has no network access, no eval and cannot break out of an inline tag', () => {
     for (const js of [DECK_RUNTIME_JS, NOTES_RUNTIME_JS]) {

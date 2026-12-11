@@ -35,7 +35,10 @@ items:
 :::
 
 Notes:
-Six short parts. The slide types are the longest.
+Six short parts.
+[point 1] Start with the first line.
+The slide types are the longest.
+[point 3] Name this line when you get there.
 
 ---
 
@@ -47,6 +50,8 @@ kicker: Part one
 
 Notes:
 Set up the problem before the solution.
+[ask] Who here has tried to review a slide file in a pull request?
+[pause 5s]
 
 ---
 
@@ -57,6 +62,7 @@ text: A deck you can *diff*, review and generate is a deck you can trust.
 
 Notes:
 Slides in binary files cannot be reviewed. Text can.
+[do] Open deck.md next to the deck and show one changed line.
 
 ---
 
@@ -76,6 +82,8 @@ cards:
 
 Notes:
 Each idea answers a problem with slide tools you may know.
+[point 1] One file, then the other two in order.
+[point 3] Pause on safety, it raises questions.
 
 ---
 

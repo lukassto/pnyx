@@ -43,6 +43,11 @@
   --pnx-chrome-accent-alt: var(--pnx-accent-alt, var(--pnx-chrome-tone-mint-alt));
   --pnx-chrome-shadow: #000;
   --pnx-chrome-overlay: rgb(0 0 0 / 0.5);
+  --pnx-chrome-cue-do: #60a5fa;
+  --pnx-chrome-cue-ask: #c084fc;
+  --pnx-chrome-cue-point: #fb923c;
+  --pnx-chrome-cue-pause: #fbbf24;
+  --pnx-chrome-cue-demo: #f472b6;
 }
 @media (prefers-color-scheme: light) {
   :root:not([data-pnx-chrome]) {
@@ -59,6 +64,11 @@
     --pnx-chrome-accent-alt: var(--pnx-accent-alt, var(--pnx-chrome-tone-mint-alt));
     --pnx-chrome-shadow: #000;
     --pnx-chrome-overlay: rgb(0 0 0 / 0.5);
+    --pnx-chrome-cue-do: #1d4ed8;
+    --pnx-chrome-cue-ask: #7e22ce;
+    --pnx-chrome-cue-point: #c2410c;
+    --pnx-chrome-cue-pause: #a16207;
+    --pnx-chrome-cue-demo: #be185d;
   }
 }
 html[data-pnx-chrome='light'] {
@@ -75,6 +85,11 @@ html[data-pnx-chrome='light'] {
   --pnx-chrome-accent-alt: var(--pnx-accent-alt, var(--pnx-chrome-tone-mint-alt));
   --pnx-chrome-shadow: #000;
   --pnx-chrome-overlay: rgb(0 0 0 / 0.5);
+  --pnx-chrome-cue-do: #1d4ed8;
+  --pnx-chrome-cue-ask: #7e22ce;
+  --pnx-chrome-cue-point: #c2410c;
+  --pnx-chrome-cue-pause: #a16207;
+  --pnx-chrome-cue-demo: #be185d;
   color-scheme: light;
 }
 html[data-pnx-chrome='dark'] {
@@ -91,5 +106,10 @@ html[data-pnx-chrome='dark'] {
   --pnx-chrome-accent-alt: var(--pnx-accent-alt, var(--pnx-chrome-tone-mint-alt));
   --pnx-chrome-shadow: #000;
   --pnx-chrome-overlay: rgb(0 0 0 / 0.5);
+  --pnx-chrome-cue-do: #60a5fa;
+  --pnx-chrome-cue-ask: #c084fc;
+  --pnx-chrome-cue-point: #fb923c;
+  --pnx-chrome-cue-pause: #fbbf24;
+  --pnx-chrome-cue-demo: #f472b6;
   color-scheme: dark;
 }

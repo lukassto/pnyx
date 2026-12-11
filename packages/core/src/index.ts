@@ -81,6 +81,8 @@ export type {
   TemplateProblem,
 } from './layout-lang/index';
 export { escapeHtml } from './text/escape';
+export { CUE_KINDS, parseNotes, spokenWordCount } from './notes/cues';
+export type { CueKind, NoteSegment, ParsedNotes } from './notes/cues';
 export { slideFiles } from './media/files';
 export type { SlideFiles } from './media/files';
 export { embedOrigin, embedUrl, parseVideoRef, watchUrl } from './media/video-ref';

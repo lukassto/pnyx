@@ -191,6 +191,10 @@ export const ISSUE_CODES = [
   'E_LINT_DUPLICATE_ID',
   'E_LINT_EMPTY_TEXT',
   'E_LINT_PLACEHOLDER_TEXT',
+  'E_LINT_NOTES_CUE_UNKNOWN',
+  'E_LINT_NOTES_CUE_EMPTY',
+  'E_LINT_NOTES_CUE_POINT_RANGE',
+  'E_LINT_NOTES_TOO_MANY_CUES',
   // browser lint, measured in a rendered deck by @pnyx/lint
   ...BROWSER_LINT_CODES,
   // operations

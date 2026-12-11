@@ -109,6 +109,10 @@ The deck is valid but likely not what you want.
 | `E_LINT_DUPLICATE_ID` | The id "{id}" is used by more than one slide. | Give each slide its own id. |
 | `E_LINT_EMPTY_TEXT` | The text in "{field}" renders as nothing. | Write some text or remove the field. |
 | `E_LINT_PLACEHOLDER_TEXT` | The text in "{field}" is still a placeholder: "{phrase}". | Replace it with the real text, or remove the slide. |
+| `E_LINT_NOTES_CUE_UNKNOWN` | Line {line} of the notes of slide {slide} starts with "[{word}]", which is not a cue. It stays plain text. | Use one of {allowed}, with the argument that cue takes, or start the line with other text. |
+| `E_LINT_NOTES_CUE_EMPTY` | The "[{word}]" cue in line {line} of the notes of slide {slide} has no text. | Write what to do, ask or point at after the cue. |
+| `E_LINT_NOTES_CUE_POINT_RANGE` | The "[point {item}]" cue in the notes of slide {slide} names an item the slide does not have. It lists {count}. | Use an item number from 1 to {count}, or remove the cue. |
+| `E_LINT_NOTES_TOO_MANY_CUES` | The notes of slide {slide} hold {count} cues, more than {max}. | Keep the cues that matter and write the rest as plain notes. |
 | `E_LINT_OVERFLOW` | Content of slide {slide} is {measured} px taller or wider than its frame ({selector}). | Split the slide, shorten the text or move detail into the notes. |
 | `E_LINT_OUTSIDE_SAFE_AREA` | {selector} reaches {measured} px into the margin of slide {slide}, the safe area keeps {limit} px free. | Shorten the content so it stays inside the safe area. |
 | `E_LINT_FONT_TOO_SMALL` | Text in {selector} is {measured} px, the minimum is {limit} px. | Shorten the text instead of shrinking it, or split the slide. |

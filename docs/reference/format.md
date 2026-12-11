@@ -34,6 +34,7 @@ title: Why text decks
 - Slides follow, separated by a `---` line on its own.
 - A slide is a block that starts with `::: <type>` and ends with `:::`. The body is YAML 1.2 with the core schema, so `no`, `yes` and `on` stay strings.
 - Text after the closing `:::` is the speaker notes. Start it with a `Notes:` line. Notes may span many lines and use the inline subset.
+- A notes line that starts with `[do]`, `[ask]` and similar is a cue, see [cues in notes](#cues-in-notes).
 - The slide type comes from the block line. A `type` field inside the block is ignored.
 - Line endings may be LF or CRLF. A leading byte order mark is ignored.
 - Anchors, aliases and custom YAML tags are refused. Duplicate keys are an error.
@@ -66,7 +67,7 @@ title: Why text decks
 | Field | Type | Rule |
 | --- | --- | --- |
 | `id` | slug | Lowercase letters, digits and hyphens, 48 characters. Generated from the title or text when missing. Generated ids are unique. |
-| `notes` | text | 4000 characters. In `deck.md` write notes under `Notes:` instead. In JSON, use this field. |
+| `notes` | text | 4000 characters. In `deck.md` write notes under `Notes:` instead. In JSON, use this field. Lines that start with a cue word in brackets are [cues](#cues-in-notes). |
 | `timing` | integer | Seconds for this slide, 5 to 3600. |
 | `pointer` | `{x, y}` | Where the laser pointer rests, as fractions from 0 to 1. |
 | `marks` | list | Up to 6 highlight rectangles `{x, y, w, h, label}`, fractions from 0 to 1. |
@@ -74,6 +75,33 @@ title: Why text decks
 | `layers` | list or `none` | Up to 3 pictures behind the content of this slide only, in place of the theme's layers. `none` shows no layer on this slide. See [layers](#layers). |
 
 Unknown fields are errors, in the frontmatter and in slides. The error names the closest known field.
+
+## Cues in notes
+
+Notes may separate what to say from what to do. A cue is one line of the notes that starts with a cue word in square brackets, followed by its text. It sits where the line sits, so it comes after the sentence it belongs to. The notes stay one plain text field: `schemaVersion` is unchanged, a deck without cues renders as before, and `deck.md` reads and writes the cue lines unchanged.
+
+```markdown
+Notes:
+Here is the build output.
+[do] Switch to the terminal and run the build.
+It takes four seconds.
+[ask] Who has waited longer for a slide file to export?
+[point 2] Show the second item, then the third.
+[pause 5s]
+```
+
+| Cue | Argument | Text | Meaning |
+| --- | --- | --- | --- |
+| `[do]` | none | required | An action: click, press a key, switch a window. |
+| `[demo]` | none | required | Switch to a live demo or another program. |
+| `[ask]` | none | required | A question for the audience. |
+| `[point N]` | item number 1 to 99 | required | Point at item N of the slide: an agenda item, card, step, event, link, image, table row or an item of a comparison. |
+| `[pause]` | optional duration | optional | Stop talking. `[pause 5s]` gives the length. |
+| `[time D]` | duration | optional | A timing hint, for example `[time 2m] Halfway`. |
+
+A duration is whole seconds, minutes or both: `90s`, `2m`, `1m30s`. The vocabulary is closed and lowercase. A line that starts with another word in brackets, or with a bad argument, stays plain text and gets a warning. Markdown links such as `[docs](https://example.org)` are not cues. A cue is a line of its own: text before a bracket on the same line is plain text.
+
+The speaker page shows each cue in the notes as a marked line with a label in the language of the interface and a colour of its own for each kind (`--pnx-chrome-cue-*`, light and dark). The text of a cue uses the inline subset like any other note. Cue text is never HTML, and the lint counts only the other lines as spoken words, so cues do not count for the length and pace rules. Exports of the notes (handout, PowerPoint, markdown) keep the cue lines as written.
 
 ## Look fields
 
@@ -362,6 +390,7 @@ Fields: `layout` (the layout name), `data` (a mapping of field names to text, a 
 Warnings do not stop a build. They use the `E_LINT_` codes:
 
 - A slide has no notes.
+- A cue in the notes is unknown, has no text, names an item the slide does not have (`[point 4]` on a slide with three items), or the notes of a slide hold more than 12 cues.
 - Two slides share an id.
 - A video has no poster, autoplays with sound, or shows more than ten minutes; a demo embeds a site that may refuse to be framed.
 - A text renders as nothing, for example `** **`.

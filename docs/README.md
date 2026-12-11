@@ -63,6 +63,7 @@ pnyx renders agent-written decks to self-contained HTML with a synced speaker-no
 - [Upgrading](explanation/upgrading.md)
 - [Licensing](explanation/licensing.md)
 - [About the name](explanation/about-the-name.md)
+- [How speaker note cues work](explanation/notes-cues.md)
 
 ## Examples
 

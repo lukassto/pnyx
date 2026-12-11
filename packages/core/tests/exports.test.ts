@@ -7,6 +7,7 @@ describe('public entry points', () => {
     expect(Object.keys(main).sort()).toMatchInlineSnapshot(`
       [
         "CATALOG",
+        "CUE_KINDS",
         "DEFAULTS",
         "DESIGN_KINDS",
         "EXTENDED_SLIDE_TYPES",
@@ -56,6 +57,7 @@ describe('public entry points', () => {
         "parseDeckPartial",
         "parseHighlightSpec",
         "parseInline",
+        "parseNotes",
         "parseOrigin",
         "parsePnyxFile",
         "parseTemplate",
@@ -73,6 +75,7 @@ describe('public entry points', () => {
         "slideFiles",
         "slideLoads",
         "slideOrigin",
+        "spokenWordCount",
         "stepsOfLine",
         "trustIssues",
         "trustOf",

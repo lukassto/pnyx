@@ -133,6 +133,41 @@
   color: var(--pnx-chrome-accent);
   font-style: normal;
 }
+.pnx-notes-body .pnx-cue {
+  --pnx-cue: var(--pnx-chrome-cue-do);
+  display: flex;
+  align-items: baseline;
+  gap: 0.6em;
+  padding: 0.25em 0.7em;
+  border-left: 4px solid var(--pnx-cue);
+  border-radius: 0 6px 6px 0;
+  background: color-mix(in srgb, var(--pnx-cue) 14%, transparent);
+}
+.pnx-notes-body .pnx-cue-demo {
+  --pnx-cue: var(--pnx-chrome-cue-demo);
+}
+.pnx-notes-body .pnx-cue-ask {
+  --pnx-cue: var(--pnx-chrome-cue-ask);
+}
+.pnx-notes-body .pnx-cue-point {
+  --pnx-cue: var(--pnx-chrome-cue-point);
+}
+.pnx-notes-body .pnx-cue-pause,
+.pnx-notes-body .pnx-cue-time {
+  --pnx-cue: var(--pnx-chrome-cue-pause);
+}
+.pnx-cue-label {
+  flex: none;
+  font-size: 0.6em;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--pnx-cue);
+}
+.pnx-cue-text {
+  min-width: 0;
+  color: var(--pnx-cue);
+}
 .pnx-notes-edit {
   display: block;
   width: 100%;

@@ -61,6 +61,7 @@ Two readers use these docs. If you are an agent that makes decks, start with the
 - [Licensing](docs/explanation/licensing.md): MIT for everyone, and what to expect from the pnyx mark.
 - [Support pnyx](docs/how-to/support-pnyx.md): how to switch the mark off and how to support the project.
 - [About the name](docs/explanation/about-the-name.md)
+- [How speaker note cues work](docs/explanation/notes-cues.md)
 
 ## Examples
 

@@ -2,11 +2,9 @@
 // SPDX-License-Identifier: MIT
 
 import type { Deck } from '@pnyx/core';
-import { inlineToPlain, parseInline } from '@pnyx/core';
+import { inlineToPlain, parseInline, spokenWordCount } from '@pnyx/core';
 
 const MAX_TITLE = 80;
-
-const words = (text: string): number => text.split(/\s+/).filter((w) => w !== '').length;
 
 /** The text that names a slide: its title, or the first text field it has. */
 function slideTitle(slide: Record<string, unknown>): string {
@@ -30,6 +28,6 @@ export function outlineOf(deck: Deck): {
     id: slide.id,
     type: slide.type,
     title: slideTitle(slide as unknown as Record<string, unknown>),
-    notesWords: words(slide.notes),
+    notesWords: spokenWordCount(slide.notes),
   }));
 }

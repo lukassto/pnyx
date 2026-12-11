@@ -27,6 +27,8 @@ export interface FixtureOptions {
   readonly lang?: string;
   /** Number of slides; the seven base titles repeat with a number. Default: seven. */
   readonly count?: number;
+  /** Notes HTML of a slide, in place of the two plain paragraphs. */
+  readonly notesHtml?: (index: number, title: string) => string;
   /** Corner of the pnyx mark, as the renderer exposes it on the mark element. */
   readonly markCorner?: 'bottom-right' | 'bottom-left' | 'top-right' | 'top-left';
 }
@@ -59,7 +61,9 @@ export function buildPages(opts: FixtureOptions = {}): { deck: string; notes: st
     title,
     timingSec: i === 0 ? 30 : 60,
     steps: i === 0 ? 0 : 3,
-    notesHtml: `<p>Say a few words about <em>${title}</em>.</p><p>Keep it short. Then <code>move on</code>.</p>`,
+    notesHtml:
+      opts.notesHtml?.(i, title) ??
+      `<p>Say a few words about <em>${title}</em>.</p><p>Keep it short. Then <code>move on</code>.</p>`,
     notesText: title,
   }));
   const data = JSON.stringify({
