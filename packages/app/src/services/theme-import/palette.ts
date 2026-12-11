@@ -38,6 +38,8 @@ export interface PaletteInput {
   /** Set when the background colour is the first stop of a gradient. */
   readonly backgroundIsGradient: boolean;
   readonly salient: readonly ColorHit[];
+  /** The colour of `strong` or `em`, used for the accent only when nothing else names one. */
+  readonly weakAccent?: ColorHit | undefined;
 }
 
 export interface Palette {
@@ -49,6 +51,18 @@ export interface Palette {
 const parsed = (value: string): Rgba => parseColor(value) ?? BLACK;
 
 type Source = 'vars' | 'rules' | 'derived' | 'kept' | 'salient' | 'background' | 'gradient';
+
+/** The accent when the page names none: its most telling saturated colour, else the colour of `strong`. */
+function accentFallback(
+  salient: readonly ColorHit[],
+  weak: ColorHit | undefined,
+  bg: Rgba,
+): [Rgba, Source] | [Rgba, Source, ColorHit] | undefined {
+  if (salient[0]) return [salient[0].color, 'salient'];
+  return weak !== undefined && contrastRatio(weak.color, bg) >= L.minAccentContrast
+    ? [weak.color, 'rules', weak]
+    : undefined;
+}
 
 /** Picks the colours of the page, derives what is missing and repairs the contrast pairs. */
 export function buildPalette(input: PaletteInput, report: Reporter): Palette {
@@ -75,7 +89,10 @@ export function buildPalette(input: PaletteInput, report: Reporter): Palette {
       source === 'vars' || source === 'rules' || source === 'background' ? 'taken' : 'approximated';
     report.add(status, `colors.${token}`, key, params);
   };
-  const choose = (token: ColorToken, derive: () => [Rgba, Source]): void => {
+  const choose = (
+    token: ColorToken,
+    derive: () => [Rgba, Source] | [Rgba, Source, ColorHit],
+  ): void => {
     const found = input.vars[token] ?? input.rules[token];
     // An alternative that is the accent again says nothing, so it is derived instead.
     const repeats =
@@ -97,9 +114,9 @@ export function buildPalette(input: PaletteInput, report: Reporter): Palette {
             : 'rules';
       note(token, source, hit);
     } else {
-      const [color, source] = derive();
+      const [color, source, via] = derive();
       out[token] = color;
-      note(token, source);
+      note(token, source, via);
     }
   };
   const kept = (token: ColorToken): [Rgba, Source] => [parsed(base[token]), 'kept'];
@@ -114,7 +131,7 @@ export function buildPalette(input: PaletteInput, report: Reporter): Palette {
   choose('line', () => between(ink, 0.15));
   // A saturated colour that hardly shows on the background cannot be an accent.
   const salient = input.salient.filter((s) => contrastRatio(s.color, bg) >= L.minAccentContrast);
-  choose('accent', () => (salient[0] ? [salient[0].color, 'salient'] : kept('accent')));
+  choose('accent', () => accentFallback(salient, input.weakAccent, bg) ?? kept('accent'));
   const accent = out.accent;
   const hue = (c: Rgba): number => hueSat(c).h;
   const apart = salient.find((s) => Math.abs(hue(s.color) - hue(accent)) > L.minHueGap);

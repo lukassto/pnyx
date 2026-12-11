@@ -29,6 +29,17 @@ describe('runRules', () => {
     expect(report.warnings).toBeGreaterThan(0);
   });
 
+  it('gives a short label its own fix hint and body text the general one', () => {
+    const label = runRules(
+      deck([{ texts: [text({ fontSize: 14, role: 'caption' })], notesWords: 0 }]),
+    );
+    const hint = label.findings.find((f) => f.rule === 'min-font-size')?.fix ?? '';
+    expect(hint).toContain('aria-hidden');
+    expect(hint).not.toContain('Shorten');
+    const body = runRules(deck([{ texts: [text({ fontSize: 18, words: 12 })], notesWords: 0 }]));
+    expect(body.findings.find((f) => f.rule === 'min-font-size')?.fix).toContain('Shorten');
+  });
+
   it('orders by slide, then by rule', () => {
     const report = runRules(deck([{ notesWords: 0 }, { scrollHeight: 2000, notesWords: 0 }]));
     const slides = report.findings.map((f) => f.slide ?? 0);

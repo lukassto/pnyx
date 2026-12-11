@@ -33,6 +33,8 @@ const NOTES = {
     'gradient from {from} written as the layer {path}, at an opacity just under the strong limit of the lint',
   layerGradientApprox:
     'gradient from {from} written as the layer {path}, drawn as a {kind} gradient stretched over the slide',
+  layerGlow:
+    'glow of {from} written as the layer {path}, a radial gradient placed where the element sits',
   layerGradientSkipped: 'more than {max} gradients, the later ones are left out',
   layerImage: '{src} copied to {path}',
   logoImage: '{src} copied to {path} as the logo',

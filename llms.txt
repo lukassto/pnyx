@@ -42,6 +42,7 @@ Two readers use these docs. If you are an agent that makes decks, start with the
 - [CLI](docs/reference/cli.md): every command, option and exit code.
 - [Dev server](docs/reference/dev-server.md)
 - [Doctor checks](docs/reference/doctor-checks.md): every check of `pnyx doctor`.
+- [HTML sanitizer](docs/reference/html-sanitizer.md): the tags, attributes, style properties and limits of html slides.
 - [Pnyx files](docs/reference/pnyx-files.md): the `.pnyx` data files, their kinds and versions.
 - [Error codes](docs/reference/error-codes.md) and [lint rules](docs/reference/lint-rules.md)
 - [Keyboard](docs/reference/keyboard.md), [presenter settings](docs/reference/presenter-settings.md), [runtime contract](docs/reference/runtime-contract.md) and [sync protocol](docs/reference/sync-protocol.md)

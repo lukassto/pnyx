@@ -67,4 +67,14 @@ describe('pnyx files', () => {
     ] as const)
       expect(JSON.stringify(s[kind]), kind).toContain(`"const":"${kind}"`);
   });
+
+  it('names the file and the field when a payload is not valid', () => {
+    const r = parsePnyxFile(
+      '{"pnyx":"marks","v":1,"deck":"a"}',
+      undefined,
+      'layouts/x/layout.pnyx',
+    );
+    expect(!r.ok && r.error[0]?.message).toContain('"layouts/x/layout.pnyx"');
+    expect(!r.ok && r.error[0]?.message).toContain('is not valid at "');
+  });
 });

@@ -40,18 +40,18 @@ A screenshot or a PNG of a slide is not read, only an HTML page is. A PDF or a s
 
 | In the page | In the theme | How |
 | --- | --- | --- |
-| Custom properties such as `--bg`, `--text`, `--accent`, `--card`, `--border`, `--muted` | `colors` | By name, with `var()` followed through chains and fallbacks |
+| Custom properties such as `--bg`, `--text`, `--ink`, `--accent`, `--a`, `--b`, `--primary`, `--brand`, `--card`, `--surface`, `--line`, `--mute`, `--muted`, `--good`, `--ok`, `--bad`, `--danger` | `colors` | By name, the best-known spelling of a role first, with `var()` followed through chains and fallbacks |
 | `background` and `color` of the slide, `body` and `html`, headings, links, cards | `colors` | By the rule that sets them |
-| Colours that the page does not name | `colors` | Derived from the background and the text colour, or the most used saturated colours, or the built-in theme of the same mode |
+| Colours that the page does not name | `colors` | Derived from the background and the text colour, or the saturated colours that large text (headings, big numbers) and large areas use most, or the built-in theme of the same mode. The colour of `strong` or `em` is the last resort for the accent, and `.badge` or a `small` inside a legend is never taken for `bad` or `muted` |
 | `font-family` of the page, headings and `code` | `fonts`, `fontFiles` | The page's family if pnyx bundles it, else the bundled family of the same kind (sans, serif, mono) |
 | `border-radius` of cards, pictures and buttons | `radius` | The most common value, at most 32px |
 | `gap` and the padding of the slide | `spacing` | The most common value, within the range the layouts are made for |
-| `linear-gradient` and `radial-gradient` backgrounds | `layers` | Written as generated SVG files in `assets/`, at most two |
+| `linear-gradient` and `radial-gradient` backgrounds, and gradients on glow elements such as `#bg .glow1`, `.glow` or `body::before` | `layers` | Written as generated SVG files in `assets/`, at most three. A glow that sets `left`, `top`, `width` or `height` in percent is placed and sized by them |
 | A logo `<img>` | `brand.logo` | Copied to `assets/`, corner from its CSS |
 | A background image or the first other `<img>` | `layers` | Copied to `assets/`, one picture |
 | `animation` and `@keyframes` | `motion` | An entrance preset (`fade-in` or `fade-up`) and its duration |
 
-The text colours are checked against the [contrast targets](../reference/themes.md). A colour that fails is moved towards the text colour until it passes, and the report says so. The theme `mode` comes from the lightness of the background.
+The text colours are checked against the [contrast targets](../reference/themes.md). A colour that fails is moved towards the text colour until it passes, and the report lists each move with the colour before and after. The theme `mode` comes from the lightness of the background.
 
 ## How do I read the report?
 
@@ -72,7 +72,7 @@ The last line lists what was ignored for safety. With `--json`, `data.report.ite
 | Rules read | 5000, later ones are left out |
 | Declarations per rule | 200 |
 | Picture size | 1 MB each, 100 KB for an SVG |
-| Pictures copied | One logo and one picture, plus up to two generated gradient layers |
+| Pictures copied | One logo and one picture, plus up to three generated gradient layers, and a theme holds three layers in all |
 | Picture formats | PNG, JPEG, WebP, GIF and SVG without scripts, styles or links, checked by their content |
 
 A gradient layer is drawn at an opacity slightly under the strength that the [browser lint](lint-a-deck.md) calls strong, so an import does not warn. Raise `opacity` in `theme.pnyx` for the full strength. A radial gradient is stretched over the slide, so a circle becomes an ellipse.

@@ -21,8 +21,12 @@ export function renderRulesDoc(): string {
     '| --- | --- | --- | --- | --- | --- |',
     ...RULES.map(
       (r) =>
-        `| \`${r.id}\` | \`${r.code}\` | ${r.severity} | ${r.tags.join(', ')} | ${cell(`${r.summary} ${r.rationale}`)} | ${cell(r.fix)} |`,
+        `| \`${r.id}\` | \`${r.code}\` | ${r.severity} | ${r.tags.join(', ')} | ${cell(`${r.summary} ${r.rationale}`)} | ${cell([r.fix, ...Object.values(r.variants ?? {})].join(' '))} |`,
     ),
+    '',
+    '## Waivers',
+    '',
+    'A text block inside an element with `aria-hidden="true"` is decoration and is left out of the text rules, so a watermark, a quote mark or a page tag does not need a rule off. Nothing else is waived per element. A run can leave a rule out with the `skip` option of `lintDeck` (a list of rule ids), see [how to lint a deck](../how-to/lint-a-deck.md#read-a-finding). A finding about a short label, tag or header cell has a fix hint of its own, which follows the general one in the cell above.',
   ];
   return `${lines.join('\n')}\n`;
 }

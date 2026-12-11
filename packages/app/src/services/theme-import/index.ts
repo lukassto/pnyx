@@ -19,6 +19,7 @@ import {
   salientColors,
   skippedValues,
   STAGE,
+  weakAccentOf,
 } from './look-colors';
 import type { Backgrounds, ColorHit, Hits } from './look-colors';
 import { readFonts } from './look-fonts';
@@ -156,6 +157,7 @@ async function composeTheme(
       background,
       backgroundIsGradient: look.bg.solid === undefined,
       salient: salientColors(look.sheet),
+      weakAccent: weakAccentOf(look.sheet),
     },
     report,
   );

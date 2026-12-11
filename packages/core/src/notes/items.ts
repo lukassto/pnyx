@@ -5,10 +5,15 @@ import type { Slide } from '../schema/slide';
 
 /**
  * How many items a slide lists, the numbers a `[point N]` cue can name: agenda items, cards, steps,
- * events, links, images, table rows and the longer side of a comparison. Other types have none.
+ * events, links, images, table rows and the longer side of a comparison. An `html` or `custom`
+ * slide has no countable items, so it returns undefined and no number is out of range. Other types
+ * have none.
  */
-export function slideItemCount(slide: Slide): number {
+export function slideItemCount(slide: Slide): number | undefined {
   switch (slide.type) {
+    case 'html':
+    case 'custom':
+      return undefined;
     case 'agenda':
       return slide.items.length;
     case 'cards':

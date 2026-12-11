@@ -38,7 +38,9 @@ if (result.ok) console.log(result.value.errors, result.value.warnings);
 
 A finding says which slide, which element, what was measured and what the limit is. Fix errors first. Warnings are advice. Pass `skip: ['fill']` to leave a rule out for one run.
 
-Fix the content, not the type: split the slide, shorten the text, or move detail into the notes.
+Fix the content, not the type: split the slide, shorten the text, or move detail into the notes. A finding about a short label, tag or header cell comes with a hint of its own, such as moving it inward or raising it to 22 px, because shortening a label does not help.
+
+To exempt one element, put `aria-hidden="true"` on it or on a parent. Decoration such as a watermark or a page tag is then left out of the text rules. There is no other waiver per element. The `skip` option leaves a rule out for one run, see the [lint rules reference](../reference/lint-rules.md#waivers).
 
 ## Take screenshots
 

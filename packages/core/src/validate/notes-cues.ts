@@ -46,7 +46,12 @@ export function cueIssues(slide: Slide, number: number): Issue[] {
     );
   const count = slideItemCount(slide);
   for (const cue of cues) {
-    if (cue.cue === 'point' && cue.arg !== undefined && Number(cue.arg) > count)
+    if (
+      cue.cue === 'point' &&
+      cue.arg !== undefined &&
+      count !== undefined &&
+      Number(cue.arg) > count
+    )
       issues.push(
         warningIssue('E_LINT_NOTES_CUE_POINT_RANGE', { slide: number, item: cue.arg, count }, at),
       );

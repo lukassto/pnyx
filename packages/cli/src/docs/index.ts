@@ -5,6 +5,7 @@ import { generateJsonSchemas } from '@pnyx/core';
 import { configJsonSchema } from '../config/schema';
 import { renderCliReference } from './cli-reference';
 import { renderDoctorChecks } from './doctor-reference';
+import { renderSanitizerReference } from './sanitizer-reference';
 
 export interface GeneratedDoc {
   /** Path from the repository root. */
@@ -16,6 +17,7 @@ export function generatedDocs(): GeneratedDoc[] {
   return [
     { path: 'docs/reference/cli.md', content: renderCliReference() },
     { path: 'docs/reference/doctor-checks.md', content: renderDoctorChecks() },
+    { path: 'docs/reference/html-sanitizer.md', content: renderSanitizerReference() },
     {
       path: 'packages/cli/pnyx.config.schema.json',
       content: `${JSON.stringify(configJsonSchema(), null, 2)}\n`,

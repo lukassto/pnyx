@@ -504,6 +504,7 @@ Builds the self-contained deck page and the speaker notes page into dist/. The b
 - E_TRUST_CONFIRM_REQUIRED: The batch raises the trust level from "{from}" to "{to}" without confirmation. Fix: Ask the person who owns the deck. Only after a yes, repeat the batch with confirmTrust set.
 - E_TRUST_HTML_TAG: The HTML tag <{tag}> is not allowed and was removed. Fix: Use structure, text, svg and img tags only. Scripts, styles, frames and forms are never allowed.
 - E_TRUST_HTML_ATTR: The attribute "{attr}" on <{tag}> was removed: {reason}. Fix: Use class, a safe inline style, a https, mailto or relative link, or an image from the deck folder.
+- E_TRUST_HTML_STYLE: A style declaration on <{tag}> was removed ({reason}). The other declarations of the style stay. Fix: Use a property from the sanitizer reference, or move the rule into custom.css or a layout.
 - E_TRUST_HTML_LIMIT: The HTML exceeds a limit: {detail}. Fix: Shorten or split the HTML, or move the content to typed slides.
 - E_TRUST_CSS_REJECTED: The CSS was rejected: {detail}. Fix: Remove @import, external url(), expression() and rules that target html, body or :root.
 - E_TRUST_CSS_LIMIT: The CSS exceeds a limit: {detail}. Fix: Shorten the stylesheet.

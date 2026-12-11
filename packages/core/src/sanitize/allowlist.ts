@@ -139,7 +139,9 @@ export type Kind =
   | 'build'
   | 'paint'
   | 'path'
-  | 'num';
+  | 'num'
+  | 'from'
+  | 'ease';
 
 /** Attributes allowed on every HTML element. */
 export const GLOBAL_ATTRS: Readonly<Record<string, Kind>> = {
@@ -155,6 +157,8 @@ export const GLOBAL_ATTRS: Readonly<Record<string, Kind>> = {
   'data-anim': 'anim',
   'data-delay': 'delay',
   'data-duration': 'delay',
+  'data-from': 'from',
+  'data-ease': 'ease',
   'data-stagger': 'delay',
   'data-trigger': 'trigger',
   'data-build': 'build',

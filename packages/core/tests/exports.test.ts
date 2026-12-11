@@ -27,6 +27,7 @@ describe('public entry points', () => {
         "checkDiagramSource",
         "checkLayoutData",
         "commonSlideFields",
+        "describeSanitizer",
         "describeSlideTypes",
         "embedOrigin",
         "embedUrl",

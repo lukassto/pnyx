@@ -105,7 +105,7 @@ pnyx export png -o slides
 pnyx render --contact-sheet
 ```
 
-`export png` writes one PNG per slide into `dist/png`, or one slide with `--slide <id>`. `render` does the same into `shots/` and can add a contact sheet.
+`export png` writes one PNG per slide into `dist/png`, or one slide with `--slide <id>`. `render` does the same into `shots/` and can add a contact sheet. Both show build step 0, before any build step. Pass `--step <n>` to `render` to show step n of every slide, or `--step last` for the final state, for example `pnyx render --step last -o shots-final`. A step past the last one of a slide shows the last. The folder of `-o` must be inside the project folder: a path outside it, such as `../shots`, is refused with `E_FS_OUTSIDE_ROOT`, and the fix names the project folder.
 
 ## Export the speaker script
 

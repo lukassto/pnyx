@@ -8,6 +8,8 @@ import type { FsPort } from '../../ports';
 import { chooseImages, declsOfClasses, loadCandidate, sideOf } from './assets';
 import type { OutFile } from './assets';
 import { gradientSvg } from './gradient-svg';
+import { glowGradients } from './glow';
+import type { Glow } from './glow';
 import { IMPORT_LIMITS as L } from './limits';
 import { ROOT, STAGE } from './look-colors';
 import type { Backgrounds } from './look-colors';
@@ -34,22 +36,31 @@ const BG_POSITION = ['background-position', 'background-size', 'background'] as 
 const encode = (text: string): Uint8Array => new TextEncoder().encode(text);
 
 /** Gradients become generated SVG layers: the page's own colours and numbers, nothing copied. */
-function gradientLayers(bg: Backgrounds, report: Reporter): { layers: Layer[]; files: OutFile[] } {
+function gradientLayers(
+  bg: Backgrounds,
+  glows: readonly Glow[],
+  report: Reporter,
+): { layers: Layer[]; files: OutFile[] } {
   const layers: Layer[] = [];
   const files: OutFile[] = [];
-  for (const [index, found] of bg.gradients.slice(0, L.maxGradientLayers).entries()) {
+  const all = [
+    ...bg.gradients.map((g) => ({ ...g, glow: false })),
+    ...glows.map((g) => ({ ...g, glow: true })),
+  ];
+  for (const [index, found] of all.slice(0, L.maxGradientLayers).entries()) {
     const path = `${APP_DEFAULTS.files.assetsDir}/gradient-${index + 1}.svg`;
     files.push({ path, bytes: encode(gradientSvg(found.value)) });
     // A full layer gets a scrim unless it names its own. The gradient is the background itself.
     layers.push({ image: path, position: 'full', opacity: GRADIENT_OPACITY, scrim: 0 });
-    report.add(
-      found.value.kind === 'linear' ? 'taken' : 'approximated',
-      'layers',
-      found.value.kind === 'linear' ? 'layerGradient' : 'layerGradientApprox',
-      { from: found.from, path, kind: found.value.kind },
-    );
+    const linear = found.value.kind === 'linear';
+    const key = found.glow ? 'layerGlow' : linear ? 'layerGradient' : 'layerGradientApprox';
+    report.add(linear && !found.glow ? 'taken' : 'approximated', 'layers', key, {
+      from: found.from,
+      path,
+      kind: found.value.kind,
+    });
   }
-  if (bg.gradients.length > L.maxGradientLayers)
+  if (all.length > L.maxGradientLayers)
     report.add('unmapped', 'layers', 'layerGradientSkipped', { max: L.maxGradientLayers });
   return { layers, files };
 }
@@ -62,7 +73,7 @@ export async function planLayers(
   bg: Backgrounds,
   report: Reporter,
 ): Promise<LayerPlan> {
-  const { layers, files } = gradientLayers(bg, report);
+  const { layers, files } = gradientLayers(bg, glowGradients(sheet), report);
   const url = bg.urls[0];
   const chosen = chooseImages(
     source.scan.images,

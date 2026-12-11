@@ -177,6 +177,7 @@ A feature needs a higher trust level, the sanitizer or the CSS scoper refused co
 | `E_TRUST_CONFIRM_REQUIRED` | The batch raises the trust level from "{from}" to "{to}" without confirmation. | Ask the person who owns the deck. Only after a yes, repeat the batch with confirmTrust set. |
 | `E_TRUST_HTML_TAG` | The HTML tag <{tag}> is not allowed and was removed. | Use structure, text, svg and img tags only. Scripts, styles, frames and forms are never allowed. |
 | `E_TRUST_HTML_ATTR` | The attribute "{attr}" on <{tag}> was removed: {reason}. | Use class, a safe inline style, a https, mailto or relative link, or an image from the deck folder. |
+| `E_TRUST_HTML_STYLE` | A style declaration on <{tag}> was removed ({reason}). The other declarations of the style stay. | Use a property from the sanitizer reference, or move the rule into custom.css or a layout. |
 | `E_TRUST_HTML_LIMIT` | The HTML exceeds a limit: {detail}. | Shorten or split the HTML, or move the content to typed slides. |
 | `E_TRUST_CSS_REJECTED` | The CSS was rejected: {detail}. | Remove @import, external url(), expression() and rules that target html, body or :root. |
 | `E_TRUST_CSS_LIMIT` | The CSS exceeds a limit: {detail}. | Shorten the stylesheet. |
@@ -219,7 +220,7 @@ A `.pnyx` file (marks, session, batch, settings, theme, template, layout) cannot
 | `E_FILE_HEADER_MISSING` | The file has no "pnyx" kind or no "v" version at the top. | Start the file with { "pnyx": "<kind>", "v": 1 }. |
 | `E_FILE_KIND_UNKNOWN` | The kind "{kind}" is not known. The kinds are {known}. | Use one of the known kinds, or update pnyx if the file comes from a newer version. |
 | `E_FILE_VERSION_UNSUPPORTED` | The {kind} file has version {found}, this pnyx reads up to {supported}. | Update pnyx, or restore an older copy of the file. |
-| `E_FILE_PAYLOAD_INVALID` | The {kind} file is not valid at "{field}": {detail}. | Fix the value. `pnyx schema {kind}` prints the JSON Schema of the kind. |
+| `E_FILE_PAYLOAD_INVALID` | The {kind} file "{file}" is not valid at "{field}": {detail}. | Fix the value. `pnyx schema {kind}` prints the JSON Schema of the kind. |
 
 ## Render issues
 

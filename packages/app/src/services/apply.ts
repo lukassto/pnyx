@@ -86,7 +86,7 @@ export async function applyBatchService(
     batch = JSON.parse(text.value);
     // A .pnyx batch has a header. The operations are in the payload.
     if (input.batch.endsWith('.pnyx')) {
-      const file = parsePnyxFile(text.value);
+      const file = parsePnyxFile(text.value, undefined, input.batch);
       if (!file.ok) return fail(asProblems(file.error));
       if (file.value.kind !== 'batch')
         return fail([

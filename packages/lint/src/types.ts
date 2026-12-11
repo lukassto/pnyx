@@ -119,6 +119,8 @@ export interface Rule {
   readonly summary: string;
   readonly rationale: string;
   readonly fix: string;
+  /** Fix hints for a kind of finding, by the `variant` a finding names. They replace `fix` for that finding. */
+  readonly variants?: Readonly<Record<string, string>>;
   check(m: Measurements): readonly Finding[];
 }
 
@@ -131,6 +133,8 @@ export interface Finding {
   readonly file?: string;
   /** Overrides the severity of the rule for this finding. */
   readonly severity?: Severity;
+  /** The kind of finding, a key of the `variants` of the rule, which picks a matching fix hint. */
+  readonly variant?: string;
 }
 
 /** A finding as reported: an issue plus the rule and the measured value. */
