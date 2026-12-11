@@ -11,6 +11,7 @@ const DECK = {
     lang: 'en',
     storageKey: 'deck.build-vs-buy',
     illustrative: 'illustrative',
+    pnyxMark: true,
   },
   format: { currency: '$', locale: 'en-US', monthShort: 'mo', monthPrefix: 'M', lessThanMonth: '< 1 mo', never: 'never', none: 'none' },
 
@@ -684,6 +685,9 @@ body.still .type-ask .seal .stamp{opacity:1;transform:rotate(-8deg)}
   .type-ask .seal .stamp{opacity:1}
 }
 
+/* ---------- pnyx mark ---------- */
+.pxmark{position:absolute;left:20px;bottom:80px;width:28px;opacity:.55;color:var(--mute);z-index:5;transition:opacity .2s}
+.pxmark:hover{opacity:1}.pxmark svg{display:block;width:100%;height:auto}
 /* ---------- speaker-notes page (?notes) and error box ---------- */
 html:has(body.notespage),body.notespage{overflow:auto;height:auto}
 .np{max-width:860px;margin:0 auto;padding:56px 20px 80px;font:400 18px/1.6 var(--disp)}
@@ -1146,7 +1150,8 @@ if(/[?&]notes\b/.test(location.search)){
   document.body.innerHTML=`<main class="np"><h1>${esc(UI.notesPage)}</h1><div class="sub">${esc(D.meta.title)} · ${SD.length} ${esc(UI.slidesWord)} · <a href="${esc(location.pathname.split('/').pop()||'index.html')}">${esc(UI.openDeck)}</a></div><ol>${SD.map((d,i)=>`<li><h2><span>${nrm(i+1)}</span>${esc(d.title)}</h2><p>${esc(d.notes||'')}</p></li>`).join('')}</ol></main>`;
   return;
 }
-main.insertAdjacentHTML('beforeend',SD.map((d,i)=>`<section class="slide type-${d.type}" id="${d.sid}" data-type="${d.type}" data-title="${esc(d.title||'')}"${d.trans?` data-trans="${d.trans}"`:''}${d.type==='ask'?' data-vsteps="1"':''}>${R_[d.type](d,i)}<aside class="notes">${esc(d.notes||'')}</aside></section>`).join(''));
+const MARK=D.meta.pnyxMark===false?'':'<a class="pxmark" href="https://lukassto.github.io/pnyx/" target="_blank" rel="noopener noreferrer" aria-label="pnyx"><svg viewBox="14 8 68 84" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M14 8H56A26 26 0 1 1 56 60H54V82H64V92H14V82H24V16H14ZM35 16H43V82H35ZM54 18H56A16 16 0 1 1 56 50H54Z"/></svg></a>';
+main.insertAdjacentHTML('beforeend',SD.map((d,i)=>`<section class="slide type-${d.type}" id="${d.sid}" data-type="${d.type}" data-title="${esc(d.title||'')}"${d.trans?` data-trans="${d.trans}"`:''}${d.type==='ask'?' data-vsteps="1"':''}>${R_[d.type](d,i)}${MARK}<aside class="notes">${esc(d.notes||'')}</aside></section>`).join(''));
 const slides=$$('.slide'),N=slides.length;
 const slideOf=t=>slides.find(s=>s.dataset.type===t);
 

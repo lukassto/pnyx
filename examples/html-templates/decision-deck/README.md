@@ -89,6 +89,7 @@ Headings of the `hero` slide are plain text, because the letters assemble one by
 | `lang` | `lang` attribute of the page |
 | `storageKey` | Prefix of the local-storage keys. Use a different one for every deck |
 | `illustrative` | Text of the small badge that marks assumptions. Keep it: the deck must say that numbers are illustrative |
+| `pnyxMark` | Default `true`: a small, quiet pnyx mark in the bottom-left corner of every slide, linking to the pnyx site, as on pnyx decks. Set `false` to remove it |
 
 ### `format`
 
