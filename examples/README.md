@@ -25,6 +25,13 @@ Neutral example decks, written for this repository. Each one validates with no w
 | --- | --- |
 | `templates/transitions` | The `transitions` template: 14 slides that show 13 transitions, 12 from the script and the morph of pnyx, ten custom layouts, 45 line icons and a script for the transitions that pnyx lacks. Needs `trust: custom`. See [start from the transitions template](../docs/how-to/start-from-the-transitions-template.md). |
 | `templates/samples/from-bean-to-cup` | A deck made from the template: the journey of a coffee bean in 15 slides, with its own palette and pictures and a different transition on every slide. |
+## HTML templates
+| `decision-deck` | A management decision deck made from the decision template: a live cost model with sliders, a what-if switch, break-even, tornado and threshold charts, a decision matrix and a closing ask. Build versus buy an internal tool, with invented numbers. `trust: custom`, runs with the lint off (`lint: false` in its config). | 19 | 20 | `themes/decision` |
+| `agent-brief` | The optional `brief` in the frontmatter: thesis, audience, `mustInclude` and `mustAvoid`. | 7 | 8 | `cyan-mint` |
+
+## Templates
+
+`templates/decision-deck` is a project template for `pnyx new --template decision-deck`, see [start from the decision template](../docs/how-to/start-from-the-decision-template.md). `decision-deck` above is a deck made from it.
 
 ## Lint warnings
 

@@ -1,0 +1,13 @@
+pnyx: layout
+v: 1
+name: dd-breakeven
+title: "Break-even"
+description: "A cumulative cost chart with the break-even point and a payback number."
+fields:
+  section: { type: text, required: true, max: 60 }
+  tag: { type: text, max: 80 }
+  cross: { type: markdown, required: true, max: 400 }
+  none: { type: markdown, required: true, max: 400 }
+  label: { type: text, max: 400 }
+  text: { type: markdown, max: 400 }
+  source: { type: markdown, max: 400 }

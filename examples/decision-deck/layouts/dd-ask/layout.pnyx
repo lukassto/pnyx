@@ -1,0 +1,14 @@
+pnyx: layout
+v: 1
+name: dd-ask
+title: "The ask"
+description: "A heading, a live budget number, three asks and an approve button with a seal."
+fields:
+  section: { type: text, required: true, max: 60 }
+  tag: { type: text, max: 80 }
+  heading: { type: text, required: true, max: 400 }
+  label: { type: text, max: 400 }
+  value: { type: text, max: 60 }
+  items: { type: items, fields: [lead, text], maxItems: 4 }
+  button: { type: text, max: 40 }
+  stamp: { type: text, max: 16 }

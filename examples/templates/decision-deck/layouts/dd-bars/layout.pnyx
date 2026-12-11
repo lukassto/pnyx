@@ -1,0 +1,14 @@
+pnyx: layout
+v: 1
+name: dd-bars
+title: "Reference bars"
+description: "A reference number with a bar chart of list values."
+fields:
+  section: { type: text, required: true, max: 60 }
+  tag: { type: text, max: 80 }
+  heading: { type: text, required: true, max: 400 }
+  label: { type: text, max: 400 }
+  sublabel: { type: text, max: 400 }
+  value: { type: text, max: 60 }
+  text: { type: markdown, max: 400 }
+  source: { type: markdown, max: 400 }

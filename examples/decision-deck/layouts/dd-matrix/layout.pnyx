@@ -1,0 +1,11 @@
+pnyx: layout
+v: 1
+name: dd-matrix
+title: "Decision matrix"
+description: "Weighted criteria scored for each option, drawn from the model definition."
+fields:
+  section: { type: text, required: true, max: 60 }
+  tag: { type: text, max: 80 }
+  heading: { type: text, required: true, max: 400 }
+  text: { type: markdown, max: 400 }
+  footnote: { type: markdown, max: 400 }

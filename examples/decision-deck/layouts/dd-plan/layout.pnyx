@@ -1,0 +1,12 @@
+pnyx: layout
+v: 1
+name: dd-plan
+title: "Plan"
+description: "A timeline of phases over weeks and a grid of success metrics."
+fields:
+  section: { type: text, required: true, max: 60 }
+  tag: { type: text, max: 80 }
+  heading: { type: text, required: true, max: 400 }
+  weeks: { type: text, max: 3 }
+  phases: { type: items, fields: [from, to, color, label, detail], maxItems: 5 }
+  metrics: { type: items, fields: [label, value, text], maxItems: 6 }

@@ -1,0 +1,12 @@
+pnyx: layout
+v: 1
+name: dd-chart
+title: "Model chart"
+description: "A model-driven chart: waterfall, tornado, thresholds or small multiples."
+fields:
+  section: { type: text, required: true, max: 60 }
+  tag: { type: text, max: 80 }
+  kind: { type: text, required: true, max: 20 }
+  heading: { type: text, required: true, max: 400 }
+  steps: { type: text, max: 4 }
+  source: { type: markdown, max: 400 }
