@@ -6,6 +6,7 @@ import { deMedia } from './de-media';
 import type { UiKey } from './en';
 import { deFields } from './de-fields';
 import { deLayout } from './de-layout';
+import { deSpeaker } from './de-speaker';
 import { dePresenter } from './de-presenter';
 
 export const de: Record<UiKey, string> = {
@@ -41,7 +42,7 @@ export const de: Record<UiKey, string> = {
   'key.laser': 'Laserpointer',
   'key.pen': 'Stift',
   'key.highlighter': 'Textmarker',
-  'key.eraser': 'Radierer',
+  'key.eraser': 'Radierer: Striche und Markierungen',
   'key.mark': 'Marker: Klick für eine Stecknadel, Ziehen für einen Rahmen',
   'key.undo': 'Letzten Strich zurücknehmen',
   'key.clear': 'Diese Folie leeren',
@@ -125,4 +126,5 @@ export const de: Record<UiKey, string> = {
   ...deMedia,
   ...deFields,
   ...deLayout,
+  ...deSpeaker,
 };

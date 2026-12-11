@@ -37,7 +37,10 @@ export function createTabs(ctx: Ctx, onChange: (tab: Tab) => void): Tabs {
   layout.slots.tabs.setAttribute('role', 'tablist');
   layout.slots.tabs.append(...buttons);
   let current: Tab = 'notes';
-  const split = (): boolean => layout.root.getAttribute('data-view') === 'split';
+  // In Split, and when a docked arrangement gives the slide list a place of its own, it is no tab.
+  const split = (): boolean =>
+    layout.root.getAttribute('data-view') === 'split' ||
+    layout.root.hasAttribute('data-pnx-slides-apart');
   const select: Tabs['select'] = (wanted, focus = false) => {
     const tab = wanted === 'slides' && split() ? 'notes' : wanted;
     current = tab;

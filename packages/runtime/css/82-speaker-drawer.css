@@ -1,0 +1,335 @@
+/* The settings: a modal in the middle of the window, over a dimmed page, so opening it moves nothing. */
+.pnx-pop-panel.pnx-drawer {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  right: auto;
+  bottom: auto;
+  width: min(940px, calc(100vw - 32px));
+  height: min(760px, calc(100vh - 48px));
+  min-width: 0;
+  padding: 0;
+  border-radius: var(--pnx-ui-radius-pop);
+  background: var(--pnx-ui-pop-bg);
+  box-shadow:
+    var(--pnx-ui-pop-shadow),
+    0 0 0 100vmax color-mix(in srgb, var(--pnx-chrome-shadow) 45%, transparent);
+  transform: translate(-50%, -50%);
+  animation: pnx-modal-in var(--pnx-ui-motion) var(--pnx-ui-ease);
+}
+.pnx-pop-panel.pnx-drawer[hidden] {
+  display: none;
+}
+@keyframes pnx-modal-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, calc(-50% + 8px));
+  }
+}
+.pnx-pop-panel.pnx-drawer {
+  display: flex;
+  flex-direction: column;
+  max-height: none;
+  overflow: hidden;
+  gap: 0;
+}
+.pnx-shead-bar {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--pnx-ui-line);
+}
+.pnx-shead-bar h2 {
+  margin: 0;
+  font: 600 16px var(--pnx-ui-font);
+}
+/* The tabs on the left, the content of one tab scrolling on the right. */
+.pnx-smain {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr);
+}
+.pnx-drawer .pnx-snav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 10px;
+  overflow: auto;
+  border-right: 1px solid var(--pnx-ui-line);
+}
+.pnx-drawer .pnx-section-chip {
+  height: var(--pnx-ui-hit);
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--pnx-ui-radius-sm);
+  background: transparent;
+  color: var(--pnx-chrome-muted);
+  font: 500 var(--pnx-ui-text) var(--pnx-ui-font);
+  text-align: left;
+  cursor: pointer;
+}
+.pnx-drawer .pnx-section-chip:hover {
+  background: var(--pnx-chrome-hover);
+  color: var(--pnx-chrome-text);
+}
+.pnx-drawer .pnx-section-chip.is-on {
+  background: color-mix(in srgb, var(--pnx-ui-accent) 18%, transparent);
+  color: var(--pnx-chrome-text);
+  box-shadow: inset 3px 0 0 var(--pnx-ui-accent);
+}
+.pnx-drawer .pnx-section-chip:focus-visible {
+  outline: 2px solid var(--pnx-ui-accent);
+  outline-offset: -2px;
+}
+.pnx-drawer:not(.is-searching) .pnx-ssection[data-off] {
+  display: none;
+}
+.pnx-drawer.is-searching .pnx-snav {
+  opacity: 0.5;
+}
+@media (max-width: 700px) {
+  .pnx-smain {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .pnx-drawer .pnx-snav {
+    flex-direction: row;
+    flex-wrap: wrap;
+    border-right: 0;
+    border-bottom: 1px solid var(--pnx-ui-line);
+  }
+}
+.pnx-sfield {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: var(--pnx-ui-radius-sm);
+  background: var(--pnx-chrome-sunk);
+  color: var(--pnx-chrome-muted);
+}
+.pnx-sfield:focus-within {
+  box-shadow: inset 0 0 0 1.5px var(--pnx-ui-accent);
+}
+.pnx-sfield .pnx-modal-search {
+  height: 34px;
+  font-size: var(--pnx-ui-text);
+}
+.pnx-sbody {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 4px 16px 16px;
+}
+.pnx-sempty {
+  margin: 24px 0;
+  color: var(--pnx-chrome-muted);
+  text-align: center;
+}
+.pnx-sempty[hidden],
+.pnx-drawer details[hidden],
+.pnx-ssection[hidden],
+.pnx-srow[hidden] {
+  display: none;
+}
+.pnx-ssection {
+  scroll-margin-top: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--pnx-ui-line);
+}
+.pnx-shead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.pnx-greset {
+  font-size: var(--pnx-ui-text-sm);
+  visibility: hidden;
+}
+.pnx-ssection:has([data-changed]) .pnx-greset {
+  visibility: visible;
+}
+/* A row: the label, then the control; a wide control takes the next line instead of spilling out. */
+.pnx-drawer .pnx-srow {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+  min-height: 40px;
+  padding: 4px 26px 4px 10px;
+}
+.pnx-drawer .pnx-slabel {
+  flex: 1 1 8em;
+  min-width: 0;
+}
+.pnx-drawer .pnx-srow > .pnx-reset {
+  position: absolute;
+  top: 9px;
+  right: 0;
+}
+.pnx-drawer .pnx-srow[data-changed]::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 12px;
+  bottom: 12px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--pnx-ui-accent);
+}
+.pnx-drawer .pnx-seg-group {
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+.pnx-drawer .pnx-layout-presets {
+  max-width: 100%;
+}
+.pnx-drawer .pnx-range {
+  width: 140px;
+}
+.pnx-drawer .pnx-out {
+  min-width: 48px;
+  font-variant-numeric: tabular-nums;
+}
+.pnx-drawer .pnx-sfoot {
+  margin: 0;
+  padding: 10px 16px;
+  border-top: 1px solid var(--pnx-ui-line);
+}
+/* The switch of an on and off setting. */
+.pnx-toggle {
+  position: relative;
+  flex: none;
+  width: 40px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--pnx-chrome-sunk);
+  box-shadow: inset 0 0 0 1px var(--pnx-ui-line);
+  cursor: pointer;
+  transition: background var(--pnx-ui-motion);
+}
+.pnx-toggle[aria-checked='true'] {
+  background: var(--pnx-ui-accent);
+  box-shadow: none;
+}
+.pnx-switch-knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--pnx-chrome-text);
+  transition: transform var(--pnx-ui-motion) var(--pnx-ui-ease);
+}
+.pnx-toggle[aria-checked='true'] .pnx-switch-knob {
+  background: var(--pnx-ui-on-accent);
+  transform: translateX(16px);
+}
+.pnx-toggle:focus-visible {
+  outline: 2px solid var(--pnx-ui-accent);
+  outline-offset: 2px;
+}
+/* The actions of the drawer are words. A theme styles the `.pnx-link` cards of its slides, which share the name. */
+.pnx-pop-panel.pnx-drawer .pnx-link {
+  background: none;
+  box-shadow: none;
+}
+.pnx-ssection.is-target .pnx-shead h3 {
+  color: var(--pnx-ui-accent);
+}
+.pnx-sactions {
+  justify-content: flex-start;
+}
+/* The Layout modal: cards with a thumbnail drawn from the tree. */
+.pnx-lgrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 10px;
+  padding: 6px 0 12px;
+}
+.pnx-drawer .pnx-lcard {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  min-height: 0;
+  padding: 10px;
+  border: 0;
+  border-radius: var(--pnx-ui-radius);
+  background: var(--pnx-chrome-sunk);
+  color: var(--pnx-chrome-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background var(--pnx-ui-motion),
+    box-shadow var(--pnx-ui-motion);
+}
+.pnx-drawer .pnx-lcard:hover {
+  background: var(--pnx-chrome-hover);
+}
+.pnx-drawer .pnx-lcard.is-on {
+  box-shadow: inset 0 0 0 2px var(--pnx-ui-accent);
+}
+.pnx-lmine {
+  cursor: default;
+}
+.pnx-lthumb {
+  width: 96px;
+  height: 60px;
+}
+.pnx-lthumb-area {
+  fill: var(--pnx-chrome-border);
+}
+.pnx-lthumb-area[data-panel='current'] {
+  fill: var(--pnx-ui-accent);
+}
+.pnx-lthumb-area[data-panel='notes'] {
+  fill: var(--pnx-chrome-muted);
+}
+.pnx-ltext {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.pnx-lname {
+  font-weight: 600;
+}
+.pnx-ldesc {
+  color: var(--pnx-chrome-muted);
+  font-size: var(--pnx-ui-text-sm);
+}
+.pnx-lbadge {
+  justify-self: start;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--pnx-ui-accent);
+  color: var(--pnx-ui-on-accent);
+  font-size: var(--pnx-ui-text-sm);
+}
+.pnx-lactions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  grid-column: 1 / -1;
+  justify-content: flex-start;
+}
+.pnx-lsave {
+  justify-content: flex-start;
+}
+.pnx-lsave .pnx-idea {
+  flex: 1 1 200px;
+  width: auto;
+}

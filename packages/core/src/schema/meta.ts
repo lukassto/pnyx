@@ -48,7 +48,16 @@ const timingDefaultsSchema = z.strictObject({
 });
 
 /** The arrangements of the speaker page a deck may suggest. The speaker page adds `custom` for its own. */
-const PRESENTER_LAYOUTS = ['balanced', 'stage', 'notes', 'preview', 'next', 'notes-only'] as const;
+const PRESENTER_LAYOUTS = [
+  'notes-first',
+  'mark',
+  'balanced',
+  'stage',
+  'notes',
+  'preview',
+  'next',
+  'notes-only',
+] as const;
 
 /** What the deck suggests for the speaker page. A choice the presenter stored always wins. */
 const presenterSchema = z.strictObject({

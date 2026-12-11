@@ -5,6 +5,7 @@ import { enLook } from './en-look';
 import { enMedia } from './en-media';
 import { enFields } from './en-fields';
 import { enLayout } from './en-layout';
+import { enSpeaker } from './en-speaker';
 import { enPresenter } from './en-presenter';
 
 /** English catalog. Keys are the contract with the render package; de and ru must define the same keys. */
@@ -40,7 +41,7 @@ export const en = {
   'key.laser': 'Laser pointer',
   'key.pen': 'Pen',
   'key.highlighter': 'Highlighter',
-  'key.eraser': 'Eraser',
+  'key.eraser': 'Eraser: strokes and marks',
   'key.mark': 'Marks: click for a pin, drag for a box',
   'key.undo': 'Undo last stroke',
   'key.clear': 'Clear this slide',
@@ -124,6 +125,7 @@ export const en = {
   ...enMedia,
   ...enFields,
   ...enLayout,
+  ...enSpeaker,
 } as const;
 
 export type UiKey = keyof typeof en;

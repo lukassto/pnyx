@@ -2,6 +2,7 @@ import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { type BrowserContext, type Page, expect, test } from '@playwright/test';
+import { setSwitch, showTab } from './helpers/speaker';
 import { writeFixture } from './helpers/runtime-fixture';
 import { settle } from './helpers/settle';
 
@@ -83,6 +84,7 @@ test.describe('the mirrored mouse pointer', () => {
   test('style, colour and size from the settings reach the deck, and the Projector profile changes several at once', async ({ context }) => {
     const { deck, notes } = await open(context);
     await settings(notes);
+    await showTab(notes, 'Pointer');
     await notes.locator('.pnx-srow', { hasText: 'Style' }).getByRole('button', { name: 'Ring' }).click();
     await notes.locator('.pnx-ssection:has(h3:text-is("Pointer")) .pnx-srow', { hasText: 'Size' }).getByRole('button', { name: 'Extra large' }).click();
     const html = deck.locator('html');
@@ -122,6 +124,7 @@ test.describe('the mirrored mouse pointer', () => {
     const { deck, notes } = await open(context);
     await settings(notes);
     await notes.locator('.pnx-srow', { hasText: 'Box outline' }).getByRole('button', { name: 'Bold' }).click();
+    await showTab(notes, 'Sync and files');
     await notes.locator('.pnx-files > summary').click();
     const [download] = await Promise.all([
       notes.waitForEvent('download'),
@@ -135,7 +138,7 @@ test.describe('the mirrored mouse pointer', () => {
     expect(JSON.parse(text)).toMatchObject({ pnyx: 'settings', v: 1, values: { boxWidth: 'bold' } });
     await notes.getByRole('button', { name: 'Laptop' }).click();
     await expect(deck.locator('html')).toHaveAttribute('data-boxwidth', 'normal');
-    await notes.locator('input[type="file"]').setInputFiles(file);
+    await notes.locator('.pnx-settings input[type="file"]').setInputFiles(file);
     await expect(deck.locator('html')).toHaveAttribute('data-boxwidth', 'bold');
     await expect(notes.locator('.pnx-toast')).toContainText('Settings imported');
     await notes.locator('.pnx-paste').fill('{"pnyx":"settings","v":2,"profile":"laptop","values":{}}');
@@ -172,7 +175,7 @@ test.describe('marks in progress on the deck', () => {
     await settings(notes);
     await notes.locator('.pnx-settings details').first().evaluate((d) => d.setAttribute('open', ''));
     const row = notes.locator('.pnx-srow', { hasText: 'Show marks while drawing on the deck' });
-    await row.getByRole('button', { name: 'Off', exact: true }).click();
+    await setSwitch(row, 'Off');
     await notes.keyboard.press('Escape');
     await notes.mouse.move(a.x, a.y);
     await notes.mouse.down();

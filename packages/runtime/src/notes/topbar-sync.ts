@@ -50,6 +50,7 @@ export function createSyncChip(
     setStatus: (status) => {
       chip.setAttribute('data-status', status);
       chip.textContent = t(`notes.status${STATUS[status]}`);
+      chip.setAttribute('data-tip', chip.textContent);
     },
   };
 }

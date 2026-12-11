@@ -47,9 +47,10 @@ describe('settings', () => {
     seg('Remaining').click();
     expect($('.pnx-total').textContent).toBe('03:00');
     const row = $$('.pnx-srow').find((r) => r.textContent.startsWith('Pacing hint'))!;
-    [...row.querySelectorAll<HTMLElement>('.pnx-seg')]
-      .find((b) => b.textContent === 'Off')!
-      .click();
+    const toggle = row.querySelector<HTMLElement>('[role="switch"]')!;
+    expect(toggle.getAttribute('aria-checked')).toBe('true');
+    toggle.click();
+    expect(toggle.getAttribute('aria-checked')).toBe('false');
     expect($('.pnx-chip').hidden).toBe(true);
   });
   it('sets the appearance, theme variants only when the page has several, and the dark chrome', () => {

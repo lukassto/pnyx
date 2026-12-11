@@ -12,12 +12,15 @@ useNotesPage();
 describe('help and hints', () => {
   it('lists every key of the map on the notes page and keeps focus management', () => {
     boot();
-    $('button[aria-label="Keyboard help"]').click();
+    key('?');
     const text = $('.pnx-help').textContent;
     for (const row of KEY_GROUPS.flatMap((g) => g.rows).filter((r) => r.page !== 'deck'))
       expect(text).toContain(en[row.label as keyof typeof en]);
-    expect(document.activeElement?.textContent).toBe('Close');
-    key('Escape');
+    // The cheat sheet opens on its search field, and Escape from there closes it.
+    expect(document.activeElement?.className).toBe('pnx-sheet-input');
+    document.activeElement!.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+    );
     expect($('.pnx-help').hidden).toBe(true);
   });
   it('shows the deck keys on the deck page, without the drawing keys', () => {

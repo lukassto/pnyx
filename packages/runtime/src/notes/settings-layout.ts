@@ -34,6 +34,7 @@ export function layoutGroup(
   rows: Rows,
   fields: { main: HTMLElement[]; more: HTMLElement[] },
   control: LayoutControl,
+  restoreAll: () => void,
 ): HTMLElement {
   const { env, t } = ctx;
   const reset = h(
@@ -43,6 +44,13 @@ export function layoutGroup(
     t('set.layoutReset'),
   );
   reset.addEventListener('click', control.reset);
+  const all = h(
+    env.doc,
+    'button',
+    { type: 'button', class: 'pnx-btn pnx-small pnx-restore-all' },
+    t('menu.restoreAll'),
+  );
+  all.addEventListener('click', restoreAll);
   return rows.group(
     t('set.layoutTitle'),
     [
@@ -52,6 +60,7 @@ export function layoutGroup(
         ...(LAYOUT_IDS as readonly SettingId[]),
       ),
       ...fields.main,
+      h(env.doc, 'div', { class: 'pnx-srow pnx-sactions' }, all),
     ],
     [...fields.more, reset],
   );

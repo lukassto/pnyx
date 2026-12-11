@@ -4,6 +4,9 @@
 import { DEFAULTS } from '../config/defaults';
 import type { Overlay } from '../dom/ink';
 import { lookOf } from '../logic/settings';
+import { marksAt } from '../logic/marks';
+import { createCursor } from '../dom/cursor';
+import { visibleMarks } from '../logic/state';
 import type { Ctx } from './ctx';
 import type { LayoutControl } from './layout-control';
 import type { Panel } from './panel';
@@ -59,16 +62,31 @@ export function wirePage(ctx: Ctx, p: Parts): () => void {
 /** Drawing on the preview, the timer tick and the look heartbeat. Returns one function that stops all three. */
 export function startLoops(
   ctx: Ctx,
-  p: { current: Preview; draw: DrawState; timers: Timers; sendLook: () => void },
+  p: {
+    current: Preview;
+    draw: DrawState;
+    timers: Timers;
+    sendLook: () => void;
+    tab: () => void;
+    removeMark: (id: string) => void;
+  },
 ): () => void {
   const { env, session, settings } = ctx;
+  // The speaker sees on the preview what the audience sees: the arrow eased like on the deck.
+  const preview = createCursor(env, p.current.overlay.el, ctx.data.aspect);
   const stops = [
     bindDraw(env, p.current.viewport, p.current.stage, session, p.draw, {
       local: (tool, pts) => p.current.overlay.live(tool, p.draw.color, pts),
       arrow: () => settings.get('mirrorPointer') === 'on',
       smoothing: () => smoothingOf(settings),
+      echo: { laser: p.current.overlay.laser, cursor: preview.move },
+      eraseMarks: (slide, x, y) =>
+        marksAt(visibleMarks(session.state(), slide), x, y).forEach((m) => p.removeMark(m.id)),
     }),
-    env.clock.every(DEFAULTS.heartbeatMs / 4, () => p.timers.update()),
+    env.clock.every(DEFAULTS.heartbeatMs / 4, () => {
+      p.timers.update();
+      p.tab();
+    }),
     env.clock.every(DEFAULTS.heartbeatMs, p.sendLook),
   ];
   return () => stops.forEach((stop) => stop());

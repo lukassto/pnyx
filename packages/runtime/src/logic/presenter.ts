@@ -16,7 +16,7 @@ const LOCAL_ROWS = [
     id: 'layout',
     group: 'layout',
     values: [...PRESET_NAMES, 'custom'],
-    fallback: 'balanced',
+    fallback: 'notes-first',
   },
   { id: 'previewSide', group: 'layout', values: ['left', 'right'], fallback: 'left' },
   {
@@ -39,6 +39,7 @@ const LOCAL_ROWS = [
   { id: 'showNotes', group: 'layout', more: true, values: ON_OFF, fallback: 'on' },
   { id: 'showTimer', group: 'layout', more: true, values: ON_OFF, fallback: 'on' },
   { id: 'showSlides', group: 'layout', more: true, values: ON_OFF, fallback: 'on' },
+  { id: 'skin', group: 'presenter', values: ['calm', 'studio', 'contrast'], fallback: 'calm' },
   {
     id: 'density',
     group: 'presenter',

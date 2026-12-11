@@ -18,6 +18,11 @@ export const KEY_SPEC: Record<string, { docs: string; action: KeyAction['t']; sa
   'key.fullscreen': { docs: 'F, F5', action: 'fullscreen', sample: { key: 'f' } },
   'key.overview': { docs: 'G, O', action: 'overview', sample: { key: 'g' } },
   'key.unmark': { docs: 'Delete', action: 'unmark', sample: { key: 'Delete' } },
+  'key.clearMarks': {
+    docs: 'Shift+Delete',
+    action: 'clearMarks',
+    sample: { key: 'Delete', shiftKey: true },
+  },
   'key.goto': { docs: '0 to 9, then Enter', action: 'digit', sample: { key: '7' } },
   'key.view': { docs: 'V', action: 'view', sample: { key: 'v' } },
   'key.speaker': { docs: 'S', action: 'speaker', sample: { key: 's' } },
@@ -47,6 +52,13 @@ export const KEY_SPEC: Record<string, { docs: string; action: KeyAction['t']; sa
   },
   'key.edit': { docs: 'Shift+E', action: 'edit', sample: { key: 'E', shiftKey: true } },
   'key.layout': { docs: 'A', action: 'layout', sample: { key: 'a' } },
+  'key.mode': { docs: 'S', action: 'mode', sample: { key: 's' } },
+  'key.layouts': { docs: 'Shift+L', action: 'layouts', sample: { key: 'L', shiftKey: true } },
+  'key.palette': {
+    docs: 'Ctrl+K, Cmd+K',
+    action: 'palette',
+    sample: { key: 'k', ctrlKey: true },
+  },
   'key.side': { docs: 'Shift+A', action: 'layout', sample: { key: 'A', shiftKey: true } },
   'key.split': { docs: '[ and ]', action: 'layout', sample: { key: ']' } },
   'key.notesScroll': {

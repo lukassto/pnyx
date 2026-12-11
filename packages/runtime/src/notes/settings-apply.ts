@@ -61,6 +61,8 @@ export function applySettings(env: Env, id: Id, settings: Settings, to: To): voi
   if (concerns(id, 'motion')) applyMotion(env, html, settings);
   if (id === null || LOOK_FIELDS.some((f) => f.id === id)) applyLookSettings(html, settings, to);
   if (concerns(id, 'density')) html.setAttribute('data-pnx-density', settings.get('density'));
+  // Calm is the appearance itself; the other skins put their own tokens on top of it.
+  if (concerns(id, 'skin')) html.setAttribute('data-pnx-skin', settings.get('skin'));
   if (concerns(id, 'nextPreview')) html.setAttribute('data-pnx-next', settings.get('nextPreview'));
   to.layout.apply(id);
   to.timers.update();

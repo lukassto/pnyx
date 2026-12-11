@@ -25,7 +25,8 @@ export function createSlidesList(ctx: Ctx, nodes: readonly HTMLElement[]): Slide
     show: (slide) => {
       const visible =
         layout.root.getAttribute('data-tab') === 'slides' ||
-        layout.root.getAttribute('data-view') === 'split';
+        layout.root.getAttribute('data-view') === 'split' ||
+        layout.root.hasAttribute('data-pnx-slides-apart');
       if (cells.length === 0) {
         if (!visible) return;
         cells = buildThumbs(env, data, nodes, t, (i) => session.go({ t: 'goto', slide: i }));

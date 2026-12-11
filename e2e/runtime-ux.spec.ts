@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { type BrowserContext, type Page, expect, test } from '@playwright/test';
 import { EDIT_RUNTIME_JS } from '../packages/runtime/src/index';
+import { setSwitch, showTab, showView } from './helpers/speaker';
 import { writeFixture } from './helpers/runtime-fixture';
 import { idle } from './helpers/settle';
 import { stagePoint } from './helpers/stage';
@@ -149,9 +150,9 @@ test.describe('marks', () => {
     await expect(deck.locator('.pnx-stage > .pnx-overlay .pnx-mark')).toHaveCount(1);
     await notes.getByRole('button', { name: 'Settings' }).click();
     const row = notes.locator('.pnx-srow', { hasText: 'Show marks on the deck' });
-    await row.getByRole('button', { name: 'Off', exact: true }).click();
+    await setSwitch(row, 'Off');
     await expect(deck.locator('.pnx-stage > .pnx-overlay .pnx-mark')).toHaveCount(0, { timeout: 300 });
-    await row.getByRole('button', { name: 'On', exact: true }).click();
+    await setSwitch(row, 'On');
     await expect(deck.locator('.pnx-stage > .pnx-overlay .pnx-mark')).toHaveCount(1, { timeout: 300 });
   });
 });
@@ -162,12 +163,12 @@ test.describe('views and settings', () => {
     await notes.keyboard.press('ArrowRight');
     await notes.keyboard.press('ArrowRight');
     await notes.keyboard.press('ArrowRight');
-    await notes.getByRole('button', { name: 'Split' }).click();
+    await showView(notes, 'Split');
     await expect(notes).toHaveURL(/mode=split/);
     await expect(notes).toHaveURL(/#s1/);
-    await notes.getByRole('button', { name: 'Presenter' }).click();
+    await showView(notes, 'Presenter');
     await expect(notes).toHaveURL(/mode=presenter/);
-    await notes.getByRole('button', { name: 'Deck' }).click();
+    await showView(notes, 'Deck');
     await notes.waitForURL(/index\.html\?mode=deck/);
     await expect(notes).toHaveURL(/#s1/);
     await expect(notes.locator('.pnx-slide.is-active h2')).toHaveText('Write a deck as data');
@@ -197,6 +198,7 @@ test.describe('views and settings', () => {
   test('settings persist across a reload, reset restores the default, timer mode changes the display', async ({ context }) => {
     const { notes } = await open(context);
     await notes.getByRole('button', { name: 'Settings' }).click();
+    await showTab(notes, 'Presenter');
     const range = notes.locator('.pnx-settings input[type="range"]').first();
     await range.fill('2.2');
     await expect(notes.locator('.pnx-notes-body')).toHaveCSS('font-size', /3[0-9.]+px/);
@@ -204,6 +206,7 @@ test.describe('views and settings', () => {
     await expect(notes.locator('.pnx-plan')).toHaveText('');
     await notes.reload();
     await notes.getByRole('button', { name: 'Settings' }).click();
+    await showTab(notes, 'Presenter');
     await expect(notes.locator('.pnx-settings input[type="range"]').first()).toHaveValue('2.2');
     await notes.locator('.pnx-srow', { hasText: 'Notes text size' }).getByRole('button', { name: /Reset/ }).click();
     await expect(notes.locator('.pnx-settings input[type="range"]').first()).toHaveValue('1.5');

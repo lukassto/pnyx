@@ -44,7 +44,7 @@ export function bindKeys(
     if (el && shouldIgnoreKey(e, el.tagName, el.isContentEditable)) return;
     if (handled(e, el)) return;
     const a = mapKey(e, 'notes');
-    if (!a || (el?.closest?.('.pnx-pop-panel') && a.t !== 'escape')) return;
+    if (!a || (el?.closest?.('.pnx-pop-panel') && a.t !== 'escape' && a.t !== 'palette')) return;
     e.preventDefault();
     if (fires(e, a)) on(a);
   };

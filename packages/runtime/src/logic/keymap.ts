@@ -59,6 +59,7 @@ export const KEY_GROUPS: readonly KeyGroup[] = [
       row('⇧Z Y', 'key.redo', 'notes'),
       row('C', 'key.clear', 'notes'),
       row('Del', 'key.unmark', 'notes'),
+      row('⇧Del', 'key.clearMarks', 'notes'),
     ],
   },
   {
@@ -69,6 +70,9 @@ export const KEY_GROUPS: readonly KeyGroup[] = [
       row('R', 'key.timerReset', 'notes'),
       row('⌥ 1 2 3', 'key.tabs', 'notes'),
       row('⇧E', 'key.edit', 'notes'),
+      row('S', 'key.mode', 'notes'),
+      row('Ctrl+K ⌘K', 'key.palette', 'notes'),
+      row('⇧L', 'key.layouts', 'notes'),
       row('A', 'key.layout', 'notes'),
       row('⇧A', 'key.side', 'notes'),
       row('[ ]', 'key.split', 'notes'),

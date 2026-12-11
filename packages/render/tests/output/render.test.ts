@@ -408,9 +408,9 @@ describe('size report', () => {
     });
     console.table(rows);
     for (const row of rows) {
-      expect(row.singleKB).toBeLessThan(455);
+      expect(row.singleKB).toBeLessThan(490);
       expect(row.fontsKB).toBeLessThan(160);
-      expect(row.cssKB).toBeLessThan(125);
+      expect(row.cssKB).toBeLessThan(150);
     }
   });
 

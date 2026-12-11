@@ -1,0 +1,201 @@
+/* The command palette and the cheat sheet: overlays over the page, never part of its layout. */
+.pnx-palette,
+.pnx-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 10vh 16px 16px;
+  background: color-mix(in srgb, var(--pnx-chrome-shadow) 35%, transparent);
+  backdrop-filter: blur(calc(var(--pnx-ui-blur) + 2px));
+}
+.pnx-palette[hidden],
+.pnx-sheet[hidden] {
+  display: none;
+}
+.pnx-palette-box {
+  display: flex;
+  flex-direction: column;
+  width: min(640px, 100%);
+  max-height: 70vh;
+  overflow: hidden;
+  border-radius: var(--pnx-ui-radius-pop);
+  background: var(--pnx-ui-pop-bg);
+  box-shadow: var(--pnx-ui-pop-shadow);
+  animation: pnx-toast var(--pnx-ui-motion) var(--pnx-ui-ease);
+}
+.pnx-palette-field,
+.pnx-sheet-field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--pnx-ui-line);
+  color: var(--pnx-chrome-muted);
+}
+.pnx-palette-input,
+.pnx-sheet-input,
+.pnx-modal-search {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  border: 0;
+  background: transparent;
+  color: var(--pnx-chrome-text);
+  font: 15px var(--pnx-ui-font);
+  outline: 0;
+}
+.pnx-palette-list {
+  margin: 0;
+  padding: 6px;
+  overflow: auto;
+  list-style: none;
+}
+.pnx-palette-item {
+  display: grid;
+  grid-template-columns: 9em minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: var(--pnx-ui-radius-sm);
+  color: var(--pnx-chrome-text);
+  cursor: pointer;
+}
+.pnx-palette-item[aria-selected='true'] {
+  background: color-mix(in srgb, var(--pnx-ui-accent) 16%, transparent);
+}
+.pnx-palette-group {
+  overflow: hidden;
+  color: var(--pnx-chrome-dim);
+  font-size: var(--pnx-ui-text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pnx-palette-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pnx-palette-item kbd,
+.pnx-sheet kbd {
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--pnx-chrome-sunk);
+  box-shadow: inset 0 -1px 0 var(--pnx-ui-line);
+  color: var(--pnx-chrome-muted);
+  font: 600 11px var(--pnx-ui-mono);
+}
+.pnx-palette-empty,
+.pnx-palette-foot {
+  margin: 0;
+  padding: 10px 16px;
+  color: var(--pnx-chrome-dim);
+  font-size: var(--pnx-ui-text-sm);
+}
+.pnx-palette-foot {
+  border-top: 1px solid var(--pnx-ui-line);
+}
+/* The cheat sheet: cards of keys by area, searchable. It keeps the `pnx-help` class of the old overlay. */
+.pnx-sheet.pnx-help {
+  display: flex;
+  place-items: initial;
+  padding: 6vh 16px 16px;
+}
+.pnx-sheet.pnx-help[hidden] {
+  display: none;
+}
+.pnx-sheet-box {
+  display: flex;
+  flex-direction: column;
+  width: min(1120px, 100%);
+  max-height: 88vh;
+  overflow: hidden;
+  border-radius: var(--pnx-ui-radius-pop);
+  background: var(--pnx-ui-pop-bg);
+  box-shadow: var(--pnx-ui-pop-shadow);
+  font-family: var(--pnx-ui-font);
+  animation: pnx-toast var(--pnx-ui-motion) var(--pnx-ui-ease);
+}
+.pnx-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px 6px 20px;
+}
+.pnx-sheet-head h2 {
+  margin: 0;
+  font: 600 16px var(--pnx-ui-font);
+}
+.pnx-sheet-field {
+  margin: 0 16px;
+  border: 0;
+  border-radius: var(--pnx-ui-radius-sm);
+  background: var(--pnx-chrome-sunk);
+}
+.pnx-sheet-input {
+  height: 38px;
+  font-size: var(--pnx-ui-text);
+}
+.pnx-sheet-cards {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  align-content: start;
+  gap: 12px;
+  padding: 14px 16px;
+}
+.pnx-sheet-card {
+  padding: 12px 14px;
+  border-radius: var(--pnx-ui-radius);
+  background: var(--pnx-chrome-bg-alt);
+  box-shadow: inset 0 0 0 1px var(--pnx-ui-line);
+}
+.pnx-sheet-card[hidden],
+.pnx-sheet-row[hidden] {
+  display: none;
+}
+.pnx-sheet-card h3 {
+  margin: 0 0 8px;
+  color: var(--pnx-ui-accent);
+  font: 600 10.5px var(--pnx-ui-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.pnx-sheet-card dl {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+.pnx-sheet-row {
+  display: grid;
+  grid-template-columns: minmax(0, 7.5em) minmax(0, 1fr);
+  align-items: baseline;
+  gap: 10px;
+}
+.pnx-sheet-row dt {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+.pnx-sheet-row dt:empty {
+  display: none;
+}
+.pnx-sheet-row dt:empty + dd {
+  grid-column: 1 / -1;
+}
+.pnx-sheet-row dd {
+  margin: 0;
+  color: var(--pnx-chrome-muted);
+  font-size: var(--pnx-ui-text);
+}
+.pnx-sheet .pnx-note {
+  margin: 0;
+  padding: 10px 20px 14px;
+  border-top: 1px solid var(--pnx-ui-line);
+  font-size: var(--pnx-ui-text-sm);
+}

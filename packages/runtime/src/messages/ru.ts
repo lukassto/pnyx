@@ -6,6 +6,7 @@ import { ruMedia } from './ru-media';
 import type { UiKey } from './en';
 import { ruFields } from './ru-fields';
 import { ruLayout } from './ru-layout';
+import { ruSpeaker } from './ru-speaker';
 import { ruPresenter } from './ru-presenter';
 
 export const ru: Record<UiKey, string> = {
@@ -40,7 +41,7 @@ export const ru: Record<UiKey, string> = {
   'key.laser': 'Лазерная указка',
   'key.pen': 'Перо',
   'key.highlighter': 'Маркер',
-  'key.eraser': 'Ластик',
+  'key.eraser': 'Ластик: штрихи и метки',
   'key.mark': 'Метки: щелчок ставит булавку, перетаскивание рисует рамку',
   'key.undo': 'Отменить последний штрих',
   'key.clear': 'Очистить этот слайд',
@@ -124,4 +125,5 @@ export const ru: Record<UiKey, string> = {
   ...ruMedia,
   ...ruFields,
   ...ruLayout,
+  ...ruSpeaker,
 };

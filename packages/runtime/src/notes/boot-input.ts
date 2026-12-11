@@ -7,6 +7,7 @@ import { bindPreviewClick } from './preview-click';
 import { createKeyActions } from './key-actions';
 import { bindKeys } from './keyboard';
 import { startLoops, wirePage } from './wire';
+import { createTabIdentity } from './tab-identity';
 
 type Parts = ReturnType<typeof assembleParts>;
 
@@ -26,7 +27,16 @@ export function bindPageInput(p: PageInputs, parts: Parts): () => void {
     onMarks: parts.markTool.paint,
     render,
   });
-  const stopLoops = startLoops(ctx, { current, draw, timers, sendLook });
+  const tab = createTabIdentity(ctx, timers.el);
+  tab();
+  const stopLoops = startLoops(ctx, {
+    current,
+    draw,
+    timers,
+    sendLook,
+    tab,
+    removeMark: parts.actions.remove,
+  });
   const stopKeys = bindKeys(
     ctx.env,
     createKeyActions({
@@ -37,12 +47,16 @@ export function bindPageInput(p: PageInputs, parts: Parts): () => void {
       tabs: parts.tabs,
       layout: parts.layout,
       notesScroll: parts.notesScroll,
+      palette: parts.palette,
+      layouts: parts.topbar.menu,
+      dock: parts.dock,
       pops: p.pops,
       help: p.help,
       dev: () => live.dev,
       cycleView: () => shell.switchView(cycleView(shell.view())),
       goto: parts.goto,
       marksel,
+      marks: parts.actions,
       overview,
       togglePins: () => {
         live.pinsOn = !live.pinsOn;

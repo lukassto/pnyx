@@ -36,6 +36,14 @@ export type KeyAction =
   /** Pause or resume the motion of the slides. */
   | { t: 'motion' }
   | { t: 'tab'; index: number }
+  /** The command palette, Ctrl or Cmd+K. */
+  | { t: 'palette' }
+  /** Flip between the Notes first and Mark modes. */
+  | { t: 'mode' }
+  /** Remove every mark of the slide on show, with undo. */
+  | { t: 'clearMarks' }
+  /** The Layout modal: presets, my layouts, panels and view. */
+  | { t: 'layouts' }
   /** The arrangement of the speaker page: next preset, swap sides, preview width, next slide on or off. */
   | { t: 'layout'; op: 'cycle' | 'swap' | 'narrower' | 'wider' | 'nextPreview' };
 
@@ -111,6 +119,7 @@ const NOTES: Readonly<Record<string, KeyAction>> = {
   t: { t: 'timer', op: 'toggle' },
   r: { t: 'timer', op: 'reset' },
   a: { t: 'layout', op: 'cycle' },
+  s: { t: 'mode' },
   n: { t: 'layout', op: 'nextPreview' },
   // The angle brackets are the same keys on layouts where a bracket needs AltGr, which Alt rules out.
   '[': { t: 'layout', op: 'narrower' },
@@ -130,6 +139,9 @@ function notesAction(k: string, low: string, shift: boolean): KeyAction | null {
   if (low === 'e' && shift) return { t: 'edit' };
   if (low === 'a' && shift) return { t: 'layout', op: 'swap' };
   if (low === 'z') return shift ? { t: 'redo' } : { t: 'undo' };
+  if (low === 'delete' && shift) return { t: 'clearMarks' };
+  // L alone is the laser; with Shift it opens the layouts.
+  if (low === 'l' && shift) return { t: 'layouts' };
   const tool = (TOOLS as Record<string, ToolName | undefined>)[low];
   if (tool !== undefined) return { t: 'tool', tool };
   if (/^[1-4]$/.test(k)) return { t: 'color', index: Number(k) - 1 };
@@ -140,6 +152,14 @@ function notesAction(k: string, low: string, shift: boolean): KeyAction | null {
 function deckAction(k: string, low: string): KeyAction | null {
   if (isDigit(k)) return { t: 'digit', d: Number(k) };
   return low === 's' ? { t: 'speaker' } : null;
+}
+
+function modAction(e: KeyInfo): KeyAction | null {
+  if (e.altKey === true) return null;
+  const low = e.key.toLowerCase();
+  if (low === 'k') return { t: 'palette' };
+  if (low === 'z') return e.shiftKey === true ? { t: 'redo' } : { t: 'undo' };
+  return null;
 }
 
 function altAction(e: KeyInfo): KeyAction | null {
@@ -170,7 +190,8 @@ export const mapDeckKey = (e: KeyInfo): KeyAction | null =>
  */
 export function mapKey(e: KeyInfo, page: Page): KeyAction | null {
   if (page === 'deck') return mapDeckKey(e);
-  if (e.ctrlKey === true || e.metaKey === true) return null;
+  // The palette and undo are the Ctrl or Cmd shortcuts, as in editors; every other one stays the browser's.
+  if (e.ctrlKey === true || e.metaKey === true) return modAction(e);
   if (e.altKey === true) return altAction(e);
   if (e.shiftKey === true && (e.key === 'PageDown' || e.key === 'PageUp'))
     return { t: 'notesScroll', dir: e.key === 'PageDown' ? 1 : -1 };

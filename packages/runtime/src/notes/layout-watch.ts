@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Lukas Stoll
 // SPDX-License-Identifier: MIT
 
-import { PANELS, matchPreset } from '../logic/layout';
+import { PANELS, isMode, matchPreset } from '../logic/layout';
+import { readTree } from '../logic/layout-model';
 import type { SettingId } from '../logic/settings';
 import type { Ctx } from './ctx';
 import { WATCHED } from './layout-apply';
@@ -24,6 +25,9 @@ export function watchLayout(ctx: Ctx, apply: (id: SettingId | null) => void): vo
       toast.show(t('toast.panelNeeded'));
     }
     known = panelRaw();
+    // A docked tree is named by whoever made it, and a mode only ends when a split value is set by hand.
+    if (readTree(get('dock')) !== null) return;
+    if (isMode(get('layout')) && id !== 'splitX' && id !== 'splitY') return;
     const name = matchPreset((m) => get(m));
     if (get('layout') !== name) settings.write('layout', name, true);
   });
