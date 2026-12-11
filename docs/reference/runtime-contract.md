@@ -112,7 +112,7 @@ The deck uses `document.startViewTransition` for slide changes only when the pag
 
 ## Presets driven by the runtime
 
-`data-anim` values handled in script: `typewriter` (types out the text of the element), `count-up` (counts the first number in the text up, keeping the text around it), `draw-svg` (sets `pathLength` on the shapes inside, the stroke draws in), `stagger` (numbers the children with `--pnx-i` so CSS can delay each one) and `spotlight` (writes `--pnx-mx` and `--pnx-my` while the pointer moves). Duration comes from `data-duration` (default 1200 ms). All of them are skipped with `?static`, `?print` and reduced motion. The other presets are keyframes in the page CSS, see the [animation how-to](../how-to/add-animations.md).
+`data-anim` values handled in script: `typewriter` (types out the text of the element), `count-up` (counts the first number in the text up, keeping the text around it, from 0 or from `data-from`, with the easing of `data-ease`: `linear`, `ease-in`, `ease-out` by default or `ease-in-out`), `draw-svg` (sets `pathLength` on the shapes inside, the stroke draws in), `stagger` (numbers the children with `--pnx-i` so CSS can delay each one) and `spotlight` (writes `--pnx-mx` and `--pnx-my` while the pointer moves). Duration comes from `data-duration` (default 1200 ms). All of them are skipped with `?static`, `?print` and reduced motion. The other presets are keyframes in the page CSS, see the [animation how-to](../how-to/add-animations.md).
 
 ## Views and the address
 

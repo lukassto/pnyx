@@ -66,7 +66,7 @@ Maintain:
 `reference/` is the single source for the format, the CLI, the MCP tools and the themes. Pages marked generated come from the catalogs in the code, and `pnpm docs:drift` fails when they differ.
 
 - [Deck format](reference/format.md), [slide types](reference/slide-types.md), [themes](reference/themes.md) and the [theme schema](reference/theme-schema.md)
-- [CLI](reference/cli.md) (generated), its [doctor checks](reference/doctor-checks.md) (generated) the [dev server](reference/dev-server.md) and the [pnyx files](reference/pnyx-files.md)
+- [CLI](reference/cli.md) (generated), its [doctor checks](reference/doctor-checks.md) (generated), the [HTML sanitizer](reference/html-sanitizer.md) (generated), the [dev server](reference/dev-server.md) and the [pnyx files](reference/pnyx-files.md)
 - [MCP tools](reference/mcp-tools.md) (generated)
 - [Error codes](reference/error-codes.md) (generated) and [lint rules](reference/lint-rules.md) (generated)
 - [Keyboard](reference/keyboard.md), [presenter settings](reference/presenter-settings.md), [runtime contract](reference/runtime-contract.md) and [sync protocol](reference/sync-protocol.md)

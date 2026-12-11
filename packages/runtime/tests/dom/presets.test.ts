@@ -48,6 +48,21 @@ describe('scripted presets', () => {
     expect(node.textContent).toBe('92.5% of talks');
   });
 
+  it('counts from the start value with the chosen easing', () => {
+    const { win, tick } = fakeWin();
+    const start = createPresetRunner(win);
+    const node = el(
+      '<p data-anim="count-up" data-duration="1000" data-from="100" data-ease="linear">200 users</p>',
+    );
+    start(node);
+    tick(0);
+    expect(node.textContent).toBe('100 users');
+    tick(500);
+    expect(node.textContent).toBe('150 users');
+    tick(1000);
+    expect(node.textContent).toBe('200 users');
+  });
+
   it('restarts cleanly and ignores other presets', () => {
     const { win, tick } = fakeWin();
     const start = createPresetRunner(win);

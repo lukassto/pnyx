@@ -29,10 +29,11 @@ export function sanitizeSvg(input: string): SvgResult {
   const end = input.toLowerCase().lastIndexOf('</svg>');
   if (start < 0 || end < start) return { svg: '', removed: [], error: 'no <svg> element' };
   const clean = sanitizeHtml(input.slice(start, end + 6), D.maxSvg, D.maxSvgDepth);
-  const removed = clean.problems.map(
-    (p) =>
-      `${p.code === 'E_TRUST_HTML_TAG' ? 'tag' : 'attribute'} ${Object.values(p.params).join(' ')}`,
-  );
+  const removed = clean.problems.map((p) => {
+    if (p.code === 'E_TRUST_HTML_TAG') return `tag ${Object.values(p.params).join(' ')}`;
+    const params = p.code === 'E_TRUST_HTML_STYLE' ? { ...p.params, attr: 'style' } : p.params;
+    return `attribute ${[params.tag, params.attr, params.reason].filter(Boolean).join(' ')}`;
+  });
   const svg = clean.html;
   if (!svg.startsWith('<svg') || !svg.endsWith('</svg>'))
     return { svg: '', removed, error: 'the markup is not one <svg> element' };

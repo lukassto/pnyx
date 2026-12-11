@@ -17,7 +17,7 @@ export const APP_CATALOG = {
   },
   E_FS_OUTSIDE_ROOT: {
     message: 'The path "{path}" is outside the project folder.',
-    fix: 'Use a path inside {root}.',
+    fix: 'Output and input stay inside the project folder {root}. Use a path below it, such as a folder next to deck.md.',
   },
   E_FS_SYMLINK_ESCAPE: {
     message: 'The path "{path}" leads through a link to a place outside the project folder.',

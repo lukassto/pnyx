@@ -43,7 +43,7 @@ export function gradientSvg(g: Gradient): string {
       `x2="${num(0.5 + dx)}" y2="${num(0.5 + dy)}">${stops}</linearGradient>`;
   } else
     shape =
-      `<radialGradient id="g" cx="${num(g.cx / 100)}" cy="${num(g.cy / 100)}" r="0.7">` +
+      `<radialGradient id="g" cx="${num(g.cx / 100)}" cy="${num(g.cy / 100)}" r="${num(g.radius ?? 0.7)}">` +
       `${stops}</radialGradient>`;
   return (
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none">' +

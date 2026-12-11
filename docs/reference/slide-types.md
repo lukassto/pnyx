@@ -185,7 +185,7 @@ Needs `trust: extended`. A title and a block of sanitized author HTML. Elements 
 
 Fields: `title`, `html`.
 
-Limits: 6000 characters. What is removed is reported as `E_TRUST_HTML_TAG` and `E_TRUST_HTML_ATTR` warnings.
+Limits: 6000 characters. What is removed is reported as `E_TRUST_HTML_TAG`, `E_TRUST_HTML_ATTR` and `E_TRUST_HTML_STYLE` warnings, and a refused style declaration is the only part of its `style` that is dropped. The lists are in the [HTML sanitizer reference](html-sanitizer.md), the practical limits and the rule for absolute positioning in [trust levels](../how-to/trust-levels.md#known-limits-of-html-slides). A `[point N]` cue in the notes of an `html` or `custom` slide is not range-checked, because the slide has no countable items.
 
 ## `custom`
 

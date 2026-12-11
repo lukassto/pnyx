@@ -31,17 +31,26 @@ function replaceDefault(markup: string, name: string): string {
   );
 }
 
+const START_TAG = /<[a-zA-Z][^<>]*>/g;
+
+/** Adds the theme duration to a start tag that has a preset and no `data-duration` of its own. */
+function withDuration(tag: string, ms: number): string {
+  if (tag.includes(' data-duration="')) return tag;
+  return tag.replace(
+    / data-anim="([a-z0-9-]+)"/,
+    (_m, name: string) => ` data-anim="${name}" data-duration="${ms}"`,
+  );
+}
+
 /** The theme's stagger and duration on every element that keeps the layout default. */
 function applyTiming(markup: string, defaults: MotionDefaults): string {
   let out = markup;
   if (defaults.stagger !== undefined)
     out = out.split(DEFAULT_STAGGER).join(` data-stagger="${Math.round(defaults.stagger)}"`);
-  if (defaults.duration !== undefined)
-    out = out.replace(
-      / data-anim="([a-z0-9-]+)"/g,
-      (_m, name: string) =>
-        ` data-anim="${name}" data-duration="${Math.round(defaults.duration ?? 0)}"`,
-    );
+  if (defaults.duration !== undefined) {
+    const ms = Math.round(defaults.duration);
+    out = out.replace(START_TAG, (tag) => withDuration(tag, ms));
+  }
   return out;
 }
 

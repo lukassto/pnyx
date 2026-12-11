@@ -209,11 +209,18 @@ export const COMMANDS_A: readonly CommandDef[] = [
       { name: 'slide', type: 'string', value: 'id', summary: 'Render one slide by id.' },
       { name: 'contact-sheet', type: 'boolean', summary: 'Also write contact-sheet.png.' },
       {
+        name: 'step',
+        type: 'string',
+        value: 'n|last',
+        summary:
+          'Show this build step on every slide, or the last one. Default: step 0, before any build step.',
+      },
+      {
         name: 'output',
         short: 'o',
         type: 'string',
         value: 'dir',
-        summary: 'Folder for the images. Default shots.',
+        summary: 'Folder for the images, inside the project folder. Default shots.',
       },
       THEME,
     ],

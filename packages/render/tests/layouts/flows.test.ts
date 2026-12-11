@@ -148,4 +148,12 @@ describe('motion defaults in the markup', () => {
     expect(out).toContain('data-duration="500"');
     expect(out).not.toContain('script');
   });
+
+  it('keeps the duration an element sets itself and never repeats the attribute', () => {
+    const own = '<p data-anim="count-up" data-duration="900">1</p><p data-anim="fade-up">2</p>';
+    const out = applyMotion(own, undefined, undefined, { duration: 500 }).html;
+    expect(out).toContain('<p data-anim="count-up" data-duration="900">');
+    expect(out).toContain('<p data-anim="fade-up" data-duration="500">');
+    expect(out.match(/data-duration=/g)).toHaveLength(2);
+  });
 });

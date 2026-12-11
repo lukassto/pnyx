@@ -33,6 +33,8 @@ const ENUMS: Readonly<Record<string, RegExp>> = {
   anim: /^[a-z][a-z0-9-]{0,31}$/,
   delay: /^\d{1,5}$/,
   build: /^\d{1,2}$/,
+  from: /^-?\d{1,9}(?:\.\d{1,4})?$/,
+  ease: /^(?:linear|ease-in|ease-out|ease-in-out)$/,
 };
 
 const CLEANERS: Readonly<Record<string, (value: string) => Cleaned>> = {
@@ -80,7 +82,7 @@ export function cleanAttributes(tag: string, svg: boolean, attrs: readonly RawAt
   const keepStyle = (value: string): void => {
     const style = cleanStyle(value);
     style.reasons.forEach((reason) => {
-      drop('style', reason);
+      problems.push({ code: 'E_TRUST_HTML_STYLE', params: { tag, reason } });
     });
     if (style.value !== '') text += ` style="${esc(style.value)}"`;
   };
@@ -99,6 +101,8 @@ export function cleanAttributes(tag: string, svg: boolean, attrs: readonly RawAt
     seen.add(name);
     // The sanitizer sets rel on links itself.
     if (tag === 'a' && name === 'rel') continue;
+    // The namespace of an inline svg is implied by the HTML parser, so dropping it changes nothing.
+    if (tag === 'svg' && name === 'xmlns') continue;
     const value = raw.replace(/&amp;/g, '&');
     if (value.length > DEFAULTS.sanitize.maxAttrValue * 10) drop(name, 'value too long');
     else if (name === 'style') keepStyle(value);

@@ -338,7 +338,8 @@ pnyx render [deck] [options]
 | --- | --- |
 | `--slide <id>` | Render one slide by id. |
 | `--contact-sheet` | Also write contact-sheet.png. |
-| `-o`, `--output <dir>` | Folder for the images. Default shots. |
+| `--step <n\|last>` | Show this build step on every slide, or the last one. Default: step 0, before any build step. |
+| `-o`, `--output <dir>` | Folder for the images, inside the project folder. Default shots. |
 | `--theme <name\|file>` | Built-in theme name or theme file path. Overrides the deck. Env: `PNYX_THEME`. |
 | `--no-watermark` | Leave the pnyx mark out. Env: PNYX_WATERMARK=false. Config: watermark. |
 
@@ -1145,7 +1146,7 @@ File access, always confined to the project folder.
 | Code | Exit | Message | Fix |
 | --- | --- | --- | --- |
 | `E_FS_NOT_FOUND` | 1 | The file or folder "{path}" does not exist. | Check the path. Paths are relative to the project folder. |
-| `E_FS_OUTSIDE_ROOT` | 5 | The path "{path}" is outside the project folder. | Use a path inside {root}. |
+| `E_FS_OUTSIDE_ROOT` | 5 | The path "{path}" is outside the project folder. | Output and input stay inside the project folder {root}. Use a path below it, such as a folder next to deck.md. |
 | `E_FS_SYMLINK_ESCAPE` | 5 | The path "{path}" leads through a link to a place outside the project folder. | Replace the link with a real file inside {root}. |
 | `E_FS_EXISTS` | 1 | "{path}" already exists. | Choose another name or pass --force to replace it. |
 | `E_FS_NOT_EMPTY` | 1 | The folder "{path}" is not empty. | Choose an empty folder or pass --force. |

@@ -20,15 +20,35 @@ Decks are written by agents that read untrusted text. If a deck could carry mark
 
 ## What the sanitizer allows
 
-At `extended`, HTML in `html` slides and the output of layout templates pass an allowlist:
+At `extended`, HTML in `html` slides and the output of layout templates pass an allowlist. The full lists are in the [HTML sanitizer reference](../reference/html-sanitizer.md), generated from the sanitizer itself.
 
 - Structure and text tags (`div`, `span`, `p`, headings, lists, tables, `figure`, `blockquote`, `code`, `pre`, `section`, `article`, `aside`), `a`, `img` and a set of SVG shapes and gradients.
-- Attributes: `class`, `id`, `title`, `lang`, `dir`, `aria-label`, `aria-hidden`, `role`, the `data-anim`, `data-delay`, `data-duration`, `data-stagger`, `data-trigger` and `data-build` attributes, `href` on links, `src`, `alt`, `width` and `height` on images, and SVG geometry and paint attributes.
-- Links are https, mailto or relative. Images come from the deck folder or are base64 raster data URIs. Inline `style` keeps layout and colour properties and never `url()`.
+- Attributes: `class`, `id`, `title`, `lang`, `dir`, `aria-label`, `aria-hidden`, `role`, the `data-anim`, `data-delay`, `data-duration`, `data-from`, `data-ease`, `data-stagger`, `data-trigger` and `data-build` attributes, `href` on links, `src`, `alt`, `width` and `height` on images, and SVG geometry and paint attributes.
+- Links are https, mailto or relative. Images come from the deck folder or are base64 raster data URIs.
+- Inline `style` keeps the properties of the [reference list](../reference/html-sanitizer.md#style-properties) and never `url()`. A refused declaration is dropped alone and named in a warning, the other declarations of the same `style` stay.
 - Class names and ids cannot start with `pnx-` or `s-`, except the hooks `pnx-heading`, `pnx-hero`, `pnx-kicker`, `pnx-lead`, `pnx-ico` and `pnx-icon-chip`.
 - Never allowed: `script`, `style`, `iframe`, `form` and its controls, `object`, `embed`, `header`, `footer`, media tags, event handlers, `javascript:` links.
 
-Removed parts are reported as warnings with the tag or attribute and the reason.
+Removed parts are reported as warnings with the tag, attribute or style declaration and the reason: `E_TRUST_HTML_TAG`, `E_TRUST_HTML_ATTR` and `E_TRUST_HTML_STYLE`.
+
+## Known limits of html slides
+
+What bites most often, taken from the sanitizer and the schema. Put what an html slide cannot carry into `custom.css`, a layout or a typed slide.
+
+| What you write | What happens | Do this instead |
+| --- | --- | --- |
+| `kbd`, `tfoot`, `caption`, `details`, `summary`, `abbr` | The tag is removed and its text stays. | Use `code`, `span` with a class, or `tbody`. |
+| `animate`, `set`, `use`, `foreignObject`, `image` inside SVG | Removed with everything inside. | Animate with `data-anim` or with `@keyframes` in `custom.css`. |
+| SVG attributes `vector-effect`, `letter-spacing`, `font-family` | Removed, they are not on the SVG attribute list. | Put the property in `style`: `letter-spacing` and `font-family` are style properties. |
+| A property in `style` that is not on the [property list](../reference/html-sanitizer.md#style-properties), including a custom property that does not start with `--pnx-` | Only that declaration is removed, with `E_TRUST_HTML_STYLE`. | Use a class with the rule in `custom.css` or a layout. |
+| `url()` in `style`, `<style>`, `<script>`, event handlers | Removed. | Use an `img`, or a background of the slide. |
+| A `data-` attribute that is not listed, such as `data-item` | Removed with `E_TRUST_HTML_ATTR`. | Use the listed `data-` attributes, or a class. |
+| More than 6000 characters in the `html` field | The deck does not validate. | Split the slide, or move the markup into a layout. |
+| Layout output of more than 40000 characters, or nesting deeper than 24 | The excess is cut with `E_TRUST_HTML_LIMIT`. | Keep the markup smaller. |
+| An attribute value of more than 4000 characters | The attribute is removed. Text attributes such as `title` are cut at 400 characters. | Keep values short. |
+| More than 24 declarations in one `style` | The rest are dropped without a warning. | Move the rules into a class. |
+
+Absolute positioning has one more rule. The block under the title of an `html` slide is the containing block of its content: `.pnx-html-body` is positioned, so `position: absolute` inside it is placed against that block, and the entrance animation of the block does not change that. Wrap what you place in an element of your own, give the element `position: relative` and a height in `custom.css`, and place the children inside it. The padding of the slide frame is not part of the block.
 
 ## What `custom.css` may contain
 

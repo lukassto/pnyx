@@ -36,23 +36,40 @@ export const safeArea: Rule = {
   rationale:
     'Projectors and capture tools crop the edges. The safe area keeps 96 px at the sides and 80 px at the top and bottom free, the footer is the only exception.',
   fix: 'Shorten the content so it stays inside the safe area.',
+  variants: {
+    short:
+      'Move the element inward with margin or padding, the text is already short. A label that is only decoration can carry aria-hidden="true", which the lint skips.',
+    media: 'Resize the image or graphic, or move it inward, so it stays inside the safe area.',
+  },
   check: (m) =>
     perSlide(m, (slide) => {
       const items = [
-        ...contentTexts(slide).map((t) => ({ sel: t.sel, box: inkBox(t) })),
+        ...contentTexts(slide).map((t) => ({
+          sel: t.sel,
+          box: inkBox(t),
+          variant: t.words < THRESHOLDS.font.bodyMinWords || t.role !== 'body' ? 'short' : '',
+        })),
         ...slide.images
           .filter((i) => i.box.w < slide.width * 0.9 || i.box.h < slide.height * 0.9)
-          .map((i) => ({ sel: i.sel, box: i.box })),
-        ...(slide.graphics ?? []).map((g) => ({ sel: g.sel, box: g.box })),
+          .map((i) => ({ sel: i.sel, box: i.box, variant: 'media' })),
+        ...(slide.graphics ?? []).map((g) => ({ sel: g.sel, box: g.box, variant: 'media' })),
       ];
-      return items.flatMap(({ sel, box }) => {
+      return items.flatMap(({ sel, box, variant }) => {
         const into = Math.max(
           safe.x - box.x,
           right(box) - (slide.width - safe.x),
           safe.y - box.y,
           bottom(box) - (slide.height - safe.y),
         );
-        return into > 1 ? [finding(slide, sel, { measured: round(into), limit: safe.y })] : [];
+        return into > 1
+          ? [
+              finding(slide, sel, {
+                measured: round(into),
+                limit: safe.y,
+                ...(variant === '' ? {} : { variant }),
+              }),
+            ]
+          : [];
       });
     }),
 };

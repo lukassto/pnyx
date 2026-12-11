@@ -20,6 +20,8 @@ export interface Gradient {
   /** Centre of a radial gradient, in percent. */
   readonly cx: number;
   readonly cy: number;
+  /** Radius of a radial gradient as a share of the slide, when the source box says how large it is. */
+  readonly radius?: number;
   readonly stops: readonly Stop[];
   /** Set when the source used something an SVG cannot draw, such as `conic-gradient`. */
   readonly approximated: boolean;

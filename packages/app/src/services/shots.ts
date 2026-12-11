@@ -19,6 +19,8 @@ export interface ShotsInput extends Omit<BuildRequest, 'singleFile'> {
   readonly contactSheet: boolean;
   /** Folder for the images. */
   readonly dir: string;
+  /** The build step to show: a number, or `last` for the final state of every slide. Default: step 0. */
+  readonly step?: number | 'last' | undefined;
 }
 
 export interface ShotsOutput {
@@ -39,6 +41,13 @@ function sheetHtml(b: Browsing, names: readonly string[]): string {
   return `<!doctype html><meta charset="utf-8"><style>body{margin:0;background:${APP_DEFAULTS.sheet.page};font:14px sans-serif;display:grid;grid-template-columns:repeat(${SHEET.columns},${SHEET.thumb}px);gap:${SHEET.gap}px;padding:${SHEET.gap}px}figure{margin:0}img{display:block;border:1px solid ${APP_DEFAULTS.sheet.line}}</style>${cells}`;
 }
 
+/** The capture query, with the build step when one was asked for. A step past the last one shows the last. */
+function captureQueryFor(steps: number, step: ShotsInput['step']): string {
+  const query = APP_DEFAULTS.browser.captureQuery;
+  if (step === undefined) return query;
+  return `${query}&step=${step === 'last' ? steps : Math.min(step, steps)}`;
+}
+
 /** One PNG per slide at the stage size, plus an optional contact sheet. */
 export async function shotsService(
   deps: ServiceDeps,
@@ -56,7 +65,7 @@ export async function shotsService(
     const sizes: number[] = [];
     for (const slide of slides) {
       deps.log.step(`render slide ${slide.index + 1} of ${b.data.slides.length}`);
-      await page.goto(b.url(slide.id, APP_DEFAULTS.browser.captureQuery));
+      await page.goto(b.url(slide.id, captureQueryFor(slide.steps, input.step)));
       await page.settle();
       const name = `${String(slide.index + 1).padStart(2, '0')}-${slide.id}.png`;
       const png = await page.screenshot();

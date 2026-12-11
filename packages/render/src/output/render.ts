@@ -248,7 +248,7 @@ export function renderDeck(input: RenderInput): Result<RenderOutput, Issue[]> {
     warnings: [
       ...preRenderWarnings(input, prepared, requests),
       ...rendered.warnings,
-      ...unknownPresets(sections, ext),
+      ...unknownPresets(sections, css),
       ...noticed.filter((issue) => issue.severity !== 'error'),
     ],
     network: {

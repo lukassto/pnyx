@@ -98,7 +98,7 @@ It takes four seconds.
 | `[do]` | none | required | An action: click, press a key, switch a window. |
 | `[demo]` | none | required | Switch to a live demo or another program. |
 | `[ask]` | none | required | A question for the audience. |
-| `[point N]` | item number 1 to 99 | required | Point at item N of the slide: an agenda item, card, step, event, link, image, table row or an item of a comparison. |
+| `[point N]` | item number 1 to 99 | required | Point at item N of the slide: an agenda item, card, step, event, link, image, table row or an item of a comparison. On an `html` or `custom` slide the number is not checked, because those slides have no countable items. |
 | `[pause]` | optional duration | optional | Stop talking. `[pause 5s]` gives the length. |
 | `[time D]` | duration | optional | A timing hint, for example `[time 2m] Halfway`. |
 

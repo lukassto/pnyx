@@ -100,4 +100,12 @@ describe('cues in deck.md', () => {
     if (!parsed.ok) throw new Error(JSON.stringify(parsed.error));
     expect(validateDeck(parsed.value.deck).warnings.map((w) => w.code)).toEqual([]);
   });
+
+  it('skips the range check on html and custom slides, which have no countable items', () => {
+    const html = `---\ntitle: T\ntrust: extended\n---\n\n::: html\ntitle: Raw\nhtml: "<p>Hi</p>"\n:::\nNotes:\n[point 3] Third.\n`;
+    const parsed = parseDeck(html);
+    if (!parsed.ok) throw new Error(JSON.stringify(parsed.error));
+    const codes = validateDeck(parsed.value.deck).warnings.map((w) => w.code);
+    expect(codes).not.toContain('E_LINT_NOTES_CUE_POINT_RANGE');
+  });
 });

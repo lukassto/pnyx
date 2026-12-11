@@ -5,7 +5,7 @@ import { fail, ok, warningIssue } from '@pnyx/core';
 import type { Deck } from '@pnyx/core';
 import { diagramRequests } from '@pnyx/render';
 import type { AssetMap, DiagramPort, RenderInput, RenderOptions, RenderOutput } from '@pnyx/render';
-import { asProblems, hasProblemErrors } from '../errors';
+import { asProblems, dedupeProblems, hasProblemErrors } from '../errors';
 import type { Problem, Res } from '../errors';
 import { join } from '../paths';
 import type { Marking, ServiceDeps } from '../ports';
@@ -167,13 +167,13 @@ export async function buildCore(deps: CoreDeps, request: BuildRequest): Promise<
   if (!drawn.ok) return drawn;
   const rendered = deps.renderer.render(drawn.value);
   if (!rendered.ok) return fail(rendered.error);
-  const warnings = [
+  const warnings = dedupeProblems([
     ...loaded.value.warnings,
     ...unreadable,
     ...asProblems(theme.value.theme.warnings),
     ...asProblems(rendered.value.warnings),
     ...ignoredEntries(deps),
-  ];
+  ]);
   // Every error is raised before the first write, so a failed build leaves no half output.
   if (hasProblemErrors(warnings)) return fail(warnings);
   const written = await writeOutputs(deps, request, rendered.value, assetBytes);
