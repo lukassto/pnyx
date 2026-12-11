@@ -519,27 +519,11 @@ function applySteps(sl,step){
   const seal=$('.dd-seal',sl);if(seal){seal.classList.toggle('still',still);if(still||step>=1)seal.classList.add('go')}
 }
 
-/* ---- shared numbers fly between neighbouring slides ---- */
-function flight(from,to){
-  if(isStill()||!from||!to||from===to)return;
-  const st=stage.getBoundingClientRect(),sc=st.width/1920;
-  $$('.dd-sh',from).forEach(a=>{const key=[...a.classList].find(c=>c.startsWith('dd-sh-'));const b=key&&$('.'+key,to);if(!b)return;
-    const ra=a.getBoundingClientRect(),rb=b.getBoundingClientRect();if(!ra.width||!rb.width)return;
-    const cl=a.cloneNode(true),cs=getComputedStyle(a);
-    Object.assign(cl.style,{position:'absolute',left:(ra.left-st.left)/sc+'px',top:(ra.top-st.top)/sc+'px',margin:0,font:cs.font,color:getComputedStyle(b).color,transformOrigin:'0 0',whiteSpace:'nowrap',letterSpacing:cs.letterSpacing,zIndex:30,pointerEvents:'none'});
-    stage.appendChild(cl);b.style.opacity=0;
-    const k=rb.height/ra.height,dx=(rb.left-ra.left)/sc,dy=(rb.top-ra.top)/sc;
-    const an=cl.animate([{transform:'translate(0,0) scale(1)'},{transform:`translate(${dx}px,${dy}px) scale(${k})`}],{duration:1000,easing:'cubic-bezier(.7,0,.2,1)',fill:'forwards'});
-    an.onfinish=()=>{b.style.opacity='';cl.remove()};
-  });
-}
-
 /* ---- entering a slide ---- */
 let prevEl=null;
 function onEnter(ev){
   const sl=ev.element;if(!sl||!(sl.dataset.layout||'').startsWith('dd-'))return;
   const first=prevEl===null;
-  if(prevEl&&prevEl!==sl&&Math.abs(slides.indexOf(prevEl)-slides.indexOf(sl))===1)flight(prevEl,sl);
   if(prevEl!==sl){
     $$('.dd-seal',sl).forEach(s=>{s.classList.remove('go')});
     drawSlide(sl,true);if(sl.dataset.layout==='dd-whatif')drawScenario();

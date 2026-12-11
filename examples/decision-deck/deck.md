@@ -45,6 +45,8 @@ data:
     - { label: "Horizon", value: "{in.years|int}", suffix: " yrs", text: "A typical life for an internal tool before a rewrite.", key: "years" }
     - { label: "Options", value: "3", text: "Buy a product, build in-house, or buy and extend.", key: "opts" }
   source: "Model values are illustrative assumptions for discussion, not facts or quotes. All of them are editable on the model slide."
+transition: morph
+applies: this
 :::
 
 Notes:
@@ -138,6 +140,8 @@ data:
     - { label: "Payback (build)", value: "{payback|months}" }
     - { label: "Per user / mo", label2: "Buy · Build", value: "{A.perUnit|money0|c-1} · {B.perUnit|money0|c-2}", kind: "small" }
     - { label: "Cost only", label2: "(0 min saved)", value: "{costOnly|moneys}", kind: "small" }
+transition: rise
+applies: this
 :::
 
 Notes:
@@ -171,6 +175,8 @@ data:
   none: "With these assumptions, building `does not pay back` within {years} years."
   label: "Payback"
   text: "After the crossing, every month saves **{monthlySave|money|c-2}**. The shaded area is the cumulative saving by the end of the horizon."
+transition: wipe
+applies: this
 :::
 
 Notes:
@@ -191,6 +197,8 @@ data:
   l4: "Cash out in month 1"
   stackLabel: "Gross cost composition over the horizon"
   cmpSuffix: "per user / month"
+transition: iris
+applies: this
 :::
 
 Notes:
@@ -348,6 +356,8 @@ data:
     - { lead: "Defer", text: "the long-term build decision until the proof of concept reports." }
   button: "Approve proof ✓"
   stamp: "POC GO"
+transition: iris
+applies: this
 :::
 
 Notes:

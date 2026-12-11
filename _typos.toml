@@ -47,3 +47,9 @@ valdate = "valdate"
 validte = "validte"
 chek = "chek"
 biuld = "biuld"
+
+# Short names in the project script and layout CSS of the decision deck: BRE (the binding pattern),
+# OT (the option compared to) and thr (the threshold in a card).
+BRE = "BRE"
+OT = "OT"
+thr = "thr"

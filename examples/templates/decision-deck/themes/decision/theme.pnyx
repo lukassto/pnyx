@@ -30,7 +30,7 @@ brand:
   progressPosition: bottom
   progressSize: 3
 motion:
-  transition: slide
+  transition: wipe
   enter: fade-up
   stagger: 70
   duration: 640

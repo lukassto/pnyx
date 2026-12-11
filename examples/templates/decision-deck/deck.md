@@ -45,6 +45,8 @@ data:
     - { label: "Horizon", value: "{in.years|int}", suffix: " yrs", text: "Why this horizon.", key: "years" }
     - { label: "Options", value: "3", text: "Name the three options.", key: "opts" }
   source: "Model values are illustrative assumptions for discussion, not facts or quotes."
+transition: morph
+applies: this
 :::
 
 Notes:
@@ -138,6 +140,8 @@ data:
     - { label: "Payback (B)", value: "{payback|months}" }
     - { label: "Per unit / mo", label2: "A · B", value: "{A.perUnit|money0|c-1} · {B.perUnit|money0|c-2}", kind: "small" }
     - { label: "Cost only", label2: "(0 min saved)", value: "{costOnly|moneys}", kind: "small" }
+transition: rise
+applies: this
 :::
 
 Notes:
@@ -171,6 +175,8 @@ data:
   none: "With these assumptions, option B `does not pay back` within {years} years."
   label: "Payback"
   text: "After the crossing, every month saves **{monthlySave|money|c-2}**. Press once more to reveal the shaded saving."
+transition: wipe
+applies: this
 :::
 
 Notes:
@@ -191,6 +197,8 @@ data:
   l4: "Cash out in month 1"
   stackLabel: "Gross cost composition over the horizon"
   cmpSuffix: "per unit / month"
+transition: iris
+applies: this
 :::
 
 Notes:
@@ -348,6 +356,8 @@ data:
     - { lead: "Defer", text: "what waits for the result." }
   button: "Approve ✓"
   stamp: "GO"
+transition: iris
+applies: this
 :::
 
 Notes:

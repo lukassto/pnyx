@@ -78,4 +78,4 @@ The look is a design with small mono labels, thin lines and low-contrast caption
 
 ## What does it not do natively yet?
 
-The model, the inputs and the charts run in a script because the format has no model block, no chart kinds for waterfalls, tornado charts and small multiples, no live numbers in text, and no shared element that flies between slides. The transitions between slides are the ones of the deck (`slide` by default), not the iris of the original design.
+The model, the inputs and the charts run in a script because the format has no model block, no chart kinds for waterfalls, tornado charts and small multiples, and no live numbers in text. The deck uses the native transitions (`wipe`, `iris`, `rise`) and `transition: morph` with `data-morph` for the numbers that fly from the title to the next slide. The letters that scatter when the title leaves are not reproduced.
