@@ -28,7 +28,7 @@ import { prepare, usesVideo } from './prepare';
 import type { Prepared } from './prepare';
 import { renderSlides } from './slides';
 import { layoutStage, stageFor } from './stage';
-import type { Stage } from './stage';
+import type { AspectName, Stage } from './stage';
 import type { RenderedSlides } from './slides';
 
 /** Layouts of this render: project, theme and built-in, with the html layout only when used. */
@@ -126,7 +126,10 @@ function pageDataFor(
       layouts: record.layouts,
       scripts: record.scripts,
     },
-    aspect: stage.fill === undefined ? { w: stage.w, h: stage.h } : { w: stage.w, h: stage.h, fill: stage.fill },
+    aspect:
+      stage.fill === undefined
+        ? { w: stage.w, h: stage.h }
+        : { w: stage.w, h: stage.h, fill: stage.fill },
     themeName: theme.name,
     scheme: (theme.theme.mode === 'dark') !== (options.scheme === 'alt') ? 'dark' : 'light',
     ui: uiMessages(deck.meta.lang),
@@ -177,19 +180,24 @@ function networkFor(
   return { plan: { ...planNetwork(input.deck, []), invalid: asked.invalid }, refused: [refused] };
 }
 
+/** The stage of a render. An explicit typeScale wins over a density, a density over the theme's typeScale. */
+function stageOf(input: RenderInput, aspect: AspectName): Stage {
+  const meta = input.deck.meta;
+  const options = input.options ?? {};
+  const typeScale =
+    options.typeScale ??
+    meta.typeScale ??
+    (meta.density === undefined ? input.theme.theme.typeScale : undefined);
+  return stageFor(aspect, { size: options.size, typeScale, density: meta.density });
+}
+
 /** Turns a deck and a resolved theme into the files of the static deck and notes pages. */
 export function renderDeck(input: RenderInput): Result<RenderOutput, Issue[]> {
   const { deck, theme } = input;
   const options = input.options ?? {};
   const single = options.singleFile === true;
   const aspectName = options.aspect ?? deck.meta.aspect ?? theme.theme.aspect;
-  // An explicit typeScale wins over the scale of a density, and a density over the theme's typeScale.
-  const meta = deck.meta;
-  const typeScale =
-    options.typeScale ??
-    meta.typeScale ??
-    (meta.density === undefined ? theme.theme.typeScale : undefined);
-  const stage = stageFor(aspectName, { size: options.size, typeScale, density: meta.density });
+  const stage = stageOf(input, aspectName);
 
   const prepared = prepare(input, single);
   const { images, ext } = prepared;

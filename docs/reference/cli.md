@@ -42,7 +42,7 @@ The `pnyx` command from `@pnyx/cli`. This page is generated from the command tab
 - [`template list`](#template-list), [`template show`](#template-show), [`template save`](#template-save), [`template apply`](#template-apply)
 - [`theme list`](#theme-list), [`theme show`](#theme-show), [`theme apply`](#theme-apply), [`theme new`](#theme-new), [`theme import`](#theme-import)
 - [`apply`](#apply)
-- [`layout list`](#layout-list), [`layout new`](#layout-new)
+- [`layout list`](#layout-list), [`layout show`](#layout-show), [`layout new`](#layout-new)
 - [`component new`](#component-new)
 - [`icons add`](#icons-add)
 - [`schema`](#schema)
@@ -150,7 +150,7 @@ pnyx skill install --agent claude --dry-run
 
 Check a deck against the schema and the semantic rules.
 
-Reports every problem with slide, field path, code and fix. Unknown fields are errors. A deck with schema errors is still checked for missing images, and each missing image is reported once for every slide that uses it.
+Reads the deck and writes nothing. Reports every problem with slide, field path, code and fix. Unknown fields are errors. A deck with schema errors is still checked for missing images, and each missing image is reported once for every slide that uses it.
 
 ```text
 pnyx validate [deck] [options]
@@ -312,7 +312,7 @@ pnyx serve dist --lan
 
 Check the deck and the rendered page.
 
-Runs the deck checks and, when `@pnyx/lint` and Playwright are installed, the browser lint.
+Runs the deck checks and, when `@pnyx/lint` and Playwright are installed, the browser lint. The page is rendered in memory: lint writes no file, neither the deck nor a build.
 
 ```text
 pnyx lint [deck] [options]
@@ -352,19 +352,23 @@ pnyx render [deck] [options]
 | Option | Meaning |
 | --- | --- |
 | `--slide <id>` | Render one slide by id. |
+| `--slides <range>` | Render these slide numbers, such as 3, 2-5 or 1,3-5. |
+| `--size <WxH>` | Browser window of each image, such as 1280x720. Default the stage size. |
+| `--width <px>` | Window width alone; the height follows the deck aspect ratio. |
+| `--height <px>` | Window height alone; the width follows the deck aspect ratio. |
 | `--contact-sheet` | Also write contact-sheet.png. |
 | `--step <n\|last>` | Show this build step on every slide, or the last one. Default: step 0, before any build step. |
 | `-o`, `--output <dir>` | Folder for the images, inside the project folder. Default shots. |
 | `--theme <name\|file>` | Built-in theme name or theme file path. Overrides the deck. Env: `PNYX_THEME`. |
 | `--aspect <shape>` | Stage shape: fill (the default, the slides fill the browser window), or 16:9, 16:10 and 4:3 for a fixed frame for older projectors or fixed-format exports. Overrides the deck, the theme and the config. |
 | `--scale <n>` | Text and layout size on the fill stage, 0.75 to 1.333. Default 1. Use 1.3 for a large room. Overrides the deck, the theme and the config. |
-| `--size <w,h>` | Window size the export renders at, such as 3440,1440. Default 2560,1440. A fixed frame keeps its own size. |
 | `--no-watermark` | Leave the pnyx mark out. Env: PNYX_WATERMARK=false. Config: watermark. |
 
 With `--json`, `data` is `{ files: [{ path, bytes }], contactSheet }`.
 
 ```sh
 pnyx render --contact-sheet
+pnyx render --slides 1,3-5 --size 1280x720
 ```
 
 ### export pdf
@@ -701,6 +705,26 @@ With `--json`, `data` is `{ layouts: [{ type, source, fields }] }`.
 
 ```sh
 pnyx layout list --json
+```
+
+### layout show
+
+Print the fields of one slide type and a valid deck.md block to copy.
+
+Read this for each slide type you use instead of the whole layout reference. A trailing ? marks an optional field. An unknown type names the nearest one.
+
+```text
+pnyx layout show <type>
+```
+
+| Argument | Meaning |
+| --- | --- |
+| `<type>` | Slide type, such as table or cards. |
+
+With `--json`, `data` is `{ type, fields: [{ name, required, shape }], block }`.
+
+```sh
+pnyx layout show table
 ```
 
 ### layout new
@@ -1173,6 +1197,7 @@ Usage, config, missing tools and command failures.
 | `E_CLI_NAME_INVALID` | 2 | The name "{name}" is not valid. | Use lowercase letters, digits and hyphens, starting with a letter, 48 characters at most. |
 | `E_CLI_RANGE_INVALID` | 2 | The range "{value}" is not valid. | Use slide numbers such as 3, 2-5 or 1,4-6. |
 | `E_CLI_RECIPE_NOT_FOUND` | 2 | There is no recipe named "{name}". | Use one of: {known}. Run `pnyx recipes` to list them. |
+| `E_CLI_SIZE_INVALID` | 2 | The size "{value}" is not valid. | Use --size WIDTHxHEIGHT such as 1280x720, or --width and --height alone, each from {min} to {max} pixels. |
 | `E_CLI_SLIDE_NOT_FOUND` | 2 | There is no slide with the id "{id}". | Run `pnyx validate --json` to list the slide ids. |
 | `E_CLI_SERVE_PORT_IN_USE` | 1 | The port {port} is already in use. | Pass --port with another number. |
 | `E_CLI_SERVE_NO_BUILD` | 1 | There is nothing to serve in "{path}". | Run `pnyx build` first. |
@@ -1223,7 +1248,7 @@ File access, always confined to the project folder.
 | Code | Exit | Message | Fix |
 | --- | --- | --- | --- |
 | `E_FS_NOT_FOUND` | 1 | The file or folder "{path}" does not exist. | Check the path. Paths are relative to the project folder. |
-| `E_FS_OUTSIDE_ROOT` | 5 | The path "{path}" is outside the project folder. | Output and input stay inside the project folder {root}. Use a path below it, such as a folder next to deck.md. |
+| `E_FS_OUTSIDE_ROOT` | 5 | The path "{path}" is outside the project folder, so nothing was read or written. | Use a folder inside the project ({root}), or run pnyx from a parent folder that holds both the deck and this path. |
 | `E_FS_SYMLINK_ESCAPE` | 5 | The path "{path}" leads through a link to a place outside the project folder. | Replace the link with a real file inside {root}. |
 | `E_FS_EXISTS` | 1 | "{path}" already exists. | Choose another name or pass --force to replace it. |
 | `E_FS_NOT_EMPTY` | 1 | The folder "{path}" is not empty. | Choose an empty folder or pass --force. |

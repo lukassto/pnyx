@@ -101,7 +101,9 @@ describe('examples', () => {
         const lint = run(name, 'lint');
         expect(lint.status, lint.stdout.slice(0, 2000)).toBe(0);
       }
-    });
+      // The build gate and the lint each measure a fill deck at five windows, loaded at the same
+      // time: about 35 s for atelier and starter on a laptop, so a slower CI runner gets room.
+    }, 120_000);
   });
 });
 

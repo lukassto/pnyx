@@ -10,7 +10,7 @@ function dataOf(page: string): { aspect: { w: number; h: number; fill?: unknown 
 }
 
 const FILL_RULE = 'data-aspect="fill"';
-const RANGE = { min: 1.3333, max: 2.3333 };
+const RANGE = { min: 1.3333, max: 2.4 };
 
 describe('stageFor', () => {
   it('keeps the fixed frames exactly as they are', () => {
@@ -44,7 +44,14 @@ describe('stageFor', () => {
   });
 
   it('prints a fill stage at the canvas of the asked window', () => {
-    expect(canvasOf(stageFor('fill', { size: { w: 3440, h: 1440 } }))).toEqual({ w: 3360, h: 1440 });
+    expect(canvasOf(stageFor('fill', { size: { w: 3440, h: 1440 } }))).toEqual({
+      w: 3440,
+      h: 1440,
+    });
+    expect(canvasOf(stageFor('fill', { size: { w: 3840, h: 1440 } }))).toEqual({
+      w: 3456,
+      h: 1440,
+    });
     expect(canvasOf(stageFor('fill', { size: { w: 1440, h: 900 } }))).toEqual({ w: 2560, h: 1600 });
   });
 });
@@ -86,9 +93,9 @@ describe('render with a fill stage', () => {
     const data = dataOf(page);
     expect(data.aspect).toMatchObject({ w: 3440, h: 1440 });
     expect(data.aspect.fill).toEqual({ w: 2560, h: 1440, ...RANGE });
-    expect(page).toContain('--pnx-w:3360;--pnx-h:1440');
+    expect(page).toContain('--pnx-w:3440;--pnx-h:1440');
     const css = fileOf(out, 'assets/deck.css');
-    expect(css).toContain('@page{size:3360px 1440px;margin:0}');
+    expect(css).toContain('@page{size:3440px 1440px;margin:0}');
     expect(css).toContain(FILL_RULE);
     expect(dataOf(fileOf(out, 'notes.html')).aspect.fill).toBeDefined();
   });

@@ -179,7 +179,7 @@ export const LOOK_STAGE = {
   fill: {
     canvas: [2560, 1440],
     narrowest: [4, 3],
-    widest: [21, 9],
+    widest: [12, 5],
     density: {
       compact: { scale: 0.9, side: 0.015 },
       comfortable: { scale: 1, side: 0.018 },

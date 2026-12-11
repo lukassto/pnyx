@@ -17,7 +17,8 @@ export interface PlaywrightOptions {
   readonly env?: Readonly<Record<string, string | undefined>>;
 }
 
-const HIDE_TEXT = `*,*::before,*::after{color:transparent !important;-webkit-text-fill-color:transparent !important;text-shadow:none !important;caret-color:transparent !important}svg text,svg tspan{fill:transparent !important;stroke:transparent !important}`;
+// The caret of a typing label is a border, but it belongs to the text, not to the background.
+const HIDE_TEXT = `*,*::before,*::after{color:transparent !important;-webkit-text-fill-color:transparent !important;text-shadow:none !important;caret-color:transparent !important}svg text,svg tspan{fill:transparent !important;stroke:transparent !important}.pnx-sc-type{border-right-color:transparent !important}`;
 // The slide visibility fades in after 0.38 s. Measuring before that sees hidden text, so every
 // transition and animation ends at once.
 const NO_MOTION = `*,*::before,*::after{transition:none !important;animation:none !important}`;
@@ -65,14 +66,14 @@ function session(page: Page): PageSession {
 /** Chromium through Playwright, started on first use. Playwright stays an optional peer dependency. */
 export function createPlaywrightPort(options: PlaywrightOptions = {}): BrowserPort {
   const env = options.env ?? {};
-  let browser: Browser | undefined;
-  const start = async (): Promise<Browser> => {
-    if (browser !== undefined) return browser;
+  // One launch, shared by pages that open at the same time: the lint measures several windows at once.
+  let launching: Promise<Browser> | undefined;
+  const launch = async (): Promise<Browser> => {
     const { chromium } = await (options.load ?? loadDefault)();
     const executablePath = env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH;
     const channel = env.PLAYWRIGHT_CHROMIUM_CHANNEL;
     try {
-      browser = await chromium.launch({
+      return await chromium.launch({
         ...(executablePath === undefined || executablePath === '' ? {} : { executablePath }),
         ...(channel === undefined || channel === '' ? {} : { channel }),
       });
@@ -81,7 +82,13 @@ export function createPlaywrightPort(options: PlaywrightOptions = {}): BrowserPo
         `${error instanceof Error ? (error.message.split('\n')[0] ?? '') : 'launch failed'}. Run "npx playwright install chromium".`,
       );
     }
-    return browser;
+  };
+  const start = (): Promise<Browser> => {
+    launching ??= launch().catch((error: unknown) => {
+      launching = undefined;
+      throw error;
+    });
+    return launching;
   };
   return {
     async open(url: string, open: OpenOptions): Promise<PageSession> {
@@ -102,8 +109,9 @@ export function createPlaywrightPort(options: PlaywrightOptions = {}): BrowserPo
       return { ...session(page), close: () => context.close() };
     },
     async close() {
-      await browser?.close();
-      browser = undefined;
+      const running = launching;
+      launching = undefined;
+      if (running !== undefined) await (await running.catch(() => undefined))?.close();
     },
   };
 }

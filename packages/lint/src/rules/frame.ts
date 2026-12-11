@@ -7,7 +7,6 @@ import type { Rule } from '../types';
 import { contentTexts, finding, perSlide } from './finding';
 import { bottom, inkBox, right, round } from './geometry';
 
-
 export const overflow: Rule = {
   id: 'overflow',
   code: 'E_LINT_OVERFLOW',

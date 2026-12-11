@@ -10,14 +10,14 @@ The default changed from a fixed 16:9 stage to `fill`. Set `aspect: 16:9` in the
 
 | Shape | What it is |
 | --- | --- |
-| `fill` (default) | The stage is the window, for any window between 4:3 and 21:9. Beyond that range the theme background runs to the window edges. |
+| `fill` (default) | The stage is the window, for any window between 4:3 and 12:5, which takes in ultra-wide 3440 x 1440 screens. Beyond that range the theme background runs to the window edges. |
 | `16:9`, `16:10`, `4:3` | A fixed frame for older projectors or fixed-format exports: 1920 design units wide and 1080, 1200 or 1440 high, scaled to fit the window, with bands where the window has another shape. |
 
 ## The fill stage
 
-Layouts are sized in design units, which the runtime scales to the window with one transform, so every size is a share of the stage. The fill stage takes the window's shape, clamped between 4:3 (the narrowest) and 21:9 (the widest). Its canvas is never smaller than 2560 x 1440 units at `typeScale` 1:
+Layouts are sized in design units, which the runtime scales to the window with one transform, so every size is a share of the stage. The fill stage takes the window's shape, clamped between 4:3 (the narrowest) and 12:5 (the widest). Its canvas is never smaller than 2560 x 1440 units at `typeScale` 1:
 
-- A window wider than 16:9 keeps the canvas 1440 units high and widens it. A 1728 x 1000 window and a 3440 x 1440 window get no band: their canvases are 2560 x 1481 and 3360 x 1440 units, the latter with the theme background in the 40 px beyond 21:9.
+- A window wider than 16:9 keeps the canvas 1440 units high and widens it. A 1728 x 1000 window and a 3440 x 1440 window get no band: their canvases are 2560 x 1481 and 3440 x 1440 units. A 3840 x 1440 window is wider than 12:5: its canvas is 3456 x 1440 units, with the theme background in the 192 px on each side.
 - A window narrower than 16:9 keeps the canvas 2560 units wide and makes it taller. A 1440 x 900 window gets a 2560 x 1600 canvas.
 - A window beyond the range gets the canvas of the nearest end of the range, and the theme background (`--pnx-bg`) fills the rest of the window.
 

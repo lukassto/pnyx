@@ -10,7 +10,7 @@ import { RENDER_DEFAULTS } from '../config/defaults';
 export type AspectName = keyof typeof RENDER_DEFAULTS.stage.heights | 'fill';
 
 /** A stage density of the fill stage. */
-export type StageDensity = (typeof DEFAULTS.theme.stageDensities)[number];
+type StageDensity = (typeof DEFAULTS.theme.stageDensities)[number];
 
 /**
  * The stage of a render. A fixed frame is `w` x `h` design units. For a `fill` stage `w` and `h`

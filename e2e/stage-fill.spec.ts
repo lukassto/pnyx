@@ -57,7 +57,7 @@ const stageOf = (page: Page) =>
   });
 
 test('the fill stage is the window, and only a fixed frame shows bands', async ({ page }) => {
-  // `cover` windows lie inside the 4:3 to 21:9 range. Phones and tablets in portrait are
+  // `cover` windows lie inside the 4:3 to 12:5 range. Phones and tablets in portrait are
   // narrower: the whole slide shows at the full width, centred, with bands above and below.
   const cases = [
     { w: 1440, h: 900, canvas: '2560x1600', cover: true },
@@ -73,7 +73,13 @@ test('the fill stage is the window, and only a fixed frame shows bands', async (
   await page.goto(`${urls.fill}#four-rules`);
   for (const c of cases) {
     await page.setViewportSize({ width: c.w, height: c.h });
-    await expect.poll(async () => (await stageOf(page)).canvas).toBe(c.canvas);
+    // Two windows can share a canvas, so wait for the stage width of this window as well.
+    await expect
+      .poll(async () => {
+        const now = await stageOf(page);
+        return `${now.canvas} ${Math.round(now.w)}`;
+      })
+      .toBe(`${c.canvas} ${c.w}`);
     const s = await stageOf(page);
     expect(Math.abs(s.x)).toBeLessThan(1);
     expect(Math.abs(s.w - c.w)).toBeLessThan(1);
@@ -91,11 +97,14 @@ test('the fill stage is the window, and only a fixed frame shows bands', async (
     const grid = (await page.locator('.pnx-slide.is-active .pnx-card-grid').boundingBox())!;
     expect(grid.width).toBeGreaterThan(s.w * 0.75);
   }
-  // Beyond 21:9 the theme background runs to the window edges.
+  // An ultra-wide 3440 x 1440 screen is covered; beyond 12:5 the theme background runs to the edges.
   await page.setViewportSize({ width: 3440, height: 1440 });
-  await expect.poll(async () => (await stageOf(page)).canvas).toBe('3360x1440');
+  await expect.poll(async () => (await stageOf(page)).canvas).toBe('3440x1440');
+  expect((await stageOf(page)).x).toBeCloseTo(0, 0);
+  await page.setViewportSize({ width: 3840, height: 1440 });
+  await expect.poll(async () => (await stageOf(page)).canvas).toBe('3456x1440');
   const wide = await stageOf(page);
-  expect(wide.x).toBeCloseTo(40, 0);
+  expect(wide.x).toBeCloseTo(192, 0);
   const colours = await page.evaluate(() => [
     getComputedStyle(document.querySelector('.pnx-viewport')!).backgroundColor,
     getComputedStyle(document.documentElement).getPropertyValue('--pnx-bg').trim(),
@@ -136,7 +145,8 @@ test('the content of three layouts sits at most the inset from the edges', async
       const left = Math.min(...boxes.map((b) => b.left)) - stage.left;
       const right = stage.right - Math.max(...boxes.map((b) => b.right));
       const unit = stage.width / Number(getComputedStyle(el).getPropertyValue('--pnx-w'));
-      const inset = parseFloat(getComputedStyle(el).getPropertyValue('--pnx-pad')) * unit;
+      const frame = el.querySelector('.pnx-frame');
+      const inset = parseFloat(frame === null ? 'NaN' : getComputedStyle(frame).paddingLeft) * unit;
       return { left, right, inset };
     }, layout.parts);
     // The inset is 1.8 percent of the width, about 27 px in this window.

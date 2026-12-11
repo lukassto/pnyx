@@ -22,14 +22,14 @@ describe('viewportsOf', () => {
 
   it('measures a fill stage at every reference window of the config', () => {
     const fill = stageOf(
-      page('{"aspect":{"w":2560,"h":1440,"fill":{"w":2560,"h":1440,"min":1.3333,"max":2.3333}}}'),
+      page('{"aspect":{"w":2560,"h":1440,"fill":{"w":2560,"h":1440,"min":1.3333,"max":2.4}}}'),
     );
     // Each window opens at the size of its canvas: the same shape, at a scale of one.
     expect(viewportsOf(fill)).toEqual([
       { label: '1440x900', w: 2560, h: 1600 },
       { label: '1728x1117', w: 2560, h: 1655 },
       { label: '2560x1440', w: 2560, h: 1440 },
-      { label: '3440x1440', w: 3360, h: 1440 },
+      { label: '3440x1440', w: 3440, h: 1440 },
       { label: '390x844', w: 2560, h: 1920 },
     ]);
   });

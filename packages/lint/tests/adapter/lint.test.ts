@@ -90,13 +90,11 @@ describe('createBrowserLint', () => {
     expect(result.ok).toBe(true);
     expect(written).toContain('index.html');
     expect(written.at(-1)).toBe('removed');
-    // The default `fill` stage is measured at five windows, each in print mode and for motion.
-    expect(fake.urls).toEqual(
-      Array.from({ length: 5 }, () => [
-        'file:///scratch/index.html?mode=print',
-        'file:///scratch/index.html',
-      ]).flat(),
-    );
+    // The default `fill` stage is measured at five windows in print mode, and once for motion.
+    expect([...fake.urls].sort()).toEqual([
+      'file:///scratch/index.html',
+      ...Array.from({ length: 5 }, () => 'file:///scratch/index.html?mode=print'),
+    ]);
     expect(fake.shots).toEqual(Array.from({ length: 5 }, () => 'one:true'));
     if (result.ok) {
       expect(

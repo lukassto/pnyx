@@ -82,7 +82,11 @@ export const DeckMetaSchema = z.strictObject({
   /** How dense the fill stage is: `roomy` for a large room, `compact` for a dense screen. */
   density: z.enum(DEFAULTS.theme.stageDensities).optional(),
   /** Text and layout size on the fill stage. It wins over `density`, the config wins over it. */
-  typeScale: z.number().min(DEFAULTS.theme.typeScale.min).max(DEFAULTS.theme.typeScale.max).optional(),
+  typeScale: z
+    .number()
+    .min(DEFAULTS.theme.typeScale.min)
+    .max(DEFAULTS.theme.typeScale.max)
+    .optional(),
   brand: brandSchema.optional(),
   timing: timingDefaultsSchema.optional(),
   presenter: presenterSchema.optional(),

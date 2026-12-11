@@ -42,7 +42,7 @@ The order is `--aspect`, then the config, then the deck, then the theme.
 
 ## Know what changes
 
-- Between 4:3 and 21:9 the slides cover the whole window. Beyond that range the stage keeps the nearest shape and the background colour of the theme runs to the window edges.
+- Between 4:3 and 12:5, ultra-wide screens included, the slides cover the whole window. Beyond that range the stage keeps the nearest shape and the background colour of the theme runs to the window edges.
 - On a wide window the text keeps its size relative to the window height, and cards, columns and tables use the whole width. Only lines of running text stop at a readable length.
 - The exact rules and numbers are in the [stage reference](../reference/stage.md#the-fill-stage).
 

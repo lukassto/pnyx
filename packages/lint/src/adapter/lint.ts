@@ -7,7 +7,7 @@ import type { Result } from '@pnyx/core';
 import type { RenderOutput } from '@pnyx/render';
 import type { LintReport } from '../types';
 import { ENTRY, withDeck } from './deck-files';
-import { measure, stageOf, viewportsOf } from './measure';
+import { measure, measureEach, stageOf, viewportsOf } from './measure';
 import type { OpenDeck } from './measure';
 import type { BrowserPort, FsPort } from './ports';
 import { takeShots } from './shots';
@@ -40,12 +40,18 @@ export function createBrowserLint({ browser, fs }: BrowserLintDeps) {
     const stage = stageOf(deck.index);
     if (stage.fill === undefined)
       return runRules(await measure(open, deck, options), undefined, options.skip);
-    const runs = [];
-    for (const view of viewportsOf(stage)) {
-      const report = runRules(await measure(openAt(view), deck, options), undefined, options.skip);
-      runs.push({ viewport: view.label, report });
-    }
-    return mergeViewports(runs);
+    const views = viewportsOf(stage, options.viewports);
+    const measured = await measureEach(
+      views.map((view) => openAt(view)),
+      deck,
+      options,
+    );
+    return mergeViewports(
+      measured.map((m, i) => ({
+        viewport: views[i]?.label ?? '',
+        report: runRules(m, undefined, options.skip),
+      })),
+    );
   };
 
   return {
