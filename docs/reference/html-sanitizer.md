@@ -37,6 +37,7 @@ An attribute that is not listed is removed with `E_TRUST_HTML_ATTR`. Attributes 
 | `data-stagger` | every HTML element | whole milliseconds, up to five digits |
 | `data-trigger` | every HTML element | enter, build or hover |
 | `data-build` | every HTML element | a build step, one or two digits |
+| `data-morph` | every HTML element | a lower-case slug that names the element for the morph transition |
 | `href` | `a` | https, mailto, a fragment or a relative path |
 | `src` | `img` | a relative path or a base64 raster data image |
 | `alt` | `img` | plain text without hidden characters |
@@ -106,7 +107,17 @@ An attribute that is not listed is removed with `E_TRUST_HTML_ATTR`. Attributes 
 
 ## Style properties
 
-An inline `style` keeps these properties: `color`, `background-color`, `opacity`, `font-size`, `font-weight`, `font-style`, `font-family`, `letter-spacing`, `line-height`, `text-align`, `text-transform`, `text-decoration`, `text-shadow`, `white-space`, `margin`, `margin-top`, `margin-right`, `margin-bottom`, `margin-left`, `padding`, `padding-top`, `padding-right`, `padding-bottom`, `padding-left`, `width`, `height`, `min-width`, `max-width`, `min-height`, `max-height`, `display`, `flex`, `flex-direction`, `flex-wrap`, `flex-grow`, `flex-shrink`, `gap`, `row-gap`, `column-gap`, `align-items`, `align-self`, `justify-content`, `justify-self`, `grid-template-columns`, `grid-template-rows`, `grid-column`, `grid-row`, `place-items`, `border`, `border-top`, `border-right`, `border-bottom`, `border-left`, `border-color`, `border-width`, `border-style`, `border-radius`, `box-shadow`, `background`, `background-image`, `transform`, `transform-origin`, `filter`, `backdrop-filter`, `object-fit`, `object-position`, `aspect-ratio`, `overflow`, `vertical-align`, `list-style`, `stroke`, `fill`, `stroke-width`, `mix-blend-mode`, `z-index`, `inset`, `animation-delay`, `animation-duration`. A custom property that starts with `--pnx-` passes too. A value may use only a short list of functions (colour, calc, min, max, clamp, var, gradient, transform and filter functions) and never `url()`. A refused declaration is dropped alone and reported as `E_TRUST_HTML_STYLE`, the other declarations stay.
+An inline `style` keeps these properties: `color`, `background-color`, `opacity`, `font-size`, `font-weight`, `font-style`, `font-family`, `letter-spacing`, `line-height`, `text-align`, `text-transform`, `text-decoration`, `text-shadow`, `white-space`, `margin`, `margin-top`, `margin-right`, `margin-bottom`, `margin-left`, `padding`, `padding-top`, `padding-right`, `padding-bottom`, `padding-left`, `width`, `height`, `min-width`, `max-width`, `min-height`, `max-height`, `display`, `flex`, `flex-direction`, `flex-wrap`, `flex-grow`, `flex-shrink`, `gap`, `row-gap`, `column-gap`, `align-items`, `align-self`, `justify-content`, `justify-self`, `grid-template-columns`, `grid-template-rows`, `grid-column`, `grid-row`, `place-items`, `border`, `border-top`, `border-right`, `border-bottom`, `border-left`, `border-color`, `border-width`, `border-style`, `border-radius`, `box-shadow`, `background`, `background-image`, `transform`, `transform-origin`, `filter`, `backdrop-filter`, `object-fit`, `object-position`, `aspect-ratio`, `overflow`, `vertical-align`, `list-style`, `stroke`, `fill`, `stroke-width`, `mix-blend-mode`, `z-index`, `clip-path`, `left`, `top`, `right`, `bottom`, `inset`, `font`, `animation-delay`, `animation-duration`. A custom property that starts with `--pnx-` passes too. A value may use only a short list of functions (colour, calc, min, max, clamp, var, gradient, transform and filter functions) and never `url()`. A refused declaration is dropped alone and reported as `E_TRUST_HTML_STYLE`, the other declarations stay.
+
+These properties have a value rule of their own, so a layout or an `html` slide can give each element its own number, colour or motion path for its CSS:
+
+| Property | Accepts |
+| --- | --- |
+| `--name (not --pnx-)` | a number with an optional unit, a hex colour, or rgb() or hsl() of plain numbers |
+| `position` | static, relative, absolute or sticky, never fixed |
+| `offset-path` | none or path('...') with path data only |
+| `offset-distance` | a number with an optional unit |
+| `offset-rotate` | auto, reverse and an angle in deg |
 
 ## Limits
 

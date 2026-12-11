@@ -48,3 +48,16 @@ export function openDeclaration(
   if (check === undefined) return undefined;
   return check(value) ? { value } : { reason: 'the value is not a path, a length or an angle' };
 }
+
+/** The open part in words, for the generated sanitizer reference. */
+export const OPEN_STYLE_RULES: readonly { readonly property: string; readonly accepts: string }[] =
+  [
+    {
+      property: '--name (not --pnx-)',
+      accepts: 'a number with an optional unit, a hex colour, or rgb() or hsl() of plain numbers',
+    },
+    { property: 'position', accepts: 'static, relative, absolute or sticky, never fixed' },
+    { property: 'offset-path', accepts: "none or path('...') with path data only" },
+    { property: 'offset-distance', accepts: 'a number with an optional unit' },
+    { property: 'offset-rotate', accepts: 'auto, reverse and an angle in deg' },
+  ];

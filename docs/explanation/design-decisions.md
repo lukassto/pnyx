@@ -46,7 +46,7 @@ The runtime publishes the position of the talk as attributes and custom properti
 
 Slide transitions are a closed list of named kinds (`wipe`, `iris`, `diag`, `scan`, `flip`, `glitch`, `morph` and the older ones). Each is a pair of fixed keyframes for the view transition of the browser, and going back plays the pair reversed with the leaving slide on top, so a deck names a kind and never ships code. Where the browser has no view transitions the slides cross-fade, and reduced motion turns every kind into a short cross-fade. `morph` pairs elements through a checked id that the runtime turns into a `view-transition-name` on one slide at a time, because the name must be unique in the page.
 
-The size budgets grew with these features and stay measured sizes plus a small margin: the deck runtime to 25.2 KB and the chrome stylesheet to 11.4 KB (gzip), core to 108 KB, the renderer to 570 KB and the app services to 69 KB (gzip), and the starter page, which holds every slide type, to 440 KB as one file with a 117 KB stylesheet. The scene stylesheet is only added to a deck that has a scene.
+The size budgets grew with these features and stay measured sizes plus a small margin: the deck runtime to 25.2 KB and the chrome stylesheet to 11.4 KB (gzip), core to 108 KB, the renderer to 570 KB and the app services to 70 KB (gzip), and the starter page, which holds every slide type, to 440 KB as one file with a 117 KB stylesheet. The scene stylesheet is only added to a deck that has a scene.
 
 The `steps` ring keeps its own geometry table. Moving it onto the scene engine would change its markup and its tests for no gain in what it can do.
 
