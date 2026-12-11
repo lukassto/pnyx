@@ -76,6 +76,10 @@ PNG and PDF export, `render` and `lint` use Chromium through Playwright. Run `np
 - [Why pnyx exists](docs/explanation/why-pnyx.md), [architecture](docs/explanation/architecture.md), [AGENTS.md](AGENTS.md) and [CONTRIBUTING.md](CONTRIBUTING.md) if you work on the code.
 - Published on npm: [`@pnyx/cli`](https://www.npmjs.com/package/@pnyx/cli), [`@pnyx/mcp`](https://www.npmjs.com/package/@pnyx/mcp), [`@pnyx/core`](https://www.npmjs.com/package/@pnyx/core).
 
+## About the name
+
+The Pnyx (Greek Πνύξ, say "p-niks") is the hill in Athens where citizens gathered to hear speeches and vote. Speakers stepped onto a stone platform, the bema, and addressed the assembly. pnyx the tool gets a speaker onto that platform with a deck and the notes to go with it. More in [about the name](docs/explanation/about-the-name.md).
+
 ## Licence
 
 pnyx is open source under the [MIT License](LICENSE). Builds carry a small pnyx mark by default; `--no-watermark` switches it off, see [support pnyx](docs/how-to/support-pnyx.md). Your decks and content are yours, see [licensing](docs/explanation/licensing.md). The Pnyx is the hill in Athens where citizens gathered to hear speeches and vote: [about the name](docs/explanation/about-the-name.md).
