@@ -26,6 +26,23 @@ export const VALID_SLIDES: Record<SlideType, Record<string, unknown>> = {
     left: { title: 'Before', items: ['Slow'], tone: 'bad' },
     right: { title: 'After', items: ['Fast', 'Clear'], tone: 'good' },
   },
+  scene: {
+    type: 'scene',
+    title: 'One round',
+    layout: 'row',
+    nodes: [
+      { id: 'ask', label: 'Ask' },
+      { id: 'act', label: 'Act' },
+      { id: 'check', label: 'Check' },
+    ],
+    edges: [
+      { from: 'ask', to: 'act' },
+      { from: 'act', to: 'check' },
+      { from: 'check', to: 'ask', route: 'arc-over' },
+    ],
+    packets: [{ id: 'dot', path: ['ask', 'act', 'check', 'ask'] }],
+    steps: [{ caption: 'Start with a question.' }, { highlight: ['check'] }],
+  },
   steps: {
     type: 'steps',
     loop: true,

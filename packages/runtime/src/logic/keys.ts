@@ -33,6 +33,8 @@ export type KeyAction =
   | { t: 'demo' }
   /** Play or pause the video of the slide on show. */
   | { t: 'media' }
+  /** Pause or resume the motion of the slides. */
+  | { t: 'motion' }
   | { t: 'tab'; index: number }
   /** The arrangement of the speaker page: next preset, swap sides, preview width, next slide on or off. */
   | { t: 'layout'; op: 'cycle' | 'swap' | 'narrower' | 'wider' | 'nextPreview' };
@@ -97,6 +99,7 @@ const SHARED: Readonly<Record<string, KeyAction>> = {
   v: { t: 'view' },
   u: { t: 'demo' },
   k: { t: 'media' },
+  pause: { t: 'motion' },
 };
 
 /** Keys of the speaker page that do not depend on Shift, by lower-cased key. */
@@ -151,6 +154,8 @@ function mapWith(e: KeyInfo, own: PageKeys): KeyAction | null {
   const shift = e.shiftKey === true;
   if (k === ' ') return { t: 'nav', to: shift ? 'prev' : 'next' };
   const low = k.toLowerCase();
+  // Shift+P pauses the motion on both pages; P alone is the pointer of the speaker page.
+  if (low === 'p' && shift) return { t: 'motion' };
   return navAction(k) ?? lookup(SHARED, low) ?? own(k, low, shift);
 }
 

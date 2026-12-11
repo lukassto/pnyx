@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Lukas Stoll
 // SPDX-License-Identifier: MIT
 
+import { OPEN_STYLE_RULES } from './style-open';
 import { DEFAULTS } from '../config/defaults';
 import { DROP_WITH_CONTENT, GLOBAL_ATTRS, HTML_TAGS, SVG_TAGS, TAG_ATTRS } from './allowlist';
 import type { Kind } from './allowlist';
@@ -26,6 +27,7 @@ const KIND_WORDS: Readonly<Record<Kind, string>> = {
   num: 'numbers, units and separators only',
   from: 'a number with up to four decimals',
   ease: 'linear, ease-in, ease-out or ease-in-out',
+  morph: 'a lower-case slug that names the element for the morph transition',
 };
 
 /** The allowlists and limits of the HTML sanitizer, as data for the reference page. */
@@ -42,6 +44,8 @@ export interface SanitizerReference {
   }[];
   readonly svgAttributes: readonly { readonly name: string; readonly accepts: string }[];
   readonly styleProperties: readonly string[];
+  /** Properties with a value rule of their own: author custom properties, motion paths, position. */
+  readonly openStyle: readonly { readonly property: string; readonly accepts: string }[];
   readonly limits: {
     readonly maxInput: number;
     readonly maxDepth: number;
@@ -72,6 +76,7 @@ export function describeSanitizer(): SanitizerReference {
       accepts: KIND_WORDS[kind],
     })),
     styleProperties: [...STYLE_PROPERTIES],
+    openStyle: OPEN_STYLE_RULES,
     limits: {
       maxInput: S.maxInput,
       maxDepth: S.maxDepth,

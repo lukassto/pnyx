@@ -15,7 +15,7 @@ import type { DeckMeta } from '../schema/meta';
 import { semanticIssues } from '../validate/semantic';
 import { independentIssues } from '../validate/independent';
 import type { NumberedSlide } from '../validate/independent';
-import { trustIssues, trustOf } from '../validate/trust';
+import { effectiveTrust, trustIssues, trustOf } from '../validate/trust';
 import { mapStrings } from './map-text';
 import type { ParseOptions } from './map-text';
 import { parseSlideChunk } from './slide-chunk';
@@ -63,6 +63,18 @@ function parseFrontmatter(
   );
 }
 
+/** Applies the owner's trust setting to the frontmatter: the level the deck builds at. */
+function withOwner(
+  meta: Result<{ meta: Deck['meta']; from: number }>,
+  options: ParseOptions,
+  warnings: Issue[],
+): Result<{ meta: Deck['meta']; from: number }> {
+  if (!meta.ok || options.owner === undefined) return meta;
+  const trust = effectiveTrust(meta.value.meta.trust, options.owner);
+  warnings.push(...trust.issues);
+  return ok({ ...meta.value, meta: { ...meta.value.meta, trust: trust.level } });
+}
+
 /** What could be read of a deck.md, also when some of it is wrong. */
 export interface PartialDeck {
   /** Every problem of the file, in one list. */
@@ -71,6 +83,8 @@ export interface PartialDeck {
   /** The slides that passed the schema, with their positions. */
   slides: NumberedSlide[];
   declaredVersion: number;
+  /** What the owner's setting changed: a capped trust level, word limits in free mode. */
+  warnings: Issue[];
 }
 
 /**
@@ -88,12 +102,14 @@ export function parseDeckPartial(source: string, options: ParseOptions = {}): Pa
       ],
       slides: [],
       declaredVersion: 1,
+      warnings: [],
     };
   }
   const split = splitSource(toLines(source));
-  if (!split.ok) return { issues: [...split.error], slides: [], declaredVersion: 1 };
+  if (!split.ok) return { issues: [...split.error], slides: [], declaredVersion: 1, warnings: [] };
   const issues: Issue[] = [];
-  const meta = parseFrontmatter(split.value.frontmatter, options);
+  const warnings: Issue[] = [];
+  const meta = withOwner(parseFrontmatter(split.value.frontmatter, options), options, warnings);
   if (!meta.ok) issues.push(...meta.error);
   const { slides: chunks } = split.value;
   if (chunks.length === 0) issues.push(errorIssue('E_SCHEMA_NO_SLIDES', {}, { path: 'slides' }));
@@ -108,7 +124,7 @@ export function parseDeckPartial(source: string, options: ParseOptions = {}): Pa
   }
   const slides: NumberedSlide[] = [];
   chunks.slice(0, DEFAULTS.deck.maxSlides).forEach((chunk, index) => {
-    const parsed = parseSlideChunk(chunk, index + 1, options);
+    const parsed = parseSlideChunk(chunk, index + 1, options, warnings);
     if (parsed.ok) slides.push({ number: index + 1, slide: parsed.value });
     else issues.push(...parsed.error);
   });
@@ -120,6 +136,7 @@ export function parseDeckPartial(source: string, options: ParseOptions = {}): Pa
     ...(meta.ok ? { meta: meta.value.meta } : {}),
     slides,
     declaredVersion: meta.ok ? meta.value.from : 1,
+    warnings,
   };
 }
 
@@ -136,7 +153,7 @@ export function parseDeck(source: string, options: ParseOptions = {}): Result<Pa
   };
   return ok({
     deck,
-    warnings: [...semanticIssues(deck), ...trustIssues(deck).warnings],
+    warnings: [...partial.warnings, ...semanticIssues(deck), ...trustIssues(deck).warnings],
     declaredVersion: partial.declaredVersion,
   });
 }

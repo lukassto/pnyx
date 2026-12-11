@@ -7,6 +7,9 @@ import type { enMedia } from './en-media';
 export const ruMedia: Record<keyof typeof enMedia, string> = {
   'key.demo': 'Открыть или закрыть демо этого слайда',
   'key.media': 'Воспроизвести или поставить на паузу видео этого слайда',
+  'key.motion': 'Остановить или продолжить движение на слайдах',
+  'toast.motionPaused': 'Движение остановлено. Shift+P продолжает его.',
+  'toast.motionResumed': 'Движение продолжается',
   'media.openWindow': 'Открыть в окне',
   'toast.mediaOffline': 'Нет соединения. Используйте ссылку на слайде.',
   'toast.mediaFailed': 'Плеер не загрузился. Используйте ссылку на слайде.',

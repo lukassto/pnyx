@@ -5,11 +5,20 @@ import { ok } from '@pnyx/core';
 import { HANDLERS } from './commands/index';
 import type { CommandContext, CommandDef, Output, ParsedArgs } from './commands/types';
 import { resolveAccepted } from './config/accept';
+import { isTrustLevel, resolveTrust } from './config/trust';
 import { configFromEnv } from './config/env';
 import { mergeSettings, parseConfig } from './config/load';
-import type { Settings } from './config/schema';
+import type { Config, Settings } from './config/schema';
 import { CLI_DEFAULTS } from './config/defaults';
-import { APP_DEFAULTS, createAccept, createMarking, failWith, relativeToRoot } from '@pnyx/app';
+import {
+  APP_DEFAULTS,
+  createAccept,
+  createMarking,
+  createTrust,
+  failWith,
+  refuseInAgentSession,
+  relativeToRoot,
+} from '@pnyx/app';
 import { cliProblem } from './problems';
 import type { Problem, Res } from '@pnyx/app';
 import type { Host } from './cli/host';
@@ -34,6 +43,31 @@ function acceptPort(flag: unknown, settings: Settings) {
   return createAccept(accepted.hosts, accepted);
 }
 
+/** The trust port of a command: flag, then environment, then `strict` or `extended` of the project file. */
+function trustPort(flag: unknown, settings: Settings) {
+  const resolved = resolveTrust(isTrustLevel(flag) ? flag : undefined, settings.trustEnv, {
+    level: settings.trustProject,
+    file: settings.acceptFile,
+  });
+  return createTrust(resolved.owner, resolved.ignored);
+}
+
+/**
+ * `--trust` is checked before the command runs: a wrong level is a usage error, and an agent
+ * session may not grant itself free mode with a flag. The owner sets it in the environment or the
+ * config file instead.
+ */
+function checkTrustFlag(flag: unknown, env: (name: string) => string | undefined): Res<void> {
+  if (flag === undefined) return ok(undefined);
+  if (!isTrustLevel(flag))
+    return failWith('E_CLI_USAGE_BAD_VALUE', {
+      value: typeof flag === 'string' ? flag : '',
+      option: '--trust',
+      expected: 'Use strict, extended or custom.',
+    });
+  return refuseInAgentSession(env, '--trust');
+}
+
 async function settingsFor(host: Host, cwd: string, args: ParsedArgs) {
   const explicit = typeof args.values.config === 'string' ? args.values.config : undefined;
   const found = await host.findConfig(cwd, explicit);
@@ -45,13 +79,15 @@ async function settingsFor(host: Host, cwd: string, args: ParsedArgs) {
   }
   const env = configFromEnv((name) => host.env(name));
   if (!env.ok) return env;
-  const project = (fromFile as { network?: { accept?: string[] } }).network?.accept ?? [];
+  const file = fromFile as Pick<Config, 'network' | 'trust'>;
   return ok({
     settings: {
       ...mergeSettings(fromFile, env.value),
       acceptEnv: env.value.network?.accept ?? [],
-      acceptProject: project,
+      acceptProject: file.network?.accept ?? [],
       acceptFile: found?.file,
+      trustEnv: env.value.trust?.default,
+      trustProject: file.trust?.default,
     },
     root: found?.dir ?? cwd,
     config: found?.file,
@@ -152,6 +188,7 @@ function buildContext(s: Session, state: { announced: boolean }): CommandContext
     ...base,
     system: noInput ? { ...base.system, interactive: () => false } : base.system,
     accept: acceptPort(args.values['accept-network'], settings),
+    trust: trustPort(args.values.trust, settings),
     marking: createMarking({
       watermark: args.values['no-watermark'] === true ? false : settings.watermark,
     }),
@@ -211,6 +248,8 @@ export async function run(argv: readonly string[], host: Host): Promise<number> 
   const cwd = typeof cwdFlag === 'string' ? host.pathApi.resolve(host.cwd, cwdFlag) : host.cwd;
   if (typeof cwdFlag === 'string' && !(await host.isDirectory(cwd)))
     return fail_([cliProblem('E_CLI_CWD_NOT_FOUND', { path: cwdFlag })]);
+  const trustFlag = checkTrustFlag(args.values.trust, (n) => host.env(n));
+  if (!trustFlag.ok) return fail_(trustFlag.error);
   const resolved = await settingsFor(host, cwd, args);
   if (!resolved.ok) return fail_(resolved.error);
   const { settings, root, config } = resolved.value;

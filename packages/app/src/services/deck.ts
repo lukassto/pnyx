@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 import { errorIssue, fail, ok, parseDeck, slideFiles } from '@pnyx/core';
-import type { Deck, Theme } from '@pnyx/core';
+import type { Deck, OwnerTrust, Theme } from '@pnyx/core';
 import { APP_DEFAULTS } from '../config/defaults';
 import { asProblems } from '../errors';
 import type { Problem, Res } from '../errors';
@@ -35,16 +35,21 @@ export async function locateDeck(
   return { file: given, dir: dirname(given) };
 }
 
-/** Reads and parses the deck that an argument names: a file, a folder or the default. */
+/**
+ * Reads and parses the deck that an argument names: a file, a folder or the default. `owner` is
+ * the owner's trust setting of a build: it caps and defaults the level the deck builds at. Callers
+ * that write the deck back leave it out, so the file keeps what it declares.
+ */
 export async function loadDeck(
   deps: { fs: FsPort },
   arg: string | undefined,
   fallback?: string,
+  owner?: OwnerTrust,
 ): Promise<Res<LoadedDeck>> {
   const where = await locateDeck(deps.fs, arg, fallback);
   const source = await deps.fs.readText(where.file);
   if (!source.ok) return source;
-  const parsed = parseDeck(source.value);
+  const parsed = parseDeck(source.value, owner === undefined ? {} : { owner });
   if (!parsed.ok) return fail(withFile(asProblems(parsed.error), where.file));
   return ok({
     ...where,

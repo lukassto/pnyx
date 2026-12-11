@@ -5,6 +5,9 @@
 export const enMedia = {
   'key.demo': 'Open or close the demo of this slide',
   'key.media': 'Play or pause the video of this slide',
+  'key.motion': 'Pause or resume the motion of the slides',
+  'toast.motionPaused': 'Motion paused. Shift+P resumes it.',
+  'toast.motionResumed': 'Motion resumed',
   'media.openWindow': 'Open in a window',
   'toast.mediaOffline':
     'No connection. Use the link on the slide, or play it from the Open on link when you are online.',

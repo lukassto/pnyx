@@ -136,10 +136,17 @@ describe('sanitizeHtml properties', () => {
 
 describe('refused style declarations', () => {
   it('drops only the refused declaration and names it', () => {
-    const r = sanitizeHtml('<div style="color:#fff;--d:3;margin:4px">x</div>');
-    expect(r.html).toBe('<div style="color:#fff;margin:4px">x</div>');
+    // A number in an author custom property is kept since the Level 3 opening, a url never.
+    const r = sanitizeHtml('<div style="color:#fff;--d:url(x);--i:3;margin:4px">x</div>');
+    expect(r.html).toBe('<div style="color:#fff;--i:3;margin:4px">x</div>');
     expect(r.problems).toEqual([
-      { code: 'E_TRUST_HTML_STYLE', params: { tag: 'div', reason: 'property --d is not allowed' } },
+      {
+        code: 'E_TRUST_HTML_STYLE',
+        params: {
+          tag: 'div',
+          reason: '--d: a custom property takes a number, a length or a colour',
+        },
+      },
     ]);
   });
 });

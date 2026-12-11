@@ -137,6 +137,7 @@ export type Kind =
   | 'delay'
   | 'trigger'
   | 'build'
+  | 'morph'
   | 'paint'
   | 'path'
   | 'num'
@@ -162,6 +163,8 @@ export const GLOBAL_ATTRS: Readonly<Record<string, Kind>> = {
   'data-stagger': 'delay',
   'data-trigger': 'trigger',
   'data-build': 'build',
+  /** With `transition: morph`, an element with the same id on the next slide flies to its place. */
+  'data-morph': 'morph',
 };
 
 /** Attributes by element, besides the global ones. */

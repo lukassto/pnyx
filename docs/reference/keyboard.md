@@ -24,6 +24,7 @@ Holding a navigation key repeats slowly at first (one step per second) and speed
 | S | Open the speaker window | deck |
 | U | Open or close the demo of the slide on show: a window, or the page inside the deck, see [demo slides](../how-to/embed-video-and-demos.md) | both |
 | K | Play or pause the video of the slide on show, or load a player of YouTube or Vimeo (on the speaker page it only reminds you to press K on the deck page) | both |
+| Shift+P, Pause | Pause or resume the motion of the slides: loops, travelling packets and timed steps hold still on every page and go on from where they stopped. Pausing the talk timer pauses the motion too | both |
 | ?, F1 | Keyboard help | both |
 | Esc | Close the topmost layer: menu or settings, help, overview, then back from a drawing or mark tool to the pointer, then a blank screen | both |
 

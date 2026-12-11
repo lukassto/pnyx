@@ -317,6 +317,60 @@ This slide is only an example: replace the address with your own demo, or delete
 
 ---
 
+::: scene
+id: how-a-build-flows
+title: How a build flows
+canvas:
+  w: 1600
+  h: 520
+layout: row
+nodes:
+  - id: write
+    shape: pill
+    label: deck.md
+  - id: check
+    shape: pill
+    label: Validate
+  - id: draw
+    shape: pill
+    label: Render
+  - id: show
+    shape: pill
+    label: Present
+edges:
+  - from: write
+    to: check
+  - from: check
+    to: draw
+  - from: draw
+    to: show
+  - id: back
+    from: show
+    to: write
+    route: arc-under
+    label: edit
+    dashed: true
+packets:
+  - id: change
+    path:
+      - write
+      - check
+      - draw
+      - show
+    trail: 3
+steps:
+  - caption: A change starts as text.
+  - highlight:
+      - draw
+    caption: The renderer draws the slides.
+summary: Text goes in, a checked and rendered deck comes out, and edits loop back.
+:::
+
+Notes:
+A scene draws boxes, lines and a moving dot from data, at the strict trust level. Press the arrow key to walk through its two steps.
+
+---
+
 ::: closing
 id: thank-you
 title: Thank you

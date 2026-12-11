@@ -21,7 +21,11 @@ export interface Layout {
   /** Set for layouts made from template files: their markup is sanitized and they report issues. */
   readonly template?: boolean;
   readonly def?: LayoutDef;
-  renderChecked?(slide: Slide, ctx: LayoutContext): { html: Html; issues: Issue[] };
+  /**
+   * Markup with the issues it found. A built-in layout may also return `css`: rules for this slide
+   * alone, made from numbers and closed names, which go into the deck stylesheet.
+   */
+  renderChecked?(slide: Slide, ctx: LayoutContext): { html: Html; issues: Issue[]; css?: string };
 }
 
 /** Looks a layout up by slide type. */

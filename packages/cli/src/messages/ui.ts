@@ -35,6 +35,7 @@ const UI = {
   initDone: 'Created the deck project in {dir} ({count} files).',
   initNext: 'Next: edit deck.md, then run `pnyx validate` and `pnyx dev`.',
   validateOk: '{file} is valid: {slides} slides, {warnings} warnings.',
+  sceneCheck: 'Checked {scenes} scene slides: {warnings} geometry warnings.',
   buildDone: 'Built {count} files into {output}.',
   buildOpen: 'Open {file} to present.',
   lintDone: 'Lint finished with {count} findings.',

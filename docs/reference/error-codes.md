@@ -89,6 +89,12 @@ A value breaks the format or a limit.
 | `E_SCHEMA_STEPS_CYCLE_WORDS` | A ring card fits about {max} words, step {step} has {count}. | Shorten the text to {max} words, or use flow: line, and check the render for overflow. |
 | `E_SCHEMA_STEPS_DRIVE` | drive, interval or repeat change nothing here: drive moves the light of animate: pulse or travel, interval and repeat time drive: auto. | Add animate: pulse or travel, set drive: auto for interval and repeat, or remove them. |
 | `E_SCHEMA_STEPS_TWO_DRIVERS` | drive: auto and build: items would both move this slide. | Use drive: click to light one step per key press, or remove build: items. |
+| `E_SCHEMA_SCENE_REF` | The {kind} "{id}" does not exist in this scene. | Use the id of a {kind} that the scene defines: {known}. |
+| `E_SCHEMA_SCENE_DUPLICATE_ID` | The id "{id}" is used twice in this scene. | Give every node, edge, group and packet its own id. |
+| `E_SCHEMA_SCENE_ROUTE` | The packet path goes from "{from}" to "{to}", but no edge connects them. | Add an edge between the two nodes, or change the path. |
+| `E_SCHEMA_SCENE_LAYOUT` | The node "{id}" {detail}. | Add lanes to the scene, or use another layout. |
+| `E_SCHEMA_SCENE_DRIVE` | The scene sets {detail}. | A scene moves by its own steps: leave out build: items. |
+| `E_SCHEMA_SCENE_STEP` | Step {step} {detail}. | Set slider in a step only when the scene has a node with shape: slider. |
 
 ## Theme errors
 
@@ -153,6 +159,11 @@ The deck is valid but likely not what you want.
 | `E_LINT_VIDEO_AUTOPLAY_SOUND` | The video on slide {slide} autoplays with sound, a browser may block that. | Set "muted: true" or remove "autoplay". |
 | `E_LINT_VIDEO_LONG` | The video on slide {slide} runs {minutes} minutes. | Set "end" to show only the part you need. |
 | `E_LINT_DEMO_FRAMING_UNKNOWN` | Most sites refuse to be shown inside a page, and pnyx cannot check that for {host}. The mode "embed" is meant for your own app on localhost. | Use the mode "window" for a site you do not run. The overlay keeps an Open in window link either way. |
+| `E_LINT_SCENE_OUTSIDE_CANVAS` | The {kind} "{id}" reaches outside the canvas of {w} by {h}. | Move it with "at" or make the canvas larger. |
+| `E_LINT_SCENE_NODE_OVERLAP` | The nodes "{a}" and "{b}" overlap. | Move one of them, or make them smaller with "size". |
+| `E_LINT_SCENE_EDGE_CROSSES` | The edge from "{from}" to "{to}" passes through the node "{id}". | Use route: orthogonal, curve or arc-over, or add a "via" point around the node. |
+| `E_LINT_SCENE_LABEL_FIT` | The label of "{id}" is about {need} units wide, its node is {width}. | Shorten the label or give the node a larger "size". |
+| `E_LINT_SCENE_MOTION_DENSITY` | The scene moves {count} things at once. | Fewer moving things are easier to follow: drop a packet, a trail or an idle effect. |
 
 ## Operation errors
 
@@ -189,6 +200,9 @@ A feature needs a higher trust level, the sanitizer or the CSS scoper refused co
 | `E_TRUST_NET_HOST_INVALID` | The accepted host "{host}" is not allowed. | Use youtube, vimeo or one exact origin such as https://demo.example.com. Plain http is for localhost, 127.0.0.1 and [::1] only. No wildcards, paths or user names. |
 | `E_TRUST_NET_CUSTOM_REFUSED` | This deck has the trust level "custom", so the accepted hosts {hosts} are ignored and its video and demo slides are links. | A deck that runs its own scripts never gets frames. Use the level "strict" or "extended" for slides that load a player. |
 | `E_TRUST_NET_CONFIG_IGNORED` | The entry "{host}" in {file} was ignored. A project file can accept the presets youtube and vimeo only. | Pass it as --accept-network {host}, or set PNYX_ACCEPT_NETWORK. |
+| `E_TRUST_FREE_MODE` | Free mode: this deck builds at the trust level "{level}", set by {source}. Fit, density and word limits are warnings. | No action needed. Remove the setting to build at the level the deck declares. |
+| `E_TRUST_CAPPED` | The deck asks for the trust level "{asked}", the owner allows up to "{ceiling}" ({source}). It builds at "{ceiling}". | Ask the person who owns the machine to raise the setting, or lower "trust" in the frontmatter. |
+| `E_TRUST_CONFIG_IGNORED` | The trust level "{level}" in {file} was ignored. A project file can set strict or extended only. | Pass it as --trust {level}, or set PNYX_TRUST. |
 
 ## Template errors
 

@@ -7,6 +7,9 @@ import type { enMedia } from './en-media';
 export const deMedia: Record<keyof typeof enMedia, string> = {
   'key.demo': 'Demo dieser Folie öffnen oder schließen',
   'key.media': 'Video dieser Folie abspielen oder anhalten',
+  'key.motion': 'Bewegung der Folien anhalten oder fortsetzen',
+  'toast.motionPaused': 'Bewegung angehalten. Umschalt+P setzt sie fort.',
+  'toast.motionResumed': 'Bewegung läuft weiter',
   'media.openWindow': 'In Fenster öffnen',
   'toast.mediaOffline': 'Keine Verbindung. Nutze den Link auf der Folie.',
   'toast.mediaFailed': 'Der Player hat nicht geladen. Nutze den Link auf der Folie.',

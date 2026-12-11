@@ -23,6 +23,15 @@ function contentFiles(slide: Slide): SlideFiles {
       images: slide.poster === undefined ? [] : [slide.poster],
       videos: slide.src === undefined ? [] : [slide.src],
     };
+  if (slide.type === 'scene')
+    return {
+      images: slide.nodes.flatMap((n) =>
+        [n.image, n.before?.image, n.after?.image].filter(
+          (src): src is string => src !== undefined,
+        ),
+      ),
+      videos: [],
+    };
   return { images: [], videos: [] };
 }
 

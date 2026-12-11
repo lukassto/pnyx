@@ -16,9 +16,12 @@ export const HELP_EXAMPLES: readonly string[] = [
  */
 export const HELP_GROUPS: readonly { readonly title: UiKey; readonly heads: readonly string[] }[] =
   [
-    { title: 'groupCreate', heads: ['new', 'template', 'theme', 'layout', 'component', 'icons'] },
+    {
+      title: 'groupCreate',
+      heads: ['new', 'template', 'theme', 'layout', 'component', 'icons', 'recipes'],
+    },
     { title: 'groupPresent', heads: ['dev', 'present', 'build', 'serve', 'render'] },
-    { title: 'groupCheck', heads: ['validate', 'lint', 'doctor', 'diff'] },
+    { title: 'groupCheck', heads: ['validate', 'lint', 'scene', 'doctor', 'diff'] },
     { title: 'groupExport', heads: ['export'] },
     { title: 'groupAgents', heads: ['init', 'skill', 'mcp', 'apply', 'schema'] },
     { title: 'groupMaintain', heads: ['update', 'migrate', 'completion'] },

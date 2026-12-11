@@ -99,6 +99,10 @@ export const APP_CATALOG = {
     message: 'The range "{value}" is not valid.',
     fix: 'Use slide numbers such as 3, 2-5 or 1,4-6.',
   },
+  E_CLI_RECIPE_NOT_FOUND: {
+    message: 'There is no recipe named "{name}".',
+    fix: 'Use one of: {known}. Run `pnyx recipes` to list them.',
+  },
   E_CLI_SLIDE_NOT_FOUND: {
     message: 'There is no slide with the id "{id}".',
     fix: 'Run `pnyx validate --json` to list the slide ids.',

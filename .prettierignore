@@ -25,6 +25,7 @@ packages/render/src/fonts
 packages/render/fonts
 packages/cli/tests/golden
 packages/cli/schemas
+packages/cli/pnyx.config.schema.json
 packages/cli/tests/golden
 
 # release-please rewrites these files and expands short arrays onto several lines, so prettier

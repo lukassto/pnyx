@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Lukas Stoll
 // SPDX-License-Identifier: MIT
 
-import { fail, ok, warningIssue } from '@pnyx/core';
+import { fail, isFreeMode, ok, trustOf, warningIssue } from '@pnyx/core';
 import type { Deck } from '@pnyx/core';
 import { diagramRequests } from '@pnyx/render';
 import type { AssetMap, DiagramPort, RenderInput, RenderOptions, RenderOutput } from '@pnyx/render';
@@ -35,12 +35,17 @@ export interface BuiltDeck {
   readonly rendered: RenderOutput;
   readonly assetBytes: AssetMap;
   readonly trust: 'strict' | 'extended' | 'custom';
+  /** Whether the owner's setting is above `strict`: fit and density findings are then warnings. */
+  readonly free: boolean;
   readonly watermark: boolean;
   /** What the deck needs from the network and what was accepted, as origins. */
   readonly network: RenderOutput['network'];
 }
 
-type CoreDeps = Pick<ServiceDeps, 'fs' | 'renderer' | 'clock' | 'marking' | 'diagrams' | 'accept'>;
+type CoreDeps = Pick<
+  ServiceDeps,
+  'fs' | 'renderer' | 'clock' | 'marking' | 'diagrams' | 'accept' | 'trust'
+>;
 
 const DEFAULT_MARKING: Marking = { options: {}, watermark: true };
 
@@ -51,6 +56,20 @@ const ignoredEntries = (deps: CoreDeps): readonly Problem[] =>
       warningIssue('E_TRUST_NET_CONFIG_IGNORED', { host, file }, { path: 'network.accept' }),
     ),
   );
+
+/** The notice of free mode, and a warning for a project config level that was left out. */
+function trustNotices(deps: CoreDeps, level: string): readonly Problem[] {
+  const resolved = deps.trust?.resolve();
+  if (resolved === undefined) return [];
+  const ignored = resolved.ignored.map((entry) =>
+    warningIssue('E_TRUST_CONFIG_IGNORED', entry, { path: 'trust.default' }),
+  );
+  const owner = resolved.owner;
+  const notice = isFreeMode(owner)
+    ? [warningIssue('E_TRUST_FREE_MODE', { level, source: owner?.source ?? '' }, { path: 'trust' })]
+    : [];
+  return asProblems([...ignored, ...notice]);
+}
 
 const NO_ACCEPT = { hosts: [], sources: {}, ignored: [] } as const;
 
@@ -132,7 +151,8 @@ async function deckAssets(
 
 /** Loads, renders and writes a deck. No lint gate: callers add it where it belongs. */
 export async function buildCore(deps: CoreDeps, request: BuildRequest): Promise<Res<BuiltDeck>> {
-  const loaded = await loadDeck(deps, request.deck);
+  const owner = deps.trust?.resolve().owner;
+  const loaded = await loadDeck(deps, request.deck, undefined, owner);
   if (!loaded.ok) return loaded;
   const { deck, dir } = loaded.value;
   const theme = await loadTheme(deps, {
@@ -173,6 +193,7 @@ export async function buildCore(deps: CoreDeps, request: BuildRequest): Promise<
     ...asProblems(theme.value.theme.warnings),
     ...asProblems(rendered.value.warnings),
     ...ignoredEntries(deps),
+    ...trustNotices(deps, trustOf(deck)),
   ]);
   // Every error is raised before the first write, so a failed build leaves no half output.
   if (hasProblemErrors(warnings)) return fail(warnings);
@@ -187,7 +208,8 @@ export async function buildCore(deps: CoreDeps, request: BuildRequest): Promise<
     assets: paths,
     rendered: rendered.value,
     assetBytes,
-    trust: deck.meta.trust ?? 'strict',
+    trust: trustOf(deck),
+    free: isFreeMode(owner),
     watermark: marking.watermark,
     network: rendered.value.network,
   });

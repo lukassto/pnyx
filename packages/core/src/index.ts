@@ -52,7 +52,8 @@ export type { LayoutDef, ComponentDef } from './schema/layout-def';
 export { EXTENDED_SLIDE_TYPES } from './schema/slide';
 export type { ExtendedSlideType } from './schema/slide';
 export { validateLayoutDef } from './validate/files';
-export { trustIssues, trustOf, trustRank } from './validate/trust';
+export { effectiveTrust, isFreeMode, trustIssues, trustOf, trustRank } from './validate/trust';
+export type { OwnerTrust } from './validate/trust';
 export { findPlaceholder } from './validate/placeholder';
 export { resolveLook } from './model/look';
 export type { Look } from './model/look';
@@ -99,3 +100,5 @@ export {
   slideOrigin,
 } from './media/network';
 export type { NetworkPlan } from './media/network';
+export { SCENE_LIMITS } from './config/scene-limits';
+export type { SceneFields } from './schema/scene';

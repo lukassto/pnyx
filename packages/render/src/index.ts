@@ -55,3 +55,4 @@ export { diagramKey, diagramRequests } from './diagram/request';
 export { DIAGRAM_ID_ROOT } from './layouts/diagram';
 export type { DiagramPort, DiagramRequest, DiagramTokens } from './diagram/types';
 // The corner mark.
+export { checkSceneSlide } from './scene/check';
