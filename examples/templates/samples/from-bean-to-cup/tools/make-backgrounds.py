@@ -3,7 +3,7 @@
 
 Needs only Pillow. Reads a JSON spec and writes one JPEG per entry:
 
-    python3 tools/make-backgrounds.py backgrounds.json assets --width 1920 --quality 70
+    python3 tools/make-backgrounds.py backgrounds.json assets --width 2560 --quality 70
 
 The spec maps a file name to a recipe:
 
@@ -26,7 +26,7 @@ Kinds and what `colors` mean (list order matters, extra colours are reused in tu
     paper    a flat colour with fibres.        [paper, edge]
 
 Every recipe also takes `grain` (0 to 1, default 0.05) and `seed`. Keep the files small: the default
-size is 1920 pixels wide, the width of the stage, at quality 70, which is about 15 to 200 KB per picture.
+size is 2560 pixels wide, the widest fill stage, at quality 70.
 """
 import argparse
 import json
@@ -204,7 +204,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('spec', help='JSON file: name -> recipe')
     parser.add_argument('out', help='folder for the JPEG files')
-    parser.add_argument('--width', type=int, default=1920)
+    parser.add_argument('--width', type=int, default=2560)
     parser.add_argument('--quality', type=int, default=70)
     args = parser.parse_args()
     with open(args.spec, encoding='utf-8') as handle:

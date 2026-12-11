@@ -85,7 +85,7 @@ With `?static`, `?print` or reduced motion the script does nothing and every sli
 
 ## Pictures
 
-The pictures behind the slides are 1920 pixel wide JPEG files made by `tools/make-backgrounds.py`. It needs only Pillow. Its recipes are `mesh`, `hills`, `skyline`, `grid`, `mist`, `rays`, `bokeh`, `waves` and `paper`, each with a palette, a seed and a grain. The header of the script lists the colours each one takes.
+The pictures behind the slides are JPEG files, 2560 pixels wide by default for the widest fill stage, made by `tools/make-backgrounds.py`. It needs only Pillow. Its recipes are `mesh`, `hills`, `skyline`, `grid`, `mist`, `rays`, `bokeh`, `waves` and `paper`, each with a palette, a seed and a grain. The header of the script lists the colours each one takes.
 
 ## Add a transition
 
