@@ -49,7 +49,7 @@ summary: Four steps in order, then back to the first until done.
 - Steps show, hide and light parts, start packets and change the caption. `drive: auto` moves them by a timer, `drive: click` (the default) by the keys and the speaker page.
 - `effect: { kind: type }`, `scramble` or `count` on a node animates its label. A node with `shape: slider` compares two panes, and the presenter can drag its divider.
 
-Every field is in the [format reference](../reference/format.md#scene).
+Every field is in the [format reference](../reference/format.md#scene). The `examples/scenes` deck shows each kind of scene and each slide transition.
 
 ## How do I start quickly and check as I go?
 

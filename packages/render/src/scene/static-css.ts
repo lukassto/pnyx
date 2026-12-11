@@ -67,8 +67,9 @@ const SLIDER = `
 @property --pnx-sc-v{syntax:"<number>";inherits:true;initial-value:50}
 ${S} .pnx-sc-node[data-shape="slider"]{padding:0;overflow:hidden;cursor:ew-resize;touch-action:none;transition:--pnx-sc-v .8s var(--c-ease)}
 ${S} .pnx-sc-pane{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:var(--pnx-surface)}
-${S} .pnx-sc-pane[data-side="after"]{background:color-mix(in srgb,var(--t) 22%,var(--pnx-surface));clip-path:inset(0 0 0 calc(var(--pnx-sc-v,50)*1%))}
-${S} .pnx-sc-pane-label{position:relative;font-family:var(--pnx-font-heading);font-weight:700;font-size:max(28px,calc(var(--pnx-sc-u)*44))}
+${S} .pnx-sc-pane[data-side="before"]{justify-content:flex-start;padding-left:6%}
+${S} .pnx-sc-pane[data-side="after"]{justify-content:flex-end;padding-right:6%;background:color-mix(in srgb,var(--t) 22%,var(--pnx-surface));clip-path:inset(0 0 0 calc(var(--pnx-sc-v,50)*1%))}
+${S} .pnx-sc-pane-label{position:relative;padding:6px 20px;border-radius:999px;background:color-mix(in srgb,var(--pnx-bg) 82%,transparent);font-family:var(--pnx-font-heading);font-weight:700;font-size:max(28px,calc(var(--pnx-sc-u)*44))}
 ${S} .pnx-sc-knob{position:absolute;top:0;bottom:0;left:calc(var(--pnx-sc-v,50)*1%);width:4px;margin-left:-2px;background:var(--t);box-shadow:0 0 18px var(--t)}
 ${S} .pnx-sc-knob::after{content:"";position:absolute;top:50%;left:50%;width:36px;height:36px;margin:-18px;border-radius:50%;background:var(--t)}`;
 
