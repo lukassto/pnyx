@@ -1,4 +1,5 @@
 import * as path from 'node:path';
+import type { TerminalInfo } from '@pnyx/app';
 import type { CliDeps, Host } from '../../src/cli/host';
 import { run } from '../../src/main';
 import { makeDeps } from '@pnyx/app/testing';
@@ -22,6 +23,8 @@ export async function runCli(
     config?: string;
     deps?: Partial<CliDeps>;
     cwdExists?: boolean;
+    /** A fake terminal: the run then draws as it would for a person. */
+    tty?: Partial<TerminalInfo>;
   } = {},
 ): Promise<Ran> {
   const made = makeDeps<CliDeps>(options.files, options.deps);
@@ -39,6 +42,23 @@ export async function runCli(
     stderr: (t) => void (err += t),
     stdoutBytes: (b) => void bytes.push(b),
     now: () => 0,
+    tty:
+      options.tty === undefined
+        ? undefined
+        : {
+            terminal: () => ({
+              stdinTTY: true,
+              stdoutTTY: true,
+              stderrTTY: true,
+              columns: 80,
+              rows: 24,
+              ...options.tty,
+            }),
+            platform: 'linux',
+            every: () => () => undefined,
+            sleep: () => Promise.resolve(),
+            quit: () => undefined,
+          },
     isDirectory: () => Promise.resolve(options.cwdExists ?? true),
     findConfig: (start) =>
       Promise.resolve(

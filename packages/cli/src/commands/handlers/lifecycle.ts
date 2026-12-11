@@ -16,7 +16,7 @@ import {
 } from '@pnyx/app';
 import { completionScript, shellOf } from '../completion';
 import type { MigrateMode } from '@pnyx/app';
-import { say } from '../common';
+import { richOf, say } from '../common';
 import type { CommandContext, Handler } from '../types';
 
 export const doctorCmd: Handler = async (ctx) => {
@@ -66,6 +66,26 @@ export const doctorCmd: Handler = async (ctx) => {
       ...(ctx.flag('all') ? [] : [say('doctorPassed', { count: passed })]),
       say(healthy ? 'doctorHealthy' : 'doctorBroken'),
     ],
+    rich: richOf(
+      `${say('doctorPassed', { count: passed })} ${say(healthy ? 'doctorHealthy' : 'doctorBroken')}`,
+      {
+        status: healthy ? 'ok' : 'fail',
+        checks: shown.map((c) => ({
+          status:
+            c.status === 'fail'
+              ? 'fail'
+              : c.status === 'warn'
+                ? 'warn'
+                : c.status === 'ok'
+                  ? 'ok'
+                  : 'info',
+          label: c.id,
+          detail: `${c.detail}${c.ms === undefined ? '' : `  (${c.ms} ms)`}`,
+          fix:
+            c.fix !== undefined && (c.status === 'warn' || c.status === 'fail') ? c.fix : undefined,
+        })),
+      },
+    ),
     ...(healthy ? {} : { exit: CLI_DEFAULTS.exit.failure }),
   });
 };

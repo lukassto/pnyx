@@ -38,6 +38,8 @@ const UI = {
   sceneCheck: 'Checked {scenes} scene slides: {warnings} geometry warnings.',
   buildDone: 'Built {count} files into {output}.',
   buildOpen: 'Open {file} to present.',
+  richDev: 'Run pnyx dev to edit with live reload.',
+  richSheet: 'contact sheet',
   lintDone: 'Lint finished with {count} findings.',
   lintNoBrowser: 'Deck checks finished with {count} findings. The browser lint did not run.',
   renderDone: 'Wrote {count} images to {dir}.',

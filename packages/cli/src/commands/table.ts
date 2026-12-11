@@ -114,6 +114,18 @@ export const GLOBAL_OPTIONS: readonly OptionDef[] = [
     summary: 'Do not print the logo.',
     env: 'PNYX_BANNER=false',
   },
+  {
+    name: 'no-animation',
+    type: 'boolean',
+    summary: 'No spinners, no banner reveal, no lines that update in place.',
+    env: 'PNYX_ANIMATION=false',
+  },
+  {
+    name: 'ascii',
+    type: 'boolean',
+    summary: 'Draw with ASCII characters only, for terminals without Unicode.',
+    env: 'PNYX_ASCII=true',
+  },
   { name: 'cwd', type: 'string', value: 'dir', summary: 'Run as if started in this folder.' },
   {
     name: 'config',

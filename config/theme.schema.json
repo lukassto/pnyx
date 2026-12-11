@@ -2108,13 +2108,279 @@
               },
               "required": ["dark", "light", "i256", "i16"],
               "additionalProperties": false
+            },
+            "error": {
+              "type": "object",
+              "properties": {
+                "dark": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 255
+                    },
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 255
+                    },
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 255
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 3,
+                  "maxItems": 3
+                },
+                "light": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 255
+                    },
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 255
+                    },
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 255
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 3,
+                  "maxItems": 3
+                },
+                "i256": {
+                  "type": "object",
+                  "properties": {
+                    "dark": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 255
+                    },
+                    "light": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 255
+                    }
+                  },
+                  "required": ["dark", "light"],
+                  "additionalProperties": false
+                },
+                "i16": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 255
+                }
+              },
+              "required": ["dark", "light", "i256", "i16"],
+              "additionalProperties": false
             }
           },
-          "required": ["mint", "warn"],
+          "required": ["mint", "warn", "error"],
+          "additionalProperties": false
+        },
+        "glyphs": {
+          "type": "object",
+          "properties": {
+            "unicode": {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 12
+                },
+                "fail": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 12
+                },
+                "warn": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 12
+                },
+                "info": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 12
+                },
+                "step": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 12
+                },
+                "done": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 12
+                },
+                "arrow": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 12
+                },
+                "pointer": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 12
+                },
+                "dot": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 12
+                },
+                "ellipsis": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 12
+                },
+                "bar": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 12
+                },
+                "rule": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 12
+                },
+                "box": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 12
+                },
+                "spinner": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 12
+                }
+              },
+              "required": [
+                "ok",
+                "fail",
+                "warn",
+                "info",
+                "step",
+                "done",
+                "arrow",
+                "pointer",
+                "dot",
+                "ellipsis",
+                "bar",
+                "rule",
+                "box",
+                "spinner"
+              ],
+              "additionalProperties": false
+            },
+            "ascii": {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 12
+                },
+                "fail": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 12
+                },
+                "warn": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 12
+                },
+                "info": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 12
+                },
+                "step": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 12
+                },
+                "done": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 12
+                },
+                "arrow": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 12
+                },
+                "pointer": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 12
+                },
+                "dot": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 12
+                },
+                "ellipsis": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 12
+                },
+                "bar": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 12
+                },
+                "rule": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 12
+                },
+                "box": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 12
+                },
+                "spinner": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 12
+                }
+              },
+              "required": [
+                "ok",
+                "fail",
+                "warn",
+                "info",
+                "step",
+                "done",
+                "arrow",
+                "pointer",
+                "dot",
+                "ellipsis",
+                "bar",
+                "rule",
+                "box",
+                "spinner"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": ["unicode", "ascii"],
           "additionalProperties": false
         }
       },
-      "required": ["clicker", "banner", "term"],
+      "required": ["clicker", "banner", "term", "glyphs"],
       "additionalProperties": false
     },
     "site": {

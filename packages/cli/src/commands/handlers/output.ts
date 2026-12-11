@@ -14,7 +14,7 @@ import {
   shotsService,
   STDOUT_PATH,
 } from '@pnyx/app';
-import { deckPath, intFlag, outputDir, pathFlag, say, wantsStdout } from '../common';
+import { deckPath, intFlag, outputDir, pathFlag, richOf, say, wantsStdout } from '../common';
 import type { CommandContext, Handler } from '../types';
 
 const deckOf = (ctx: CommandContext): string => {
@@ -36,6 +36,10 @@ export const lint: Handler = async (ctx) => {
     data: { ...v },
     warnings: v.problems,
     lines: [say(v.browserLint ? 'lintDone' : 'lintNoBrowser', { count: v.problems.length })],
+    rich: richOf(say(v.browserLint ? 'lintDone' : 'lintNoBrowser', { count: v.problems.length }), {
+      status: v.problems.length > 0 ? 'warn' : 'ok',
+      allWarnings: true,
+    }),
   });
 };
 
@@ -78,6 +82,9 @@ export const render: Handler = async (ctx) => {
       say('renderDone', { count: v.files.length, dir: dir.value }),
       ...(v.contactSheet === undefined ? [] : [v.contactSheet]),
     ],
+    rich: richOf(say('renderDone', { count: v.files.length, dir: dir.value }), {
+      ...(v.contactSheet === undefined ? {} : { rows: [[say('richSheet'), v.contactSheet]] }),
+    }),
   });
 };
 
@@ -123,6 +130,7 @@ export const exportPdf: Handler = async (ctx) => {
     data: { file: v.file, pageCount: v.pages, bytes: v.bytes },
     warnings: v.warnings,
     lines: [say('pdfDone', { file: v.file, pages: v.pages })],
+    rich: richOf(say('pdfDone', { file: v.file, pages: v.pages })),
   });
 };
 
@@ -144,6 +152,7 @@ export const exportPng: Handler = async (ctx) => {
     data: { files: result.value.files },
     warnings: result.value.warnings,
     lines: [say('renderDone', { count: result.value.files.length, dir: dir.value })],
+    rich: richOf(say('renderDone', { count: result.value.files.length, dir: dir.value })),
   });
 };
 
@@ -179,6 +188,7 @@ const textExport =
       data: { file: v.file, slideCount: v.slides, wordCount: v.words },
       warnings: v.warnings,
       lines: [say('textDone', { file: v.file, words: v.words })],
+      rich: richOf(say('textDone', { file: v.file, words: v.words })),
     });
   };
 

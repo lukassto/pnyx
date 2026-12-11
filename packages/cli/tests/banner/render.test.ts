@@ -1,97 +1,78 @@
 import { describe, expect, it } from 'vitest';
-import { CLI_DEFAULTS } from '../../src/config/defaults';
 import { bannerFrames } from '../../src/banner/frames';
-import { bannerLines, fullWidth } from '../../src/banner/render';
+import { bannerLines, headerLine } from '../../src/banner/render';
 import type { BannerPlan } from '../../src/banner/types';
+import { CLI_DEFAULTS } from '../../src/config/defaults';
 import { TAGLINE } from '../../src/messages/banner';
-import { strip } from '../../src/term/style';
+import { strip, visibleLength } from '../../src/term/style';
 
 const plan = (over: Partial<BannerPlan> = {}): BannerPlan => ({
-  show: true,
+  kind: 'full',
   animate: false,
   profile: 'truecolor',
   ground: 'dark',
-  compact: false,
+  unicode: true,
+  columns: 99,
   reason: 'terminal',
   ...over,
 });
-const ESC = '\u001b';
-const text = (p: BannerPlan): string[] => bannerLines(p, '1.2.3').map(strip);
+const content = { version: '1.2.3', hint: 'Run pnyx new to start a deck.' };
+const text = (p: BannerPlan): string[] => bannerLines(p, content).map(strip);
 
 describe('bannerLines', () => {
-  it('draws the mark with the wordmark and the tagline, indented by the margin', () => {
+  it('is three rows: the mark beside the name, the tagline and the hint', () => {
     const lines = text(plan());
-    expect(lines).toHaveLength(11);
-    expect(lines.every((l) => l.startsWith(' '.repeat(CLI_DEFAULTS.banner.margin)))).toBe(true);
-    expect(lines.join('\n')).toContain(TAGLINE);
-    expect(lines[0]).toContain('██████████████▄');
+    expect(lines).toEqual([
+      '  ▀█▀▀█▀▀▄   pnyx 1.2.3',
+      `   █  █▄▄▀   ${TAGLINE}`,
+      '  ▄█▄▄█▄     Run pnyx new to start a deck.',
+    ]);
   });
 
-  it('has the same glyphs in every profile and no escape codes in mono', () => {
-    const base = text(plan());
-    for (const profile of ['256', '16', 'mono'] as const)
-      expect(text(plan({ profile }))).toEqual(base);
-    expect(bannerLines(plan({ profile: 'mono' }), '1').join('')).not.toContain(ESC);
+  it('has the same text in every profile and no escape codes in mono', () => {
+    for (const profile of ['truecolor', '256', '16'] as const)
+      expect(text(plan({ profile }))).toEqual(text(plan({ profile: 'mono' })));
+    expect(bannerLines(plan({ profile: 'mono' }), content).join('')).not.toContain('\u001b');
   });
 
-  it('uses 24 bit colour for the wordmark, a mint ramp for 256 and basic colours for 16', () => {
-    const joined = (profile: BannerPlan['profile']): string =>
-      bannerLines(plan({ profile }), '1').join('\n');
-    expect(joined('truecolor')).toContain(`${ESC}[38;2;`);
-    // eslint-disable-next-line no-control-regex
-    expect(joined('256')).toMatch(/\u001b\[38;5;(36|43|79|115|122)m/);
-    expect(joined('256')).not.toContain('38;2;');
-    // eslint-disable-next-line no-control-regex
-    expect(joined('16')).toMatch(/\u001b\[(36|96)m/);
-    expect(joined('16')).not.toContain('38;');
+  it('paints the mark in the gradient and the version dim', () => {
+    const raw = bannerLines(plan(), content);
+    expect(raw[0]).toContain('\u001b[38;2;');
+    expect(raw[0]).toContain('\u001b[2m1.2.3');
   });
 
-  it('shows the tagline dim and closes every style at the end of a row', () => {
-    for (const line of bannerLines(plan(), '1')) expect(line.endsWith(`${ESC}[0m`)).toBe(true);
-    expect(bannerLines(plan(), '1').join('')).toContain(`${ESC}[2m`);
+  it('never gets wider than its columns, so a row cannot wrap', () => {
+    for (const columns of [20, 40, 60, 79]) {
+      const lines = bannerLines(plan({ columns }), content);
+      expect(lines.every((l) => visibleLength(l) <= columns)).toBe(true);
+    }
+    expect(text(plan({ columns: 50 }))[1]).toContain('agent-made slide decks');
+    expect(text(plan({ columns: 50 }))[1]).not.toContain('synced');
   });
 
-  it('uses darker teal stops on a light ground', () => {
-    const dark = bannerLines(plan(), '1').join('');
-    const light = bannerLines(plan({ ground: 'light' }), '1').join('');
-    expect(light).not.toBe(dark);
+  it('leaves the mark out without Unicode', () => {
+    const lines = text(plan({ unicode: false }));
+    expect(lines[0]).toBe('  pnyx 1.2.3');
+    expect(lines.join('')).toMatch(/^[\x20-\x7e]+$/);
   });
 
-  it('draws the compact mark, the version and the short tagline under the column limit', () => {
-    const lines = text(plan({ compact: true }));
-    expect(lines).toHaveLength(5);
-    expect(lines.join('\n')).toContain('pnyx 1.2.3');
-    expect(lines.join('\n')).toContain('agent-made slide decks');
-    expect(Math.max(...lines.map((l) => Array.from(l).length))).toBeLessThan(
-      CLI_DEFAULTS.term.compactColumns,
-    );
-  });
-
-  it('knows how wide the full banner is', () => {
-    expect(fullWidth()).toBe(Math.max(...text(plan()).map((l) => Array.from(l).length)));
+  it('has a one-line header for later commands of the session, ASCII when asked', () => {
+    expect(strip(headerLine(plan(), '1.2.3'))).toBe('  ◆ pnyx 1.2.3');
+    expect(strip(headerLine(plan({ unicode: false }), '1.2.3'))).toBe('  * pnyx 1.2.3');
   });
 });
 
 describe('bannerFrames', () => {
-  const frames = bannerFrames(plan({ animate: true }), '1');
-
-  it('has 25 steps of 30 ms, the last one at 720 ms, under 800 ms in total', () => {
-    expect(frames).toHaveLength(25);
-    expect(frames.at(-1)?.t).toBe(CLI_DEFAULTS.banner.totalMs);
-    expect(frames.at(-1)?.t).toBeLessThan(800);
-    expect(frames[1]?.t).toBe(CLI_DEFAULTS.banner.stepMs);
+  it('is one frame when not animated', () => {
+    expect(bannerFrames(plan(), content)).toHaveLength(1);
   });
 
-  it('starts empty, builds up and ends with the finished banner', () => {
-    // Only the foot of the mark is there at the start.
-    expect(frames[0]?.lines.map(strip).join('').replaceAll(' ', '')).toBe('█████████████');
-    const ink = frames.map((f) => strip(f.lines.join('')).replaceAll(' ', '').length);
-    expect(ink.every((n, i) => i === 0 || n >= (ink[i - 1] ?? 0))).toBe(true);
-    expect(frames.at(-1)?.lines).toEqual(bannerLines(plan(), '1'));
-  });
-
-  it('has a single frame for mono and for compact', () => {
-    expect(bannerFrames(plan({ profile: 'mono' }), '1')).toHaveLength(1);
-    expect(bannerFrames(plan({ compact: true }), '1')).toHaveLength(1);
+  it('reveals the mark from the left within the reveal time and ends on the finished banner', () => {
+    const frames = bannerFrames(plan({ animate: true }), content);
+    const B = CLI_DEFAULTS.banner;
+    expect(frames.length).toBe(Math.ceil(B.revealMs / B.stepMs) + 1);
+    expect(strip(frames[0]?.lines[0] ?? '').trim()).toBe('');
+    expect(frames.at(-1)?.lines).toEqual(bannerLines(plan({ animate: true }), content));
+    expect(frames.every((f) => f.t <= B.revealMs)).toBe(true);
   });
 });

@@ -286,15 +286,17 @@ cli:
   clicker:
     { toastMs: 4000, baseBackoffMs: 500, maxBackoffMs: 10000, reloadDelayMs: 250, tickMs: 1000 }
   banner:
-    # Marker in the user state folder: present once the animated banner has been shown.
-    markerFile: banner-shown
-    stepMs: 30
-    totalMs: 720
-    markRowMs: 26
-    nameStartMs: 100
-    nameSweepMs: 400
-    taglineStartMs: 440
-    taglineTypeMs: 220
+    # Record in the user state folder of the last banner: the terminal session and the time.
+    sessionFile: banner-session.json
+    # The reveal of the first banner in a terminal session: one frame every stepMs, for revealMs.
+    stepMs: 24
+    revealMs: 360
+    # A terminal session without an id of its own ends after this many minutes without a banner.
+    sessionIdleMin: 60
+  term:
+    # Spinner frame time, and how long a step runs before its spinner shows, so fast steps never flicker.
+    spinnerMs: 80
+    spinnerDelayMs: 150
   wizard:
     defaultDir: my-talk
     editorFile: pnyx-brief

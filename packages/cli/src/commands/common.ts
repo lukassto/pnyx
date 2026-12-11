@@ -7,6 +7,7 @@ import { dirname, extname, failWith, fill, join, STDOUT_PATH } from '@pnyx/app';
 import { cliFailWith } from '../problems';
 import { ui } from '../messages/ui';
 import type { UiKey } from '../messages/ui';
+import type { Rich } from '../term/result';
 import type { CommandContext } from './types';
 
 /** The deck argument, or the deck of the settings. */
@@ -34,6 +35,12 @@ export function pathFlag(ctx: CommandContext, name: string, fallback: string): R
 
 export const say = (key: UiKey, params: Record<string, string | number> = {}): string =>
   fill(ui(key), params);
+
+/** A result line for the terminal: the sentence without its full stop, with the steps to run next. */
+export function richOf(title: string, extra: Omit<Rich, 'title'> = {}): Rich {
+  const bare = (t: string): string => t.replace(/\.$/, '');
+  return { ...extra, title: bare(title), ...(extra.next ? { next: extra.next.map(bare) } : {}) };
+}
 
 /** Splits `key=value` pairs from repeated flags. */
 export function pairs(items: readonly string[], option: string): Res<Record<string, string>> {

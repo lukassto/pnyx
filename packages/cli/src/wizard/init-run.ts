@@ -2,15 +2,11 @@
 // SPDX-License-Identifier: MIT
 
 import { ok } from '@pnyx/core';
-import { detectGround, detectProfile } from '../banner';
-import type { BannerPlan } from '../banner';
 import type { Output } from '../commands/types';
 import { CLI_DEFAULTS } from '../config/defaults';
 import { cliProblem } from '../problems';
 import type { Problem, Res } from '@pnyx/app';
 import { agentSessionOf, handoffPrompt, listTemplates } from '@pnyx/app';
-import { bannerStep } from './banner-step';
-import { makeStyle } from '../term/style';
 import type { Style } from '../term/style';
 import { findAgent, launchArgv } from './agents';
 import type { AgentInfo } from './agents';
@@ -45,12 +41,6 @@ function defaultsNote(a: FlagAnswers): Problem | undefined {
     { missing: missing.join(', '), flags: missing.map((k) => NAMES[k]).join(', ') },
     'warning',
   );
-}
-
-function styleFor(i: InitRunInput, plan: BannerPlan): Style {
-  const env = (n: string): string | undefined => i.deps.system.env(n);
-  const profile = i.flags.color ? detectProfile(env, i.deps.system.terminal().stdoutTTY) : 'mono';
-  return makeStyle(profile, plan.show ? plan.ground : detectGround(env));
 }
 
 type Ports = NonNullable<InitRunInput['deps']['wizard']>;
@@ -161,8 +151,8 @@ export async function runInit(i: InitRunInput): Promise<Res<Output>> {
   const { deps } = i;
   const agentSession = agentSessionOf((n) => deps.system.env(n)) !== undefined;
   const ports = interactivePorts(i, agentSession);
-  const plan = await bannerStep(i, agentSession);
-  const style = styleFor(i, plan);
+  await i.banner();
+  const style: Style = i.term.out.s;
   const result = await chooseResult(i, ports, style);
   if (result === null) return ok({ data: { cancelled: true }, lines: [], exit: W.cancelExit });
   const dir = i.rel(result.dir);
@@ -178,6 +168,8 @@ export async function runInit(i: InitRunInput): Promise<Res<Output>> {
       force: i.flags.force,
     },
   );
+  // The file lines of the live region would draw over the progress block below.
+  i.term.activity.settle();
   if (!made.ok) return made;
   const handoff = handoffOf(result);
   const launch = ports !== undefined && handoff !== undefined && !i.flags.noLaunch;
@@ -187,6 +179,7 @@ export async function runInit(i: InitRunInput): Promise<Res<Output>> {
     handoff: launch,
     platform: deps.system.platform(),
     copied,
+    boxed: i.term.caps.out.tty,
   });
   const data = outputData(made.value, result, handoff, launch);
   if (ports === undefined) {

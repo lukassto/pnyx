@@ -6,6 +6,7 @@ import { failWith } from '@pnyx/app';
 import { cliFailWith } from '../../problems';
 import type { Res } from '@pnyx/app';
 import { AGENTS } from '../../wizard/agents';
+import { term } from '../../messages/term';
 import { runInit } from '../../wizard/init-run';
 import type { CommandContext, Handler } from '../types';
 
@@ -74,5 +75,7 @@ export const newDeck: Handler = async (ctx) => {
     templatesDir: ctx.settings.templatesDir,
     rel: (dir) => ctx.rel(dir),
     signal: ctx.signal,
+    term: ctx.term,
+    banner: () => ctx.banner(term('bannerNew')),
   });
 };

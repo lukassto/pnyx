@@ -3,7 +3,6 @@ import { mkdtempSync, readFileSync, realpathSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import * as path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { bannerLines } from '../../src/banner';
 
 const root = path.resolve(import.meta.dirname, '../../../..');
 const bin = path.join(root, 'packages/cli/dist/bin.js');
@@ -27,7 +26,7 @@ describe('README quick start cards', () => {
     );
   });
 
-  it('show the banner and what `new` prints with the answers given as flags', () => {
+  it('show what `new` prints with the answers given as flags', () => {
     const work = realpathSync(mkdtempSync(path.join(tmpdir(), 'pnyx-card-')));
     try {
       const r = spawnSync(
@@ -41,18 +40,6 @@ describe('README quick start cards', () => {
         .filter((l) => l !== '' && !l.startsWith('pnyx create '));
       const lines = cardLines('assets/quickstart-dark.svg');
       for (const line of printed) expect(lines, line).toContain(line);
-      // The banner needs a terminal, so the card is checked against the lines the banner renders.
-      const plan = {
-        show: true,
-        animate: false,
-        profile: 'mono',
-        ground: 'dark',
-        compact: false,
-        reason: 'terminal',
-      } as const;
-      const version = '0.0.0';
-      for (const line of bannerLines(plan, version).map((l) => l.trimEnd()))
-        if (line !== '') expect(lines, line).toContain(line);
       expect(
         lines.some((l) => /^Deck: +http:\/\/127\.0\.0\.1:\d+\/index\.html#token=\.\.\.$/.test(l)),
       ).toBe(true);

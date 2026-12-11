@@ -25,7 +25,7 @@ function rowsOf(u: MultiState, s: Style, width: number): { rows: string[]; caret
         caretRow = rows.length;
         txt = `${part.slice(0, o)}${s.inv(part[o] ?? ' ')}${part.slice(o + 1)}`;
       }
-      rows.push(`${gutter}${r === 0 && ci === 0 ? s.mint('›') : ' '} ${txt}`);
+      rows.push(`${gutter}${r === 0 && ci === 0 ? s.mint(s.g.pointer) : ' '} ${txt}`);
     });
   });
   return { rows, caretRow };
@@ -72,7 +72,7 @@ export const requestStep: Step<MultiState> = {
     const rows = shown
       ? shown.rows
       : [
-          `${gutter}${s.mint('›')} ${s.inv((examples[0] ?? '').slice(0, 1))}${s.dim((examples[0] ?? '').slice(1))}`,
+          `${gutter}${s.mint(s.g.pointer)} ${s.inv((examples[0] ?? '').slice(0, 1))}${s.dim((examples[0] ?? '').slice(1))}`,
           ...examples.slice(1).map((l) => `${gutter}  ${s.dim(l)}`),
         ];
     return [

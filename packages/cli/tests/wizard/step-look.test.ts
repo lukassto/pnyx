@@ -101,7 +101,7 @@ describe('describing the look', () => {
     const w = describe_();
     type(w, 'abc');
     press(w, 'escape');
-    expect(screen(w)).toContain('3/3  How should it look?');
+    expect(screen(w)).toContain('How should it look?  3/3');
     expect(screen(w)).toMatch(/› Describe it myself/);
   });
   it('clears the empty warning on the next key and trims the text', () => {
