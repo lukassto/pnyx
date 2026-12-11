@@ -65,8 +65,21 @@ export { chartLabel, chartNumber, chartSeries, resolveHighlight } from './chart/
 export type { ChartHighlight, ChartInput, ChartScalar, ChartSeries } from './chart/data';
 export { checkDiagramSource } from './diagram/source';
 export type { DiagramCheck, DiagramKind } from './diagram/source';
+export { parseFlow } from './diagram/flow-parse';
+export type { FlowParse } from './diagram/flow-parse';
+export type {
+  FlowDirection,
+  FlowEdge,
+  FlowGraph,
+  FlowGroup,
+  FlowNode,
+  FlowShape,
+} from './diagram/flow-types';
 export { highestLine, parseHighlightSpec, stepsOfLine } from './text/highlight-spec';
 export type { HighlightSpec, LineRange } from './text/highlight-spec';
+export { CODE_FIT, codeLineWidth, fitCode, titleLinesOf } from './text/code-fit';
+export type { CodeFit, CodeFitInput } from './text/code-fit';
+export { parseCalloutLines } from './schema/code-check';
 export type { SanitizeProblem, SanitizeResult } from './sanitize/index';
 export { scopeCss } from './css/scope';
 export type { CssProblem, ScopeOptions, ScopeResult } from './css/scope';

@@ -105,6 +105,8 @@ Annotations: read-only, does not overwrite content, idempotent. Result fields: `
 | `deck` | string | no | Deck file or folder with deck.md, relative to the workspace root. Default: deck.md. |
 | `slides` | array of string or integer | no | Slide ids. Default: all slides. |
 | `contactSheet` | boolean | no | Add a contact sheet of the whole deck. Used only when no slide ids are given. Default: `true`. |
+| `width` | integer | no | Browser window width in pixels. Alone, the height follows the deck aspect ratio. Default: the stage size. |
+| `height` | integer | no | Browser window height in pixels. Alone, the width follows the deck aspect ratio. |
 
 ### `deck_build`
 

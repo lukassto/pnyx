@@ -24,7 +24,12 @@ export function limitLines(): string[] {
  * reads them next to the field, so it does not meet them first as an error.
  */
 export function fieldRule(type: string, field: string): string | undefined {
+  const t = DEFAULTS.text;
+  const command = `A command has up to ${t.commandLines} lines of ${t.commandLine} characters`;
   if (type === 'cards' && field === 'cards')
     return `With ${DEFAULTS.items.cards.max} cards every text is at most ${DEFAULTS.words.cardBodyWithFour} words`;
+  if (type === 'steps' && field === 'steps')
+    return `${command} with ${DEFAULTS.items.steps.min} steps, one line less for each step more, and none with flow: cycle`;
+  if (type === 'demo' && field === 'command') return command;
   return undefined;
 }

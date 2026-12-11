@@ -29,7 +29,7 @@ Instructions for AI coding agents working on the deck "{title}".
 
 ## Slide types
 
-${SLIDE_TYPES.map((type) => `\`${type}\``).join(', ')}. Run \`pnyx layout list --json\` for the fields of each type.
+${SLIDE_TYPES.map((type) => `\`${type}\``).join(', ')}. Run \`pnyx layout show <type>\` for the fields of one type and a block to copy.
 
 ## Limits
 

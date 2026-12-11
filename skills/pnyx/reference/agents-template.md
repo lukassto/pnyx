@@ -19,7 +19,7 @@ Instructions for AI coding agents working on the deck "{title}".
 
 ## Slide types
 
-`title`, `section`, `agenda`, `statement`, `stat`, `cards`, `compare`, `steps`, `table`, `timeline`, `quote`, `code`, `image`, `chart`, `diagram`, `links`, `qr`, `video`, `demo`, `scene`, `closing`. Run `pnyx layout list --json` for the fields of each type.
+`title`, `section`, `agenda`, `statement`, `stat`, `cards`, `compare`, `steps`, `table`, `timeline`, `quote`, `code`, `image`, `chart`, `diagram`, `links`, `list`, `qr`, `video`, `demo`, `scene`, `closing`. Run `pnyx layout show <type>` for the fields of one type and a block to copy.
 
 ## Limits
 

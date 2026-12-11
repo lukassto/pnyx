@@ -12,7 +12,15 @@ export type AssetMap = Readonly<Record<string, Uint8Array>>;
 
 /** The colour class of a code token. */
 export type TokenKind =
-  'keyword' | 'string' | 'comment' | 'number' | 'function' | 'type' | 'punctuation' | 'variable';
+  | 'keyword'
+  | 'key'
+  | 'string'
+  | 'comment'
+  | 'number'
+  | 'function'
+  | 'type'
+  | 'punctuation'
+  | 'variable';
 
 /** A run of code text with its class, or plain when `kind` is absent. */
 export interface CodeToken {

@@ -12,7 +12,7 @@ The `pnyx` command from `@pnyx/cli`. This page is generated from the command tab
 - Colour: `--color` forces it and `--no-color` removes it. Otherwise a non-empty `NO_COLOR` or `TERM=dumb` removes it, `FORCE_COLOR` or `CLICOLOR_FORCE` (not 0) forces it, and without those it is on when the stream is a terminal. Messages go to stderr, so that is the stream that counts.
 - Questions are asked only on a terminal. `--no-input` (or `PNYX_INPUT=false`), CI (`CI` is set) and agent sessions turn them off: the command then uses its defaults or fails with the flag that answers the question, such as `--yes`.
 - An unknown command, subcommand or option exits 2 and names the nearest one when it is within two edits. `pnyx help <command>` shows the help of a command. `pnyx` alone shows the logo and the commands.
-- The logo shows on `pnyx init`, `pnyx new` and `pnyx` with no arguments only, never with `--json`, `--quiet`, `--no-banner`, `PNYX_BANNER=false`, in CI, in an agent session, without a terminal, with `NO_COLOR` set (it then has no colour) or with `TERM=dumb`. It is animated the first time it runs on a machine and printed plain after that.
+- The banner shows on `pnyx init`, `pnyx new` and `pnyx` with no arguments only, at most once per run, never with `--json`, `--quiet`, `--no-banner`, `PNYX_BANNER=false`, in CI, in an agent session, without a terminal or with `TERM=dumb`. The first command in a terminal tab gets the three-row banner, later ones one line. `NO_COLOR`, `--no-animation` and `--ascii` print it without the short reveal. What else changes on a terminal, and what stays the same in a pipe, is in [terminal output](terminal-output.md).
 - `--verbose` or `PNYX_VERBOSE=1` prints stack traces of unexpected errors and the run time. Without it an unexpected error is one line with the address for a report. Ctrl+C prints `Interrupted.` and stops the command, a second Ctrl+C leaves at once.
 
 ## Exit codes
@@ -42,7 +42,7 @@ The `pnyx` command from `@pnyx/cli`. This page is generated from the command tab
 - [`template list`](#template-list), [`template show`](#template-show), [`template save`](#template-save), [`template apply`](#template-apply)
 - [`theme list`](#theme-list), [`theme show`](#theme-show), [`theme apply`](#theme-apply), [`theme new`](#theme-new), [`theme import`](#theme-import)
 - [`apply`](#apply)
-- [`layout list`](#layout-list), [`layout new`](#layout-new)
+- [`layout list`](#layout-list), [`layout show`](#layout-show), [`layout new`](#layout-new)
 - [`component new`](#component-new)
 - [`icons add`](#icons-add)
 - [`schema`](#schema)
@@ -150,7 +150,7 @@ pnyx skill install --agent claude --dry-run
 
 Check a deck against the schema and the semantic rules.
 
-Reports every problem with slide, field path, code and fix. Unknown fields are errors. A deck with schema errors is still checked for missing images, and each missing image is reported once for every slide that uses it.
+Reads the deck and writes nothing. Reports every problem with slide, field path, code and fix. Unknown fields are errors. A deck with schema errors is still checked for missing images, and each missing image is reported once for every slide that uses it.
 
 ```text
 pnyx validate [deck] [options]
@@ -306,7 +306,7 @@ pnyx serve dist --lan
 
 Check the deck and the rendered page.
 
-Runs the deck checks and, when `@pnyx/lint` and Playwright are installed, the browser lint.
+Runs the deck checks and, when `@pnyx/lint` and Playwright are installed, the browser lint. The page is rendered in memory: lint writes no file, neither the deck nor a build.
 
 ```text
 pnyx lint [deck] [options]
@@ -344,6 +344,10 @@ pnyx render [deck] [options]
 | Option | Meaning |
 | --- | --- |
 | `--slide <id>` | Render one slide by id. |
+| `--slides <range>` | Render these slide numbers, such as 3, 2-5 or 1,3-5. |
+| `--size <WxH>` | Browser window of each image, such as 1280x720. Default the stage size. |
+| `--width <px>` | Window width alone; the height follows the deck aspect ratio. |
+| `--height <px>` | Window height alone; the width follows the deck aspect ratio. |
 | `--contact-sheet` | Also write contact-sheet.png. |
 | `--step <n\|last>` | Show this build step on every slide, or the last one. Default: step 0, before any build step. |
 | `-o`, `--output <dir>` | Folder for the images, inside the project folder. Default shots. |
@@ -354,6 +358,7 @@ With `--json`, `data` is `{ files: [{ path, bytes }], contactSheet }`.
 
 ```sh
 pnyx render --contact-sheet
+pnyx render --slides 1,3-5 --size 1280x720
 ```
 
 ### export pdf
@@ -684,6 +689,26 @@ With `--json`, `data` is `{ layouts: [{ type, source, fields }] }`.
 
 ```sh
 pnyx layout list --json
+```
+
+### layout show
+
+Print the fields of one slide type and a valid deck.md block to copy.
+
+Read this for each slide type you use instead of the whole layout reference. A trailing ? marks an optional field. An unknown type names the nearest one.
+
+```text
+pnyx layout show <type>
+```
+
+| Argument | Meaning |
+| --- | --- |
+| `<type>` | Slide type, such as table or cards. |
+
+With `--json`, `data` is `{ type, fields: [{ name, required, shape }], block }`.
+
+```sh
+pnyx layout show table
 ```
 
 ### layout new
@@ -1087,6 +1112,8 @@ pnyx scene check --slide one-round
 | `--color` | Force colour. Turn off with --no-color, NO_COLOR or TERM=dumb. |
 | `--no-input` | Never ask a question. A command that needs an answer fails with a hint. Env: `PNYX_INPUT=false`. |
 | `--no-banner` | Do not print the logo. Env: `PNYX_BANNER=false`. |
+| `--no-animation` | No spinners, no banner reveal, no lines that update in place. Env: `PNYX_ANIMATION=false`. |
+| `--ascii` | Draw with ASCII characters only, for terminals without Unicode. Env: `PNYX_ASCII=true`. |
 | `--cwd <dir>` | Run as if started in this folder. |
 | `--config <file>` | Config file. Default: found by walking up from the folder. |
 | `-h`, `--help` | Show help. |
@@ -1152,6 +1179,7 @@ Usage, config, missing tools and command failures.
 | `E_CLI_NAME_INVALID` | 2 | The name "{name}" is not valid. | Use lowercase letters, digits and hyphens, starting with a letter, 48 characters at most. |
 | `E_CLI_RANGE_INVALID` | 2 | The range "{value}" is not valid. | Use slide numbers such as 3, 2-5 or 1,4-6. |
 | `E_CLI_RECIPE_NOT_FOUND` | 2 | There is no recipe named "{name}". | Use one of: {known}. Run `pnyx recipes` to list them. |
+| `E_CLI_SIZE_INVALID` | 2 | The size "{value}" is not valid. | Use --size WIDTHxHEIGHT such as 1280x720, or --width and --height alone, each from {min} to {max} pixels. |
 | `E_CLI_SLIDE_NOT_FOUND` | 2 | There is no slide with the id "{id}". | Run `pnyx validate --json` to list the slide ids. |
 | `E_CLI_SERVE_PORT_IN_USE` | 1 | The port {port} is already in use. | Pass --port with another number. |
 | `E_CLI_SERVE_NO_BUILD` | 1 | There is nothing to serve in "{path}". | Run `pnyx build` first. |
@@ -1202,7 +1230,7 @@ File access, always confined to the project folder.
 | Code | Exit | Message | Fix |
 | --- | --- | --- | --- |
 | `E_FS_NOT_FOUND` | 1 | The file or folder "{path}" does not exist. | Check the path. Paths are relative to the project folder. |
-| `E_FS_OUTSIDE_ROOT` | 5 | The path "{path}" is outside the project folder. | Output and input stay inside the project folder {root}. Use a path below it, such as a folder next to deck.md. |
+| `E_FS_OUTSIDE_ROOT` | 5 | The path "{path}" is outside the project folder, so nothing was read or written. | Use a folder inside the project ({root}), or run pnyx from a parent folder that holds both the deck and this path. |
 | `E_FS_SYMLINK_ESCAPE` | 5 | The path "{path}" leads through a link to a place outside the project folder. | Replace the link with a real file inside {root}. |
 | `E_FS_EXISTS` | 1 | "{path}" already exists. | Choose another name or pass --force to replace it. |
 | `E_FS_NOT_EMPTY` | 1 | The folder "{path}" is not empty. | Choose an empty folder or pass --force. |

@@ -67,6 +67,10 @@ const TEMPLATES: Readonly<Record<string, Record<string, unknown>>> = {
       { label: 'Second link', url: 'https://example.com/two' },
     ],
   },
+  list: {
+    title: 'Three points',
+    items: [{ text: 'First point' }, { text: 'Second point' }, { text: 'Third point' }],
+  },
   qr: { title: 'Scan to open', url: 'https://example.com' },
   demo: { title: 'Live demo', app: 'Terminal', text: 'Say what to switch to.' },
   scene: {

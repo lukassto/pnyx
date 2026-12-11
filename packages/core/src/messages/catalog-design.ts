@@ -31,6 +31,15 @@ export const DESIGN_MESSAGES: Record<DesignCode, MessageEntry> = {
     message: 'drive: auto and build: items would both move this slide.',
     fix: 'Use drive: click to light one step per key press, or remove build: items.',
   },
+  E_SCHEMA_STEPS_CYCLE_COMMAND: {
+    message: 'Step {step} has a command, and the cards of a ring have no room for one.',
+    fix: 'Use flow: line for steps with commands, or move the command into the notes.',
+  },
+  E_SCHEMA_STEPS_COMMAND_LINES: {
+    message:
+      'The command of step {step} has {count} lines, and with {steps} steps a command fits {max}.',
+    fix: 'Keep the command to {max} lines, use fewer steps, or move the rest into the notes.',
+  },
   E_RENDER_LAYER_UNSAFE: {
     message: 'The layer "{src}" is an SVG with scripts, event handlers or links to other files.',
     fix: 'Export the drawing as a plain SVG with shapes only, or as a PNG.',

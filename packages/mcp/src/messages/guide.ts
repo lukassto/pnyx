@@ -27,16 +27,16 @@ export const LAYOUT_GUIDE: Readonly<Record<string, { use: string; limits: string
     limits: `value ${DEFAULTS.text.statValue} characters, label ${W.statLabel} words`,
   },
   cards: {
-    use: 'Two to six parallel points, optionally with icons. Five and six form a grid of three by two.',
-    limits: `${I.cards.min} to ${I.cards.max} cards, heading ${W.cardHeading} words, body ${W.cardBody} words (${W.cardBodyWithFour} with ${I.cardsDense} or more)`,
+    use: 'Two to six parallel points, optionally with icons, a number (`numbered: true`) or a short `code` line each. Five and six form a grid of three by two.',
+    limits: `${I.cards.min} to ${I.cards.max} cards, heading ${W.cardHeading} words, body ${W.cardBody} words (${W.cardBodyWithFour} with ${I.cardsDense} or more), code ${DEFAULTS.text.cardCode} characters`,
   },
   compare: {
     use: 'Two options side by side, such as before and after.',
     limits: `${I.compareItems.min} to ${I.compareItems.max} items per side of ${W.compareItem} words`,
   },
   steps: {
-    use: 'A process in order, as a row or as a ring (`flow: cycle`), lit step by step with `animate: pulse` or `travel`.',
-    limits: `${I.steps.min} to ${I.steps.max} steps, label ${W.stepLabel} words, description ${W.stepDescription} words (${W.stepCycleDescription} on a ring)`,
+    use: 'A process in order, as a row or as a ring (`flow: cycle`), lit step by step with `animate: pulse` or `travel`. In a row a step can show the `command` that does it, and `caption` adds a line under the row.',
+    limits: `${I.steps.min} to ${I.steps.max} steps, label ${W.stepLabel} words, description ${W.stepDescription} words (${W.stepCycleDescription} on a ring), command up to ${DEFAULTS.text.commandLines} lines of ${DEFAULTS.text.commandLine} characters (one line less per step beyond ${I.steps.min})`,
   },
   table: {
     use: 'A small comparison of facts.',
@@ -67,13 +67,17 @@ export const LAYOUT_GUIDE: Readonly<Record<string, { use: string; limits: string
     use: 'Resources for the audience, usually near the end.',
     limits: `${I.links.min} to ${I.links.max} links`,
   },
+  list: {
+    use: 'Three to eight points with an optional icon, description and tone, such as takeaways or pitfalls. Fills the slide, in two columns from six items on.',
+    limits: `${I.list.min} to ${I.list.max} items of ${W.listItem} words, description ${W.listDescription} words`,
+  },
   qr: { use: 'A link the audience scans.', limits: 'one https address' },
   video: {
     use: 'A video from a local mp4 or webm file, or from YouTube or Vimeo by id, with a local poster. A site player plays only after the person accepts the host, else the slide is a link card.',
     limits: `exactly one of src, youtube and vimeo, caption ${W.caption} words, up to ${DEFAULTS.media.maxSeconds} seconds for start and end`,
   },
   demo: {
-    use: 'Something shown live: open a page in a window or inside the deck, or cue a program to switch to. Key U opens it.',
+    use: 'Something shown live: open a page in a window or inside the deck, or cue a program to switch to, with an optional `command` to type. Key U opens it.',
     limits: `url (https, or http on localhost) or app, text ${W.subtitle} words`,
   },
   closing: {

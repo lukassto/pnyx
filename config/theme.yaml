@@ -162,13 +162,14 @@ render:
   # Fixed colours of surfaces that no theme restyles: the QR card is always dark on light so scanners read it.
   # `shade` and `shadeCool` tint the drop shadows (black, and a blue-black for the light theme).
   colour: { paper: '#fff', ink: '#000', shade: '#000', shadeCool: '#0f172a' }
-  # The pnyx mark in the corner of every slide, in px at 1920 wide.
+  # The pnyx mark in the corner of every slide, in px at 1920 wide: the logo and the word side by side,
+  # small and in the muted text colour of the theme, on the baseline of the slide number.
   mark:
-    offset: { bottom: 20, top: 16 }
-    logoHeight: 36
-    gap: 4
-    fontSize: 20
-    opacity: 0.6
+    offset: { bottom: 26, top: 16 }
+    logoHeight: 22
+    gap: 8
+    fontSize: 16
+    opacity: 0.5
     # The highest z-index there is, so a slide stylesheet cannot cover the mark.
     zIndex: 2147483647
   themes:
@@ -191,7 +192,7 @@ render:
         bgAlt: '#F4F6F8'
         surface: '#F4F6F8'
         ink: '#0F172A'
-        muted: '#566274'
+        muted: '#4A5567'
         dim: '#8A94A3'
         accent: '#2563EB'
         accentAlt: '#7C3AED'
@@ -216,7 +217,7 @@ render:
         bgAlt: '#F4ECDD'
         surface: '#F2E9DA'
         ink: '#231A12'
-        muted: '#66564A'
+        muted: '#594A3F'
         dim: '#9A8A78'
         accent: '#A83E1A'
         accentAlt: '#2F5D50'
@@ -304,6 +305,44 @@ cli:
   term:
     mint: { dark: [45, 212, 191], light: [15, 118, 110], i256: { dark: 43, light: 30 }, i16: 36 }
     warn: { dark: [229, 166, 30], light: [161, 98, 7], i256: { dark: 214, light: 130 }, i16: 33 }
+    error: { dark: [248, 113, 113], light: [185, 28, 28], i256: { dark: 203, light: 124 }, i16: 31 }
+  # The glyphs of the terminal output, and the ASCII stand-ins for terminals without Unicode (--ascii).
+  # `spinner` is read as single characters, `box` as the corners top left, top right, bottom left, bottom right.
+  glyphs:
+    unicode:
+      {
+        ok: '✓',
+        fail: '✗',
+        warn: '▲',
+        info: '●',
+        step: '◆',
+        done: '◇',
+        arrow: '➜',
+        pointer: '›',
+        dot: '·',
+        ellipsis: '…',
+        bar: '│',
+        rule: '─',
+        box: '╭╮╰╯',
+        spinner: '⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏',
+      }
+    ascii:
+      {
+        ok: '+',
+        fail: 'x',
+        warn: '!',
+        info: 'i',
+        step: '*',
+        done: 'o',
+        arrow: '>',
+        pointer: '>',
+        dot: '-',
+        ellipsis: '...',
+        bar: '|',
+        rule: '-',
+        box: '++++',
+        spinner: '|/-\',
+      }
 
 site:
   brandBackground: '#000000'

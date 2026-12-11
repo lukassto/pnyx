@@ -44,7 +44,7 @@ describe('slide type descriptions', () => {
 
   it('say what an element of a list expects', () => {
     const found = expectationAt('cards', ['cards', 0]);
-    expect(found?.keys).toEqual(['title', 'text', 'icon?', 'tone?', 'image?', 'animate?']);
+    expect(found?.keys).toEqual(['title', 'text', 'icon?', 'tone?', 'image?', 'code?', 'animate?']);
     expect(JSON.stringify(found?.example)).toContain('"title"');
     expect(expectationAt('cards', ['nope'])).toBeUndefined();
   });

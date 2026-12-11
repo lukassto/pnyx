@@ -11,7 +11,7 @@ const toLook = (over = {}, preset = {}) => press(make(over, preset), 'return', '
 describe('step 3: look', () => {
   it('lists Surprise me first, the six themes with a line each, then Describe it myself', () => {
     const s = screen(toLook());
-    expect(s).toContain('3/3  How should it look?');
+    expect(s).toContain('How should it look?  3/3');
     expect(s).toMatch(/› Surprise me\s+the agent decides \(default\)/);
     expect(THEME_LOOKS.map((x) => x.name)).toEqual(
       [...DEFAULTS.theme.builtIn].sort(

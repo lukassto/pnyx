@@ -42,7 +42,7 @@ export function layoutsMd(): string {
     '',
     NOTE,
     '',
-    `A deck has at most ${DEFAULTS.deck.maxSlides} slides. Every slide has an \`id\`, \`notes\` and a \`type\`. Call \`deck_catalog\` or \`pnyx layout list --json\` for project layouts and the exact fields.`,
+    `A deck has at most ${DEFAULTS.deck.maxSlides} slides. Every slide has an \`id\`, \`notes\` and a \`type\`. Read only the types you use: \`pnyx layout show <type>\` prints one type as a deck.md block, \`deck_catalog\` returns them over MCP, \`pnyx layout list --json\` adds project layouts.`,
     '',
     'Text has a character limit and a word limit, and both apply. A statement of 30 words fails the word limit even when it is short in characters.',
     '',

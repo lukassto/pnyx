@@ -78,6 +78,8 @@ export default tseslint.config(
       'examples/*/custom.js',
       'examples/*/scripts',
       'packages/app/builtin-templates',
+      // Scripts of the template decks run in the page of a deck, not in Node, and are checked by the template tests.
+      'examples/templates/**/scripts',
       'test-results',
       'playwright-report',
       '.github',

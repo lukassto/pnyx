@@ -24,6 +24,9 @@ const EN = {
   demoSwitch: 'Switch to {app}',
   demoHint: 'Press U',
   demoLabel: 'Live demo',
+  codeLine: 'line {n}',
+  codeLines: 'lines {list}',
+  codeRange: '{from} to {to}',
 } as const;
 
 export type RenderMessageKey = keyof typeof EN;
@@ -52,6 +55,9 @@ const RENDER_MESSAGES: Readonly<Record<string, Readonly<Record<RenderMessageKey,
     demoSwitch: 'Wechseln zu {app}',
     demoHint: 'Taste U drücken',
     demoLabel: 'Live-Demo',
+    codeLine: 'Zeile {n}',
+    codeLines: 'Zeilen {list}',
+    codeRange: '{from} bis {to}',
   },
   ru: {
     qrLabel: 'QR-код для {url}',
@@ -76,6 +82,9 @@ const RENDER_MESSAGES: Readonly<Record<string, Readonly<Record<RenderMessageKey,
     demoSwitch: 'Перейти в {app}',
     demoHint: 'Нажмите U',
     demoLabel: 'Живое демо',
+    codeLine: 'строка {n}',
+    codeLines: 'строки {list}',
+    codeRange: 'с {from} по {to}',
   },
 };
 

@@ -1,0 +1,21 @@
+pnyx: layout
+v: 1
+name: chapter
+title: Chapter
+description: "A picture with a veil, a huge heading, an italic subtitle and a focal line icon."
+fields:
+  chapter: { type: text, max: 40 }
+  transition: { type: text, max: 20 }
+  tone: { type: text, max: 6 }
+  veilLeft: { type: text, max: 14 }
+  veilVertical: { type: text, max: 14 }
+  veilSide: { type: text, max: 14 }
+  numeral: { type: text, max: 6 }
+  kicker: { type: text, max: 80 }
+  heading: { type: list, maxItems: 3, max: 40 }
+  subtitle: { type: list, maxItems: 3, max: 60 }
+  lead: { type: markdown, max: 300 }
+  icon: { type: icon }
+  iconPos: { type: text, max: 2 }
+  high: { type: text, max: 3 }
+  ripples: { type: text, max: 3 }

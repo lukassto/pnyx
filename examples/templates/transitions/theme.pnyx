@@ -1,0 +1,38 @@
+pnyx: theme
+v: 1
+name: transitions
+label: Transitions
+mode: light
+aspect: 16:9
+colors:
+  bg: "#F2EBDD"
+  bgAlt: "#E8DDC8"
+  surface: "#FBF7EE"
+  ink: "#1C1B18"
+  muted: "#3A3730"
+  dim: "#6D665A"
+  accent: "#B4481F"
+  accentAlt: "#2E4A3B"
+  good: "#2E4A3B"
+  bad: "#B3392B"
+  line: "#CFC3A8"
+fonts:
+  body:
+    family: Geist
+    fallback: serif
+    cyrillicFallback: Manrope
+  heading:
+    family: Geist
+    fallback: serif
+    cyrillicFallback: Manrope
+  mono:
+    family: Geist Mono
+    fallback: monospace
+    cyrillicFallback: JetBrains Mono
+scale:
+  title: 1
+  body: 1
+radius:
+  card: 2px
+motion:
+  transition: fade

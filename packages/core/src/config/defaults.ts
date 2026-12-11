@@ -2,10 +2,12 @@
 // SPDX-License-Identifier: MIT
 
 import { SLIDE_TRANSITIONS, TRANSITIONS } from './transitions';
+import { VISUAL_DEFAULTS } from './defaults-visuals';
 
 /**
- * The one place for every default value and limit. Schemas, validators and docs read from here,
- * so a limit changes in exactly one line. Limits exist so that layouts cannot overflow.
+ * The one place for every default value and limit (the visual ones live in `defaults-visuals.ts`).
+ * Schemas, validators and docs read from here, so a limit changes in exactly one line. Limits
+ * exist so that layouts cannot overflow.
  */
 export const DEFAULTS = {
   deck: {
@@ -46,8 +48,17 @@ export const DEFAULTS = {
     url: 300,
     path: 200,
     code: 1200,
-    codeLines: 14,
-    codeLineLength: 60,
+    /** 28 lines fill a slide with no title at the smallest size; `fitCode` checks the rest. */
+    codeLines: 28,
+    codeLineLength: 80,
+    codeFilename: 40,
+    calloutTitle: 32,
+    calloutText: 90,
+    /** One line of a shell command on a step or a demo, and the lines a command may have. */
+    commandLine: 44,
+    commandLines: 3,
+    /** The short code line at the foot of a card. */
+    cardCode: 48,
     statValue: 6,
     alt: 160,
     templateValue: 200,
@@ -71,7 +82,11 @@ export const DEFAULTS = {
     caption: 20,
     closingHeadline: 6,
     agendaItem: 8,
+    listItem: 8,
+    listDescription: 14,
     short: 6,
+    calloutTitle: 4,
+    calloutText: 12,
   },
   items: {
     cards: { min: 2, max: 6 },
@@ -87,53 +102,15 @@ export const DEFAULTS = {
     agenda: { min: 3, max: 6 },
     images: { min: 1, max: 3 },
     links: { min: 2, max: 8 },
-    highlightLines: 14,
+    list: { min: 3, max: 8 },
+    /** From this many items on, a list slide sets its items in two columns. */
+    listTwoColumns: 6,
+    highlightLines: 28,
+    /** Callout cards next to a code listing, and line ranges per card. */
+    callouts: { max: 5, ranges: 4 },
   },
   /** Charts, diagrams, image frames, step highlighting and per-slide language. */
-  visuals: {
-    chart: {
-      kinds: ['bar', 'line', 'donut'],
-      maxLabels: 12,
-      maxSeries: 5,
-      /** Bars of all series together: more are too thin to read from a distance. */
-      maxBars: 24,
-      /** Segments of a donut: more than eight cannot be told apart or labelled directly. */
-      maxSegments: 8,
-      minLabels: 2,
-      labelLength: 18,
-      seriesName: 24,
-      unit: 8,
-      valueLength: 14,
-    },
-    diagram: {
-      maxSource: 1500,
-      maxLines: 60,
-      maxNodes: 40,
-      kinds: [
-        'flowchart',
-        'sequenceDiagram',
-        'stateDiagram-v2',
-        'erDiagram',
-        'classDiagram',
-        'gantt',
-        'journey',
-        'pie',
-        'quadrantChart',
-        'timeline',
-        'mindmap',
-      ],
-      /** Largest SVG that the sanitizer accepts from a diagram renderer, in characters. */
-      maxSvg: 400_000,
-      /** The sanitizer allows a deeper tree for diagrams than for authored HTML. */
-      maxSvgDepth: 40,
-    },
-    frames: ['none', 'browser', 'device', 'shadow', 'round'],
-    effects: ['none', 'duotone'],
-    /** Highlight steps of a code slide: `1-3|5|7-9` has three. */
-    maxHighlightSteps: 8,
-    maxIconName: 40,
-    maxLang: 35,
-  },
+  visuals: VISUAL_DEFAULTS,
   /** Video and demo slides. */
   media: {
     /** Seconds: ten hours is longer than any talk. */

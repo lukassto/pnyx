@@ -7,7 +7,7 @@ pnyx renders agent-written decks to self-contained HTML with a synced speaker-no
 - **You want to know why pnyx exists.** Read [Why pnyx](explanation/why-pnyx.md).
 - **You want a deck now.** Follow [your first deck](tutorials/first-deck.md), or let an agent do it with [build a deck with an agent](tutorials/with-an-agent.md).
 - **You compare tools.** Read [How pnyx compares](explanation/comparison.md).
-- **You are an AI coding agent.** Read [Using pnyx as an AI coding agent](agents/README.md), then [agent safety](agents/safety.md), [denials](agents/denials.md) and [the pnyx skill](agents/skill.md). The repository root has [llms-agents.txt](../llms-agents.txt), the skill, the tools and the error codes in one file.
+- **You are an AI coding agent.** Read [Using pnyx as an AI coding agent](agents/README.md), then [agent safety](agents/safety.md), [denials](agents/denials.md) and [the pnyx skill](agents/skill.md). The repository root has [llms-agents.txt](../llms-agents.txt), the skill, the slide types and the tools in one file.
 - **You maintain the repository.** Read [How releases work](how-to/release.md) and [Maintainer checklist for repository settings](how-to/repository-settings.md).
 
 ## Tutorials
@@ -40,6 +40,7 @@ Style:
 - [Import a theme from an existing deck](how-to/import-a-theme.md)
 - [Write a layout](how-to/write-a-layout.md)
 - [Start from the 3D journey template](how-to/start-from-the-3d-journey-template.md)
+- [Start from the transitions template](how-to/start-from-the-transitions-template.md)
 
 Present:
 
@@ -68,7 +69,7 @@ Maintain:
 `reference/` is the single source for the format, the CLI, the MCP tools and the themes. Pages marked generated come from the catalogs in the code, and `pnpm docs:drift` fails when they differ.
 
 - [Deck format](reference/format.md), [slide types](reference/slide-types.md), [themes](reference/themes.md) and the [theme schema](reference/theme-schema.md)
-- [CLI](reference/cli.md) (generated), its [doctor checks](reference/doctor-checks.md) (generated), the [HTML sanitizer](reference/html-sanitizer.md) (generated), the [dev server](reference/dev-server.md) and the [pnyx files](reference/pnyx-files.md)
+- [CLI](reference/cli.md) (generated), its [doctor checks](reference/doctor-checks.md) (generated), its [terminal output](reference/terminal-output.md), the [HTML sanitizer](reference/html-sanitizer.md) (generated), the [dev server](reference/dev-server.md) and the [pnyx files](reference/pnyx-files.md)
 - [MCP tools](reference/mcp-tools.md) (generated)
 - [Error codes](reference/error-codes.md) (generated) and [lint rules](reference/lint-rules.md) (generated)
 - [Keyboard](reference/keyboard.md), [presenter settings](reference/presenter-settings.md), [runtime contract](reference/runtime-contract.md) and [sync protocol](reference/sync-protocol.md)

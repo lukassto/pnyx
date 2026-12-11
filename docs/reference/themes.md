@@ -15,7 +15,7 @@ pnyx ships six themes as data. Each one is a validated [theme file](theme-schema
 
 ## Colour tokens
 
-Hex values as written in the theme files. The runtime and the CSS read them through `--pnx-bg`, `--pnx-bg-alt`, `--pnx-surface`, `--pnx-ink`, `--pnx-muted`, `--pnx-dim`, `--pnx-accent`, `--pnx-accent-alt`, `--pnx-good`, `--pnx-bad` and `--pnx-line`. The compiler adds `--pnx-on-accent`, the better of `bg` and `ink` on top of `accent`.
+Hex values as written in the theme files. The runtime and the CSS read them through `--pnx-bg`, `--pnx-bg-alt`, `--pnx-surface`, `--pnx-ink`, `--pnx-muted`, `--pnx-dim`, `--pnx-accent`, `--pnx-accent-alt`, `--pnx-good`, `--pnx-bad` and `--pnx-line`. The compiler adds `--pnx-on-accent`, the better of `bg` and `ink` on top of `accent`. It also derives the code panel colours from these tokens: `--pnx-code-bg` (the slide ground, sunk towards black on a dark theme) and `--pnx-code-plain`, `-key`, `-string`, `-number`, `-keyword`, `-type`, `-fn`, `-comment` and `-punct`. Keys and keywords use `accent`, plain text and numbers `ink`, types and functions mixes of the two, strings `good` with some `muted`, comments `muted` and punctuation `dim`. Each colour is pushed towards black or white until it reaches 4.5:1 on the panel and on a highlighted line, so no theme needs a second accent for code. An alternate scheme gets its own set.
 
 | Token | `cyan-mint` | `clean-light` | `warm-editorial` | `mono-terminal` | `bold-gradient` | `mono-bw` |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -23,7 +23,7 @@ Hex values as written in the theme files. The runtime and the CSS read them thro
 | `bgAlt` | `#0A1F27` | `#F4F6F8` | `#F4ECDD` | `#101010` | `#130C33` | `#0A0A0A` |
 | `surface` | `#0D2630` | `#F4F6F8` | `#F2E9DA` | `#141414` | `#1A1238` | `#111111` |
 | `ink` | `#E8F7F5` | `#0F172A` | `#231A12` | `#E5E5E5` | `#FFFFFF` | `#FFFFFF` |
-| `muted` | `#8FB3B5` | `#566274` | `#66564A` | `#9A9A9A` | `#C3BDE3` | `#A3A3A3` |
+| `muted` | `#8FB3B5` | `#4A5567` | `#594A3F` | `#9A9A9A` | `#C3BDE3` | `#A3A3A3` |
 | `dim` | `#5F8A8C` | `#8A94A3` | `#9A8A78` | `#5F5F5F` | `#8680B5` | `#6B6B6B` |
 | `accent` | `#2DD4BF` | `#2563EB` | `#A83E1A` | `#A3E635` | `#FF5CA8` | `#FFFFFF` |
 | `accentAlt` | `#34D399` | `#7C3AED` | `#2F5D50` | `#22D3EE` | `#9B82FF` | `#A3A3A3` |
@@ -39,8 +39,8 @@ Ratios of the final values for the primary colour scheme, computed by `checkCont
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | ink on bg | 7 | 16.74 | 17.85 | 15.90 | 15.72 | 19.71 | 21.00 |
 | ink on surface | 7 | 14.25 | 16.48 | 14.21 | 14.62 | 17.68 | 18.88 |
-| muted on bg | 4.5 | 8.16 | 6.19 | 6.52 | 7.04 | 10.99 | 8.33 |
-| muted on surface | 4.5 | 6.94 | 5.71 | 5.82 | 6.55 | 9.86 | 7.49 |
+| muted on bg | 4.5 | 8.16 | 7.54 | 7.88 | 7.04 | 10.99 | 8.33 |
+| muted on surface | 4.5 | 6.94 | 6.96 | 7.04 | 6.55 | 9.86 | 7.49 |
 | accent on bg | 4.5 | 9.91 | 5.17 | 5.79 | 13.13 | 6.90 | 21.00 |
 | accent on surface | 4.5 | 8.44 | 4.77 | 5.18 | 12.22 | 6.19 | 18.88 |
 | accentAlt on bg | 3 | 9.60 | 5.70 | 6.96 | 10.96 | 6.60 | 8.33 |

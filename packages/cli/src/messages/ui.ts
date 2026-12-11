@@ -38,9 +38,13 @@ const UI = {
   sceneCheck: 'Checked {scenes} scene slides: {warnings} geometry warnings.',
   buildDone: 'Built {count} files into {output}.',
   buildOpen: 'Open {file} to present.',
+  richDev: 'Run pnyx dev to edit with live reload.',
+  richSheet: 'contact sheet',
   lintDone: 'Lint finished with {count} findings.',
   lintNoBrowser: 'Deck checks finished with {count} findings. The browser lint did not run.',
   renderDone: 'Wrote {count} images to {dir}.',
+  layoutFields:
+    'Fields of a {type} slide, ? marks an optional one. Every slide also takes id and notes.',
   pdfDone: 'Wrote {file} with {pages} pages.',
   textDone: 'Wrote {file} ({words} words of notes).',
   serveDeck: 'Deck:      {url}',

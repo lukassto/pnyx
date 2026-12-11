@@ -26,13 +26,13 @@
   {
     "name": "core (gzip)",
     "path": "packages/core/dist/index.js",
-    "limit": "108 kB",
+    "limit": "113 kB",
     "gzip": true
   },
   {
     "name": "render with embedded fonts (gzip)",
     "path": "packages/render/dist/index.js",
-    "limit": "570 kB",
+    "limit": "585 kB",
     "gzip": true
   },
   {
@@ -55,7 +55,7 @@
     "name": "app services (gzip)",
     "path": "packages/app/dist/index.js",
 
-    "limit": "70 kB",
+    "limit": "71.5 kB",
     "gzip": true,
     "ignore": [
       "@pnyx/core",
@@ -145,7 +145,7 @@
   {
     "name": "cli without dependencies (gzip)",
     "path": "packages/cli/dist/start.js",
-    "limit": "56.5 kB",
+    "limit": "62 kB",
     "gzip": true,
     "ignore": [
       "@pnyx/app",

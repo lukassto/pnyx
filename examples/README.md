@@ -15,7 +15,17 @@ Neutral example decks, written for this repository. Each one validates with no w
 | `atelier` | A theme pack with a faded line drawing behind every slide (`layers`), a slide number and a progress bar, motion defaults, six cards, a table with two highlighted columns, a ring of steps with a travelling dot and a row that lights up by itself. Needs `trust: extended` for the stylesheet of the pack. | 15 | 10 | `themes/atelier` |
 | `scenes` | The `scene` slide at `strict`: a cycle with a travelling dot, a branch with packets, a layered flow, a before and after slider with a drawn picture, a pipeline, counters, typing commands, and one slide per transition kind, including `glitch` and `morph`. | 10 | 9 | `cyan-mint` |
 | `space-journey` | A flight through the history of space exploration, made from the `world-journey` template: a WebGL city behind the slides, one landmark and mood per stop, a typing terminal, an animated diagram, a timeline flight and an editable live link. Needs `trust: custom` for its script. | 12 | 12 | `themes/journey` |
+| `tech-talk` | A technical talk: a flowchart with subgraphs drawn without a browser, a code slide with a filename and callouts, steps with commands, numbered cards with code, a table with an empty corner and a list of pitfalls. | 8 | 10 | `cyan-mint` |
 | `agent-brief` | The optional `brief` in the frontmatter: thesis, audience, `mustInclude` and `mustAvoid`. | 7 | 8 | `cyan-mint` |
+
+## Templates and samples
+
+`templates/` holds a project template and a sample made from it. They are not decks of their own, so the examples test skips them. `templates/pnyx.config.yaml` makes the folder a template folder: run `pnyx new` from there.
+
+| Folder | What it shows |
+| --- | --- |
+| `templates/transitions` | The `transitions` template: 14 slides that show 13 transitions, 12 from the script and the morph of pnyx, ten custom layouts, 45 line icons and a script for the transitions that pnyx lacks. Needs `trust: custom`. See [start from the transitions template](../docs/how-to/start-from-the-transitions-template.md). |
+| `templates/samples/from-bean-to-cup` | A deck made from the template: the journey of a coffee bean in 15 slides, with its own palette and pictures and a different transition on every slide. |
 
 ## Lint warnings
 

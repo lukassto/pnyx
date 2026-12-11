@@ -146,7 +146,7 @@ export const lookStep: Step<LookUi> = {
       return [
         ...head(s, 3, 'lookHead'),
         `${gutter}${s.dim(wiz('lookDescribePrompt'))}`,
-        `${gutter}${s.mint('›')} ${caret(s, u.sub.buf, u.sub.pos, wiz('lookDescribePlaceholder'))}`,
+        `${gutter}${s.mint(s.g.pointer)} ${caret(s, u.sub.buf, u.sub.pos, wiz('lookDescribePlaceholder'))}`,
         ...(u.sub.err === null ? [] : [warnLine(s, u.sub.err)]),
         hint(s, wiz('lookDescribeHint')),
       ];
@@ -161,7 +161,7 @@ export const lookStep: Step<LookUi> = {
       const on = top + i === u.idx;
       const label = pad(it.label, W.itemPad);
       lines.push(
-        `${gutter}${on ? s.mint('›') : ' '} ${on ? s.bold(s.mint(label)) : label}${wide ? s.dim(it.desc) : ''}`,
+        `${gutter}${on ? s.mint(s.g.pointer) : ' '} ${on ? s.bold(s.mint(label)) : label}${wide ? s.dim(it.desc) : ''}`,
       );
     });
     const hi = items[u.idx];

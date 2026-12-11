@@ -11,6 +11,7 @@ import { mergeSettings, parseConfig } from './config/load';
 import type { Config, Settings } from './config/schema';
 import { CLI_DEFAULTS } from './config/defaults';
 import {
+  agentSessionOf,
   APP_DEFAULTS,
   createAccept,
   createMarking,
@@ -24,12 +25,16 @@ import type { Problem, Res } from '@pnyx/app';
 import type { Host } from './cli/host';
 import { exitCodeFor } from './cli/exit';
 import { helpFor } from './cli/help';
-import { formatProblem, jsonFailure, jsonSuccess } from './cli/output';
+import { jsonSuccess } from './cli/output';
+import { printFailure, printSuccess } from './cli/print';
+import type { Format } from './cli/print';
 import { parseCommandLine } from './cli/parse';
 import type { Parsed } from './cli/parse';
 import { debugOn } from './cli/crash';
 import { showHome } from './cli/home';
 import { ui } from './messages/ui';
+import { createTerm } from './term/term';
+import type { LookFlags, Term } from './term/term';
 
 const TRUE = new Set(['1', 'true', 'yes', 'on']);
 const FALSE = new Set(['0', 'false', 'no', 'off']);
@@ -94,26 +99,6 @@ async function settingsFor(host: Host, cwd: string, args: ParsedArgs) {
   });
 }
 
-interface Format {
-  readonly json: boolean;
-  readonly pretty: boolean;
-  readonly color: boolean;
-}
-
-function printFailure(host: Host, command: string, fmt: Format, errors: readonly Problem[]): void {
-  if (fmt.json) host.stdout(jsonFailure(command, errors, fmt.pretty));
-  else host.stderr(`${errors.map((p) => formatProblem(p, fmt.color)).join('\n')}\n`);
-}
-
-function printSuccess(host: Host, command: string, fmt: Format, out: Output): void {
-  if (fmt.json) host.stdout(jsonSuccess(command, out, fmt.pretty));
-  else {
-    if (out.lines.length > 0) host.stdout(`${out.lines.join('\n')}\n`);
-    if (out.warnings !== undefined && out.warnings.length > 0)
-      host.stderr(`${out.warnings.map((p) => formatProblem(p, fmt.color)).join('\n')}\n`);
-  }
-}
-
 /** A missing default deck is most often an empty folder, so the hint points at `new`. */
 function withNewHint(errors: readonly Problem[], deck: string, explicit: boolean): Problem[] {
   return errors.map((p, i) =>
@@ -126,16 +111,29 @@ function withNewHint(errors: readonly Problem[], deck: string, explicit: boolean
 const envOn = (v: string | undefined): boolean => v !== undefined && TRUE.has(v);
 const envOff = (v: string | undefined): boolean => v !== undefined && FALSE.has(v);
 
-function formatFor(argv: readonly string[], host: Host): Format {
+interface RunFormat extends Format {
+  readonly look: LookFlags;
+}
+
+function formatFor(argv: readonly string[], host: Host): RunFormat {
   const colorFlag = argv.includes('--no-color')
     ? false
     : argv.includes('--color')
       ? true
       : undefined;
+  const json = argv.includes('--json') || envOn(host.env('PNYX_JSON'));
   return {
-    json: argv.includes('--json') || envOn(host.env('PNYX_JSON')),
+    json,
     pretty: argv.includes('--pretty'),
     color: colorFlag ?? host.color,
+    look: {
+      json,
+      quiet: argv.includes('--quiet') || argv.includes('-q'),
+      color: colorFlag,
+      ascii: argv.includes('--ascii'),
+      noAnimation: argv.includes('--no-animation'),
+      noBanner: argv.includes('--no-banner'),
+    },
   };
 }
 
@@ -143,7 +141,7 @@ function formatFor(argv: readonly string[], host: Host): Format {
 function answerPlain(
   action: Exclude<Parsed, { kind: 'run' }>,
   host: Host,
-  argv: readonly string[],
+  term: Term,
   fmt: Format,
 ): number | Promise<number> {
   if (action.kind === 'version') {
@@ -154,14 +152,15 @@ function answerPlain(
     return CLI_DEFAULTS.exit.ok;
   }
   if (action.kind === 'help') {
-    host.stdout(helpFor(action.command, host.version));
+    host.stdout(helpFor(action.command, host.version, helpLook(term)));
     return CLI_DEFAULTS.exit.ok;
   }
-  return showHome(host, argv, fmt.color);
+  return showHome(host, term, fmt.color);
 }
 
 interface Session {
   readonly host: Host;
+  readonly term: Term;
   readonly fmt: Format;
   readonly def: CommandDef;
   readonly args: ParsedArgs;
@@ -173,7 +172,7 @@ interface Session {
 
 /** The services and flag accessors one command handler works with. */
 function buildContext(s: Session, state: { announced: boolean }): CommandContext {
-  const { host, fmt, def, args, settings, root, cwd } = s;
+  const { host, term, fmt, def, args, settings, root, cwd } = s;
   const base = host.createDeps(root, {
     write: (t) => {
       host.stderr(t);
@@ -186,6 +185,8 @@ function buildContext(s: Session, state: { announced: boolean }): CommandContext
   const values = noInput ? { ...args.values, 'no-input': true } : args.values;
   const deps = {
     ...base,
+    // The renderer is the log port of a real process. Tests without a terminal port keep their fake.
+    log: host.tty === undefined ? base.log : term.activity,
     system: noInput ? { ...base.system, interactive: () => false } : base.system,
     accept: acceptPort(args.values['accept-network'], settings),
     trust: trustPort(args.values.trust, settings),
@@ -206,7 +207,12 @@ function buildContext(s: Session, state: { announced: boolean }): CommandContext
     color: fmt.color,
     announce: (out) => {
       state.announced = true;
-      printSuccess(host, def.name, fmt, out);
+      term.activity.settle();
+      printSuccess(term, def.name, fmt, out, 0);
+    },
+    term,
+    banner: async (hint) => {
+      await term.banner.show(hint, deps.userState);
     },
     writeStdout: (data) => {
       if (typeof data === 'string') host.stdout(data);
@@ -232,16 +238,18 @@ function buildContext(s: Session, state: { announced: boolean }): CommandContext
 export async function run(argv: readonly string[], host: Host): Promise<number> {
   const started = host.now();
   const fmt = formatFor(argv, host);
+  const term = createTerm(host, fmt.look, agentSessionOf((n) => host.env(n)) !== undefined);
   const parsed = parseCommandLine(argv);
   if (!parsed.ok) {
-    printFailure(host, APP_DEFAULTS.bin, fmt, parsed.error);
+    printFailure(term, APP_DEFAULTS.bin, fmt, parsed.error);
     return exitCodeFor(parsed.error);
   }
   const action = parsed.value;
-  if (action.kind !== 'run') return answerPlain(action, host, argv, fmt);
+  if (action.kind !== 'run') return answerPlain(action, host, term, fmt);
   const { def, args } = action;
   const fail_ = (errors: readonly Problem[]): number => {
-    printFailure(host, def.name, fmt, errors);
+    term.activity.stop();
+    printFailure(term, def.name, fmt, errors);
     return exitCodeFor(errors);
   };
   const cwdFlag = args.values.cwd;
@@ -254,20 +262,33 @@ export async function run(argv: readonly string[], host: Host): Promise<number> 
   if (!resolved.ok) return fail_(resolved.error);
   const { settings, root, config } = resolved.value;
   const state = { announced: false };
-  const ctx = buildContext({ host, fmt, def, args, settings, root, cwd, config }, state);
+  const ctx = buildContext({ host, term, fmt, def, args, settings, root, cwd, config }, state);
   const handler = HANDLERS[def.name];
   if (handler === undefined)
     return fail_([cliProblem('E_CLI_USAGE_UNKNOWN_COMMAND', { name: def.name, did: '' })]);
   const result = await handler(ctx);
+  const ms = term.activity.stop();
   const code = !result.ok
     ? fail_(withNewHint(result.error, settings.deck, args.positionals.length > 0))
-    : (printAfter(host, state.announced, def.name, fmt, result.value),
+    : (printAfter(term, state.announced, def.name, fmt, result.value, ms),
       result.value.exit ?? CLI_DEFAULTS.exit.ok);
   if (debugOn(argv, (n) => host.env(n)))
     host.stderr(`${ui('verboseTime', { ms: host.now() - started })}\n`);
   return code;
 }
 
-function printAfter(host: Host, announced: boolean, name: string, fmt: Format, out: Output): void {
-  if (!announced) printSuccess(host, name, fmt, out);
+function printAfter(
+  term: Term,
+  announced: boolean,
+  name: string,
+  fmt: Format,
+  out: Output,
+  ms: number,
+): void {
+  if (!announced) printSuccess(term, name, fmt, out, ms);
+}
+
+/** Bold headings on a terminal with colour. */
+function helpLook(term: Term): { head: (text: string) => string } {
+  return { head: (text) => (term.caps.out.tty ? term.out.s.bold(text) : text) };
 }

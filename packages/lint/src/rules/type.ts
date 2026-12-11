@@ -64,7 +64,8 @@ export const orphan: Rule = {
   check: (m) =>
     perSlide(m, (slide) =>
       contentTexts(slide)
-        .filter((t) => t.lines >= 2 && t.lastLineWords < T.lastLineWords)
+        // Code wraps by characters, not words: a lone token on its last line is not a widow.
+        .filter((t) => !t.code && t.lines >= 2 && t.lastLineWords < T.lastLineWords)
         .map((t) => finding(slide, t.sel, { measured: t.lastLineWords, limit: T.lastLineWords })),
     ),
 };

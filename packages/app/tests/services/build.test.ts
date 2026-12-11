@@ -105,8 +105,8 @@ lang: en
 id: flow
 title: Flow
 source: |
-  flowchart LR
-    A --> B
+  sequenceDiagram
+    A->>B: hi
 :::
 
 Notes:

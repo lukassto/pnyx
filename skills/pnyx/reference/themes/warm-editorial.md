@@ -14,7 +14,7 @@ Set it with `setTheme` (needs the person's agreement) or `theme: warm-editorial`
 | `bgAlt` | `#F4ECDD` |
 | `surface` | `#F2E9DA` |
 | `ink` | `#231A12` |
-| `muted` | `#66564A` |
+| `muted` | `#594A3F` |
 | `dim` | `#9A8A78` |
 | `accent` | `#A83E1A` |
 | `accentAlt` | `#2F5D50` |

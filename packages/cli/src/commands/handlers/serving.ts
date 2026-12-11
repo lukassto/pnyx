@@ -11,9 +11,12 @@ import {
   refuseInAgentSession,
   serveService,
 } from '@pnyx/app';
-import type { DevInput, Res, ServeInfo, WindowRequest } from '@pnyx/app';
+import type { BuildEvent, DevInput, Res, ServeInfo, WindowRequest } from '@pnyx/app';
 import { CLI_DEFAULTS } from '../../config/defaults';
 import { choiceFlag, deckPath, outputDir, pairFlag, pathFlag, portFlag, say } from '../common';
+import { createDevScreen } from '../../screen/dev-screen';
+import type { DevScreen } from '../../screen/dev-screen';
+import type { Key } from '../../wizard/types';
 import type { CommandContext, Handler, Output } from '../types';
 
 function infoOutput(info: ServeInfo): Output {
@@ -28,8 +31,55 @@ function infoOutput(info: ServeInfo): Output {
   return { data: { ...info }, lines };
 }
 
+/**
+ * The live screen when a person watches: stdout and stderr are a terminal and no JSON is asked
+ * for. Keys are read only where a question could be asked too, so scripts and agents never block.
+ */
+function screenFor(ctx: CommandContext, detail: string): DevScreen | undefined {
+  const { caps } = ctx.term;
+  if (ctx.json || !caps.out.tty || !caps.err.tty) return undefined;
+  const io = ctx.deps.wizard?.io;
+  const keys =
+    io !== undefined && caps.keys && ctx.deps.system.interactive() && !ctx.flag('no-input')
+      ? (onKey: (k: Key) => void) => io.readKeys(onKey, () => undefined)
+      : undefined;
+  const opener = ctx.deps.opener;
+  return createDevScreen({
+    term: ctx.term,
+    title: `${APP_DEFAULTS.bin} ${ctx.command}`,
+    detail,
+    open: opener === undefined ? undefined : (url) => opener.open(url),
+    keys,
+    quit: () => ctx.term.host.tty?.quit(),
+  });
+}
+
+/** The callbacks of a served deck: the screen on a terminal, the plain lines otherwise. */
+function callbacks(ctx: CommandContext, screen: DevScreen | undefined) {
+  if (screen === undefined)
+    return {
+      announce: (info: ServeInfo) => {
+        ctx.announce(infoOutput(info));
+      },
+      report: (text: string, bad: boolean) => {
+        ctx.deps.log[bad ? 'warn' : 'step'](text);
+      },
+    };
+  return {
+    announce: (info: ServeInfo) => {
+      screen.announce(info);
+    },
+    report: (text: string, bad: boolean) => {
+      screen.report(text, bad);
+    },
+    built: (event: BuildEvent) => {
+      screen.built(event);
+    },
+  };
+}
+
 /** The input that `dev` and `present` share: the deck, the folders, the port and the callbacks. */
-function devInput(ctx: CommandContext, open: boolean): Res<DevInput> {
+function devInput(ctx: CommandContext, open: boolean, screen?: DevScreen): Res<DevInput> {
   const deck = deckPath(ctx);
   const port = portFlag(ctx);
   if (!deck.ok) return deck;
@@ -47,19 +97,25 @@ function devInput(ctx: CommandContext, open: boolean): Res<DevInput> {
     open,
     lint: !ctx.flag('no-lint') && ctx.settings.lint,
     signal: ctx.signal,
-    announce: (info) => {
-      ctx.announce(infoOutput(info));
-    },
-    report: (text, bad) => {
-      ctx.deps.log[bad ? 'warn' : 'step'](text);
-    },
+    ...callbacks(ctx, screen),
   });
 }
 
+/** Runs a served command with its screen, and always gives the terminal back. */
+async function withScreen<T>(screen: DevScreen | undefined, run: () => Promise<T>): Promise<T> {
+  try {
+    return await run();
+  } finally {
+    screen?.close();
+  }
+}
+
 export const dev: Handler = async (ctx) => {
-  const input = devInput(ctx, ctx.flag('open'));
+  const deck = deckPath(ctx);
+  const screen = screenFor(ctx, deck.ok ? deck.value : '');
+  const input = devInput(ctx, ctx.flag('open'), screen);
   if (!input.ok) return input;
-  const result = await devService(ctx.deps, input.value);
+  const result = await withScreen(screen, () => devService(ctx.deps, input.value));
   return result.ok ? ok({ data: { stopped: true }, lines: [] }) : result;
 };
 
@@ -94,17 +150,21 @@ export const present: Handler = async (ctx) => {
   // A window opens on the person's screen, so an agent must ask the person to run it.
   const guard = refuseInAgentSession((n) => ctx.deps.system.env(n), 'present');
   if (!guard.ok) return guard;
-  const input = devInput(ctx, !ctx.flag('no-speaker'));
+  const deck = deckPath(ctx);
+  const screen = screenFor(ctx, deck.ok ? deck.value : '');
+  const input = devInput(ctx, !ctx.flag('no-speaker'), screen);
   const window = windowRequest(ctx);
   const layout = presentLayout(ctx);
   if (!input.ok) return input;
   if (!window.ok) return window;
   if (!layout.ok) return layout;
-  const result = await presentService(ctx.deps, {
-    ...input.value,
-    ...(layout.value === undefined ? {} : { layout: layout.value }),
-    window: window.value,
-  });
+  const result = await withScreen(screen, () =>
+    presentService(ctx.deps, {
+      ...input.value,
+      ...(layout.value === undefined ? {} : { layout: layout.value }),
+      window: window.value,
+    }),
+  );
   return result.ok ? ok({ data: { stopped: true }, lines: [] }) : result;
 };
 
@@ -113,14 +173,16 @@ export const serve: Handler = async (ctx) => {
   const port = portFlag(ctx);
   if (!rel.ok) return rel;
   if (!port.ok) return port;
-  const result = await serveService(ctx.deps, {
-    dir: rel.value ?? ctx.settings.output,
-    port: port.value,
-    lan: ctx.flag('lan') || ctx.settings.lan,
-    signal: ctx.signal,
-    announce: (info) => {
-      ctx.announce(infoOutput(info));
-    },
-  });
+  const dir = rel.value ?? ctx.settings.output;
+  const screen = screenFor(ctx, dir);
+  const result = await withScreen(screen, () =>
+    serveService(ctx.deps, {
+      dir,
+      port: port.value,
+      lan: ctx.flag('lan') || ctx.settings.lan,
+      signal: ctx.signal,
+      announce: callbacks(ctx, screen).announce,
+    }),
+  );
   return result.ok ? ok({ data: { stopped: true }, lines: [] }) : result;
 };

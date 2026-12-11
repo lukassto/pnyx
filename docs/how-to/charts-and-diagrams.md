@@ -50,7 +50,30 @@ source: |
 
 Allowed kinds: `flowchart`, `sequenceDiagram`, `stateDiagram-v2`, `erDiagram`, `classDiagram`, `gantt`, `journey`, `pie`, `quadrantChart`, `timeline` and `mindmap`. Up to 1500 characters and about 40 nodes: a diagram on a slide has to be read from the back of a room, so split a big one. The theme decides colours and fonts, so `%%{init}` directives, front matter, `style`, `classDef`, `click` and links are errors.
 
-Diagrams are drawn at build time, in a headless browser. Decks with diagrams need Playwright and Mermaid at build time, and built decks need neither. Mermaid is optional and loaded only when a deck has a diagram. Install the two optional tools once:
+pnyx draws a `flowchart` itself, without a browser, when it keeps to this subset:
+
+- Nodes with a label in one of the common shapes: `[box]`, `(round)`, `([stadium])`, `[(cylinder)]`, `((circle))`, `{diamond}`, `{{hexagon}}`, `[[subroutine]]`.
+- Edges `-->`, `---`, `-.->`, `==>` and `<-->`, with a label as `-->|text|` or `-- text -->`, chains such as `a --> b --> c` and lists such as `a & b --> c`.
+- `subgraph id[Label]` ... `end`, nested, each with its own `direction TB` or `direction LR`. An edge may end at a subgraph.
+
+The picture is laid out in layers in the reading direction, groups get padded frames with their label in a strip at the top, and edges are routed at right angles around every box and label strip. Edges that share an end share a trunk and meet in one arrow head. When the picture is narrower than the slide, the gaps between the layers grow, so a short chain uses the width. The colours are theme tokens, so a diagram follows the theme and its other scheme.
+
+```markdown
+::: diagram
+id: pipeline
+source: |
+  flowchart LR
+    commit[Commit] --> checks
+    subgraph build[Build]
+      direction TB
+      lint[Lint] --> checks[Checks]
+      checks --> image[(Image)]
+    end
+    image --> deploy[Deploy]
+:::
+```
+
+Every other kind, and a flowchart with syntax outside the subset, is drawn by Mermaid at build time, in a headless browser. Those decks need Playwright and Mermaid at build time, and built decks need neither. Mermaid is optional and loaded only when a deck needs it. Install the two optional tools once:
 
 ```
 npm install --save-dev playwright-core mermaid
@@ -59,7 +82,7 @@ npx playwright install chromium
 
 `npx @pnyx/cli build` then draws each diagram, sanitizes the SVG and caches it in `.pnyx/cache/diagrams/` by a hash of the source, the theme colours and the Mermaid version. An unchanged diagram costs no browser. The built deck is plain HTML and needs neither tool. Without them the build stops with `E_RENDER_DIAGRAM_NO_RENDERER`, and a preview shows a placeholder.
 
-Mermaid draws text at the size it needs, and the picture is scaled to the slide. A wide diagram shrinks its text, and lint reports text under 22 px. Shorten labels or split the diagram.
+The picture is scaled to the slide. A wide or tall diagram shrinks its text, and lint reports text under 22 px. Shorten labels, turn a group with `direction TB` or `direction LR`, or split the diagram.
 
 ## How do I frame a screenshot?
 

@@ -32,7 +32,6 @@ export const WIZARD_DEFAULTS = {
   editorFile: ENV_WIZARD.editorFile,
   editorFallback: 'vi',
   editorFallbackWindows: 'notepad',
-  spinner: ['▘', '▝', '▗', '▖'],
   /** Agent command lines to launch need the prompt as ONE argument. `null` means print only. */
   agents: [
     { id: 'claude-code', bin: 'claude', launch: [] },

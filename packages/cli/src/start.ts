@@ -31,6 +31,7 @@ import { run } from './main';
 import { CLI_DEFAULTS } from './config/defaults';
 import { findConfigFile } from './adapters/config-finder';
 import { readVersion } from './adapters/version';
+import { ANSI } from './term/ansi';
 
 /** The skill that ships in this package, copied there at build time. Absent in a clone that was not built. */
 const skillFolder = fileURLToPath(
@@ -49,6 +50,25 @@ const host: Host = {
   stderr: (text) => void process.stderr.write(text),
   stdoutBytes: (bytes) => void process.stdout.write(bytes),
   now: () => Date.now(),
+  tty: {
+    terminal: () => ({
+      stdinTTY: process.stdin.isTTY,
+      stdoutTTY: process.stdout.isTTY,
+      stderrTTY: process.stderr.isTTY,
+      columns: process.stdout.columns || process.stderr.columns || 80,
+      rows: process.stdout.rows || process.stderr.rows || 24,
+    }),
+    platform: process.platform,
+    every: (ms, fn) => {
+      const timer = setInterval(fn, ms);
+      timer.unref();
+      return () => {
+        clearInterval(timer);
+      };
+    },
+    sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+    quit: () => void process.emit('SIGINT'),
+  },
   isDirectory: (path) =>
     stat(path).then(
       (s) => s.isDirectory(),
@@ -88,7 +108,9 @@ const host: Host = {
 function interruptSignal(): AbortSignal {
   return abortOnSignals({
     on: (name, listener) => process.on(name, listener),
-    write: (text) => void process.stderr.write(text),
+    // On a terminal the line goes over the live region or the key line of the dev screen.
+    write: (text) =>
+      void process.stderr.write(process.stderr.isTTY ? ANSI.eraseWholeLine + text : text),
     exit: (code) => process.exit(code),
     later: (fn, ms) => void setTimeout(fn, ms).unref(),
     number: (name) => constants.signals[name],
@@ -103,6 +125,11 @@ for (const stream of [process.stdout, process.stderr])
     if (isBrokenPipe(error)) process.exit(CLI_DEFAULTS.exit.ok);
     throw error;
   });
+
+// A spinner hides the cursor. Whatever ends the process, the cursor comes back.
+process.on('exit', () => {
+  if (process.stderr.isTTY) process.stderr.write(ANSI.showCursor);
+});
 
 const args = process.argv.slice(2);
 try {

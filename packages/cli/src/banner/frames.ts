@@ -2,15 +2,13 @@
 // SPDX-License-Identifier: MIT
 
 import { CLI_DEFAULTS } from '../config/defaults';
-import { accent, gradient, layout, paint } from './render';
-import type { Cell, CellState, Rgb } from './render';
+import { bannerLines, gradient, markWidth, mix, textParts } from './render';
+import type { BannerContent, Rgb } from './render';
 import type { BannerPlan } from './types';
 
 const B = CLI_DEFAULTS.banner;
 const WHITE: Rgb = [255, 255, 255];
 const clamp01 = (v: number): number => Math.min(1, Math.max(0, v));
-const mix = (a: Rgb, b: Rgb, t: number): Rgb =>
-  a.map((v, i) => Math.round(v + ((b[i] ?? v) - v) * t)) as unknown as Rgb;
 
 export interface Frame {
   /** Milliseconds since the start. */
@@ -18,35 +16,36 @@ export interface Frame {
   readonly lines: readonly string[];
 }
 
+/** Where each part of the reveal starts and ends, as a share of its time. */
+const PHASES = { mark: [0, 0.55], name: [0.25, 0.7], rest: [0.5, 1] } as const;
+const share = (k: number, [a, b]: readonly [number, number]): number => clamp01((k - a) / (b - a));
+
 /**
- * The reveal: the mark builds from the foot up, the wordmark sweeps in with a white highlight that
- * settles into the gradient, the tagline types in. The last frame is the finished banner. A compact
- * banner has no animation and returns just that frame.
+ * The reveal: the mark sweeps in from the left behind a white highlight that settles into the
+ * gradient, then the name and the two dim rows type in. The last frame is the finished banner.
  */
-export function bannerFrames(plan: BannerPlan, version: string): Frame[] {
-  const L = layout(plan.compact, version);
-  const final: Frame = { t: B.totalMs, lines: paint(L, plan) };
-  if (plan.compact || plan.profile === 'mono') return [final];
-  const glow = accent(plan.ground);
+export function bannerFrames(plan: BannerPlan, content: BannerContent): Frame[] {
+  const final: Frame = { t: B.revealMs, lines: bannerLines(plan, content) };
+  if (!plan.animate) return [final];
+  const width = markWidth();
+  const lengths = textParts(content, plan.columns).map((p) => Array.from(p).length);
   const frames: Frame[] = [];
-  for (let t = 0; t < B.totalMs; t += B.stepMs) {
-    const edge = ((t - B.nameStartMs) / B.nameSweepMs) * (L.nameWidth + B.nameOvershootCols) - 2;
-    const typed = Math.floor(clamp01((t - B.taglineStartMs) / B.taglineTypeMs) * L.tagLength);
-    const state = (cell: Cell, r: number): CellState => {
-      if (cell.role === 'mark') {
-        const start = (L.markHeight - 1 - r) * B.markRowMs;
-        if (t < start) return { show: false };
-        return { show: true, rgb: t < start + B.markRowMs ? glow : undefined };
-      }
-      if (cell.role === 'name') {
-        if (cell.x > edge) return { show: false };
-        const band = clamp01(1 - (edge - cell.x) / B.nameBandCols);
-        const base = gradient(plan.ground, cell.x / L.nameWidth);
-        return { show: true, rgb: mix(base, WHITE, band * B.highlight) };
-      }
-      return { show: cell.role !== 'tag' || cell.x < typed };
+  for (let t = 0; t < B.revealMs; t += B.stepMs) {
+    const k = t / B.revealMs;
+    const edge = share(k, PHASES.mark) * (width + B.bandCols);
+    const glow = (x: number): Rgb | undefined => {
+      const band = clamp01(1 - (edge - x) / B.bandCols);
+      return band <= 0
+        ? undefined
+        : mix(gradient(plan.ground, x / width), WHITE, band * B.highlight);
     };
-    frames.push({ t, lines: paint(L, plan, state) });
+    const typed = (i: number, phase: readonly [number, number]): number =>
+      Math.floor(share(k, phase) * (lengths[i] ?? 0));
+    const reveal = {
+      markCols: Math.floor(edge),
+      textChars: [typed(0, PHASES.name), typed(1, PHASES.rest), typed(2, PHASES.rest)],
+    };
+    frames.push({ t, lines: bannerLines(plan, content, reveal, glow) });
   }
   return [...frames, final];
 }

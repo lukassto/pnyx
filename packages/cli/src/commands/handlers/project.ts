@@ -3,7 +3,7 @@
 
 import { fail, ok } from '@pnyx/core';
 import { buildService, validateService } from '@pnyx/app';
-import { deckPath, outputDir, pathFlag, say } from '../common';
+import { deckPath, outputDir, pathFlag, richOf, say } from '../common';
 import type { Handler } from '../types';
 
 export const validate: Handler = async (ctx) => {
@@ -18,6 +18,10 @@ export const validate: Handler = async (ctx) => {
     lines: [
       say('validateOk', { file: v.file, slides: v.slides.length, warnings: v.warnings.length }),
     ],
+    rich: richOf(
+      say('validateOk', { file: v.file, slides: v.slides.length, warnings: v.warnings.length }),
+      { status: v.warnings.length > 0 ? 'warn' : 'ok' },
+    ),
   });
 };
 
@@ -48,5 +52,8 @@ export const build: Handler = async (ctx) => {
       say('buildDone', { count: v.files.length, output: v.output }),
       say('buildOpen', { file: `${v.output}/index.html` }),
     ],
+    rich: richOf(say('buildDone', { count: v.files.length, output: v.output }), {
+      next: [say('buildOpen', { file: `${v.output}/index.html` }), say('richDev')],
+    }),
   });
 };

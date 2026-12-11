@@ -59,11 +59,13 @@ Limits: Value 6 characters, label 8 words.
 
 ## `cards`
 
-A title and two to six cards. Each card has an optional icon or glyph, a heading and a text. Cards have equal height. Four cards form a two by two grid with compact cards, five and six a three by two grid with compact cards and a smaller heading. The tone sets the colour of the top mark and the icon.
+A title and two to six cards. Each card has an optional chip, a heading, a text and an optional line of code at its foot. The grid is centred in the space under the title and fills at least two thirds of it. Every card is a subgrid of the same rows (picture, heading, text, code), so headings and texts start at the same height in all cards of a row, whatever wraps. Two and three cards put the chip above the heading. Four cards form a two by two grid, five and six a three by two grid with a smaller heading, and from four cards on the chip sits beside the heading.
 
-Fields: `title`, `cards`. A card may carry an `image` that shows above its heading, and an `animate` preset of its own.
+The chip shows the card's icon or glyph, its position with `numbered: true`, or the sign of its tone when the card has no icon: a warning sign for `bad` and a check for `good`. Chips use the accent colour for every tone, so a slide keeps one accent and the meaning rests on the sign. `accent` tints the card border. The code line sits in an inset panel in the code font, wraps by characters and is never interpreted.
 
-Limits: 2 to 6 cards, heading 5 words, text 20 words or 8 with four to six cards.
+Fields: `title`, `cards`, `numbered`. A card may carry an `image` that shows above its heading, a `code` line, and an `animate` preset of its own.
+
+Limits: 2 to 6 cards, heading 5 words, text 20 words or 8 with four to six cards, code 48 characters on one line.
 
 ## `compare`
 
@@ -75,13 +77,13 @@ Limits: Heading 5 words, 1 to 5 items of 10 words per side.
 
 ## `steps`
 
-Three to five numbered cards in a row with arrows between them. With `loop: true` a dashed return line runs under the row. With `flow: cycle` the cards sit on a ring at fixed places (a triangle, a square or a pentagon) with a numbered badge each, and curved or straight arcs lead from each step to the next and from the last back to the first.
+Three to five numbered cards in a row with accent arrows between them, level with the number badges. Each card is a subgrid of the same rows, so titles and texts start at the same height in every card. The row is centred in the space under the title and fills at least 62 percent of it. A step's `command` sits in an inset panel at the foot of its card: one line per line of the command, each with a `$` prompt, and a line that starts with a space as a continuation without one. With a command on any step the badge moves beside the title to leave room. Long lines wrap inside the panel. `caption` adds one line under the row. With `loop: true` a dashed return line runs under the row. With `flow: cycle` the cards sit on a ring at fixed places (a triangle, a square or a pentagon) with a numbered badge each, and curved or straight arcs lead from each step to the next and from the last back to the first.
 
 `animate: sequence` shows each step and then its arrow in turn. `pulse` lights one step at a time with an accent border and a glow and dims the others, `travel` adds a dot that runs along the arrow to the next step (CSS motion path, `pulse` where the browser has none). The light moves with each key press (`drive: click`, through build steps) or by itself (`drive: auto`, every `interval` ms). The runtime sets `data-pnx-step` on the slide and `data-tick` on the flow, the stylesheet does the rest. Print, `?static` and reduced motion show every step lit and every arrow drawn.
 
-Fields: `title`, `steps`, `loop`, `flow`, `arrows`, `animate`, `drive`, `interval`, `repeat`.
+Fields: `title`, `steps`, `caption`, `loop`, `flow`, `arrows`, `animate`, `drive`, `interval`, `repeat`.
 
-Limits: 3 to 5 steps, title 4 words, text 14 words. On a ring more than 10 words is a warning.
+Limits: 3 to 5 steps, title 4 words, text 14 words, caption 20 words. On a ring more than 10 words is a warning. A command has up to 3 lines of 44 characters with three steps, 2 lines with four and 1 line with five, and no command fits on a ring. Lines of about 30 characters (three steps) or 20 (four and five) do not wrap.
 
 ## `table`
 
@@ -109,11 +111,11 @@ Limits: 30 words. Quotes longer than 90 characters step down in size at build ti
 
 ## `code`
 
-A code panel with a title bar that shows the language, line numbers and optional highlighted lines. Colours come from the theme. The optional caption sits under the panel.
+A code panel with line numbers, syntax colours from the theme and a bar that shows the optional file name and the language. Keys are in the accent, values in ink, numbers bold, comments and punctuation muted, all at text contrast on the panel. Highlighted lines get an accent bar and tint, the other lines dim and stay readable. Optional callout cards on the right explain single lines or ranges and light up their lines. The optional caption sits under the panel.
 
-Fields: `title`, `language`, `code`, `caption`, `highlight`.
+Fields: `title`, `language`, `filename`, `code`, `caption`, `highlight`, `callouts`.
 
-Limits: 14 lines, 60 characters per line, caption 20 words. A `highlight` step spec (`1-3|5|7-9`) adds one build step per group and dims the other lines to 40 percent. Print shows all lines and marks every highlighted one.
+Limits: 28 lines, 80 characters per line, 5 callouts of 4 and 12 words, caption 20 words. The code size shrinks from 30 px to 22 px to fit; code that does not fit at 22 px is an error with a fix, never a cut. A `highlight` step spec (`1-3|5|7-9`) adds one build step per group and lights the callouts that share its lines. Print shows all lines and marks every highlighted one. See [format](format.md#code) for every rule.
 
 ## `image`
 
@@ -133,7 +135,7 @@ Limits: 12 labels, 5 series, 8 donut segments, 24 bars. Label text is 26 to 32 p
 
 ## `diagram`
 
-A Mermaid diagram in theme colours and fonts. The build draws it in a headless browser, so decks with diagrams need Playwright and `mermaid`, and a built deck needs nothing. Without them the slide shows a placeholder and the build reports `E_RENDER_DIAGRAM_NO_RENDERER`. The SVG is sanitized, its ids are prefixed per slide, and a small diagram is not scaled up past 1.25 times.
+A Mermaid diagram in theme colours and fonts. pnyx draws a `flowchart` itself, with no browser: nodes in layers, subgraphs as padded frames with a label and their own `direction`, and edges routed at right angles around the boxes, so no line runs through a box and edges into one box meet in one arrow head. The node with the most links, when one stands out, gets the accent. Every other kind, and a flowchart that uses syntax outside that subset, is drawn by Mermaid in a headless browser, so those decks need Playwright and `mermaid`. Without them the slide shows a placeholder and the build reports `E_RENDER_DIAGRAM_NO_RENDERER`. A built deck needs nothing. The SVG is sanitized, its ids are prefixed per slide, and a small diagram is not scaled up past 1.25 times.
 
 Fields: `title`, `source`, `caption`.
 
@@ -146,6 +148,14 @@ Link cards in one or two columns. Each card shows the label, the address without
 Fields: `title`, `links`.
 
 Limits: 2 to 8 links, label 6 words, note 14 words.
+
+## `list`
+
+Three to eight points in a vertical rhythm that fills the slide: rows of equal height split by hairlines, one column up to five items and two columns from six on. Each row has a mark, the point in heading type and an optional description in quieter body type. The mark is the item's icon or glyph, the sign of its tone (a check for `good`, a warning sign for `bad`), or a short accent bar. `tone: accent` sets the point in the accent colour on a faint accent band. The type steps down with the number of rows.
+
+Fields: `title`, `items`.
+
+Limits: 3 to 8 items, text 8 words, description 14 words.
 
 ## `qr`
 
@@ -165,11 +175,11 @@ Limits: exactly one source, caption 20 words, `start` and `end` up to 36000 seco
 
 ## `demo`
 
-A slide for something done live: the title, a line of text, the address, a large Open demo button and the hint to press `U`. The button opens the address in a new window without the opener and the referrer. With `mode: embed` and an accepted host (see [network](format.md#network)), `U` shows the page inside the deck above the slides, with a Back bar of the deck, and `U` or `Esc` returns to the same slide. With `app` the slide shows the cue "Switch to" and the program name: pnyx never starts a program. With `qr: true` and an https address, a QR code lets the audience follow along.
+A slide for something done live, set as a stage moment: a kicker with a breathing live dot ("Live demo" when the slide has none), the title in hero size, a line of text, then the address and the `command` calm in the code font. The Open demo link and the hint to press `U` stay small and outlined below. The button opens the address in a new window without the opener and the referrer. With `mode: embed` and an accepted host (see [network](format.md#network)), `U` shows the page inside the deck above the slides, with a Back bar of the deck, and `U` or `Esc` returns to the same slide. With `app` the slide shows the cue "Switch to" and the program name: pnyx never starts a program. With `qr: true` and an https address, a QR code lets the audience follow along.
 
-Fields: `title`, `kicker`, `url`, `mode`, `app`, `text`, `qr`.
+Fields: `title`, `kicker`, `url`, `mode`, `app`, `text`, `command`, `qr`.
 
-Limits: `url` or `app` is required, text 18 words, address up to 300 characters. `url` is https, or http for `localhost`, `127.0.0.1` and `[::1]` only, never with a user name.
+Limits: `url` or `app` is required, text 18 words, command up to 3 lines of 44 characters, address up to 300 characters. `url` is https, or http for `localhost`, `127.0.0.1` and `[::1]` only, never with a user name.
 
 ## `scene`
 

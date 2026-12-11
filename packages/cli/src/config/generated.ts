@@ -20,15 +20,13 @@ export const ENV_CLICKER = {
 } as const;
 
 export const ENV_BANNER = {
-  stepMs: 30,
-  totalMs: 720,
-  markRowMs: 26,
-  nameStartMs: 100,
-  nameSweepMs: 400,
-  taglineStartMs: 440,
-  taglineTypeMs: 220,
-  markerFile: 'banner-shown',
+  stepMs: 24,
+  revealMs: 360,
+  sessionFile: 'banner-session.json',
+  sessionIdleMin: 60,
 } as const;
+
+export const ENV_TERM = { spinnerMs: 80, spinnerDelayMs: 150 } as const;
 
 export const ENV_WIZARD = {
   lineMs: 40,
@@ -82,4 +80,40 @@ export const LOOK_BANNER = {
 export const LOOK_TERM = {
   mint: { dark: [45, 212, 191], light: [15, 118, 110], i256: { dark: 43, light: 30 }, i16: 36 },
   warn: { dark: [229, 166, 30], light: [161, 98, 7], i256: { dark: 214, light: 130 }, i16: 33 },
+  error: { dark: [248, 113, 113], light: [185, 28, 28], i256: { dark: 203, light: 124 }, i16: 31 },
+} as const;
+
+export const LOOK_GLYPHS = {
+  unicode: {
+    ok: '✓',
+    fail: '✗',
+    warn: '▲',
+    info: '●',
+    step: '◆',
+    done: '◇',
+    arrow: '➜',
+    pointer: '›',
+    dot: '·',
+    ellipsis: '…',
+    bar: '│',
+    rule: '─',
+    box: '╭╮╰╯',
+    spinner: '⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏',
+  },
+  ascii: {
+    ok: '+',
+    fail: 'x',
+    warn: '!',
+    info: 'i',
+    step: '*',
+    done: 'o',
+    arrow: '>',
+    pointer: '>',
+    dot: '-',
+    ellipsis: '...',
+    bar: '|',
+    rule: '-',
+    box: '++++',
+    spinner: '|/-\\',
+  },
 } as const;

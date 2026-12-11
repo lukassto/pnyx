@@ -39,9 +39,12 @@ describe('layoutProblem', () => {
     expect(layoutProblem(slide({ type: 'title' }), 1, l, registry(l))).toBeUndefined();
   });
   it('names the unknown built-in type', () => {
-    const issue = layoutProblem(slide({ type: 'nope' }), 2, undefined, registry());
+    const l = layout('title');
+    const issue = layoutProblem(slide({ type: 'nope' }), 2, undefined, registry(l));
     expect(issue?.code).toBe('E_SCHEMA_UNKNOWN_SLIDE_TYPE');
     expect(issue?.slide).toBe(2);
+    // Every placeholder of the fix is filled, so the agent reads the list and no "{allowed}".
+    expect(issue?.fix).toBe('Use one of "title".');
   });
   it('lists the template layouts for an unknown custom layout', () => {
     const templ = layout('hero', {});
