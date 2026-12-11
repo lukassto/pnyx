@@ -47,7 +47,7 @@ title: Why text decks
 
 | Field | Type | Rule |
 | --- | --- | --- |
-| `schemaVersion` | integer | Format version, currently `1`. A missing value means the current version. A newer version than the tool understands is an error. Older versions are migrated on read. |
+| `schemaVersion` | integer | Format version, `1`. A missing value means the current version. A newer version than the tool understands is an error. Older versions are migrated on read. |
 | `title` | text | Required, 10 words, 80 characters. |
 | `lang` | string | Language tag such as `en` or `ru`. Default `en`. |
 | `duration` | integer | Planned length in minutes, 1 to 480. |
@@ -60,7 +60,7 @@ title: Why text decks
 | `timing.defaultSeconds` | integer | Seconds assumed for slides without `timing`, 5 to 3600. |
 | `timing.tolerance` | number | Share of `duration` the timings may differ by before a warning. Default 0.15. |
 | `trust` | `strict`, `extended` or `custom` | What the deck may use. Missing means `strict`. See [trust levels](../how-to/trust-levels.md). |
-| `brief` | mapping | Optional: `request` (what the deck is about, in the person's own words, several lines, 4000 characters), `look` (a free-text wish for the look, 400 characters), `thesis`, `audience`, `mustInclude`, `mustAvoid` (lists of up to 10). `pnyx init` writes `request` and `look` from the answers of the person. Used by the skill and lint, never required. |
+| `brief` | mapping | Optional: `request` (what the deck is about, in the person's own words, several lines, 4000 characters), `look` (a free-text wish for the look, 400 characters), `thesis`, `audience`, `mustInclude`, `mustAvoid` (lists of up to 10). `pnyx new` writes `request` and `look` from the answers of the person. Used by the skill and lint, never required. |
 
 ## Fields every slide has
 
@@ -78,7 +78,7 @@ Unknown fields are errors, in the frontmatter and in slides. The error names the
 
 ## Cues in notes
 
-Notes may separate what to say from what to do. A cue is one line of the notes that starts with a cue word in square brackets, followed by its text. It sits where the line sits, so it comes after the sentence it belongs to. The notes stay one plain text field: `schemaVersion` is unchanged, a deck without cues renders as before, and `deck.md` reads and writes the cue lines unchanged.
+Notes may separate what to say from what to do. A cue is one line of the notes that starts with a cue word in square brackets, followed by its text. It sits where the line sits, so it comes after the sentence it belongs to. The notes stay one plain text field, and `deck.md` reads and writes the cue lines unchanged. More about cues is in [notes cues](../explanation/notes-cues.md).
 
 ```markdown
 Notes:
@@ -341,16 +341,18 @@ A Mermaid diagram, drawn at build time. See [charts and diagrams](../how-to/char
 | Field | Rule |
 | --- | --- |
 | `title` | Optional, 10 words. |
-| `src` | A file inside the deck folder that ends in `.mp4` or `.webm`. Exactly one of `src`, `youtube` and `vimeo` is required (`E_SCHEMA_VIDEO_SOURCE`). |
+| `src` | A file inside the deck folder that ends in `.mp4` or `.webm` (`E_SCHEMA_VIDEO_FORMAT`). Exactly one of `src`, `youtube` and `vimeo` is required (`E_SCHEMA_VIDEO_SOURCE`). |
 | `youtube` | The 11 character video id, or a pasted `youtu.be`, `youtube.com/watch` or `youtube.com/embed` link (`E_SCHEMA_VIDEO_ID`). |
 | `vimeo` | The numeric id, quoted in YAML, or a pasted `vimeo.com` or `player.vimeo.com` link. |
-| `hash` | Optional, hex digits, 16 characters: the hash of an unlisted Vimeo video. |
+| `hash` | Optional, hex digits, 16 characters at most: the hash of an unlisted Vimeo video. Only with `vimeo` (`E_SCHEMA_VIDEO_ID`). |
 | `poster` | Optional picture inside the deck folder. It is the only picture shown before the click, because pnyx never asks a site for a thumbnail. |
-| `start`, `end` | Optional whole seconds from 0 to 36000. `end` must be larger than `start` (`E_SCHEMA_VIDEO_RANGE`). |
+| `start`, `end` | Optional whole seconds. `start` is 0 to 36000, `end` 1 to 36000 and must be larger than `start` (`E_SCHEMA_VIDEO_RANGE`). |
 | `autoplay` | Optional boolean for a local file. A site's player does not take it (`E_SCHEMA_VIDEO_AUTOPLAY`). Without `muted`, the browser may block it. |
 | `muted`, `loop` | Optional booleans for a local file. |
 | `caption` | Optional, 20 words. |
-| `frame` | Optional: `none`, `browser`, `device`, `shadow` or `round`. |
+| `frame`, `effect` | Optional, as on `image`. |
+
+A player of YouTube or Vimeo loads only after the owner accepted its host, see [network](#network).
 
 ### `demo`
 
@@ -358,8 +360,8 @@ A Mermaid diagram, drawn at build time. See [charts and diagrams](../how-to/char
 | --- | --- |
 | `title` | Optional, 10 words. |
 | `kicker` | Optional, 40 characters. |
-| `url` | https, or http for `localhost`, `127.0.0.1` and `[::1]`. No user name, no other scheme (`E_SCHEMA_DEMO_URL`). `url` or `app` is required (`E_SCHEMA_DEMO_TARGET`). |
-| `mode` | Optional: `window` (default) opens a new window, `embed` shows the page inside the deck once the owner accepted its host (`E_SCHEMA_DEMO_EMBED_URL` without a `url`). |
+| `url` | https, or http for `localhost`, `127.0.0.1` and `[::1]`, 300 characters. No user name, no other scheme (`E_SCHEMA_DEMO_URL`). `url` or `app` is required (`E_SCHEMA_DEMO_TARGET`). |
+| `mode` | Optional: `window` (default) opens a new window, `embed` shows the page inside the deck once the owner accepted its host, see [network](#network) (`E_SCHEMA_DEMO_EMBED_URL` without a `url`). |
 | `app` | Optional plain text, 40 characters: the program to switch to. It is a cue and pnyx never starts it. |
 | `text` | Optional, 18 words. |
 | `qr` | Optional boolean. Needs an https `url` (`E_SCHEMA_DEMO_QR`). |
@@ -384,6 +386,10 @@ Fields: `title`, `html` (6000 characters).
 Needs `trust: extended`. A slide drawn by a project or theme layout, see [write a layout](../how-to/write-a-layout.md).
 
 Fields: `layout` (the layout name), `data` (a mapping of field names to text, a list of text or a list of records, up to 24 fields). The layout's `layout.pnyx` says which fields it accepts and the limits.
+
+## Network
+
+A deck loads nothing from a network. The one exception is a `video` slide with `youtube` or `vimeo` and a `demo` slide with `mode: embed`, and only for a host that the owner accepted. The acceptance is never a deck field (a `network` key in a deck is an error). It comes from `--accept-network`, `PNYX_ACCEPT_NETWORK` or `network.accept` in `pnyx.config.yaml`, see the [CLI reference](cli.md#config-file). The deck page then gets a `frame-src` rule for the accepted hosts that a slide uses, see the [render API](render-api.md#options). Without an accepted host a video slide is a poster with a link and a demo in `embed` mode is the window button. A deck with `trust: custom` never gets a frame. The steps are in [embed video and live demos](../how-to/embed-video-and-demos.md#how-do-i-allow-a-host), the reasons in [design decisions](../explanation/design-decisions.md#network-access-for-video-and-demos).
 
 ## Checks beyond the schema
 

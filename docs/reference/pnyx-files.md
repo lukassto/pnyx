@@ -27,8 +27,7 @@ pnyx keeps its own data and its design files in files with the extension `.pnyx`
 | `marks` | `<deck>.marks.pnyx` | `pnyx dev`, from the speaker page | `deck?`, `title?`, `marks`: a flat list of pins, boxes and ideas with `id`, `n`, `kind`, `slideId`, `x`, `y`, `x2`, `y2`, `text?`, `done`, `ref?` |
 | `session` | `.pnyx/session.pnyx` | `pnyx dev` and `pnyx serve`, mode 0600 | `port`, `token`, `pid`, `lan`. Holds a token: never commit it. |
 | `batch` | any `*.pnyx` you write | you or an agent, for `pnyx apply` | `operations`, `dryRun?`, `confirmTrust?`, as in the [format reference](format.md) |
-| `settings` | `pnyx-settings.pnyx` | the speaker page, "export settings" | `profile` (`laptop`, `projector`, `custom`) and `values`, the look settings of the [presenter settings](presenter-settings.md#look-settings). An unknown key or value is refused. |
-
+| `settings` | `pnyx-settings.pnyx` | the speaker page, "export settings" | `profile` (`laptop`, `projector`, `custom`) and `values`, the settings of the [presenter settings](presenter-settings.md#export-and-import) by id. The JSON Schema of the container names the six look ids `markColor`, `boxWidth`, `pointerStyle`, `pointerTone`, `pointerSize` and `pointerFade`, and refuses a value of another id. |
 | `theme` | `theme.pnyx`, `<name>.pnyx` | you, or `pnyx theme new` | The [theme schema](theme-schema.md), without the header. |
 | `template` | `template.pnyx` in a template folder | you, or `pnyx template save` | `name`, `title`, `description?`, `version?`, `deck`, `theme?`, `variables`, see [templates](format.md#templates). |
 | `layout` | `layouts/<name>/layout.pnyx` | you, or `pnyx layout new` | `name`, `title?`, `description?`, `fields`, `anim?`, see [write a layout](../how-to/write-a-layout.md). |
@@ -100,4 +99,4 @@ The JSON Schema of each kind ships in the package (`@pnyx/cli/schemas/marks`, `s
 
 ## Git
 
-`pnyx new` writes a `.gitignore` with `.pnyx/` (the session) and `*.marks.pnyx`. Remove the second line when the team shares marks.
+`pnyx new` writes a `.gitignore` that lists, among other entries, `.pnyx/` (the session) and `*.marks.pnyx`. Remove the second line when the team shares marks.

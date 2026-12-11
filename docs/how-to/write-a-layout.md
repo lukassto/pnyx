@@ -44,7 +44,7 @@ Field types are `text`, `markdown`, `list`, `items`, `image` and `icon`. `max` l
 
 ## How do I use it?
 
-```
+```markdown
 ::: custom
 layout: pillars
 data:

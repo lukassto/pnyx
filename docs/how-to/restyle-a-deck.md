@@ -4,9 +4,9 @@ You can change how a deck looks without touching its text. Go from small to larg
 
 ## Change a single slide
 
-Look fields on a slide: `background`, `style` (colour tokens, `align`, `density`), `class`, `transition`. Example:
+Look fields on a slide: `background`, `style` (colour tokens, `align`, `density`), `class`, `transition`, `anim` and `build`. Example:
 
-```
+```markdown
 ::: statement
 text: One idea per slide
 background: aurora
@@ -52,13 +52,17 @@ A slide's own `layers` replace the theme's on that slide, `layers: none` hides t
 
 ## Number the slides and show the progress
 
-`brand.slideNumber` puts a number such as `3 / 15` in the footer row of every slide, and `brand.progress: bar` a thin bar along the top. Both are part of the slides, so exports show them. Set them in the deck frontmatter or in the theme, where `slideNumberPosition`, `progressPosition` and `progressSize` also live:
+`brand.slideNumber` puts a number such as `3 / 15` in the footer row of every slide except `title` and `closing`, and `brand.progress: bar` a thin bar along the top or bottom. Both are part of the slides, so exports show them. Set them in the deck frontmatter or in the theme, where `slideNumberPosition`, `progressPosition` and `progressSize` also live, see the [frontmatter fields](../reference/format.md#deck-settings-frontmatter) and the [theme schema](../reference/theme-schema.md):
 
 ```yaml
 brand:
   slideNumber: "{nn} / {total}"
   progress: bar
 ```
+
+## Set the motion
+
+A theme's `motion` block sets the transition, the entrance preset and the timing of the whole deck, see [add animations](add-animations.md#how-do-i-set-the-motion-of-the-whole-deck).
 
 ## Apply a theme pack
 

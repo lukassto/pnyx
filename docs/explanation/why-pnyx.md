@@ -22,7 +22,7 @@ Existing tools are built for people who write slides in an editor, or for develo
 
 - It is not a slide editor and has no visual authoring UI.
 - It does not run author code by default. Decks are `strict`: typed slides, no HTML, no scripts. An author can opt in to sanitized HTML, layouts and CSS (`extended`) or local scripts (`custom`), see [trust levels](../how-to/trust-levels.md). For live components that need the network, use a tool built for that.
-- It does not produce PowerPoint files. Export covers PDF, PNG and single-file HTML. An image-based PowerPoint export is not available.
+- It does not produce editable PowerPoint files. `pnyx export pptx` writes one picture per slide with the notes attached, for venues that insist on a PowerPoint file. Other exports are PDF, PNG, a handout, the notes, a speaker script and a zip of the build, see [export a deck](../how-to/export.md).
 - It starts from a fixed set of slide types. That is the trade for decks that cannot overflow. Layout templates, theme packs and animation presets widen it without code.
 
 ## Where do I read more?

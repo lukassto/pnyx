@@ -1,6 +1,6 @@
 # Maintainer checklist for repository settings
 
-This page lists the GitHub settings that the workflows and docs assume. The release-related ones are explained in [how releases work](release.md). The branch model is in [how releases work](release.md).
+This page lists the GitHub settings that the workflows and docs assume. The release-related ones and the branch model are explained in [how releases work](release.md).
 
 | Area | Setting |
 |---|---|

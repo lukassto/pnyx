@@ -12,7 +12,7 @@ cd speaker-tour
 npx @pnyx/cli build --no-lint
 ```
 
-`build` writes `dist/index.html`, the deck for the audience, and `dist/notes.html`, the speaker page. The `--no-lint` skips the browser lint and the check for sample text, so this tutorial builds the five sample slides as they are and works on a machine without Chromium. Leave it out when you build a real talk: `build` then refuses slides that still hold sample sentences, see [build a deck](../how-to/build-a-deck.md).
+`build` writes `dist/index.html`, the deck for the audience, and `dist/notes.html`, the speaker page. The `--no-lint` skips the browser lint and the check for placeholder text, so the tutorial works on a machine without Chromium. Leave it out when you build a real talk, see [build a deck](../how-to/build-a-deck.md#what-stops-a-build).
 
 ## Open the deck and the speaker page
 

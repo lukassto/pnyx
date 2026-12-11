@@ -14,7 +14,7 @@ Seven packages: `@pnyx/cli`, `@pnyx/app`, `@pnyx/core`, `@pnyx/render`, `@pnyx/r
 - **Pinned dependencies.** The repository installs with `pnpm install --frozen-lockfile`. Builds of dependencies are allowed only for reviewed packages, each with a reason (`allowBuilds` in `pnpm-workspace.yaml`).
 - **Release age policy.** A dependency version must be at least seven days old before pnpm or Renovate takes it (`minimumReleaseAge`). A compromised release is often found within days.
 - **Few runtime dependencies.** Each one is discussed in the pull request first, see [AGENTS.md](../../AGENTS.md).
-- **No SBOM yet.** pnyx does not publish one. The lockfile is the list of what was built.
+- **No SBOM.** pnyx does not publish one. The lockfile is the list of what was built.
 
 ## How do I check what I installed?
 

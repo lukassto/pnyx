@@ -4,7 +4,7 @@
 
 Use a `chart` slide. Labels and values line up by position:
 
-```
+```markdown
 ::: chart
 id: revenue-by-quarter
 kind: bar
@@ -35,7 +35,7 @@ A few rules are built in because they are what good slides do: bars start at zer
 
 Use a `diagram` slide with a [Mermaid](https://mermaid.js.org) definition:
 
-```
+```markdown
 ::: diagram
 id: build-loop
 title: From text to a deck
@@ -65,7 +65,7 @@ Mermaid draws text at the size it needs, and the picture is scaled to the slide.
 
 Set `frame` and `effect` on an `image` slide, or on one entry of `images`:
 
-```
+```markdown
 ::: image
 title: The dashboard
 images:

@@ -10,6 +10,8 @@
 4. Paths below `/__pnyx/` that carry data need the token as `Authorization: Bearer <token>`. A missing or wrong token gives 401. The token is random, compared in constant time and given to you only in the URL fragment of the links that `pnyx dev` and `pnyx serve` print (deck, presenter and clicker) and in the 0600 session file. A browser never sends a fragment to a server, and no HTTP answer contains the token.
 5. Request bodies are JSON, at most 65,536 bytes. A body that is not JSON gives 400, another content type 415, a larger body 413.
 
+Both commands take `--accept-network`. The server adds no frame rule of its own: a page frames a host only when its built policy has `frame-src` for it, see [format](format.md#network).
+
 Static files are served from the build folder only. A path that leaves the folder, also through a link, gives 403 or 404. The speaker page `notes.html` is served to this machine only, even with `--lan`.
 
 ## Endpoints

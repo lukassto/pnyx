@@ -71,7 +71,7 @@ pnyx export pptx
 pnyx export pptx --quality 85 -o dist/venue.pptx
 ```
 
-One full-slide image per slide, the speaker notes in the PowerPoint notes field and the slide titles as slide names. The images are PNG, or JPEG with `--quality`. The slides are pictures and cannot be edited in PowerPoint. Use it for venues that insist on a PowerPoint file. It needs Playwright and nothing else. The file was checked by unpacking it and parsing every part, not by opening it in PowerPoint.
+One full-slide image per slide, the speaker notes in the PowerPoint notes field and the slide titles as slide names. The images are PNG, or JPEG with `--quality`. The slides are pictures and cannot be edited in PowerPoint. Use it for venues that insist on a PowerPoint file. It needs Playwright and nothing else.
 
 ## Export a bundle to share
 
@@ -79,7 +79,7 @@ One full-slide image per slide, the speaker notes in the PowerPoint notes field 
 pnyx export bundle -o share.zip
 ```
 
-A zip with `index.html`, `notes.html` and the files they use. After unzipping, open `index.html` from the folder: no server and no browser tool is needed. It differs from `pnyx build --single-file`:
+A zip, `dist/deck.zip` by default, with `index.html`, `notes.html` and the files they use. After unzipping, open `index.html` from the folder: no server and no browser tool is needed. It differs from `pnyx build --single-file`:
 
 | | `export bundle` | `build --single-file` |
 | --- | --- | --- |
@@ -105,7 +105,7 @@ pnyx export png -o slides
 pnyx render --contact-sheet
 ```
 
-`export png` writes one PNG per slide. `render` does the same into `shots/` and can add a contact sheet.
+`export png` writes one PNG per slide into `dist/png`, or one slide with `--slide <id>`. `render` does the same into `shots/` and can add a contact sheet.
 
 ## Export the speaker script
 
@@ -114,13 +114,13 @@ pnyx export notes
 pnyx export script
 ```
 
-`notes.md` holds the notes of each slide. `script.md` also lists each slide's type and planned time. Both come from `deck.md`, so they need no browser.
+`dist/notes.md` holds the notes of each slide. `dist/script.md` also lists each slide's type and planned time. Both come from `deck.md`, so they need no browser.
 
 ## If something fails
 
 - `E_CLI_DEP_PLAYWRIGHT`: install `playwright-core`.
 - `E_CLI_DEP_BROWSER`: run `npx playwright install chromium`.
 - `E_CLI_DEP_PDFLIB`: install `@cantoo/pdf-lib` or drop `--with-steps`, `--outline` and `--notes`.
-- `E_CLI_DEP_FONTKIT`: install `@cantoo/fontkit` for a handout with non-Latin text.
+- `E_CLI_DEP_FONTKIT`: install `@cantoo/fontkit` for a handout with non-Latin text, or use the layout `grid`.
 
 Every code is listed in the [CLI reference](../reference/cli.md#error-codes-of-the-cli).

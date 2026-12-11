@@ -18,27 +18,47 @@ pnyx renders agent-written decks to self-contained HTML with a synced speaker-no
 
 ## How-to guides
 
+Get started:
+
 - [Install pnyx and run from a clone](how-to/install.md)
-- [Use pnyx with an AI agent](how-to/use-with-agents.md)
+- [Use pnyx with an AI agent](how-to/use-with-agents.md) (generated)
 - [Prompts for agents](how-to/prompts-for-agents.md)
+
+Build and edit:
+
 - [Build a deck](how-to/build-a-deck.md)
 - [Edit a deck](how-to/edit-a-deck.md)
-- [Restyle a deck](how-to/restyle-a-deck.md)
-- [Write a layout](how-to/write-a-layout.md)
-- [Add animations](how-to/add-animations.md)
-- [Add icons](how-to/add-icons.md)
 - [Add charts, diagrams and framed screenshots](how-to/charts-and-diagrams.md)
 - [Embed video and live demos](how-to/embed-video-and-demos.md)
-- [Trust levels](how-to/trust-levels.md)
-- [Lint a deck in the browser](how-to/lint-a-deck.md)
+- [Add icons](how-to/add-icons.md)
+- [Add animations](how-to/add-animations.md)
+
+Style:
+
+- [Restyle a deck](how-to/restyle-a-deck.md)
+- [Write a layout](how-to/write-a-layout.md)
+
+Present:
+
 - [Present with the speaker page](how-to/present.md)
 - [Present in a window of its own](how-to/present-in-a-window.md)
 - [Mark up slides](how-to/mark-up-slides.md)
+
+Export:
+
 - [Export a deck](how-to/export.md)
+
+Safety:
+
+- [Trust levels](how-to/trust-levels.md)
+- [Lint a deck in the browser](how-to/lint-a-deck.md)
+- [Support pnyx and switch the mark off](how-to/support-pnyx.md)
+
+Maintain:
+
 - [Update pnyx](how-to/update.md), [migrate a deck](how-to/migrate-a-deck.md) and [roll back](how-to/roll-back.md)
 - [How releases work and how to set them up](how-to/release.md)
 - [Maintainer checklist for repository settings](how-to/repository-settings.md)
-- [Support pnyx and switch the mark off](how-to/support-pnyx.md)
 
 ## Reference
 
@@ -55,9 +75,9 @@ pnyx renders agent-written decks to self-contained HTML with a synced speaker-no
 ## Explanation
 
 - [Why pnyx](explanation/why-pnyx.md)
+- [How pnyx compares](explanation/comparison.md)
 - [Architecture](explanation/architecture.md)
 - [Design decisions](explanation/design-decisions.md)
-- [How pnyx compares](explanation/comparison.md)
 - [Threat model](explanation/threat-model.md)
 - [What we do not stop](explanation/what-we-do-not-stop.md)
 - [Supply chain](explanation/supply-chain.md)
@@ -65,6 +85,14 @@ pnyx renders agent-written decks to self-contained HTML with a synced speaker-no
 - [Licensing](explanation/licensing.md)
 - [About the name](explanation/about-the-name.md)
 - [How speaker note cues work](explanation/notes-cues.md)
+- [Glossary](glossary.md)
+
+## For agents
+
+- [Using pnyx as an AI coding agent](agents/README.md)
+- [Agent safety](agents/safety.md)
+- [Denials](agents/denials.md)
+- [The pnyx skill](agents/skill.md)
 
 ## Examples
 

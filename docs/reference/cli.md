@@ -801,7 +801,7 @@ pnyx update --changelog
 
 Upgrade files with an older format version.
 
-Every command reads older formats in memory, so this is optional. With --write it shows a diff, keeps a backup <file>.bak-<UTC> next to each file, replaces the file atomically and asks first. A file with a newer format is refused. --check exits 1 when something needs upgrading. Refused in an agent session with --write.
+Every command reads older formats in memory, so this is optional. With --write it shows a diff, keeps a backup <file>.bak-<UTC> next to each file, replaces the file atomically and asks first. A file with a newer format is refused. --check exits 3 when something needs upgrading. Refused in an agent session with --write.
 
 ```text
 pnyx migrate [path] [options]

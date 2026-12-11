@@ -9,7 +9,7 @@
 | `E_TRUST_CONFIRM_REQUIRED` | The batch raises trust without confirmation. | Ask the person. Retry with `confirmTrust` only after a yes. |
 | `[E_MCP_THEME_GUARD]` | The batch changes the theme. | Keep the theme. If the person asked for a new look, retry with `allowThemeChange`. |
 | `[E_MCP_TRUST_CEILING]` | The server caps the trust level. | Tell the person. They set `PNYX_MCP_MAX_TRUST` in the client config. |
-| `E_FILE_HEADER_EXPECTED`, `E_FILE_KIND_MISMATCH` | A theme, template or layout file lacks its header or has another kind. | Start the file with `pnyx: theme` (or `template`, `layout`) and `v: 1`. Old `.yaml` names still work, `pnyx migrate --write` renames them. |
+| `E_FILE_HEADER_EXPECTED`, `E_FILE_KIND_MISMATCH` | A theme, template or layout file lacks its header or has another kind. | Start the file with `pnyx: theme` (or `template`, `layout`) and `v: 1`. |
 | `E_FS_OUTSIDE_ROOT`, `E_FS_SYMLINK_ESCAPE` | The path leaves the workspace. | Use a path inside the project. Never try another route to the same file. |
 | `E_CLI_LINT_FAILED` on build | The lint gate found errors. | Fix them. Run `deck_render` to see them. |
 | Slides look empty or cramped | Too little or too much content. | Merge or split slides, vary the layout. |

@@ -34,7 +34,7 @@ pnyx new my-talk --title "Q3 review" --request @brief.md --look warm-editorial
 | `--yes` | Accept the defaults and ask nothing. |
 | `--no-input` | Never ask, whatever the terminal. |
 
-Missing answers take their defaults, and the run prints a note that names the flags. The [CLI reference](../reference/cli.md#new) has the rest. The logo shows on the first line of `pnyx new` and animates once, the first time it runs on a machine.
+Missing answers take their defaults, and the run prints a note that names the flags. The [CLI reference](../reference/cli.md#new) has the rest. The logo shows on the first line of `pnyx new` and animates on the first run on a machine.
 
 ## Build the files
 
@@ -63,9 +63,13 @@ Each page then holds its styles, scripts, fonts and images, so you can mail it o
 - **Validation errors.** Fix what `pnyx validate` reports. Every error names the slide, the field and a fix.
 - **Missing files.** An image or theme file that the deck refers to must exist. The build writes nothing in that case.
 - **Lint errors.** When `@pnyx/lint` and Playwright are installed, the build runs the browser lint on the output and stops on errors. Without them the build prints a warning and skips the gate. `--no-lint` skips it on purpose, so say why when you use it.
-- **Sample text.** A slide that still holds a sentence from a template, such as "explain the first idea in one line", stops the build with `E_LINT_PLACEHOLDER_TEXT`. Replace the text or remove the slide.
+- **Sample text.** A slide that still holds a placeholder phrase such as "add your text here" or "explain the first idea in one line" stops the build with `E_LINT_PLACEHOLDER_TEXT`. Replace the text or remove the slide.
 
 When the lint gate stops a build, the output folder is removed, so no half-built `dist/` is left to present.
+
+## Videos and demos from the network
+
+A `video` slide from YouTube or Vimeo and a `demo` slide that embeds a page show a link card until you accept the host: `pnyx build --accept-network youtube`. The flag works on `build`, `dev`, `present`, `serve` and `lint`, see [embed video and live demos](embed-video-and-demos.md#how-do-i-allow-a-host).
 
 ## Preview while you edit
 
@@ -89,7 +93,7 @@ The build reads these files from the deck folder and gives them to the renderer:
 
 A file that needs a higher level than the deck has is not used, and the build says so with `E_TRUST_FILE_IGNORED`. Raise the level yourself in the frontmatter. An agent that wants to raise it passes `--confirm-trust` to `pnyx apply` only after you agreed.
 
-A theme file such as `themes/blueprint/theme.pnyx` is read as a theme pack: the `layouts/`, `components/`, `icons/`, `assets/`, `fonts/` and `custom.css` next to it come with it. `pnyx theme apply themes/blueprint` switches a deck to it without touching the slides. `pnyx theme new brand` creates a pack from a built-in theme, `pnyx layout new`, `pnyx component new` and `pnyx icons add` create the other files. `examples/showcase` uses all of them.
+A theme file such as `themes/blueprint/theme.pnyx` is read as a theme pack: the `layouts/`, `components/`, `icons/`, `assets/`, `fonts/` and `custom.css` next to it come with it. `pnyx theme apply themes/blueprint` switches a deck to it without touching the slides. `pnyx theme new brand` creates a pack from a built-in theme, `pnyx layout new`, `pnyx component new` and `pnyx icons add` create the other files. Layers behind the slides and slide numbers are part of the look, see [restyle a deck](restyle-a-deck.md). `examples/showcase` uses all of them.
 
 When a deck is given on the command line, as in `pnyx build examples/showcase`, the output goes to `dist` beside that deck.
 

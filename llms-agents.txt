@@ -29,7 +29,7 @@ Both run the same core and return the same error codes.
 ## Rules
 
 - Split, never shrink. A slide that is too full becomes two slides.
-- Detail goes into the notes. Notes are cues in spoken language, 150 to 300 words per slide at most, not a script. Actions: own line, `[do]`, `[ask]`, `[point N]`.
+- Detail goes into the notes. Notes are cues in spoken language, 150 to 300 words per slide at most, not a script. Actions go on a line of their own with a cue word: `[do]`, `[demo]`, `[ask]`, `[point N]`, `[pause 5s]` or `[time 2m]`.
 - Titles state the point ("Builds take four minutes"), not the topic.
 - Vary the layout when content is similar. Do not use one layout more than twice in a row.
 - One accent colour, no colours of your own, no emoji, no accent line under titles.

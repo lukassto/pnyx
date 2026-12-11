@@ -4,13 +4,13 @@ The contract between `@pnyx/render` and `@pnyx/runtime`: what the renderer write
 
 ## Packages
 
-- `@pnyx/runtime` is browser code only: vanilla TypeScript, no framework, no runtime dependencies. It is built into self-contained IIFE strings that the package exports as constants: `DECK_RUNTIME_JS`, `NOTES_RUNTIME_JS`, `EDIT_RUNTIME_JS` (dev server only) and `CHROME_CSS`. It imports nothing of ours except types from `@pnyx/core`.
+- `@pnyx/runtime` is browser code only: vanilla TypeScript, no framework, no runtime dependencies. It is built into self-contained IIFE strings that the package exports as constants: `DECK_RUNTIME_JS`, `NOTES_RUNTIME_JS`, `EDIT_RUNTIME_JS` and `SYNC_RUNTIME_JS` (both for the dev server and `pnyx serve` only) and `CHROME_CSS`. It imports nothing of ours except types from `@pnyx/core`.
 - `@pnyx/render` imports the constants and nothing else of the runtime. It reads no file and no DOM global, so the same input gives the same bytes.
 - The layer rules are in [the architecture](../explanation/architecture.md#which-package-does-what) and enforced by `eslint.config.js`.
 
 ## The pages
 
-Both pages are static HTML. The head holds the charset, the viewport, the title, `<html lang data-theme data-aspect>`, the theme CSS (`--pnx-*` custom properties) and the chrome CSS. Both pages carry one data element, `<script type="application/json" id="pnx-data">`, with the deck id, title, language, stage size, planned duration, theme, the slides (id, index, type, plain title, timing in seconds, notes as safe HTML and as text, and `spokenWords`, the words of the notes without the cue lines) and `ui`, the interface strings in the deck language. The catalogs for English, German and Russian live in `packages/runtime/src/messages`, an unknown language falls back to English, and the runtime holds no visible text of its own. The full list of fields is in the [render API](render-api.md#output).
+Both pages are static HTML. The head holds the charset, the viewport, the title, `<html lang data-theme data-aspect>`, the theme CSS (`--pnx-*` custom properties) and the chrome CSS. Both pages carry one data element, `<script type="application/json" id="pnx-data">`, with the fields listed in the [render API](render-api.md#output). The catalogs for English, German and Russian live in `packages/runtime/src/messages`, an unknown language falls back to English, and the runtime holds no visible text of its own.
 
 - **Deck page** (`index.html`): `<main class="pnx-viewport">` holds `<div class="pnx-stage">` with one `<section class="pnx-slide" id="s-<id>" data-index data-type>` per slide. The runtime scales the stage with a CSS variable and letterboxes it, shows the current slide and builds the chrome: progress bar, counter, toasts, help and overview grid.
 - **Speaker page** (`notes.html`): the same data element, a `<template id="pnx-slides">` with the same slide sections, so the runtime can clone the current and the next slide as previews, and `<main id="pnx-notes-root">`, where the runtime builds the speaker UI.
@@ -35,13 +35,13 @@ All text is escaped by one function. Inline markup becomes HTML only through an 
 
 ## Package exports
 
-`@pnyx/runtime` exports `DECK_RUNTIME_JS`, `NOTES_RUNTIME_JS`, `CHROME_CSS` (strings), `uiMessages(lang)` (the full catalog for a language, English for unknown codes), `fill`, `DEFAULTS` and the pure helpers (`navReduce`, `decode`, `encode`, `validateMessage`, `mergeState`, `pacing`, `newLedger`, `ledgerMove`, `finishStroke`, `mapKey`, `fitStage`, `gridLayout`, `parseHash`, `formatHash` and their types).
+`@pnyx/runtime` exports `DECK_RUNTIME_JS`, `NOTES_RUNTIME_JS`, `EDIT_RUNTIME_JS`, `SYNC_RUNTIME_JS`, `CHROME_CSS` (strings), `uiMessages(lang)` (the full catalog for a language, English for unknown codes), `fill`, `DEFAULTS` and the pure helpers (`navReduce`, `decode`, `encode`, `validateMessage`, `mergeState`, `pacing`, `newLedger`, `ledgerMove`, `finishStroke`, `mapKey`, `fitStage`, `gridLayout`, `parseLocation`, `formatLocation` and their types).
 
 The renderer fills `ui` in `pnx-data` with `uiMessages(deck.lang)`. A key missing from `ui` shows as the key itself, so a gap is visible.
 
 ## Markup the runtime relies on
 
-- Deck page: `<main class="pnx-viewport">` containing one `<div class="pnx-stage">`, which contains the `section.pnx-slide` elements. The viewport may carry `data-transition` (`fade`, `slide`, `slide-left`, `slide-right`, `slide-up`, `slide-down`, `zoom`, `none`) as the deck default. A slide can carry its own `data-transition`.
+- Deck page: `<main class="pnx-viewport">` containing one `<div class="pnx-stage">`, which contains the `section.pnx-slide` elements. The viewport may carry `data-transition` as the deck default and a slide its own, see [slide attributes](#slide-attributes).
 - Notes page: `<main id="pnx-notes-root">` and `<template id="pnx-slides">` holding the same slide sections.
 - Both pages: `<script type="application/json" id="pnx-data">` before the runtime script. The runtime sets `data-pnx-scheme` on `<html>` from `theme.scheme`.
 - The runtime adds `is-active` to the current slide and `inert` to the others, and adds `pnx-print` and `pnx-static` classes to `<html>`.
@@ -96,7 +96,7 @@ See [storage keys](#storage-keys-of-the-presenter-ux) below. Every access is in 
 
 ## Network record
 
-`pnx-data` carries `network: { hosts }`, the origins that the deck page may frame, which is empty unless the owner accepted a host. The speaker page data always has an empty list. A slide of type `demo` has `demo` (`window` or `embed`) and, when its address is a valid demo address, `demoUrl`, so the speaker page knows what `U` does and can open a window demo. The slide copies of the speaker page hold posters and labels where the deck page has players.
+`pnx-data` carries `network: { hosts }`, the origins that the deck page may frame, which is empty unless the owner accepted a host. The speaker page data always has an empty list. A slide of type `demo` has `demo` (`window` or `embed`) and, when its address is a valid demo address, `demoUrl`, so the speaker page knows what `U` does and can open a window demo. The slide copies of the speaker page hold posters and labels where the deck page has players. A frame gets `sandbox`, `allow` and a referrer policy from `DEFAULTS.frames`: a video player `allow-scripts allow-same-origin` with `strict-origin-when-cross-origin`, a demo `allow-scripts allow-same-origin allow-forms` with no referrer. The owner accepts hosts with `--accept-network`, see [format](format.md#network).
 
 ## Hooks
 
@@ -127,7 +127,7 @@ The switcher writes `mode` with `history.replaceState`, so copying the address r
 
 ## Marks, the mark of pnyx and the stage
 
-A mark is `{ id, slide, kind: pin | box, x, y, x2, y2, n, text, done, ref, l }`. Marks are free: a click drops a pin, a drag draws a box, and the page never picks a block of the slide. `text` and `ref` are optional and unused by the speaker page, which asks for no note, but older marks and other writers may carry them, so they stay in the structure. Coordinates are 0 to 1 of the stage after its scale transform. The overlay inside the stage draws marks with CSS custom properties `--pnx-anno` (`oklch(0.6 0.26 345)`), `--pnx-anno-soft` and `--pnx-on-anno`, and sizes in screen pixels through `--u` (one screen pixel in stage units). `window.pnyx.exportMarks()` on the speaker page returns `{ markdown, file }`, where `file` is the payload the dev server takes and `<deck>.marks.pnyx` holds. The Download button of the Marks tab saves the same payload as `<deck>.marks.pnyx`, a `.pnyx` container of kind `marks` (`{ "pnyx": "marks", "v": 1, ...payload }`, see [pnyx files](pnyx-files.md)):
+A mark is `{ id, slide, kind: pin | box, x, y, x2, y2, n, text, done, ref, l }`. Marks are free: a click drops a pin, a drag draws a box, and the page never picks a block of the slide. `text` and `ref` are optional and unused by the speaker page, which asks for no note, but marks from other writers may carry them, so they stay in the structure. Coordinates are 0 to 1 of the stage after its scale transform. The overlay inside the stage draws marks with CSS custom properties `--pnx-anno` (`oklch(0.6 0.26 345)`), `--pnx-anno-soft` and `--pnx-on-anno`, and sizes in screen pixels through `--u` (one screen pixel in stage units). `window.pnyx.exportMarks()` on the speaker page returns `{ markdown, file }`, where `file` is the payload the dev server takes and `<deck>.marks.pnyx` holds. The Download button of the Marks tab saves the same payload as `<deck>.marks.pnyx`, a `.pnyx` container of kind `marks` (`{ "pnyx": "marks", "v": 1, ...payload }`, see [pnyx files](pnyx-files.md)):
 
 ```json
 {

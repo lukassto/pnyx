@@ -44,25 +44,15 @@ Open the deck on the external display and press `F`. Keep the speaker page on yo
 
 ## Settings
 
-The gear in the top bar opens the settings. Everything applies at once and every row has a reset arrow that shows when the value is not the default:
+The gear in the top bar opens the settings. Everything applies at once, and every row has a reset arrow that shows when the value is not the default. The groups are profile (Projector or Laptop, one click each), marks, pointer, laser, pen and highlighter, presenter, deck, sync, and export and import. Every setting, with its values and default, is listed in [presenter settings](../reference/presenter-settings.md).
 
-- Profile: Projector (bolder lines, larger pin and laser, a short laser trail, a thicker highlighter) or Laptop (the defaults), one click each, with undo.
-- Marks: whether marks show on the deck, the marker colour (six presets or a typed `#rrggbb`), the box outline, the pin size and whether pins carry numbers. Under More: whether marks show while you draw them, the box fill, fading marks off the deck after 5, 10 or 30 seconds, and clearing them from the deck when the slide changes. The marks stay in your list.
-- Pointer: whether your mouse pointer shows on the deck, its style (arrow, dot, ring, cross), colour and size. Under More: how long it stays and a trail.
-- Laser: colour and size, and under More a trail and how long the dot stays.
-- Pen and highlighter: pen colour, pen width, highlighter width and smoothing. Under More: the other three pen colours, highlighter strength, whether drawings stay on their slide or go when you move on, and whether drawings show on the deck.
-- Presenter: appearance (auto, light, dark, independent of the deck theme), the theme when the page carries several, notes text size, what the timer shows, the pacing hint, the next slide preview and the density (comfortable or compact). Under More: the planned minutes, reduce motion, the start view used when the address has no `?mode`, when the cursor hides and how the controls of the deck show (corner only, after a rest, or always), whether held keys speed up, swipes and edge taps, and the colour of the blank screen.
-- Deck: the progress bar and the slide counter.
-- Sync: the state of the connection and the way it is connected, with Reconnect.
-- Export and import: the settings file.
-
-What the audience sees (marks, pointer, laser, pen, highlighter, progress bar, counter) comes from your settings and travels to the deck page with the sync, so the deck page needs no settings. Every setting is listed in [presenter settings](../reference/presenter-settings.md). Export settings saves `pnyx-settings.pnyx`, see [pnyx files](../reference/pnyx-files.md). Import takes that file by the file picker, by dropping it on the panel, or as pasted text. A file with a value that is not allowed is refused and the value is named, and nothing changes.
+What the audience sees (marks, pointer, laser, pen, highlighter, progress bar, counter) comes from your settings and travels to the deck page with the sync, so the deck page needs no settings. Export settings saves `pnyx-settings.pnyx`, see [pnyx files](../reference/pnyx-files.md). Import takes that file by the file picker, by dropping it on the panel, or as pasted text. A file with a value that is not allowed is refused and the value is named, and nothing changes.
 
 "Reset all" brings back the defaults, with an undo. "Replay hints" shows the first-use banner again. The values are stored in the browser (see the [runtime contract](../reference/runtime-contract.md)), and a second window of the same browser follows a change at once.
 
 ## Watch your timing
 
-The speaker page shows the elapsed time against the planned duration, the time on the current slide against its plan, and a chip that says how far you are ahead or behind. The plan comes from the `timing` of each slide. The timer reads Ready until your first step forward (or `T`, or the start button), so opening the page costs no time. `T` starts, pauses and resumes it, `R` resets it to Ready. Under the timer the page shows `slide 0:45 / plan 1:00` and the reason for the chip in words. After a jump the chip counts the slides you skipped and never calls skipped time a lead, see [presenter settings](../reference/presenter-settings.md#timer-and-pacing).
+The speaker page shows the elapsed time against the planned duration, the time on the current slide against its plan, and a chip that says how far you are ahead or behind. The plan comes from the `timing` of each slide. The timer reads Ready until your first step forward (or `T`, or the start button), so opening the page costs no time. `T` starts, pauses and resumes it, `R` resets it to Ready. Under the timer the page shows `slide 0:45 / plan 1:00` and the reason for the chip in words. The chip says whether you are ahead of, on track with or behind the plan, and why. After a jump it counts the slides you skipped and never calls skipped time a lead, see [presenter settings](../reference/presenter-settings.md#timer-and-pacing).
 
 ## Jump, blank and overview
 
@@ -93,10 +83,6 @@ The deck page asks the browser to keep the screen awake while it is open, where 
 ## Share a link to a slide
 
 The address always holds the current slide id, and the build step as `?step=`. Copy it to come back to the same place. `?mode=overview` opens the overview grid on load.
-
-## Read the pacing message
-
-Next to the timer, the speaker page says whether you are ahead of, on track with, or behind the plan, and why: earlier slides ran short, earlier slides ran over, or the current slide is past its planned time.
 
 ## Print or export a handout
 

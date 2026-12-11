@@ -25,7 +25,7 @@ Common ground: a bracketed marker at the point of the text, in plain text that s
 - The kind comes from the closed list and the argument from a strict pattern, so both are safe as a class name and as text, and both are escaped anyway. The text of a cue goes through the same inline renderer as the notes.
 - The label word is written by the speaker page in the language of its interface, so the build holds no visible text of it. Each kind has a colour token (`--pnx-chrome-cue-*`) with values for the fallback, light and dark schemes. The cue colours belong to the presenter page and do not follow the deck theme.
 - Cues are actions, not spoken text, so the notes length and pace rules and the MCP outline count only the other lines.
-- Writing cues needs no new operation: `setNotes`, `updateSlide`, the CLI and the MCP tools take the text as it is.
+- Writing cues needs no operation of its own: `setNotes`, `updateSlide`, the CLI and the MCP tools take the text as it is.
 
 ## What cues do not do
 

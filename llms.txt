@@ -26,12 +26,13 @@ Two readers use these docs. If you are an agent that makes decks, start with the
 
 ## How-to guides
 
-- [Build a deck](docs/how-to/build-a-deck.md), [edit a deck](docs/how-to/edit-a-deck.md) and [export a deck](docs/how-to/export.md)
-- [Restyle a deck](docs/how-to/restyle-a-deck.md), [write a layout](docs/how-to/write-a-layout.md), [add animations](docs/how-to/add-animations.md), [add icons](docs/how-to/add-icons.md) and [add charts and diagrams](docs/how-to/charts-and-diagrams.md) and [embed video and live demos](docs/how-to/embed-video-and-demos.md)
-- [Trust levels](docs/how-to/trust-levels.md): what `strict`, `extended` and `custom` allow.
-- [Lint a deck in the browser](docs/how-to/lint-a-deck.md)
-- [Present with the speaker page](docs/how-to/present.md), [present in a window of its own](docs/how-to/present-in-a-window.md) and [mark up slides](docs/how-to/mark-up-slides.md)
-- [Update pnyx](docs/how-to/update.md), [migrate a deck](docs/how-to/migrate-a-deck.md) and [roll back](docs/how-to/roll-back.md)
+- Get started: [install pnyx](docs/how-to/install.md), [use pnyx with an AI agent](docs/how-to/use-with-agents.md) and [prompts for agents](docs/how-to/prompts-for-agents.md)
+- Build and edit: [build a deck](docs/how-to/build-a-deck.md), [edit a deck](docs/how-to/edit-a-deck.md), [add charts and diagrams](docs/how-to/charts-and-diagrams.md), [embed video and live demos](docs/how-to/embed-video-and-demos.md), [add icons](docs/how-to/add-icons.md) and [add animations](docs/how-to/add-animations.md)
+- Style: [restyle a deck](docs/how-to/restyle-a-deck.md) and [write a layout](docs/how-to/write-a-layout.md)
+- Present: [present with the speaker page](docs/how-to/present.md), [present in a window of its own](docs/how-to/present-in-a-window.md) and [mark up slides](docs/how-to/mark-up-slides.md)
+- Export: [export a deck](docs/how-to/export.md)
+- Safety: [trust levels](docs/how-to/trust-levels.md): what `strict`, `extended` and `custom` allow. [Lint a deck in the browser](docs/how-to/lint-a-deck.md). [Support pnyx](docs/how-to/support-pnyx.md): how to switch the mark off and how to support the project.
+- Maintain: [update pnyx](docs/how-to/update.md), [migrate a deck](docs/how-to/migrate-a-deck.md), [roll back](docs/how-to/roll-back.md), [how releases work and how to set them up](docs/how-to/release.md) and the [maintainer checklist for repository settings](docs/how-to/repository-settings.md)
 
 ## Reference
 
@@ -48,9 +49,8 @@ Two readers use these docs. If you are an agent that makes decks, start with the
 - [Compatibility](docs/reference/compatibility.md): what is stable, what may change and how a break is announced.
 - [Versions](docs/reference/versions.md): which file carries which version.
 - [Guarantees by setup](docs/reference/guarantees.md)
-- [Glossary](docs/glossary.md)
 
-## Concepts
+## Explanation
 
 - [Why pnyx](docs/explanation/why-pnyx.md): the problem, the design and its limits.
 - [Architecture](docs/explanation/architecture.md): packages, dependency direction, data flow and the sync protocol.
@@ -60,18 +60,13 @@ Two readers use these docs. If you are an agent that makes decks, start with the
 - [Supply chain](docs/explanation/supply-chain.md) and [upgrading](docs/explanation/upgrading.md)
 - [How pnyx compares](docs/explanation/comparison.md)
 - [Licensing](docs/explanation/licensing.md): MIT for everyone, and what to expect from the pnyx mark.
-- [Support pnyx](docs/how-to/support-pnyx.md): how to switch the mark off and how to support the project.
 - [About the name](docs/explanation/about-the-name.md)
-- [How speaker note cues work](docs/explanation/notes-cues.md)
+- [How speaker note cues work](docs/explanation/notes-cues.md): why a cue is a bracketed line.
+- [Glossary](docs/glossary.md): one term per concept.
 
 ## Examples
 
-- [Examples](examples/README.md): a starter, a showcase, a 30 minute talk, a lightning talk, decks in German and Russian and a deck with a brief.
-
-## Maintenance
-
-- [How releases work and how to set them up](docs/how-to/release.md)
-- [Maintainer checklist for repository settings](docs/how-to/repository-settings.md)
+- [Examples](examples/README.md): a starter, a showcase, a 30 minute talk, a lightning talk, decks in German and Russian, charts and diagrams, video and demos, a theme pack with layers and a deck with a brief.
 
 ## Optional
 

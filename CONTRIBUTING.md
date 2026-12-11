@@ -23,7 +23,7 @@ uvx pre-commit install --hook-type pre-commit --hook-type commit-msg   # or: pre
 5. The pull request is squash-merged, so the title becomes the commit message. The `pr-title` check verifies it, and commitlint checks local commits.
 6. The maintainer moves `next` into `main` with a merge commit, cuts releases and fast-forwards `next` afterwards. See [how releases work](docs/how-to/release.md).
 
-CI runs on every pull request into `next` and `main`: the full `pnpm check` steps on Node 22 and 24, the CLI tests on Ubuntu, macOS and Windows, the browser tests, the contract and pack tests, the docs checks, CodeQL, gitleaks and the dependency review. The `gate` check collects the required ones.
+CI runs on every pull request into `next` and `main`: the `pnpm check` steps, the CLI tests, the browser tests, the contract and pack tests, the docs checks, CodeQL, gitleaks and the dependency review. A pull request into `next` runs a lean tier (Node 24, CLI tests on Ubuntu, browser tests in Chromium), and a pull request into `main` runs the full tier (Node 22 and 24, CLI tests on Ubuntu, macOS and Windows, browser tests in three engines). The `gate` check collects the required ones.
 
 ## Licence
 
@@ -52,7 +52,7 @@ pnpm check           # everything CI runs for one Node version
 - Respect the layers: `core` imports nothing of ours, `render` imports `core`, `app` imports `core` and `render`, `cli` and `mcp` import `app`, and nothing imports `cli`.
 - No new runtime dependencies without a discussion in the pull request first. Open an issue first if you think one is needed.
 - Comments are code: keep them true and explain why, not what. The size limits, comment rules and the no-hardcoded-values rule that `pnpm lint` enforces are in [Code standards](AGENTS.md#code-standards).
-- Docs use sentence-case headings, no em dashes and no spaced en dashes.
+- Docs are English, use sentence-case headings, no em dashes and no spaced en dashes, and describe what the code does now, with no status or history words. One fact lives in one page, and other pages link to it.
 - Example decks use neutral content written for this repository.
 - New source files carry the SPDX header (`node scripts/spdx.mjs --write <dir>`), and the dependency licences must stay permissive, see [licensing](docs/explanation/licensing.md).
 - Do not copy code from projects under copyleft, source-available or unknown licences. See the clean-room rule in [licensing](docs/explanation/licensing.md#clean-room-rule).
