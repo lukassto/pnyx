@@ -96,7 +96,8 @@ export interface SlideMeasure {
 
 /** The page-wide measurements that the rules judge. */
 export interface Measurements {
-  readonly stage: { readonly w: number; readonly h: number };
+  /** The canvas the slides were measured on. `fill` marks a stage that follows the window. */
+  readonly stage: { readonly w: number; readonly h: number; readonly fill?: boolean };
   readonly slides: readonly SlideMeasure[];
   /** Colours of the theme tokens (`--pnx-*`) as `rgb(...)` strings. */
   readonly tokens: readonly string[];

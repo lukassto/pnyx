@@ -37,7 +37,8 @@
 | `assetBase` | `assets/` | URL prefix of the stylesheet and scripts in the pages. |
 | `liveReload` | `false` | Allows `connect-src 'self'` so the dev server can push reloads. |
 | `aspect` | the deck, then the theme (`fill`) | `fill`, `16:9`, `16:10` or `4:3`, see the [stage reference](stage.md). |
-| `size` | `{ w: 1920, h: 1080 }` | The window size a `fill` deck exports and prints at. The stage becomes the canvas of that window. A fixed shape ignores it. |
+| `typeScale` | the deck, then the theme | Text and layout size on a `fill` stage, 0.75 to 1.333. |
+| `size` | `{ w: 2560, h: 1440 }` | The window size a `fill` deck exports and prints at. The stage becomes the canvas of that window. A fixed shape ignores it. |
 | `scheme` | `primary` | `alt` selects the `colorsAlt` colours of the theme. |
 | `watermark` | `true` | `false` leaves the pnyx mark out. No key or licence is needed. |
 | `network` | none | `{ accept }`: the hosts the owner accepts a deck to load content from, as the presets `youtube` and `vimeo` or exact origins. An invalid entry is the error `E_TRUST_NET_HOST_INVALID`. The deck page policy gets `frame-src` with the accepted hosts that a slide uses, the referrer meta tag and nothing else. The output has `network: { accepted, unused, blocked }`. Without an accepted host a video slide is a poster with a link and a demo in `embed` mode is the window button. The CLI flag, the environment variable and the config key are in the [CLI reference](cli.md#config-file), the rules in [format](format.md#network). |

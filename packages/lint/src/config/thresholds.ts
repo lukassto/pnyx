@@ -6,13 +6,19 @@ import { LOOK_STAGE } from './generated';
 
 /**
  * Every number the lint rules judge against. Limits that the schema already knows come from
- * core's DEFAULTS, the rest are design system values at a stage 1920 px wide.
+ * core's DEFAULTS, the rest are design system values of the fixed frames, 1920 units wide, and
+ * shares of the stage for the fill stage, see `stageLimits`.
  */
 export const THRESHOLDS = {
   stage: { width: LOOK_STAGE.width, height: LOOK_STAGE.heights['16:9'], deviceScaleFactor: 1 },
   /** The windows a `fill` deck is measured at. */
   fillViewports: LOOK_STAGE.fill.lint,
-  /** Safe area in px: sides and top/bottom. The footer lives in the bottom margin. */
+  /**
+   * The fill stage is judged relative to its size: shares of the reference height, the stage height
+   * but at most 9/16 of its width, so a tall phone canvas is judged like a 16:9 screen.
+   */
+  fillShares: { fontMin: 0.014, bodyMin: 0.02, safe: 0.02 },
+  /** Safe area in px of a fixed frame: sides and top/bottom. The footer lives in the bottom margin. */
   safe: { x: LOOK_STAGE.safe.x, y: LOOK_STAGE.safe.top },
   font: { min: 22, bodyMin: 32, bodyMinWords: 6, sizeTolerance: 2 },
   /** Range rectangles are taller than the glyphs. The ink starts this share of the font size inside. */
@@ -98,3 +104,23 @@ export const TOKEN_VARS = [
 
 /** Upper bound of words measured per block, so a huge custom block cannot stall the lint. */
 export const MAX_WORDS_PER_BLOCK = 400;
+
+/** Font sizes and the safe margin a stage is judged against, in design units. */
+export function stageLimits(stage: { w: number; h: number; fill?: boolean | undefined }): {
+  fontMin: number;
+  bodyMin: number;
+  safeX: number;
+  safeY: number;
+} {
+  const T = THRESHOLDS;
+  if (stage.fill !== true)
+    return { fontMin: T.font.min, bodyMin: T.font.bodyMin, safeX: T.safe.x, safeY: T.safe.y };
+  const ref = Math.min(stage.h, (stage.w * 9) / 16);
+  const share = (n: number): number => Math.round(ref * n * 10) / 10;
+  return {
+    fontMin: share(T.fillShares.fontMin),
+    bodyMin: share(T.fillShares.bodyMin),
+    safeX: share(T.fillShares.safe),
+    safeY: share(T.fillShares.safe),
+  };
+}

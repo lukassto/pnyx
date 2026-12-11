@@ -11,7 +11,7 @@ export function renderRulesDoc(): string {
   const lines = [
     '# Lint rules',
     '',
-    `The browser lint renders every slide at ${THRESHOLDS.stage.width} by ${THRESHOLDS.stage.height} px in Chromium, measures it and judges the numbers in Node. Each rule has a stable id, an error code from the [error codes](error-codes.md) and tags: \`browser\` needs the measurements of a rendered page, \`deterministic\` needs only text and numbers, \`llm\` marks checks that need judgement. Findings carry the slide, a selector, the measured value and the limit.`,
+    `The browser lint renders every slide in Chromium, measures it and judges the numbers in Node. A deck on the fill stage, the default, is rendered at the windows ${THRESHOLDS.fillViewports.map(([w, h]) => `${w} x ${h}`).join(', ')}, a fixed frame at its own size. Each rule has a stable id, an error code from the [error codes](error-codes.md) and tags: \`browser\` needs the measurements of a rendered page, \`deterministic\` needs only text and numbers, \`llm\` marks checks that need judgement. Findings carry the slide, a selector, the measured value and the limit.`,
     '',
     'See [how to lint a deck](../how-to/lint-a-deck.md) for the commands and [design decisions](../explanation/design-decisions.md#lint-charts-and-diagrams) for the design.',
     '',

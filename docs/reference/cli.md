@@ -42,7 +42,7 @@ The `pnyx` command from `@pnyx/cli`. This page is generated from the command tab
 - [`template list`](#template-list), [`template show`](#template-show), [`template save`](#template-save), [`template apply`](#template-apply)
 - [`theme list`](#theme-list), [`theme show`](#theme-show), [`theme apply`](#theme-apply), [`theme new`](#theme-new), [`theme import`](#theme-import)
 - [`apply`](#apply)
-- [`layout list`](#layout-list), [`layout show`](#layout-show), [`layout new`](#layout-new)
+- [`layout list`](#layout-list), [`layout new`](#layout-new)
 - [`component new`](#component-new)
 - [`icons add`](#icons-add)
 - [`schema`](#schema)
@@ -150,7 +150,7 @@ pnyx skill install --agent claude --dry-run
 
 Check a deck against the schema and the semantic rules.
 
-Reads the deck and writes nothing. Reports every problem with slide, field path, code and fix. Unknown fields are errors. A deck with schema errors is still checked for missing images, and each missing image is reported once for every slide that uses it.
+Reports every problem with slide, field path, code and fix. Unknown fields are errors. A deck with schema errors is still checked for missing images, and each missing image is reported once for every slide that uses it.
 
 ```text
 pnyx validate [deck] [options]
@@ -190,7 +190,8 @@ pnyx build [deck] [options]
 | `--single-file` | One self-contained page per file. Env: `PNYX_SINGLE_FILE`. |
 | `--theme <name\|file>` | Built-in theme name or theme file path. Overrides the deck. Env: `PNYX_THEME`. |
 | `--no-lint` | Skip the lint gate: the browser lint and the check for sample text. Env: PNYX_LINT=false. Config: lint. |
-| `--aspect <shape>` | Stage shape: fill (the default, the slides fill the browser window), or 16:9, 16:10 and 4:3 for older projectors and fixed-format exports. Overrides the deck, the theme and the config. |
+| `--aspect <shape>` | Stage shape: fill (the default, the slides fill the browser window), or 16:9, 16:10 and 4:3 for a fixed frame for older projectors or fixed-format exports. Overrides the deck, the theme and the config. |
+| `--scale <n>` | Text and layout size on the fill stage, 0.75 to 1.333. Default 1. Use 1.3 for a large room. Overrides the deck, the theme and the config. |
 | `--no-watermark` | Leave the pnyx mark out. Env: PNYX_WATERMARK=false. Config: watermark. |
 | `--accept-network <hosts>` | Hosts the deck may load content from: youtube, vimeo or exact origins such as https://example.org, separated by commas (plain http only for this computer). No wildcards. Default: none. Env: PNYX_ACCEPT_NETWORK. Config: network.accept (presets only, a project file may not name origins). |
 | `--trust <level>` | Free mode: build at this trust level, strict, extended or custom, without a grant in the deck, and cap a deck that asks for more. Fit, density and word limits become warnings above strict. Refused in an agent session. Env: PNYX_TRUST. Config: trust.default (strict or extended in a project file). |
@@ -224,7 +225,8 @@ pnyx dev [deck] [options]
 | `--no-lint` | Skip the browser lint on each rebuild. The deck checks still run. Env: PNYX_LINT=false. Config: lint. |
 | `-o`, `--output <dir>` | Folder for the build output. Default dist. Env: `PNYX_OUTPUT`. |
 | `--theme <name\|file>` | Built-in theme name or theme file path. Overrides the deck. Env: `PNYX_THEME`. |
-| `--aspect <shape>` | Stage shape: fill (the default, the slides fill the browser window), or 16:9, 16:10 and 4:3 for older projectors and fixed-format exports. Overrides the deck, the theme and the config. |
+| `--aspect <shape>` | Stage shape: fill (the default, the slides fill the browser window), or 16:9, 16:10 and 4:3 for a fixed frame for older projectors or fixed-format exports. Overrides the deck, the theme and the config. |
+| `--scale <n>` | Text and layout size on the fill stage, 0.75 to 1.333. Default 1. Use 1.3 for a large room. Overrides the deck, the theme and the config. |
 | `--no-watermark` | Leave the pnyx mark out. Env: PNYX_WATERMARK=false. Config: watermark. |
 | `--accept-network <hosts>` | Hosts the deck may load content from: youtube, vimeo or exact origins such as https://example.org, separated by commas (plain http only for this computer). No wildcards. Default: none. Env: PNYX_ACCEPT_NETWORK. Config: network.accept (presets only, a project file may not name origins). |
 | `--trust <level>` | Free mode: build at this trust level, strict, extended or custom, without a grant in the deck, and cap a deck that asks for more. Fit, density and word limits become warnings above strict. Refused in an agent session. Env: PNYX_TRUST. Config: trust.default (strict or extended in a project file). |
@@ -264,7 +266,8 @@ pnyx present [deck] [options]
 | `--no-lint` | Skip the browser lint on each rebuild. The deck checks still run. Env: PNYX_LINT=false. Config: lint. |
 | `-o`, `--output <dir>` | Folder for the build output. Default dist. Env: `PNYX_OUTPUT`. |
 | `--theme <name\|file>` | Built-in theme name or theme file path. Overrides the deck. Env: `PNYX_THEME`. |
-| `--aspect <shape>` | Stage shape: fill (the default, the slides fill the browser window), or 16:9, 16:10 and 4:3 for older projectors and fixed-format exports. Overrides the deck, the theme and the config. |
+| `--aspect <shape>` | Stage shape: fill (the default, the slides fill the browser window), or 16:9, 16:10 and 4:3 for a fixed frame for older projectors or fixed-format exports. Overrides the deck, the theme and the config. |
+| `--scale <n>` | Text and layout size on the fill stage, 0.75 to 1.333. Default 1. Use 1.3 for a large room. Overrides the deck, the theme and the config. |
 | `--no-watermark` | Leave the pnyx mark out. Env: PNYX_WATERMARK=false. Config: watermark. |
 | `--accept-network <hosts>` | Hosts the deck may load content from: youtube, vimeo or exact origins such as https://example.org, separated by commas (plain http only for this computer). No wildcards. Default: none. Env: PNYX_ACCEPT_NETWORK. Config: network.accept (presets only, a project file may not name origins). |
 | `--trust <level>` | Free mode: build at this trust level, strict, extended or custom, without a grant in the deck, and cap a deck that asks for more. Fit, density and word limits become warnings above strict. Refused in an agent session. Env: PNYX_TRUST. Config: trust.default (strict or extended in a project file). |
@@ -309,7 +312,7 @@ pnyx serve dist --lan
 
 Check the deck and the rendered page.
 
-Runs the deck checks and, when `@pnyx/lint` and Playwright are installed, the browser lint. The page is rendered in memory: lint writes no file, neither the deck nor a build.
+Runs the deck checks and, when `@pnyx/lint` and Playwright are installed, the browser lint.
 
 ```text
 pnyx lint [deck] [options]
@@ -322,7 +325,8 @@ pnyx lint [deck] [options]
 | Option | Meaning |
 | --- | --- |
 | `--theme <name\|file>` | Built-in theme name or theme file path. Overrides the deck. Env: `PNYX_THEME`. |
-| `--aspect <shape>` | Stage shape: fill (the default, the slides fill the browser window), or 16:9, 16:10 and 4:3 for older projectors and fixed-format exports. Overrides the deck, the theme and the config. |
+| `--aspect <shape>` | Stage shape: fill (the default, the slides fill the browser window), or 16:9, 16:10 and 4:3 for a fixed frame for older projectors or fixed-format exports. Overrides the deck, the theme and the config. |
+| `--scale <n>` | Text and layout size on the fill stage, 0.75 to 1.333. Default 1. Use 1.3 for a large room. Overrides the deck, the theme and the config. |
 | `--no-watermark` | Leave the pnyx mark out. Env: PNYX_WATERMARK=false. Config: watermark. |
 | `--accept-network <hosts>` | Hosts the deck may load content from: youtube, vimeo or exact origins such as https://example.org, separated by commas (plain http only for this computer). No wildcards. Default: none. Env: PNYX_ACCEPT_NETWORK. Config: network.accept (presets only, a project file may not name origins). |
 | `--trust <level>` | Free mode: build at this trust level, strict, extended or custom, without a grant in the deck, and cap a deck that asks for more. Fit, density and word limits become warnings above strict. Refused in an agent session. Env: PNYX_TRUST. Config: trust.default (strict or extended in a project file). |
@@ -348,22 +352,19 @@ pnyx render [deck] [options]
 | Option | Meaning |
 | --- | --- |
 | `--slide <id>` | Render one slide by id. |
-| `--slides <range>` | Render these slide numbers, such as 3, 2-5 or 1,3-5. |
-| `--size <WxH>` | Browser window of each image, such as 1280x720. Default the stage size. |
-| `--width <px>` | Window width alone; the height follows the deck aspect ratio. |
-| `--height <px>` | Window height alone; the width follows the deck aspect ratio. |
 | `--contact-sheet` | Also write contact-sheet.png. |
 | `--step <n\|last>` | Show this build step on every slide, or the last one. Default: step 0, before any build step. |
 | `-o`, `--output <dir>` | Folder for the images, inside the project folder. Default shots. |
 | `--theme <name\|file>` | Built-in theme name or theme file path. Overrides the deck. Env: `PNYX_THEME`. |
-| `--aspect <shape>` | Stage shape: fill (the default, the slides fill the browser window), or 16:9, 16:10 and 4:3 for older projectors and fixed-format exports. Overrides the deck, the theme and the config. |
+| `--aspect <shape>` | Stage shape: fill (the default, the slides fill the browser window), or 16:9, 16:10 and 4:3 for a fixed frame for older projectors or fixed-format exports. Overrides the deck, the theme and the config. |
+| `--scale <n>` | Text and layout size on the fill stage, 0.75 to 1.333. Default 1. Use 1.3 for a large room. Overrides the deck, the theme and the config. |
+| `--size <w,h>` | Window size the export renders at, such as 3440,1440. Default 2560,1440. A fixed frame keeps its own size. |
 | `--no-watermark` | Leave the pnyx mark out. Env: PNYX_WATERMARK=false. Config: watermark. |
 
 With `--json`, `data` is `{ files: [{ path, bytes }], contactSheet }`.
 
 ```sh
 pnyx render --contact-sheet
-pnyx render --slides 1,3-5 --size 1280x720
 ```
 
 ### export pdf
@@ -388,8 +389,9 @@ pnyx export pdf [deck] [options]
 | `--notes` | Speaker notes as annotations. |
 | `--outline` | PDF outline from the slide titles. |
 | `--theme <name\|file>` | Built-in theme name or theme file path. Overrides the deck. Env: `PNYX_THEME`. |
-| `--aspect <shape>` | Stage shape: fill (the default, the slides fill the browser window), or 16:9, 16:10 and 4:3 for older projectors and fixed-format exports. Overrides the deck, the theme and the config. |
-| `--size <w,h>` | Window size the export renders at, such as 2560,1080. Default 1920,1080. A fixed shape keeps its own size. |
+| `--aspect <shape>` | Stage shape: fill (the default, the slides fill the browser window), or 16:9, 16:10 and 4:3 for a fixed frame for older projectors or fixed-format exports. Overrides the deck, the theme and the config. |
+| `--scale <n>` | Text and layout size on the fill stage, 0.75 to 1.333. Default 1. Use 1.3 for a large room. Overrides the deck, the theme and the config. |
+| `--size <w,h>` | Window size the export renders at, such as 3440,1440. Default 2560,1440. A fixed frame keeps its own size. |
 | `--no-watermark` | Leave the pnyx mark out. Env: PNYX_WATERMARK=false. Config: watermark. |
 
 With `--json`, `data` is `{ file, pageCount, bytes }`.
@@ -415,8 +417,9 @@ pnyx export png [deck] [options]
 | `-o`, `--output <dir>` | Folder for the images. Default dist/png. |
 | `--slide <id>` | Export one slide by id. |
 | `--theme <name\|file>` | Built-in theme name or theme file path. Overrides the deck. Env: `PNYX_THEME`. |
-| `--aspect <shape>` | Stage shape: fill (the default, the slides fill the browser window), or 16:9, 16:10 and 4:3 for older projectors and fixed-format exports. Overrides the deck, the theme and the config. |
-| `--size <w,h>` | Window size the export renders at, such as 2560,1080. Default 1920,1080. A fixed shape keeps its own size. |
+| `--aspect <shape>` | Stage shape: fill (the default, the slides fill the browser window), or 16:9, 16:10 and 4:3 for a fixed frame for older projectors or fixed-format exports. Overrides the deck, the theme and the config. |
+| `--scale <n>` | Text and layout size on the fill stage, 0.75 to 1.333. Default 1. Use 1.3 for a large room. Overrides the deck, the theme and the config. |
+| `--size <w,h>` | Window size the export renders at, such as 3440,1440. Default 2560,1440. A fixed frame keeps its own size. |
 | `--no-watermark` | Leave the pnyx mark out. Env: PNYX_WATERMARK=false. Config: watermark. |
 
 With `--json`, `data` is `{ files: [{ path, bytes }] }`.
@@ -698,26 +701,6 @@ With `--json`, `data` is `{ layouts: [{ type, source, fields }] }`.
 
 ```sh
 pnyx layout list --json
-```
-
-### layout show
-
-Print the fields of one slide type and a valid deck.md block to copy.
-
-Read this for each slide type you use instead of the whole layout reference. A trailing ? marks an optional field. An unknown type names the nearest one.
-
-```text
-pnyx layout show <type>
-```
-
-| Argument | Meaning |
-| --- | --- |
-| `<type>` | Slide type, such as table or cards. |
-
-With `--json`, `data` is `{ type, fields: [{ name, required, shape }], block }`.
-
-```sh
-pnyx layout show table
 ```
 
 ### layout new
@@ -1139,6 +1122,7 @@ pnyx scene check --slide one-round
 | `output` | string | Folder for the build output. |
 | `theme` | string | Built-in theme name or a theme file path. Overrides the deck. |
 | `aspect` | string | Stage shape. Default fill: the slides fill the browser window. 16:9, 16:10 and 4:3 are for older projectors and fixed-format exports. Overrides the deck. |
+| `typeScale` | number | Text and layout size on the fill stage, 0.75 to 1.333. Default 1. Raise it to 1.3 for a large room. Overrides the deck. |
 | `singleFile` | boolean | Build one self-contained page. |
 | `author` | string | Author name for the metadata of exported PDF and PowerPoint files. |
 | `keywords` | array | Keywords for the metadata of exported PDF files. |
@@ -1189,7 +1173,6 @@ Usage, config, missing tools and command failures.
 | `E_CLI_NAME_INVALID` | 2 | The name "{name}" is not valid. | Use lowercase letters, digits and hyphens, starting with a letter, 48 characters at most. |
 | `E_CLI_RANGE_INVALID` | 2 | The range "{value}" is not valid. | Use slide numbers such as 3, 2-5 or 1,4-6. |
 | `E_CLI_RECIPE_NOT_FOUND` | 2 | There is no recipe named "{name}". | Use one of: {known}. Run `pnyx recipes` to list them. |
-| `E_CLI_SIZE_INVALID` | 2 | The size "{value}" is not valid. | Use --size WIDTHxHEIGHT such as 1280x720, or --width and --height alone, each from {min} to {max} pixels. |
 | `E_CLI_SLIDE_NOT_FOUND` | 2 | There is no slide with the id "{id}". | Run `pnyx validate --json` to list the slide ids. |
 | `E_CLI_SERVE_PORT_IN_USE` | 1 | The port {port} is already in use. | Pass --port with another number. |
 | `E_CLI_SERVE_NO_BUILD` | 1 | There is nothing to serve in "{path}". | Run `pnyx build` first. |
@@ -1240,7 +1223,7 @@ File access, always confined to the project folder.
 | Code | Exit | Message | Fix |
 | --- | --- | --- | --- |
 | `E_FS_NOT_FOUND` | 1 | The file or folder "{path}" does not exist. | Check the path. Paths are relative to the project folder. |
-| `E_FS_OUTSIDE_ROOT` | 5 | The path "{path}" is outside the project folder, so nothing was read or written. | Use a folder inside the project ({root}), or run pnyx from a parent folder that holds both the deck and this path. |
+| `E_FS_OUTSIDE_ROOT` | 5 | The path "{path}" is outside the project folder. | Output and input stay inside the project folder {root}. Use a path below it, such as a folder next to deck.md. |
 | `E_FS_SYMLINK_ESCAPE` | 5 | The path "{path}" leads through a link to a place outside the project folder. | Replace the link with a real file inside {root}. |
 | `E_FS_EXISTS` | 1 | "{path}" already exists. | Choose another name or pass --force to replace it. |
 | `E_FS_NOT_EMPTY` | 1 | The folder "{path}" is not empty. | Choose an empty folder or pass --force. |

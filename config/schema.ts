@@ -51,6 +51,10 @@ const themeColours = colours(
 );
 const themeSet = z.strictObject({ colors: themeColours, colorsAlt: themeColours.optional() });
 const pair = z.tuple([z.number().int().positive(), z.number().int().positive()]);
+const fillDensity = z.strictObject({
+  scale: z.number().positive(),
+  side: z.number().min(0).max(0.2),
+});
 const stageHeights = z.strictObject({ '16:9': px, '16:10': px, '4:3': px });
 
 export const DefaultsSchema = z.strictObject({
@@ -251,11 +255,16 @@ export const ThemeSchema = z.strictObject({
       width: px,
       heights: stageHeights,
       fill: z.strictObject({
-        base: pair,
+        canvas: pair,
         narrowest: pair,
         widest: pair,
-        content: px,
-        measure: px,
+        density: z.strictObject({
+          compact: fillDensity,
+          comfortable: fillDensity,
+          roomy: fillDensity,
+        }),
+        measure: z.number().positive(),
+        type: group(px, 'hero', 'statement', 'title'),
         export: pair,
         lint: z.array(pair).min(1),
       }),

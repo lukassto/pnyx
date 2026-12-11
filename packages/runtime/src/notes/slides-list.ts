@@ -4,6 +4,7 @@
 import { PRESENT } from '../config/present';
 import { setVar } from '../dom/h';
 import { buildThumbs, markCurrent } from '../dom/thumbs';
+import { canvasOf } from '../logic/stage';
 import type { Ctx } from './ctx';
 
 export interface SlidesList {
@@ -16,10 +17,11 @@ export function createSlidesList(ctx: Ctx, nodes: readonly HTMLElement[]): Slide
   const { env, data, t, session, layout } = ctx;
   const host = layout.slots.dots;
   const w = PRESENT.slidesThumbPx;
-  setVar(host, '--pnx-w', data.aspect.w);
-  setVar(host, '--pnx-h', data.aspect.h);
+  const canvas = canvasOf(data.aspect);
+  setVar(host, '--pnx-w', canvas.w);
+  setVar(host, '--pnx-h', canvas.h);
   setVar(host, '--pnx-thumb-w', `${w}px`);
-  setVar(host, '--pnx-thumb-scale', w / data.aspect.w);
+  setVar(host, '--pnx-thumb-scale', w / canvas.w);
   let cells: HTMLButtonElement[] = [];
   return {
     show: (slide) => {

@@ -1,14 +1,28 @@
 # Make the deck fill the browser
 
-A deck fills the browser window by default: the stage takes the shape of the window, so the slides cover it and the layouts use the extra width of a wide laptop screen or an ultra-wide monitor. The default changed from a fixed 16:9 stage to `fill`. Set `aspect: 16:9` in the deck, the theme or `pnyx.config.yaml` to get the old frame back.
+A deck fills the browser window by default: the stage is the window, with no band and only a small inset around the content, on a laptop, a desktop monitor or an ultra-wide screen. Text is sized for a screen, not for a hall. The default changed from a fixed 16:9 stage to `fill`. Set `aspect: 16:9` in the deck, the theme or `pnyx.config.yaml` to get the old frame back.
 
 ## Keep the default
 
 Nothing to do: when neither the deck nor its theme names an `aspect`, the deck fills the browser. Build it with `pnyx build`, open `dist/index.html` in the browser and resize the window: the slides reflow with it.
 
-## Choose a fixed frame for an older projector
+## Make it larger for a room
 
-A projector with a 4:3 or 16:10 picture, or an export that must keep one format, is better served by a fixed frame. Name the shape in the frontmatter of `deck.md`:
+For a large room raise `typeScale` to 1.3, or set `density: roomy` in the frontmatter, which also widens the inset. `density: compact` makes a dense screen even denser:
+
+```yaml
+---
+schemaVersion: 1
+title: Small habits, steady change
+density: roomy
+---
+```
+
+`pnyx build --scale 1.3` and `typeScale: 1.3` in `pnyx.config.yaml` set the size for one build or a project. The values are in the [stage reference](../reference/stage.md#type-and-spacing).
+
+## Choose a fixed frame
+
+A fixed frame for older projectors or fixed-format exports keeps one shape and shows bands in a window of another shape. Name the shape in the frontmatter of `deck.md`:
 
 ```yaml
 ---
@@ -28,8 +42,8 @@ The order is `--aspect`, then the config, then the deck, then the theme.
 
 ## Know what changes
 
-- Between 4:3 and 21:9 the slides cover the whole window. Beyond that range the stage keeps the nearest shape and the bands show the background colour of the theme.
-- On a wide window the text keeps its size relative to the window height, and cards, columns and tables get wider. The content area stops at a maximum width and lines of text at a maximum length, so nothing stretches into lines that are hard to read.
+- Between 4:3 and 21:9 the slides cover the whole window. Beyond that range the stage keeps the nearest shape and the background colour of the theme runs to the window edges.
+- On a wide window the text keeps its size relative to the window height, and cards, columns and tables use the whole width. Only lines of running text stop at a readable length.
 - The exact rules and numbers are in the [stage reference](../reference/stage.md#the-fill-stage).
 
 ## Show it on a phone or a tablet
@@ -44,16 +58,16 @@ The speaker page is a desktop tool and keeps its own layout.
 
 ## Export a fill deck
 
-An export needs a size, because there is no window. PDF, PNG and `pnyx render` use 1920 x 1080 by default. Name another window size with `--size` (`pnyx render --size 2560x1080` takes the `WxH` form):
+An export needs a size, because there is no window. PDF, PNG and `pnyx render` use a 2560 x 1440 window by default. Name another window size with `--size` (`pnyx render --size 3440x1440` takes the `WxH` form):
 
 ```sh
-pnyx export png --size 2560,1080
+pnyx export png --size 3440,1440
 pnyx export pdf --size 1440,900
 ```
 
 ## Check it with the lint
 
-`pnyx lint` and the lint gate of `pnyx build` measure a fill deck at 1920 x 1080, 1440 x 900 and 2560 x 1080. A finding that shows up at some of these windows only names them, such as `(2560x1080)` after the selector. Fix it like any other finding, see [lint a deck](lint-a-deck.md).
+`pnyx lint` and the lint gate of `pnyx build` measure a fill deck at 1440 x 900, 1728 x 1117, 2560 x 1440, 3440 x 1440 and 390 x 844, with limits that are shares of the stage. A finding that shows up at some of these windows only names them, such as `(3440x1440)` after the selector. Fix it like any other finding, see [lint a deck](lint-a-deck.md).
 
 ## Keep a custom layout working
 

@@ -149,13 +149,34 @@ const ASPECTS = ['fill', '16:9', '16:10', '4:3'] as const;
 /** Bounds of `--size`, so a typo cannot ask the browser for a giant page. */
 const SIZE_RANGE = { min: 320, max: 7680 } as const;
 
-/** `--aspect` (or `aspect` in the config) and `--size` as build options, without the keys of what is absent. */
+/** Bounds of `--scale`, the same as `typeScale` in the deck format. */
+const SCALE_RANGE = { min: 0.75, max: 1.333 } as const;
+
+/** `--scale` as a number in its range, or the config value when the flag is absent. */
+function scaleFlag(ctx: CommandContext): Res<number | undefined> {
+  const raw = ctx.str('scale');
+  if (raw === undefined) return ok(ctx.settings.typeScale);
+  const n = Number(raw);
+  return Number.isFinite(n) && n >= SCALE_RANGE.min && n <= SCALE_RANGE.max
+    ? ok(n)
+    : failWith('E_CLI_USAGE_BAD_VALUE', {
+        value: raw,
+        option: '--scale',
+        expected: `Use a number from ${SCALE_RANGE.min} to ${SCALE_RANGE.max}, such as 1.3 for a large room.`,
+      });
+}
+
+/**
+ * `--aspect`, `--scale` (or `aspect` and `typeScale` in the config) and `--size` as build options,
+ * without the keys of what is absent.
+ */
 export function stageFlags(
   ctx: CommandContext,
   withSize = true,
 ): Res<{
   aspect?: (typeof ASPECTS)[number];
   size?: { w: number; h: number };
+  typeScale?: number;
 }> {
   const aspect =
     ctx.str('aspect') === undefined
@@ -164,8 +185,11 @@ export function stageFlags(
   if (!aspect.ok) return aspect;
   const size = withSize ? pairFlag(ctx, 'size', SIZE_RANGE) : ok(undefined);
   if (!size.ok) return size;
+  const scale = scaleFlag(ctx);
+  if (!scale.ok) return scale;
   return ok({
     ...(aspect.value === undefined ? {} : { aspect: aspect.value }),
     ...(size.value === undefined ? {} : { size: { w: size.value[0], h: size.value[1] } }),
+    ...(scale.value === undefined ? {} : { typeScale: scale.value }),
   });
 }

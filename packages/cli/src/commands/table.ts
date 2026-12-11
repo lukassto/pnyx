@@ -11,7 +11,7 @@ import { COMMANDS_E } from '../messages/commands-e';
 import { COMMANDS_F } from '../messages/commands-f';
 import { COMMANDS_C } from '../messages/commands-c';
 import { COMMANDS_SCENE } from '../messages/commands-scene';
-import { ASPECT_OPTION, SIZE_OPTION } from '../messages/commands-stage';
+import { ASPECT_OPTION, SCALE_OPTION, SIZE_OPTION } from '../messages/commands-stage';
 import type { CommandDef, OptionDef } from './types';
 
 /** Commands that render pages, so they accept the options for the pnyx mark. */
@@ -83,7 +83,7 @@ export const COMMAND_TABLE: readonly CommandDef[] = [
   ...def,
   options: [
     ...def.options,
-    ...(STAGED.has(def.name) ? [ASPECT_OPTION] : []),
+    ...(STAGED.has(def.name) ? [ASPECT_OPTION, SCALE_OPTION] : []),
     ...(SIZED.has(def.name) ? [SIZE_OPTION] : []),
     ...(MARKED.has(def.name) ? MARK_OPTIONS : []),
     ...(NETWORKED.has(def.name) ? [...NETWORK_OPTIONS, ...TRUST_OPTIONS] : []),

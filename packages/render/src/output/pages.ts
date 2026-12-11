@@ -8,6 +8,8 @@ import { DECK_RUNTIME_JS, NOTES_RUNTIME_JS } from '../runtime/bridge';
 import type { BrandColors } from './brand-head';
 import type { PageData } from './data';
 import { buildPage } from './page';
+import { canvasOf } from './stage';
+import type { Stage } from './stage';
 import type { PageInput } from './page';
 
 /** What differs between the two pages: shared data, CSS and the slide sections. */
@@ -15,7 +17,9 @@ export interface PagesInput {
   readonly lang: string;
   readonly theme: string;
   readonly aspect: string;
-  readonly stage: { readonly w: number; readonly h: number };
+  readonly stage: Stage;
+  /** The density of a fill stage, as `data-stage-density` on the page when it is not the default. */
+  readonly density?: string | undefined;
   readonly scheme: 'primary' | 'alt';
   readonly print: boolean;
   readonly liveReload: boolean;
@@ -46,6 +50,7 @@ export function buildPages(input: PagesInput): { deckHtml: string; notesHtml: st
     theme: input.theme,
     generator: `${data.generator.name} ${data.generator.version}`,
     aspect: input.aspect,
+    density: input.density,
     scheme: input.scheme,
     print: input.print,
     liveReload: input.liveReload,
@@ -56,8 +61,9 @@ export function buildPages(input: PagesInput): { deckHtml: string; notesHtml: st
   };
   const vt =
     input.transition === undefined ? html`` : html` data-transition="${text(input.transition)}"`;
+  const canvas = canvasOf(input.stage);
   const stage = html`<main class="pnx-viewport"${vt}>
-    <div class="pnx-stage" style="--pnx-w:${input.stage.w};--pnx-h:${input.stage.h}">${join(sections)}</div>
+    <div class="pnx-stage" style="--pnx-w:${canvas.w};--pnx-h:${canvas.h}">${join(sections)}</div>
   </main>`;
   const notesBody = html`<template id="pnx-slides">${join(input.speakerSections)}</template>
     <main id="pnx-notes-root"></main>`;

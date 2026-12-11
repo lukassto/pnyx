@@ -79,6 +79,10 @@ export const DeckMetaSchema = z.strictObject({
   theme: themeRef.optional(),
   /** The stage shape of this deck. It wins over the theme, a render option wins over it. */
   aspect: z.enum(DEFAULTS.theme.aspectRatios).optional(),
+  /** How dense the fill stage is: `roomy` for a large room, `compact` for a dense screen. */
+  density: z.enum(DEFAULTS.theme.stageDensities).optional(),
+  /** Text and layout size on the fill stage. It wins over `density`, the config wins over it. */
+  typeScale: z.number().min(DEFAULTS.theme.typeScale.min).max(DEFAULTS.theme.typeScale.max).optional(),
   brand: brandSchema.optional(),
   timing: timingDefaultsSchema.optional(),
   presenter: presenterSchema.optional(),

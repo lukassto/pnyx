@@ -56,17 +56,18 @@ const stageOf = (page: Page) =>
     };
   });
 
-test('the fill stage covers the window up to the clamp and letterboxes beyond', async ({ page }) => {
+test('the fill stage is the window, and only a fixed frame shows bands', async ({ page }) => {
   // `cover` windows lie inside the 4:3 to 21:9 range. Phones and tablets in portrait are
   // narrower: the whole slide shows at the full width, centred, with bands above and below.
   const cases = [
-    { w: 1440, h: 900, canvas: '1920x1200', cover: true },
-    { w: 1728, h: 1000, canvas: '1920x1111', cover: true },
-    { w: 2200, h: 1100, canvas: '2160x1080', cover: true },
-    { w: 844, h: 390, canvas: '2337x1080', cover: true },
-    { w: 1024, h: 768, canvas: '1920x1440', cover: true },
-    { w: 768, h: 1024, canvas: '1920x1440', cover: false },
-    { w: 390, h: 844, canvas: '1920x1440', cover: false },
+    { w: 1440, h: 900, canvas: '2560x1600', cover: true },
+    { w: 1728, h: 1117, canvas: '2560x1655', cover: true },
+    { w: 2560, h: 1440, canvas: '2560x1440', cover: true },
+    { w: 2200, h: 1100, canvas: '2880x1440', cover: true },
+    { w: 844, h: 390, canvas: '3116x1440', cover: true },
+    { w: 1024, h: 768, canvas: '2560x1920', cover: true },
+    { w: 768, h: 1024, canvas: '2560x1920', cover: false },
+    { w: 390, h: 844, canvas: '2560x1920', cover: false },
   ];
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`${urls.fill}#four-rules`);
@@ -90,11 +91,11 @@ test('the fill stage covers the window up to the clamp and letterboxes beyond', 
     const grid = (await page.locator('.pnx-slide.is-active .pnx-card-grid').boundingBox())!;
     expect(grid.width).toBeGreaterThan(s.w * 0.75);
   }
-  // Beyond 21:9 the bands carry the slide background.
-  await page.setViewportSize({ width: 2560, height: 1080 });
-  await expect.poll(async () => (await stageOf(page)).canvas).toBe('2520x1080');
+  // Beyond 21:9 the theme background runs to the window edges.
+  await page.setViewportSize({ width: 3440, height: 1440 });
+  await expect.poll(async () => (await stageOf(page)).canvas).toBe('3360x1440');
   const wide = await stageOf(page);
-  expect(wide.x).toBeCloseTo(20, 0);
+  expect(wide.x).toBeCloseTo(40, 0);
   const colours = await page.evaluate(() => [
     getComputedStyle(document.querySelector('.pnx-viewport')!).backgroundColor,
     getComputedStyle(document.documentElement).getPropertyValue('--pnx-bg').trim(),
@@ -108,16 +109,41 @@ test('the fill stage covers the window up to the clamp and letterboxes beyond', 
     return value;
   }, colours[1]!);
   expect(colours[0]).toBe(probe);
-});
-
-test('a fixed stage keeps its size and its bands', async ({ page }) => {
+  // A fixed frame, chosen with --aspect 16:9, keeps its size and its bands.
   await page.setViewportSize({ width: 2200, height: 1100 });
   await page.goto(`${urls.fixed}#four-rules`);
   await expect.poll(async () => (await stageOf(page)).canvas).toBe('1920x1080');
-  const s = await stageOf(page);
-  expect(s.h).toBeCloseTo(1100, 0);
-  expect(s.w).toBeCloseTo(1955.6, 0);
-  expect(s.x).toBeCloseTo(122.2, 0);
+  const frame = await stageOf(page);
+  expect(frame.h).toBeCloseTo(1100, 0);
+  expect(frame.w).toBeCloseTo(1955.6, 0);
+  expect(frame.x).toBeCloseTo(122.2, 0);
+});
+
+test('the content of three layouts sits at most the inset from the edges', async ({ page }) => {
+  await page.setViewportSize({ width: 1728, height: 1117 });
+  const layouts = [
+    { id: 'four-rules', parts: '.pnx-card' },
+    { id: 'willpower-or-design', parts: '.pnx-side' },
+    { id: 'right-size', parts: 'table' },
+  ];
+  for (const layout of layouts) {
+    await page.goto(`${urls.fill}#${layout.id}`);
+    const slide = page.locator('.pnx-slide.is-active');
+    await expect(slide.locator(layout.parts).first()).toBeVisible();
+    const free = await slide.evaluate((el, parts) => {
+      const stage = el.getBoundingClientRect();
+      const boxes = [...el.querySelectorAll(parts)].map((p) => p.getBoundingClientRect());
+      const left = Math.min(...boxes.map((b) => b.left)) - stage.left;
+      const right = stage.right - Math.max(...boxes.map((b) => b.right));
+      const unit = stage.width / Number(getComputedStyle(el).getPropertyValue('--pnx-w'));
+      const inset = parseFloat(getComputedStyle(el).getPropertyValue('--pnx-pad')) * unit;
+      return { left, right, inset };
+    }, layout.parts);
+    // The inset is 1.8 percent of the width, about 27 px in this window.
+    expect(free.inset).toBeLessThan(1728 * 0.02);
+    expect(free.left).toBeLessThanOrEqual(free.inset + 2);
+    expect(free.right).toBeLessThanOrEqual(free.inset + 2);
+  }
 });
 
 test('the speaker page previews a fill deck at its export size', async ({ page }) => {

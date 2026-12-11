@@ -1,13 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Lukas Stoll
 // SPDX-License-Identifier: MIT
 
-import { THRESHOLDS } from '../config/thresholds';
+import { stageLimits, THRESHOLDS } from '../config/thresholds';
 import { overlapArea } from '../collect/text-lines';
 import type { Rule } from '../types';
 import { contentTexts, finding, perSlide } from './finding';
 import { bottom, inkBox, right, round } from './geometry';
 
-const { safe } = THRESHOLDS;
 
 export const overflow: Rule = {
   id: 'overflow',
@@ -34,15 +33,16 @@ export const safeArea: Rule = {
   tags: ['browser'],
   summary: 'Text or an image reaches into the slide margin.',
   rationale:
-    'Projectors and capture tools crop the edges. The safe area keeps 96 px at the sides and 80 px at the top and bottom free, the footer is the only exception.',
+    'Screens round their corners and capture tools crop the edges. On the fill stage the safe area keeps 2 percent of the stage height free at every edge; a fixed frame for older projectors keeps 96 px at the sides and 80 px at the top and bottom. The footer is the only exception.',
   fix: 'Shorten the content so it stays inside the safe area.',
   variants: {
     short:
       'Move the element inward with margin or padding, the text is already short. A label that is only decoration can carry aria-hidden="true", which the lint skips.',
     media: 'Resize the image or graphic, or move it inward, so it stays inside the safe area.',
   },
-  check: (m) =>
-    perSlide(m, (slide) => {
+  check: (m) => {
+    const safe = stageLimits(m.stage);
+    return perSlide(m, (slide) => {
       const items = [
         ...contentTexts(slide).map((t) => ({
           sel: t.sel,
@@ -56,22 +56,23 @@ export const safeArea: Rule = {
       ];
       return items.flatMap(({ sel, box, variant }) => {
         const into = Math.max(
-          safe.x - box.x,
-          right(box) - (slide.width - safe.x),
-          safe.y - box.y,
-          bottom(box) - (slide.height - safe.y),
+          safe.safeX - box.x,
+          right(box) - (slide.width - safe.safeX),
+          safe.safeY - box.y,
+          bottom(box) - (slide.height - safe.safeY),
         );
         return into > 1
           ? [
               finding(slide, sel, {
                 measured: round(into),
-                limit: safe.y,
+                limit: safe.safeY,
                 ...(variant === '' ? {} : { variant }),
               }),
             ]
           : [];
       });
-    }),
+    });
+  },
 };
 
 export const overlap: Rule = {

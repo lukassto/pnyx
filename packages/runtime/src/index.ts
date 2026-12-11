@@ -18,7 +18,7 @@ export { elapsedMs, formatClock } from './logic/timer';
 export { pacing, newLedger, ledgerMove, type Ledger, type PacingResult } from './logic/pace';
 export { finishStroke, simplify, strokePath } from './logic/strokes';
 export { mapKey, type KeyAction } from './logic/keys';
-export { fitStage, fillCanvas, ASPECTS, type FillRange } from './logic/stage';
+export { canvasOf, fitStage, fillCanvas, ASPECTS, type FillRange } from './logic/stage';
 export { gridLayout } from './logic/grid';
 export { parseLocation, formatLocation } from './logic/hash';
 export type { TbData, TbSlide } from './types';

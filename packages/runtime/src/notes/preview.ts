@@ -6,6 +6,7 @@ import { h, setVar } from '../dom/h';
 import { type Overlay, createOverlay } from '../dom/ink';
 import type { Mark } from '../logic/state';
 import { mountStage } from '../dom/stage';
+import { canvasOf } from '../logic/stage';
 import type { TbData } from '../types';
 
 export interface Preview {
@@ -30,12 +31,13 @@ export function createPreview(
     remove?: (n: number) => string;
   } = {},
 ): Preview {
-  const overlay = createOverlay(env, data.aspect, ink);
+  const canvas = canvasOf(data.aspect);
+  const overlay = createOverlay(env, canvas, ink);
   const stage = h(env.doc, 'div', { class: 'pnx-stage' });
   const viewport = h(env.doc, 'div', { class: 'pnx-viewport' }, stage);
   const el = h(env.doc, 'div', { class: `pnx-preview ${cls}` }, viewport);
-  setVar(el, '--pnx-ratio', `${data.aspect.w} / ${data.aspect.h}`);
-  setVar(el, '--pnx-ratio-n', data.aspect.w / data.aspect.h);
+  setVar(el, '--pnx-ratio', `${canvas.w} / ${canvas.h}`);
+  setVar(el, '--pnx-ratio-n', canvas.w / canvas.h);
   const fit = mountStage(env, viewport, data.aspect);
   let last = '';
   return {

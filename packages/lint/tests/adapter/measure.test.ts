@@ -17,15 +17,20 @@ describe('stageOf', () => {
 
 describe('viewportsOf', () => {
   it('measures a fixed stage once, at its own size', () => {
-    expect(viewportsOf({ w: 1920, h: 1440 })).toEqual([{ w: 1920, h: 1440 }]);
+    expect(viewportsOf({ w: 1920, h: 1440 })).toEqual([{ label: '1920x1440', w: 1920, h: 1440 }]);
   });
 
   it('measures a fill stage at every reference window of the config', () => {
-    const fill = stageOf(page('{"aspect":{"w":1920,"h":1080,"fill":{"w":1920,"h":1080}}}'));
+    const fill = stageOf(
+      page('{"aspect":{"w":2560,"h":1440,"fill":{"w":2560,"h":1440,"min":1.3333,"max":2.3333}}}'),
+    );
+    // Each window opens at the size of its canvas: the same shape, at a scale of one.
     expect(viewportsOf(fill)).toEqual([
-      { w: 1920, h: 1080 },
-      { w: 1440, h: 900 },
-      { w: 2560, h: 1080 },
+      { label: '1440x900', w: 2560, h: 1600 },
+      { label: '1728x1117', w: 2560, h: 1655 },
+      { label: '2560x1440', w: 2560, h: 1440 },
+      { label: '3440x1440', w: 3360, h: 1440 },
+      { label: '390x844', w: 2560, h: 1920 },
     ]);
   });
 });

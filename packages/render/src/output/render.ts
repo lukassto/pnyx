@@ -126,7 +126,7 @@ function pageDataFor(
       layouts: record.layouts,
       scripts: record.scripts,
     },
-    aspect: stage,
+    aspect: stage.fill === undefined ? { w: stage.w, h: stage.h } : { w: stage.w, h: stage.h, fill: stage.fill },
     themeName: theme.name,
     scheme: (theme.theme.mode === 'dark') !== (options.scheme === 'alt') ? 'dark' : 'light',
     ui: uiMessages(deck.meta.lang),
@@ -183,7 +183,13 @@ export function renderDeck(input: RenderInput): Result<RenderOutput, Issue[]> {
   const options = input.options ?? {};
   const single = options.singleFile === true;
   const aspectName = options.aspect ?? deck.meta.aspect ?? theme.theme.aspect;
-  const stage = stageFor(aspectName, options.size);
+  // An explicit typeScale wins over the scale of a density, and a density over the theme's typeScale.
+  const meta = deck.meta;
+  const typeScale =
+    options.typeScale ??
+    meta.typeScale ??
+    (meta.density === undefined ? theme.theme.typeScale : undefined);
+  const stage = stageFor(aspectName, { size: options.size, typeScale, density: meta.density });
 
   const prepared = prepare(input, single);
   const { images, ext } = prepared;
@@ -216,6 +222,7 @@ export function renderDeck(input: RenderInput): Result<RenderOutput, Issue[]> {
     theme: theme.name,
     aspect: aspectName,
     stage,
+    density: stage.density,
     scheme: options.scheme ?? 'primary',
     print: options.print === true,
     liveReload: options.liveReload === true,

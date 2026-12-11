@@ -12,6 +12,7 @@ import type { TbData } from '../types';
 import { bootLive } from './boot-live';
 import { prepareDocument, revealAllForPrint } from './page-setup';
 import { createSlides } from './slides';
+import { canvasOf } from '../logic/stage';
 
 /** What `bootDeck` hands back: the activation hook and a way to stop the page. */
 export interface DeckHandle {
@@ -50,7 +51,7 @@ export function bootDeck(env: Env, mode: Mode = readMode(env)): DeckHandle | nul
   prepareDocument(env, data, mode);
   // The live stage size: a `fill` stage changes it with the window, and the overlay and the
   // pointer place their 0..1 coordinates on it.
-  const size = { w: data.aspect.w, h: data.aspect.h };
+  const size = canvasOf(data.aspect);
   const overlay = createPageOverlay(env, size);
   const fit = mountStage(env, viewport, data.aspect, {
     stage,

@@ -23,6 +23,8 @@ export interface PageInput {
   /** Content of `<meta name="generator">`, such as `pnyx 0.1.0`. */
   readonly generator: string;
   readonly aspect: string;
+  /** `data-stage-density` of a fill stage, left out for the default. */
+  readonly density?: string | undefined;
   readonly scheme: 'primary' | 'alt';
   readonly print: boolean;
   readonly liveReload: boolean;
@@ -79,9 +81,13 @@ export function buildPage(input: PageInput): { html: string; script: string | un
       ? `<script src="${esc(input.script.src ?? '')}"></script>`
       : `<script>${inlineCode}</script>`;
   const classes = input.print ? ' class="pnx-print pnx-static"' : '';
+  const density =
+    input.density === undefined || input.density === 'comfortable'
+      ? ''
+      : ` data-stage-density="${esc(input.density)}"`;
   const html = [
     '<!doctype html>',
-    `<html lang="${esc(input.lang)}" data-theme="${esc(input.theme)}" data-aspect="${esc(input.aspect)}" data-scheme="${input.scheme}"${classes}>`,
+    `<html lang="${esc(input.lang)}" data-theme="${esc(input.theme)}" data-aspect="${esc(input.aspect)}"${density} data-scheme="${input.scheme}"${classes}>`,
     '<head>',
     '<meta charset="utf-8">',
     '<meta name="viewport" content="width=device-width,initial-scale=1">',

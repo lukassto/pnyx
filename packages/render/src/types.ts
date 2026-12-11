@@ -70,10 +70,12 @@ export interface RenderOptions {
   /** Overrides the aspect ratio of the deck and the theme. `fill` takes the shape of the window. */
   aspect?: '16:9' | '16:10' | '4:3' | 'fill';
   /**
-   * The size in px that exports and the speaker preview of a `fill` deck render at. Default
-   * 1920 x 1080. A fixed aspect keeps its own stage size and ignores it.
+   * The window size in px that exports, print and the speaker preview of a `fill` deck use.
+   * Default 2560 x 1440. A fixed frame keeps its own size and ignores it.
    */
   size?: { readonly w: number; readonly h: number };
+  /** Text and layout size on a `fill` stage, from 0.75 to 1.333. It wins over the deck and the theme. */
+  typeScale?: number;
   /** Colour scheme: the theme colours (default) or its `colorsAlt` overrides. */
   scheme?: 'primary' | 'alt';
   /** `false` leaves the pnyx mark out. Default `true`. */

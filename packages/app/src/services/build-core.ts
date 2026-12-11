@@ -28,6 +28,8 @@ export interface BuildRequest {
   readonly aspect?: RenderOptions['aspect'] | undefined;
   /** The window size a `fill` deck exports at, from `--size`. */
   readonly size?: RenderOptions['size'] | undefined;
+  /** Text and layout size on the fill stage, from `--scale` or the config. */
+  readonly typeScale?: number | undefined;
 }
 
 export interface BuiltDeck {
@@ -97,6 +99,7 @@ const renderOptions = (
   ...(request.print === true ? { print: true } : {}),
   ...(request.aspect === undefined ? {} : { aspect: request.aspect }),
   ...(request.size === undefined ? {} : { size: request.size }),
+  ...(request.typeScale === undefined ? {} : { typeScale: request.typeScale }),
 });
 
 /** Draws the diagrams first, in a browser, because rendering itself stays synchronous and pure. */

@@ -46,3 +46,17 @@ export function fillCanvas(vw: number, vh: number, range: FillRange): { w: numbe
     ? { w: Math.round(range.h * shape), h: range.h }
     : { w: range.w, h: Math.round(range.w / shape) };
 }
+
+/**
+ * The canvas of the page data's stage: a fixed frame itself, a `fill` stage the canvas of its
+ * export window, which the speaker preview and the thumbnails show.
+ */
+export function canvasOf(aspect: {
+  readonly w: number;
+  readonly h: number;
+  readonly fill?: FillRange | undefined;
+}): { w: number; h: number } {
+  return aspect.fill === undefined
+    ? { w: aspect.w, h: aspect.h }
+    : fillCanvas(aspect.w, aspect.h, aspect.fill);
+}

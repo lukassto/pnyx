@@ -205,7 +205,7 @@ describe('pnx-data', () => {
     expect(data).toMatchObject({
       title: 'Introduction to pnyx',
       lang: 'en',
-      aspect: { w: 1920, h: 1080 },
+      aspect: { w: 2560, h: 1440 },
       durationSec: 600,
       theme: { name: 'cyan-mint', scheme: 'dark' },
     });
@@ -273,7 +273,7 @@ describe('page structure', () => {
       '<html lang="en" data-theme="cyan-mint" data-aspect="fill" data-scheme="primary">',
     );
     expect(deck).toContain(
-      '<main class="pnx-viewport"><div class="pnx-stage" style="--pnx-w:1920;--pnx-h:1080">',
+      '<main class="pnx-viewport"><div class="pnx-stage" style="--pnx-w:2560;--pnx-h:1440">',
     );
     expect(deck.match(/<section class="pnx-slide /g)).toHaveLength(STARTER.slides.length);
     expect(deck).toMatch(
@@ -315,7 +315,7 @@ describe('page structure', () => {
 
   it('writes the css with page size, print colours, reduced motion and the theme signature', () => {
     const css = fileOf(mustRender(STARTER, 'cyan-mint'), 'assets/deck.css');
-    expect(css).toContain('@page{size:1920px 1080px;margin:0}');
+    expect(css).toContain('@page{size:2560px 1440px;margin:0}');
     expect(css).toContain('print-color-adjust:exact');
     expect(css).toContain('@keyframes pnx-glow');
     expect(css).toContain(CHROME_CSS.slice(0, 60));

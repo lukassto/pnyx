@@ -99,7 +99,7 @@ describe('lint in Chromium', () => {
       ).toBe(true);
     });
     const raster = decodePng(a.value.shots[0]?.png ?? new Uint8Array());
-    expect([raster?.width, raster?.height]).toEqual([1920, 1080]);
+    expect([raster?.width, raster?.height]).toEqual([2560, 1440]);
   });
 
   it('builds a contact sheet from real screenshots', async () => {

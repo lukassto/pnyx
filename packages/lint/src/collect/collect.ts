@@ -13,7 +13,7 @@ export async function collect(opts: CollectOptions, h: Helpers): Promise<RawMeas
   await Promise.all(Array.from(document.images).map((img) => img.decode().catch(() => undefined)));
   const dataEl = document.getElementById('pnx-data');
   const data = JSON.parse(dataEl?.textContent ?? '{}') as {
-    aspect?: { w: number; h: number };
+    aspect?: { w: number; h: number; fill?: unknown };
     slides?: { id: string; timingSec?: number; spokenWords?: number }[];
     watermark?: boolean;
   };
@@ -33,7 +33,10 @@ export async function collect(opts: CollectOptions, h: Helpers): Promise<RawMeas
     h: Number(css?.getPropertyValue('--pnx-h').trim()),
   };
   return {
-    stage: live.w > 0 && live.h > 0 ? live : (data.aspect ?? { w: 1920, h: 1080 }),
+    stage: {
+      ...(live.w > 0 && live.h > 0 ? live : (data.aspect ?? live)),
+      ...(data.aspect?.fill === undefined ? {} : { fill: true }),
+    },
     tokens,
     slides,
   };

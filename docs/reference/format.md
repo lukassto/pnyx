@@ -52,7 +52,9 @@ title: Why text decks
 | `lang` | string | Language tag such as `en` or `ru`. Default `en`. |
 | `duration` | integer | Planned length in minutes, 1 to 480. |
 | `theme` | string | One of the built-in themes (`cyan-mint`, `clean-light`, `warm-editorial`, `mono-terminal`, `bold-gradient`, `mono-bw`) or a local `.pnyx` file, see the [theme schema](theme-schema.md). |
-| `aspect` | `fill`, `16:9`, `16:10` or `4:3` | The stage shape. `fill`, the default, takes the shape of the browser window, see the [stage reference](stage.md). The fixed shapes are for older projectors and fixed-format exports. It wins over the theme, and `aspect` in `pnyx.config.yaml` and `--aspect` win over it. Optional. |
+| `aspect` | `fill`, `16:9`, `16:10` or `4:3` | The stage shape. `fill`, the default, takes the shape of the browser window, see the [stage reference](stage.md). The fixed shapes are a fixed frame for older projectors or fixed-format exports. It wins over the theme, and `aspect` in `pnyx.config.yaml` and `--aspect` win over it. Optional. |
+| `density` | `compact`, `comfortable` or `roomy` | How dense the fill stage is: `roomy` for a large room, `compact` for a dense screen. Default `comfortable`. See [type and spacing](stage.md#type-and-spacing). Optional. |
+| `typeScale` | number | Text and layout size on the fill stage, 0.75 to 1.333. Default 1, 1.3 for a large room. It wins over `density`. Optional. |
 | `brand.name` | plain text | 40 characters. |
 | `brand.logo` | local file | Image inside the deck folder. |
 | `brand.footer` | text | 80 characters. |

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Lukas Stoll
 // SPDX-License-Identifier: MIT
 
-import { fillCanvas, fitStage } from '../logic/stage';
+import { canvasOf, fillCanvas, fitStage } from '../logic/stage';
 import type { FillRange } from '../logic/stage';
 import type { Env } from './env';
 import { setVar } from './h';
@@ -21,8 +21,9 @@ export interface FillTarget {
 }
 
 /**
- * Scale `stage` (a w x h box) to fit `viewport`, centred with letterbox. A `fill` stage first takes
- * the canvas of the viewport's shape, see `fillCanvas`, when a target is given. The scale is
+ * Scale `stage` to fit `viewport`, centred with letterbox. A `fill` stage takes the canvas of the
+ * window's shape, see `fillCanvas`, when a target is given, and the canvas of its export window
+ * otherwise, as the speaker preview does. The scale is
  * exposed as CSS variables so the stylesheet owns the transform.
  */
 export function mountStage(
@@ -31,7 +32,7 @@ export function mountStage(
   aspect: StageSpec,
   target?: FillTarget,
 ): { refresh(): void; stop(): void } {
-  let canvas = { w: aspect.w, h: aspect.h };
+  let canvas = canvasOf(aspect);
   const live = aspect.fill !== undefined && target !== undefined;
   const size = (w: number, h: number): void => {
     for (const el of live ? [viewport, target.stage] : [viewport]) {

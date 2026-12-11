@@ -81,7 +81,7 @@ Layouts do not overflow-check themselves. Check your own with `pnyx lint`, which
 
 ## How does a layout fit every stage shape?
 
-The canvas of a slide is at least 1920 x 1080 px, and on the [fill stage](../reference/stage.md#the-fill-stage) it grows with the window. Size the layout so that it works on every canvas:
+On the [fill stage](../reference/stage.md#the-fill-stage) the canvas follows the window, and its size in design units changes with the window's shape and `typeScale`. Size the layout so that it works on every canvas:
 
 - Use `%`, `fr` and flex for widths, so columns and cards share whatever width the slide has.
 - Use px for type, gaps and padding. They stay in proportion, because the whole canvas is scaled to the window.

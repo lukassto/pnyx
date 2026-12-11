@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Lukas Stoll
 // SPDX-License-Identifier: MIT
 
-import { THRESHOLDS } from '../config/thresholds';
+import { stageLimits, THRESHOLDS } from '../config/thresholds';
 import type { Rule } from '../types';
 import { contentTexts, finding, perSlide } from './finding';
 import { round, union } from './geometry';
@@ -52,7 +52,7 @@ export const fill: Rule = {
         ...(slide.graphics ?? []).map((g) => g.box),
       ]);
       if (box === undefined) return [];
-      const safeH = m.stage.h - 2 * THRESHOLDS.safe.y;
+      const safeH = m.stage.h - 2 * stageLimits(m.stage).safeY;
       const share = Math.min(1, box.h / safeH);
       return share < THRESHOLDS.fill.minShare
         ? [

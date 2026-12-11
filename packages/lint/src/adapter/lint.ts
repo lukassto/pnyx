@@ -43,7 +43,7 @@ export function createBrowserLint({ browser, fs }: BrowserLintDeps) {
     const runs = [];
     for (const view of viewportsOf(stage)) {
       const report = runRules(await measure(openAt(view), deck, options), undefined, options.skip);
-      runs.push({ viewport: `${view.w}x${view.h}`, report });
+      runs.push({ viewport: view.label, report });
     }
     return mergeViewports(runs);
   };

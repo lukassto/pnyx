@@ -3,6 +3,7 @@
 
 import { collectSource, motionSource } from '../collect/bundle';
 import type { RawMeasurements } from '../collect/raw';
+import { fillCanvas } from '@pnyx/render';
 import { THRESHOLDS } from '../config/thresholds';
 import { normalise } from '../report/normalise';
 import type { Measurements } from '../types';
@@ -21,7 +22,7 @@ export type OpenDeck = (
 export interface PageStage {
   readonly w: number;
   readonly h: number;
-  readonly fill?: unknown;
+  readonly fill?: { readonly w: number; readonly h: number; readonly min: number; readonly max: number };
 }
 
 /** The stage size from the data element of the page, so a 4:3 deck gets a 4:3 viewport. */
@@ -45,13 +46,23 @@ async function withPage<T>(page: PageSession, use: (page: PageSession) => Promis
   }
 }
 
+/** One window a deck is measured at: its name and the page size the browser opens. */
+export interface Viewport {
+  readonly label: string;
+  readonly w: number;
+  readonly h: number;
+}
+
 /**
- * The window sizes a deck is measured at: its stage, or for a `fill` stage each reference window
- * of the config, because the layout changes with the window.
+ * The windows a deck is measured at: its stage, or for a `fill` stage each reference window of
+ * the config, because the layout changes with the window. A reference window is opened at the
+ * size of its canvas, which has its shape and lays out the same, at a scale of one, so every
+ * slide fits the page and screenshots of the background see all of it.
  */
-export function viewportsOf(stage: PageStage): { w: number; h: number }[] {
-  if (stage.fill === undefined) return [{ w: stage.w, h: stage.h }];
-  return THRESHOLDS.fillViewports.map(([w, h]) => ({ w, h }));
+export function viewportsOf(stage: PageStage): Viewport[] {
+  const { fill } = stage;
+  if (fill === undefined) return [{ label: `${stage.w}x${stage.h}`, w: stage.w, h: stage.h }];
+  return THRESHOLDS.fillViewports.map(([w, h]) => ({ label: `${w}x${h}`, ...fillCanvas(w, h, fill) }));
 }
 
 /** Measures the deck in print mode, then asks a reduced-motion page which animations still run. */
