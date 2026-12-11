@@ -119,32 +119,32 @@ interface Move {
   readonly turn: boolean;
 }
 
-/** The grid step from state `st` in direction `nd`, or undefined when it reverses or is blocked. */
-function moveOf(w: Walk, st: number, nd: number): Move | undefined {
+/** The grid step from state `st` in direction `way`, or undefined when it reverses or is blocked. */
+function moveOf(w: Walk, st: number, way: number): Move | undefined {
   const { xs, ys } = w.s.grid;
   const d = st % 4;
-  if (nd === (d + 2) % 4 || (w.starts.has(st) && nd !== d)) return undefined;
+  if (way === (d + 2) % 4 || (w.starts.has(st) && way !== d)) return undefined;
   const cell = (st - d) / 4;
   const i = Math.floor(cell / w.ny);
   const j = cell % w.ny;
-  const ni = i + at(DX, nd);
-  const nj = j + at(DY, nd);
+  const ni = i + at(DX, way);
+  const nj = j + at(DY, way);
   if (ni < 0 || nj < 0 || ni >= xs.length || nj >= ys.length) return undefined;
   const [x0, y0, x, y] = [at(xs, i), at(ys, j), at(xs, ni), at(ys, nj)];
   if (!w.s.free(x, y) || !w.s.free((x0 + x) / 2, (y0 + y) / 2)) return undefined;
   return {
-    next: (ni * w.ny + nj) * 4 + nd,
+    next: (ni * w.ny + nj) * 4 + way,
     x,
     y,
     key: segKey(i, j, ni, nj),
     len: Math.abs(x - x0) + Math.abs(y - y0),
-    turn: nd !== d,
+    turn: way !== d,
   };
 }
 
-/** Tries the move from state `st` one grid step in direction `nd`. */
-function relax(w: Walk, st: number, nd: number): void {
-  const m = moveOf(w, st, nd);
+/** Tries the move from state `st` one grid step in direction `way`. */
+function relax(w: Walk, st: number, way: number): void {
+  const m = moveOf(w, st, way);
   if (m === undefined) return;
   const { xs, ys } = w.s.grid;
   const cell = (st - (st % 4)) / 4;
@@ -193,7 +193,7 @@ export function search(
   while (w.heap.size > 0) {
     const st = w.heap.pop() ?? -1;
     if (w.goals.has(st)) return trace(w, st);
-    for (let nd = 0; nd < 4; nd += 1) relax(w, st, nd);
+    for (let way = 0; way < 4; way += 1) relax(w, st, way);
   }
   return undefined;
 }

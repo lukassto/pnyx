@@ -89,6 +89,22 @@ describe('parseFlow', () => {
       expect(parseFlow(source).ok).toBe(false);
   });
 
+  it('reads hostile runs of spaces and tabs in linear time', () => {
+    const run = ' \t'.repeat(20_000);
+    const started = Date.now();
+    for (const line of [
+      `subgraph ${run}x`,
+      `-[${run}`,
+      `a --${run}`,
+      `a ==${run}b`,
+      `a -.${run}`,
+      `a -->|${run}`,
+    ])
+      parseFlow(`flowchart LR\n${line}`);
+    parseFlow(`flowchart${run}LR${run}x`);
+    expect(Date.now() - started).toBeLessThan(500);
+  });
+
   it('refuses more nodes than the diagram limit', () => {
     const lines = Array.from({ length: 45 }, (_, i) => `  n${i} --> n${i + 1}`);
     expect(parseFlow(`flowchart LR\n${lines.join('\n')}`)).toEqual({

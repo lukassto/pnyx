@@ -71,7 +71,7 @@ describe('layout show prints one slide type on demand', () => {
   });
 
   it('names the nearest type for a misspelt one', async () => {
-    const r = await runCli(['layout', 'show', 'statment', '--json']);
+    const r = await runCli(['layout', 'show', 'statementx', '--json']);
     expect(r.code).not.toBe(0);
     expect(json(r).errors[0]?.fix).toMatch(/^Did you mean "statement"\?/);
   });

@@ -39,15 +39,20 @@ const SHAPES: readonly Shape[] = [
 
 const ID = /^[\p{L}\p{N}_]+(?:[-.][\p{L}\p{N}_]+)*/u;
 const HEAD = String.raw`(>|[ox](?![\p{L}\p{N}_]))?`;
-/** `-- text -->`, `== text ==>`, `-. text .->`: the label sits inside the arrow. */
-const TEXT_EDGES: readonly RegExp[] = [
-  new RegExp(String.raw`^(<)?--(?![->.])\s*(.+?)\s*(-{2,})${HEAD}`, 'u'),
-  new RegExp(String.raw`^(<)?==(?![=>])\s*(.+?)\s*(={2,})${HEAD}`, 'u'),
-  new RegExp(String.raw`^(<)?-\.(?![-.])\s*(.+?)\s*(\.-+)${HEAD}`, 'u'),
+const WORD = /[\p{L}\p{N}_]/u;
+/**
+ * `-- text -->`, `== text ==>`, `-. text .->`: the label sits inside the arrow. Each entry is the
+ * opener, the characters that may not follow it, the closer and the character its run repeats.
+ * They are read by hand: a pattern with whitespace on both sides of a lazy label backtracks badly.
+ */
+const TEXT_EDGES: readonly (readonly [string, string, string, string, FlowEdge['line']])[] = [
+  ['--', '->.', '--', '-', 'solid'],
+  ['==', '=>', '==', '=', 'thick'],
+  ['-.', '-.', '.-', '-', 'dotted'],
 ];
 /** `-->`, `---`, `==>`, `-.->`, `<-->`, each with an optional `|label|`. */
 const PIPE_EDGE = new RegExp(String.raw`^(<)?(-{2,}|={2,}|-\.+-)${HEAD}(?:\s*\|([^|]*)\|)?`, 'u');
-const HEADER = /^flowchart(?:\s+(TB|TD|BT|RL|LR))?\s*;?$/;
+const DIRECTIONS = new Set(['TB', 'TD', 'BT', 'RL', 'LR']);
 const UNSUPPORTED = /^(?:style|classDef|class|click|linkStyle|callback)\b/;
 
 const direction = (word: string | undefined): FlowDirection =>
@@ -99,21 +104,34 @@ interface Link {
   readonly end: number;
 }
 
-function readLink(line: string, pos: number): Link | undefined {
-  const rest = line.slice(pos);
-  for (const pattern of TEXT_EDGES) {
-    const m = pattern.exec(rest);
-    if (m === null) continue;
-    const body = m[3] ?? '';
-    const style = body.startsWith('=') ? 'thick' : body.startsWith('.') ? 'dotted' : 'solid';
-    const label = cleanLabel(m[2] ?? '');
+/** A link with its label inside the arrow, such as `-- text -->`, read in one pass. */
+function readTextLink(rest: string, pos: number): Link | undefined {
+  const start = rest.startsWith('<') ? 1 : 0;
+  for (const [open, notNext, close, run, style] of TEXT_EDGES) {
+    if (!rest.startsWith(open, start) || notNext.includes(rest[start + 2] ?? '')) continue;
+    const at = rest.indexOf(close, start + 2);
+    if (at < 0) continue;
+    const label = cleanLabel(rest.slice(start + 2, at));
+    if (label === '') continue;
+    let end = at + close.length;
+    while (rest[end] === run) end += 1;
+    const next = rest[end] ?? '';
+    const head =
+      next === '>' || ((next === 'o' || next === 'x') && !WORD.test(rest[end + 1] ?? ''));
     return {
-      label: label === '' ? undefined : label,
+      label,
       line: style,
-      head: { start: m[1] !== undefined, end: m[4] !== undefined },
-      end: pos + m[0].length,
+      head: { start: start === 1, end: head },
+      end: pos + end + (head ? 1 : 0),
     };
   }
+  return undefined;
+}
+
+function readLink(line: string, pos: number): Link | undefined {
+  const rest = line.slice(pos);
+  const text = readTextLink(rest, pos);
+  if (text !== undefined) return text;
   const m = PIPE_EDGE.exec(rest);
   if (m === null) return undefined;
   const body = m[2] ?? '';
@@ -182,19 +200,28 @@ function readStatement(b: Builder, line: string): string | undefined {
   }
 }
 
+/** `id[Label]` or `id [Label]` of a subgraph line, read without backtracking. */
+function namedGroup(rest: string): { id: string; label: string } | undefined {
+  const id = /^[\p{L}\p{N}_-]+/u.exec(rest)?.[0];
+  if (id === undefined) return undefined;
+  const after = rest.slice(id.length).trimStart();
+  if (!after.startsWith('[') || !after.endsWith(']')) return undefined;
+  return { id, label: cleanLabel(after.slice(1, -1)) };
+}
+
 function openGroup(b: Builder, rest: string): void {
-  const named = /^([\p{L}\p{N}_-]+)\s*\[\s*([\s\S]*?)\s*\]$/u.exec(rest);
-  const id = named?.[1] ?? cleanLabel(rest);
-  const label = named === null ? cleanLabel(rest) : cleanLabel(named[2] ?? '');
+  const named = namedGroup(rest);
+  const id = named?.id ?? cleanLabel(rest);
+  const label = named === undefined ? cleanLabel(rest) : named.label;
   b.groups.set(id, { label: label === '' ? id : label, parent: b.stack.at(-1) });
   b.stack.push(id);
 }
 
 function readLine(b: Builder, line: string): string | undefined {
   if (UNSUPPORTED.test(line)) return `"${line.split(/\s/)[0] ?? ''}" lines`;
-  const sub = /^subgraph\s+(.+)$/.exec(line);
-  if (sub !== null) {
-    openGroup(b, sub[1] ?? '');
+  const word = line.split(/\s/, 1)[0];
+  if (word === 'subgraph' && line.length > word.length) {
+    openGroup(b, line.slice(word.length).trim());
     return undefined;
   }
   if (/^end\s*;?$/.test(line))
@@ -226,10 +253,13 @@ export function parseFlow(source: string): FlowParse {
     .split('\n')
     .map((line) => line.trim())
     .filter((line) => line !== '' && !line.startsWith('%%'));
-  const header = HEADER.exec(lines[0] ?? '');
-  if (header === null) return { ok: false, reason: 'not a flowchart' };
+  const header = (lines[0] ?? '').replace(/;$/, '').trim().split(/\s+/);
+  const dir = header[1];
+  const known = header[0] === 'flowchart' && header.length <= 2;
+  if (!known || (dir !== undefined && !DIRECTIONS.has(dir)))
+    return { ok: false, reason: 'not a flowchart' };
   const b: Builder = {
-    dir: direction(header[1]),
+    dir: direction(dir),
     nodes: new Map(),
     groups: new Map(),
     edges: [],

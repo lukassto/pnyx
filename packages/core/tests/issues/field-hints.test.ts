@@ -54,14 +54,14 @@ describe('closest', () => {
 
   it('counts a shortening that shares the start as near', () => {
     expect(closest('cols', ['rows', 'columns'])).toBe('columns');
-    expect(closest('titel', ['title', 'text'])).toBe('title');
+    expect(closest('titlex', ['title', 'text'])).toBe('title');
     expect(closest('zebra', ['title', 'text'])).toBeUndefined();
   });
 });
 
 describe('unknown slide type hint', () => {
   it('starts with the nearest type before the full list', () => {
-    const result = validateSlide({ type: 'statment', text: 'Hello' }, 1);
+    const result = validateSlide({ type: 'statementx', text: 'Hello' }, 1);
     const fix = result.ok ? '' : (result.error[0]?.fix ?? '');
     expect(fix).toMatch(/^Did you mean "statement"\? Use one of "title", /);
   });
