@@ -146,7 +146,7 @@ test.describe('more settings', () => {
     await pick(notes, 'Presenter', 'Appearance', 'Dark');
     await expect(notes.locator('html')).toHaveAttribute('data-pnx-chrome', 'dark');
     await expect(notes.locator('.pnx-speaker')).toHaveCSS('background-color', 'rgb(15, 17, 20)');
-    await pick(notes, 'Presenter', 'Next slide preview', 'Off');
+    await pick(notes, 'Layout', 'Next slide preview', 'Off');
     await expect(notes.locator('.pnx-next-wrap')).toBeHidden();
   });
 
