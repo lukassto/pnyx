@@ -24,9 +24,9 @@ describe('mergeViewports', () => {
   const overflow = finding('overflow', 2, 'error');
   const grid = finding('grid', 1, 'warning');
   const merged = mergeViewports([
-    { viewport: '1920x1080', report: report([overflow]) },
+    { viewport: '1728x1117', report: report([overflow]) },
     { viewport: '1440x900', report: report([grid, overflow]) },
-    { viewport: '2560x1080', report: report([overflow]) },
+    { viewport: '3440x1440', report: report([overflow]) },
   ]);
 
   it('lists a finding once with every window it came up at', () => {
@@ -34,7 +34,7 @@ describe('mergeViewports', () => {
     const [first, second] = merged.findings;
     expect(first?.rule).toBe('grid');
     expect(first?.viewports).toEqual(['1440x900']);
-    expect(second?.viewports).toEqual(['1920x1080', '1440x900', '2560x1080']);
+    expect(second?.viewports).toEqual(['1728x1117', '1440x900', '3440x1440']);
   });
 
   it('names the windows in the path only when the finding is not at every window', () => {

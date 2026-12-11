@@ -3,7 +3,7 @@
 
 import type { LintFinding, LintReport } from '../types';
 
-/** One lint run at one window size, labelled like `1920x1080`. */
+/** One lint run at one window size, labelled like `1728x1117`. */
 export interface ViewportReport {
   readonly viewport: string;
   readonly report: LintReport;
