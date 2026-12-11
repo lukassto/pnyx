@@ -19,8 +19,9 @@ uvx pre-commit install --hook-type pre-commit --hook-type commit-msg   # or: pre
 1. Fork the repository, or create a branch if you have write access. Name the branch after the change.
 2. Open the pull request against `next`, not `main`. Nobody pushes to `main` or `next` directly.
 3. Give the pull request a [Conventional Commit](https://www.conventionalcommits.org/) title: `feat`, `fix`, `docs`, `test`, `refactor`, `perf`, `build`, `ci`, `chore`, for example `feat(core): add the timeline slide type`. Mark breaking changes with `!`.
-4. The pull request is squash-merged, so the title becomes the commit message. The `pr-title` check verifies it, and commitlint checks local commits.
-5. The maintainer moves `next` into `main` with a merge commit, cuts releases and fast-forwards `next` afterwards. See [how releases work](docs/how-to/release.md).
+4. Fill in every section of the pull request template: summary, why, what changed, how it was tested, screenshots or output, breaking changes and the checklist. Write "None" instead of deleting a section, so every pull request reads the same way.
+5. The pull request is squash-merged, so the title becomes the commit message. The `pr-title` check verifies it, and commitlint checks local commits.
+6. The maintainer moves `next` into `main` with a merge commit, cuts releases and fast-forwards `next` afterwards. See [how releases work](docs/how-to/release.md).
 
 CI runs on every pull request into `next` and `main`: the full `pnpm check` steps on Node 22 and 24, the CLI tests on Ubuntu, macOS and Windows, the browser tests, the contract and pack tests, the docs checks, CodeQL, gitleaks and the dependency review. The `gate` check collects the required ones.
 
