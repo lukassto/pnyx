@@ -12,7 +12,7 @@ useNotesPage();
 describe('help and hints', () => {
   it('lists every key of the map on the notes page and keeps focus management', () => {
     boot();
-    $('button[aria-label="Keyboard help"]').click();
+    key('?');
     const text = $('.pnx-help').textContent;
     for (const row of KEY_GROUPS.flatMap((g) => g.rows).filter((r) => r.page !== 'deck'))
       expect(text).toContain(en[row.label as keyof typeof en]);

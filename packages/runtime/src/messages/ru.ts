@@ -41,7 +41,7 @@ export const ru: Record<UiKey, string> = {
   'key.laser': 'Лазерная указка',
   'key.pen': 'Перо',
   'key.highlighter': 'Маркер',
-  'key.eraser': 'Ластик',
+  'key.eraser': 'Ластик: штрихи и метки',
   'key.mark': 'Метки: щелчок ставит булавку, перетаскивание рисует рамку',
   'key.undo': 'Отменить последний штрих',
   'key.clear': 'Очистить этот слайд',

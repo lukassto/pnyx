@@ -41,7 +41,7 @@ export const en = {
   'key.laser': 'Laser pointer',
   'key.pen': 'Pen',
   'key.highlighter': 'Highlighter',
-  'key.eraser': 'Eraser',
+  'key.eraser': 'Eraser: strokes and marks',
   'key.mark': 'Marks: click for a pin, drag for a box',
   'key.undo': 'Undo last stroke',
   'key.clear': 'Clear this slide',

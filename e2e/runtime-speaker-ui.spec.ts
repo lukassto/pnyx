@@ -16,7 +16,8 @@ async function open(page: Page): Promise<void> {
 
 /** The left edge and the width of every control of the bar, rounded to whole pixels. */
 const barBoxes = (page: Page): Promise<string[]> =>
-  page.$$eval('.pnx-bar button, .pnx-bar .pnx-total, .pnx-bar .pnx-plan, .pnx-bar .pnx-pace', (els) =>
+  // The marking tools join the bar in Mark on purpose; every other control holds its place.
+  page.$$eval('.pnx-bar button:not(.pnx-bar-tool), .pnx-bar .pnx-total, .pnx-bar .pnx-plan, .pnx-bar .pnx-pace', (els) =>
     els
       .filter((e) => (e as HTMLElement).offsetParent !== null)
       .map((e, i) => {
@@ -73,7 +74,7 @@ test('the settings drawer searches, resets a section and undoes it', async ({ pa
 
 test('a panel docks by drag and drop and the palette runs an action', async ({ page }) => {
   await open(page);
-  const grip = page.locator('.pnx-notes-head .pnx-grip');
+  const grip = page.locator('.pnx-dframe-tab[data-drag-panel="notes"]');
   const from = (await grip.boundingBox())!;
   await page.mouse.move(from.x + 8, from.y + 8);
   await page.mouse.down();

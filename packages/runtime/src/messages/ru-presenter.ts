@@ -166,5 +166,5 @@ export const ruPresenter: Record<keyof typeof enPresenter, string> = {
   'mark.hintDelete': 'Нажмите метку, затем Delete, чтобы удалить',
   'marks.clearSlide': 'Удалить все метки на этом слайде',
   'marks.clearAll': 'Удалить все метки',
-  'key.unmark': 'Удалить выбранную метку',
+  'key.unmark': 'Удалить выбранную метку или последнюю на этом слайде',
 };

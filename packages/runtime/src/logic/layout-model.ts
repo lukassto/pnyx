@@ -54,13 +54,24 @@ export function baseTree(get: Get): LayoutTree {
   );
 }
 
-/** The main panels that are on but missing from a stored tree (kept from a time they were off) go to the right edge. */
-function withMissing(tree: LayoutTree, get: Get): LayoutTree {
+/**
+ * The panels that are on but missing from a stored tree (kept from a time they were off, or lost
+ * by an older page) come back: the tools under the current slide, the others below the notes, or
+ * at the right edge when there are no notes.
+ */
+export function withMissing(tree: LayoutTree, get: Get): LayoutTree {
   const off = offPanels(get);
   let out = tree;
-  for (const p of ['current', 'next', 'notes'] as const) {
-    if (off.includes(p) || panelsOf(out.root).includes(p)) continue;
-    out = movePanel(out, p, null, 'right') ?? out;
+  for (const p of ['current', 'next', 'notes', 'slides', 'tools'] as const) {
+    const placed = panelsOf(out.root);
+    if (off.includes(p) || placed.includes(p)) continue;
+    const moved =
+      p === 'tools' && placed.includes('current')
+        ? movePanel(out, p, 'current', 'center')
+        : placed.includes('notes')
+          ? movePanel(out, p, 'notes', 'bottom')
+          : movePanel(out, p, null, 'right');
+    out = moved ?? movePanel(out, p, null, 'right') ?? out;
   }
   return out;
 }

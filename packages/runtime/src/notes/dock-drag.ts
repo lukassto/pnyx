@@ -20,25 +20,72 @@ const boxOf = (el: Element): Box => {
   return { left: r.left, top: r.top, width: r.width, height: r.height };
 };
 
+/** Areas are hit with this margin, so the gutter between two of them still finds one. */
+const HIT_MARGIN = 9;
+/** A zone holds until the pointer is this far into the next one, so a drop never flickers at a border. */
+const HOLD_PX = 10;
+
+/** The areas that can take a drop: the frames of a docked page, or the columns of the grid. */
+function areasOf(ctx: Ctx): HTMLElement[] {
+  const { layout } = ctx;
+  const docked = layout.root.hasAttribute('data-pnx-docked');
+  const sel = docked ? '.pnx-dock .pnx-dframe' : '.pnx-grid [data-pnx-area]';
+  return [...layout.root.querySelectorAll<HTMLElement>(sel)].filter(
+    (el) => el.getBoundingClientRect().width > 0,
+  );
+}
+
+/** The zone at the point, or the one before while the point is still within `HOLD_PX` of it. */
+function heldZone(x: number, y: number, box: Box, prev: Drop | null, target: PanelId): Zone {
+  const zone = zoneAt(x, y, box);
+  const held = prev?.target === target ? prev.zone : null;
+  if (held === null || held === zone) return zone;
+  const near = [
+    [HOLD_PX, 0],
+    [-HOLD_PX, 0],
+    [0, HOLD_PX],
+    [0, -HOLD_PX],
+  ].some(([dx, dy]) => zoneAt(x + dx!, y + dy!, box) === held);
+  return near ? held : zone;
+}
+
 /** The area under the point and the zone in it, or the page edge. Null over the panel's own area. */
-function dropAt(ctx: Ctx, panel: PanelId, x: number, y: number): { drop: Drop; box: Box } | null {
+function dropAt(
+  ctx: Ctx,
+  panel: PanelId,
+  x: number,
+  y: number,
+  prev: Drop | null,
+): { drop: Drop; box: Box } | null {
   const { layout } = ctx;
   const page = layout.root.hasAttribute('data-pnx-docked') ? layout.dock : layout.grid;
   const pageBox = boxOf(page);
   const edge = pageEdgeAt(x, y, pageBox);
   if (edge !== null)
     return { drop: { target: null, zone: edge }, box: previewBox(pageBox, edge, true) };
-  for (const el of layout.root.querySelectorAll<HTMLElement>('[data-pnx-area]')) {
-    const box = boxOf(el);
-    if (box.width === 0 || x < box.left || x > box.left + box.width) continue;
-    if (y < box.top || y > box.top + box.height) continue;
-    const panels = (el.getAttribute('data-pnx-area') ?? '').split(' ') as PanelId[];
-    const target = panels.find((p) => p !== panel && p !== 'tools') ?? null;
-    if (target === null) return null;
-    const zone = zoneAt(x, y, box);
-    return { drop: { target, zone }, box: previewBox(box, zone, false) };
+  let best: { el: HTMLElement; d: number } | null = null;
+  for (const el of areasOf(ctx)) {
+    const b = boxOf(el);
+    // Distance from the box, zero inside it: the nearest area within the margin wins.
+    const d = Math.hypot(
+      Math.max(b.left - x, 0, x - b.left - b.width),
+      Math.max(b.top - y, 0, y - b.top - b.height),
+    );
+    if (d <= HIT_MARGIN && (best === null || d < best.d)) best = { el, d };
   }
-  return null;
+  if (best === null) return null;
+  const box = boxOf(best.el);
+  const panels = (best.el.getAttribute('data-pnx-area') ?? '').split(' ') as PanelId[];
+  const target = panels.find((p) => p !== panel && p !== 'tools') ?? null;
+  if (target === null) return null;
+  const zone = heldZone(
+    Math.min(Math.max(x, box.left), box.left + box.width),
+    Math.min(Math.max(y, box.top), box.top + box.height),
+    box,
+    prev,
+    target,
+  );
+  return { drop: { target, zone }, box: previewBox(box, zone, false) };
 }
 
 /** The translucent rectangle of where a panel lands and the label that follows the pointer. */
@@ -60,6 +107,22 @@ function placeShade(shade: HTMLElement, box: Box | null, zone: Zone): void {
     height: `${box.height}px`,
   });
   shade.setAttribute('data-zone', zone);
+}
+
+/** The page while a drag runs: the panel being moved stays in place, faded, and its name follows the pointer. */
+function startDrag(ctx: Ctx, panel: PanelId, ghost: HTMLElement): void {
+  const { layout, t } = ctx;
+  layout.root.setAttribute('data-pnx-dragging', panel);
+  layout.panels[panel].closest('.pnx-dframe, [data-pnx-area]')?.classList.add('is-source');
+  ghost.textContent = t(`dock.panel.${panel}`);
+  ghost.hidden = false;
+}
+
+/** The label stays inside the window, on the left of the pointer near the right edge. */
+function placeGhost(env: Ctx['env'], ghost: HTMLElement, e: PointerEvent): void {
+  const room = env.win.innerWidth - ghost.offsetWidth - 8;
+  const x = e.clientX + 12 > room ? e.clientX - ghost.offsetWidth - 12 : e.clientX + 12;
+  ghost.style.transform = `translate(${x}px, ${e.clientY + 12}px)`;
 }
 
 /**
@@ -86,6 +149,7 @@ export function bindDockDrag(
     shade.hidden = true;
     ghost.hidden = true;
     layout.root.removeAttribute('data-pnx-dragging');
+    layout.root.querySelectorAll('.is-source').forEach((el) => el.classList.remove('is-source'));
     if (!dragging) return;
     if (!commit) return void toast.show(t('toast.dragCancelled'));
     if (drop === null || !on.move(panel, drop.target, drop.zone))
@@ -107,16 +171,11 @@ export function bindDockDrag(
     if (!drag.on) {
       if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < DRAG_PX) return;
       drag.on = true;
-      layout.root.setAttribute('data-pnx-dragging', drag.panel);
-      ghost.textContent = t(`dock.panel.${drag.panel}`);
-      ghost.hidden = false;
+      startDrag(ctx, drag.panel, ghost);
     }
     e.preventDefault();
-    // The label stays inside the window, on the left of the pointer near the right edge.
-    const room = env.win.innerWidth - ghost.offsetWidth - 8;
-    const x = e.clientX + 12 > room ? e.clientX - ghost.offsetWidth - 12 : e.clientX + 12;
-    ghost.style.transform = `translate(${x}px, ${e.clientY + 12}px)`;
-    const hit = dropAt(ctx, drag.panel, e.clientX, e.clientY);
+    placeGhost(env, ghost, e);
+    const hit = dropAt(ctx, drag.panel, e.clientX, e.clientY, drag.drop);
     drag.drop = hit?.drop ?? null;
     placeShade(shade, hit?.box ?? null, hit?.drop.zone ?? 'center');
   };

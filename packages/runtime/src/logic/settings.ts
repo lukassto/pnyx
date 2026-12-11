@@ -120,6 +120,7 @@ export const SETTINGS = {
   modeMark: json('mode-mark-v1', TREE_CHARS),
   myLayout: json('my-layout-v1', TREE_CHARS),
   paletteRecent: json('palette-recent', TREE_CHARS),
+  minimized: json('minimized-v1', TREE_CHARS),
 } as const;
 
 export type SettingId = keyof typeof SETTINGS;

@@ -5,7 +5,9 @@
  */
 :root {
   --pnx-ui-bar-h: 56px;
-  --pnx-ui-hit: 32px;
+  --pnx-ui-hit: 38px;
+  --pnx-ui-icon: 20px;
+  --pnx-ui-stroke: 1.9;
   --pnx-ui-gap: 6px;
   --pnx-ui-pad: 16px;
   --pnx-ui-radius: 10px;
@@ -331,4 +333,59 @@ html[data-pnx-density='compact'] {
 html[data-pnx-layout='stage'] {
   --pnx-ui-clock-w: 300px;
   --pnx-ui-total-w: 196px;
+}
+/* The controls of the bar read at a glance: full-contrast icons of 20 px, words next to them on wide windows. */
+.pnx-bar .pnx-ic {
+  width: var(--pnx-ui-icon);
+  height: var(--pnx-ui-icon);
+  stroke-width: var(--pnx-ui-stroke);
+}
+.pnx-bar .pnx-btn.pnx-ib {
+  color: var(--pnx-chrome-text);
+}
+.pnx-bar .pnx-btn.pnx-ib:hover {
+  background: var(--pnx-chrome-hover);
+}
+.pnx-bar .pnx-btn.pnx-ib.has-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: auto;
+  padding: 0 12px;
+  font: 600 var(--pnx-ui-text) var(--pnx-ui-font);
+  box-shadow: inset 0 0 0 1px var(--pnx-ui-line);
+}
+@media (max-width: 1279px) {
+  .pnx-bar-label {
+    display: none;
+  }
+  .pnx-bar .pnx-btn.pnx-ib.has-label {
+    width: var(--pnx-ui-hit);
+    padding: 0;
+    justify-content: center;
+  }
+}
+/* The marking tools sit in the bar while marking; in the other arrangements they are under the slide, and their place stays so nothing moves. */
+html:not([data-pnx-layout='mark']) .pnx-bar-tools {
+  visibility: hidden;
+}
+.pnx-menu-cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(220px, 1fr));
+  gap: 0 8px;
+}
+.pnx-menu-col {
+  display: grid;
+  align-content: start;
+}
+@media (max-width: 700px) {
+  .pnx-menu-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* Narrower windows give the title to the tab, where it is always shown, and keep the controls whole. */
+@media (max-width: 1360px) {
+  .pnx-bar-start .pnx-title {
+    display: none;
+  }
 }

@@ -1,8 +1,8 @@
 import type { Locator, Page } from '@playwright/test';
 
-/** Choose a view of the speaker page. The view switcher sits in the present menu of the top bar. */
+/** Choose a view of the speaker page. The view switcher sits in the layout menu of the top bar. */
 export async function showView(page: Page, view: 'Deck' | 'Presenter' | 'Split'): Promise<void> {
-  const menu = page.getByRole('button', { name: 'More actions' });
+  const menu = page.getByRole('button', { name: 'Layout', exact: true });
   if ((await menu.getAttribute('aria-expanded')) !== 'true') await menu.click();
   await page.locator(`.pnx-seg[data-view="${view.toLowerCase()}"]`).click();
 }

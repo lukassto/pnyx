@@ -31,7 +31,7 @@ describe('docking a panel', () => {
     expect(splitOf(below, 'slides', 'column')).not.toBeNull();
     const tab = movePanel(balanced, 'next', 'notes', 'center')!;
     expect(panelsOf(tab.root)).toContain('next');
-    expect(JSON.stringify(tab)).toContain('"area":["notes","slides","next"]');
+    expect(JSON.stringify(tab)).toContain('"area":["next","notes","slides"]');
   });
   it('refuses a move onto itself or one that changes nothing', () => {
     expect(movePanel(balanced, 'notes', 'notes', 'left')).toBeNull();

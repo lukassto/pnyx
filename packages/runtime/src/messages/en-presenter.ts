@@ -164,5 +164,5 @@ export const enPresenter = {
   'mark.hintDelete': 'Click a mark, then Delete to remove it',
   'marks.clearSlide': 'Clear all marks on this slide',
   'marks.clearAll': 'Clear all marks',
-  'key.unmark': 'Delete the selected mark',
+  'key.unmark': 'Delete the selected mark, or the last one on this slide',
 } as const;

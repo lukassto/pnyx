@@ -35,6 +35,7 @@ export function createSettingsUi(
     status(): string;
     layout: LayoutControl;
     close(): void;
+    restoreAll(): void;
   },
 ): SettingsUi {
   const { doc } = ctx.env;
@@ -65,7 +66,7 @@ export function createSettingsUi(
       row(t('set.mirrorDraw'), onOff('mirrorDraw'), 'mirrorDraw'),
     ]),
     presenterGroup(ctx, rows, presenter),
-    layoutGroup(ctx, rows, f.layout, on.layout),
+    layoutGroup(ctx, rows, f.layout, on.layout, on.restoreAll),
     group(t('set.deck'), deck.main, deck.more),
   ];
   const head = drawerHead(ctx, sections, on.close);
@@ -80,6 +81,7 @@ export function createSettingsUi(
     filesSection(ctx),
   );
   head.search.addEventListener('input', () => filterSettings(body, head.empty, head.search.value));
+  head.bind(body);
   const panel = h(
     doc,
     'div',

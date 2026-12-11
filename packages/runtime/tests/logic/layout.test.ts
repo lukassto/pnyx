@@ -38,7 +38,9 @@ describe('presets', () => {
   it('have a table row for every id of the layout group, Notes first as the default arrangement', () => {
     const ids = LOCAL_FIELDS.filter((f) => f.group === 'layout').map((f) => f.id);
     // The docked tree is JSON, not a value of the table, so it is listed under the other settings.
-    expect([...ids].sort()).toEqual(LAYOUT_IDS.filter((id) => id !== 'dock').sort());
+    expect([...ids].sort()).toEqual(
+      LAYOUT_IDS.filter((id) => id !== 'dock' && id !== 'minimized').sort(),
+    );
     expect(LOCAL_FIELDS.find((f) => f.id === 'layout')?.fallback).toBe('notes-first');
     for (const id of MEMBERS)
       expect(LOCAL_FIELDS.find((f) => f.id === id)?.fallback).toBe(PRESETS.balanced[id]);

@@ -4,6 +4,7 @@
 import { DEFAULTS } from '../config/defaults';
 import type { KeyAction } from '../logic/keys';
 import { blankMode } from '../logic/presenter';
+import { visibleMarks } from '../logic/state';
 import { h } from '../dom/h';
 import { toggleFullscreen } from '../dom/wake';
 import type { Ctx } from './ctx';
@@ -32,6 +33,7 @@ export interface KeyTargets {
   readonly togglePins: () => boolean;
   readonly goto: Goto;
   readonly marksel: { clear(): boolean; removeSelected(): boolean };
+  readonly marks: { remove(id: string): void; clear(slide?: number): void };
   readonly overview: Overview;
   readonly layout: LayoutControl;
   readonly notesScroll: NotesScroll;
@@ -50,6 +52,25 @@ function toggleMotion(
     const paused = !session.state().motion.v;
     session.motion(paused);
     say(paused ? 'toast.motionPaused' : 'toast.motionResumed');
+  };
+}
+
+/**
+ * The keys of marks and of the page's own tools. Delete takes the selected mark, or else the last
+ * one placed on this slide; Shift+Delete clears the slide; Ctrl or Cmd+K opens the palette; S flips the mode.
+ */
+function markKeys(k: KeyTargets): Handlers {
+  const { session, toast, t } = k.ctx;
+  return {
+    unmark: () => {
+      if (k.marksel.removeSelected()) return;
+      const last = visibleMarks(session.state(), session.nav().slide).sort((a, b) => b.n - a.n)[0];
+      if (last) k.marks.remove(last.id);
+      else toast.show(t('marks.noneHere'));
+    },
+    clearMarks: () => k.marks.clear(session.nav().slide),
+    palette: () => k.palette.open(),
+    mode: () => k.layout.toggleMode(),
   };
 }
 
@@ -96,12 +117,10 @@ export function createKeyActions(k: KeyTargets): (a: KeyAction) => void {
       else if (a.op === 'nextPreview') layout.togglePanel('nextPreview');
       else layout.nudge('x', a.op === 'wider' ? 1 : -1);
     },
-    palette: () => k.palette.open(),
-    mode: () => k.layout.toggleMode(),
     undo: () => bar.undo(),
     redo: () => bar.redo(),
     clear: () => bar.clear(),
-    unmark: () => void k.marksel.removeSelected(),
+    ...markKeys(k),
     help: () => void k.help.toggle(),
     blackout: (a) => session.blackout(blankMode(a.mode, ctx.settings.get('blackout'))),
     fullscreen: () => void toggleFullscreen(env),

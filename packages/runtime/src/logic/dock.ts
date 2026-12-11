@@ -1,7 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Lukas Stoll
 // SPDX-License-Identifier: MIT
 
-import { type LayoutNode, type LayoutTree, type PanelId, panelsOf, parseTree } from './layout-tree';
+import {
+  type LayoutNode,
+  type LayoutTree,
+  PANEL_IDS,
+  type PanelId,
+  panelsOf,
+  parseTree,
+} from './layout-tree';
 
 /** Where a dragged panel lands on an area: beside one of its edges, or stacked into it as a tab. */
 export type Zone = 'left' | 'right' | 'top' | 'bottom' | 'center';
@@ -59,24 +66,42 @@ const besideOf = (zone: Exclude<Zone, 'center'>) => ({
   first: zone === 'left' || zone === 'top',
 });
 
+/** Panels of an area in the fixed order of `PANEL_IDS`, so the current slide is always the first tab. */
+const ordered = (panels: readonly PanelId[]): PanelId[] =>
+  PANEL_IDS.filter((p) => panels.includes(p));
+
+/**
+ * Where a drop in the middle of an area really goes. The tools belong under the current slide, so
+ * they join it as a tab-less pair or go below any other area; the timer goes below too. Everything
+ * else stacks as a tab.
+ */
+function centreOf(panel: PanelId, area: readonly PanelId[]): Zone {
+  if (panel === 'tools') return area.includes('current') ? 'center' : 'bottom';
+  return panel === 'timer' ? 'bottom' : 'center';
+}
+
+/** `panel` put into or beside `node`, the area of the target or the whole page. */
+function dockAt(node: LayoutNode, panel: PanelId, page: boolean, asked: Zone): LayoutNode {
+  const zone = asked === 'center' && !isSplit(node) ? centreOf(panel, node.area) : asked;
+  if (zone === 'center' && !isSplit(node)) return { area: ordered([...node.area, panel]) };
+  const { dir, first } = besideOf(zone === 'center' ? 'bottom' : zone);
+  const fresh: LayoutNode = { area: [panel] };
+  const pair = first ? [fresh, node] : [node, fresh];
+  // The page edge gets a quarter, an area is halved: a panel docked at the edge stays a side panel.
+  const share = page ? 25 : 50;
+  const ratios = first ? [share, 100 - share] : [100 - share, share];
+  return (
+    tidy(
+      dir,
+      pair.map((n, i) => ({ ratio: ratios[i]!, node: n })),
+    ) ?? node
+  );
+}
+
 /** `panel` put beside or into the area that holds `target`. `target` null means the whole page. */
 function insert(node: LayoutNode, panel: PanelId, target: PanelId | null, zone: Zone): LayoutNode {
-  const fresh: LayoutNode = { area: [panel] };
-  const hit = target === null || (!isSplit(node) && node.area.includes(target));
-  if (hit) {
-    if (zone === 'center') return isSplit(node) ? node : { area: [...node.area, panel] };
-    const { dir, first } = besideOf(zone);
-    const pair = first ? [fresh, node] : [node, fresh];
-    // The page edge gets a quarter, an area is halved: a panel docked at the edge stays a side panel.
-    const share = target === null ? 25 : 50;
-    const ratios = first ? [share, 100 - share] : [100 - share, share];
-    return (
-      tidy(
-        dir,
-        pair.map((n, i) => ({ ratio: ratios[i]!, node: n })),
-      ) ?? node
-    );
-  }
+  if (target === null) return dockAt(node, panel, true, zone);
+  if (!isSplit(node) && node.area.includes(target)) return dockAt(node, panel, false, zone);
   if (!isSplit(node)) return node;
   const parts = node.parts.map((p) =>
     panelsOf(p.node).includes(target)
@@ -162,7 +187,9 @@ export function setEdge(
     if (a === undefined || b === undefined) return n;
     const before = n.parts.slice(0, index).reduce((s, p) => s + p.ratio, 0);
     const pair = a.ratio + b.ratio;
-    const first = Math.round(Math.max(MIN_RATIO, Math.min(pair - MIN_RATIO, edge - before)));
+    // Two small parts share what they have; neither goes to zero.
+    const lo = Math.min(MIN_RATIO, Math.floor(pair / 2));
+    const first = Math.round(Math.max(lo, Math.min(pair - lo, edge - before)));
     return {
       dir: n.dir,
       parts: n.parts.map((p, i) =>

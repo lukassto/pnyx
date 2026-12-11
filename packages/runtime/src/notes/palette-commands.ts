@@ -17,7 +17,7 @@ import { TOOLS, toolKey } from './layout';
 import { MODE_KEY } from './topbar-mode';
 import { valueLabel } from './settings-look';
 import type { Toolbar } from './toolbar';
-import type { MenuActions } from './topbar-menu';
+import type { MenuActions, PanelState } from './topbar-menu';
 
 /** What the commands drive. */
 export interface CommandTargets {
@@ -29,6 +29,8 @@ export interface CommandTargets {
   view(mode: ViewMode): void;
   help(): void;
   settings(): void;
+  panels: PanelState;
+  marks: { clear(slide?: number): void };
 }
 
 const TOOL_KEYS: Readonly<Record<string, string>> = {
@@ -75,6 +77,12 @@ function panelCommands(ctx: Ctx, k: CommandTargets): Command[] {
       group,
       label: t('pal.max', { panel: name(p) }),
       run: () => k.dock.maximize(p),
+    });
+    out.push({
+      id: `min.${p}`,
+      group,
+      label: t('pal.min', { panel: name(p) }),
+      run: () => k.dock.minimize([p]),
     });
   }
   return out;
@@ -150,6 +158,15 @@ export function buildCommands(ctx: Ctx, k: CommandTargets): Command[] {
       cmd(`tool.${tool}`, g('tools'), t(toolKey(tool)), () => k.bar.setTool(tool), TOOL_KEYS[tool]),
     ),
     cmd('marks.clear', g('tools'), t('pal.clear'), k.bar.clear, 'C'),
+    cmd(
+      'marks.clearSlide',
+      g('tools'),
+      t('marks.clearSlide'),
+      () => k.marks.clear(session.nav().slide),
+      '⇧Del',
+    ),
+    cmd('marks.clearAll', g('tools'), t('marks.clearAll'), () => k.marks.clear()),
+    cmd('panels.restoreAll', g('panels'), t('menu.restoreAll'), k.panels.restoreAll),
     cmd('marks.undo', g('tools'), t('pal.undo'), k.bar.undo, 'Z'),
     cmd('marks.export', g('tools'), t('menu.exportMarks'), k.menu.exportMarks),
     cmd('timer.toggle', g('timer'), t('key.timer'), () => session.timer('toggle'), 'T'),

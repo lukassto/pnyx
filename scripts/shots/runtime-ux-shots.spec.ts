@@ -58,12 +58,12 @@ for (const scheme of ['light', 'dark'] as Scheme[]) {
     await notes.waitForTimeout(200);
     await notes.screenshot({ path: join(OUT, `help-${scheme}.png`) });
     await notes.keyboard.press('Escape');
-    await notes.getByRole('button', { name: 'More actions' }).click();
+    await notes.getByRole('button', { name: 'Layout', exact: true }).click();
     await notes.waitForTimeout(300);
     await notes.screenshot({ path: join(OUT, `menu-${scheme}.png`) });
     await notes.keyboard.press('Escape');
-    // The views sit in the present menu of the bar.
-    await notes.getByRole('button', { name: 'More actions' }).click();
+    // The views sit in the layout menu of the bar.
+    await notes.getByRole('button', { name: 'Layout', exact: true }).click();
     await notes.getByRole('button', { name: 'Split' }).click();
     await notes.screenshot({ path: join(OUT, `split-${scheme}.png`) });
     await ctx.close();

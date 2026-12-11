@@ -15,16 +15,24 @@ const enter = (input: HTMLElement): void =>
   void input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
 
 describe('the bar', () => {
-  it('draws icon buttons with tooltips and keys instead of the question mark and the dots', () => {
+  it('keeps a few labelled controls and puts help, views and swap into the menu', () => {
     boot();
     const tips = $$('.pnx-bar [data-tip]').map(
       (b) => `${b.getAttribute('data-tip')} ${b.getAttribute('data-key') ?? ''}`,
     );
-    expect(tips).toEqual(
-      expect.arrayContaining(['Laser L', 'Keyboard help ?', 'Swap the sides ⇧A']),
-    );
-    expect($('.pnx-bar button[aria-label="Keyboard help"] svg')).toBeTruthy();
+    expect(tips).toEqual(expect.arrayContaining(['Laser L', 'Layout A']));
+    const labels = $$('.pnx-bar .pnx-bar-label').map((l) => l.textContent);
+    expect(labels).toEqual(expect.arrayContaining(['Layout', 'Settings']));
+    expect(document.querySelector('.pnx-bar button[aria-label="Keyboard help"]')).toBeNull();
     expect(document.querySelector('.pnx-ic-dots')).toBeNull();
+    const items = $$('.pnx-menu .pnx-menuitem-label').map((b) => b.textContent);
+    expect(items).toEqual(
+      expect.arrayContaining([
+        'Swap the sides',
+        'Restore all panels',
+        'Open deck on second screen',
+      ]),
+    );
     for (const cls of ['pnx-bar-start', 'pnx-bar-mid', 'pnx-bar-end'])
       expect($('.pnx-bar').querySelector(`.${cls}`)).toBeTruthy();
   });

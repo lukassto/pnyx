@@ -32,18 +32,48 @@ function primaryPanels(area: readonly PanelId[]): PanelId[] {
   );
 }
 
-/** A small head with a grip, for a panel that has no head of its own, or for tabs of an area. */
+/** What a frame's head asks of the dock: minimise its panels, give them back, or maximise one. */
+export interface FrameActions {
+  minimize(panels: readonly PanelId[]): void;
+  restore(panels: readonly PanelId[]): void;
+  maximize(panel: PanelId): void;
+  /** The panels that are minimised now. */
+  minimized(): readonly PanelId[];
+}
+
+/** A button of a frame head: icon only, with its name as tooltip. */
+function headButton(
+  ctx: Ctx,
+  icon: 'min' | 'max' | 'restore',
+  label: string,
+  run: () => void,
+): HTMLButtonElement {
+  const b = h(
+    ctx.env.doc,
+    'button',
+    { type: 'button', class: `pnx-dframe-btn is-${icon}`, 'aria-label': label, title: label },
+    sicon(ctx.env, icon === 'max' ? 'max' : 'chevron'),
+  );
+  b.addEventListener('click', (e) => {
+    e.stopPropagation();
+    run();
+  });
+  return b;
+}
+
+/**
+ * The head of a frame: a tab with a grip for each panel (drag to move, double-click to maximise),
+ * then minimise and maximise. A minimised frame keeps only this head, and a click gives it back.
+ */
 function frameHead(
   ctx: Ctx,
   panels: readonly PanelId[],
   selected: PanelId,
-  pick: (p: PanelId) => void,
+  on: { pick(p: PanelId): void; min: boolean; actions: FrameActions },
 ): HTMLElement {
   const { env, t } = ctx;
-  const head = h(env.doc, 'div', {
-    class: 'pnx-dframe-head',
-    role: panels.length > 1 ? 'tablist' : null,
-  });
+  const several = panels.length > 1;
+  const head = h(env.doc, 'div', { class: 'pnx-dframe-head', role: several ? 'tablist' : null });
   for (const p of panels) {
     const tab = h(
       env.doc,
@@ -52,25 +82,52 @@ function frameHead(
         type: 'button',
         class: 'pnx-dframe-tab',
         'data-drag-panel': p,
-        role: panels.length > 1 ? 'tab' : null,
-        'aria-selected': panels.length > 1 ? String(p === selected) : null,
+        role: several ? 'tab' : null,
+        'aria-selected': several ? String(p === selected) : null,
         title: t('dock.grip', { panel: t(`dock.panel.${p}`) }),
       },
       sicon(env, 'grip'),
       h(env.doc, 'span', {}, t(`dock.panel.${p}`)),
     );
     tab.classList.toggle('is-on', p === selected);
-    tab.addEventListener('click', () => pick(p));
+    tab.addEventListener('click', () => (on.min ? on.actions.restore(panels) : on.pick(p)));
     head.append(tab);
   }
+  const name = t(`dock.panel.${selected}`);
+  head.append(
+    h(env.doc, 'span', { class: 'pnx-dframe-gap' }),
+    on.min
+      ? headButton(ctx, 'restore', t('dock.restorePanel', { panel: name }), () =>
+          on.actions.restore(panels),
+        )
+      : headButton(ctx, 'min', t('dock.minimize', { panel: name }), () =>
+          on.actions.minimize(panels),
+        ),
+    ...(on.min
+      ? []
+      : [
+          headButton(ctx, 'max', t('dock.maximize', { panel: name }), () =>
+            on.actions.maximize(selected),
+          ),
+        ]),
+  );
   return head;
 }
 
-/** The panels that bring their own head (caption, label, tabs or tool row) and grip. */
-const OWN_HEAD: ReadonlySet<PanelId> = new Set(['current', 'next', 'notes', 'tools']);
+/** The line between two parts: a separator that a pointer or the arrow keys move. */
+function dline(ctx: Ctx, dir: 'row' | 'column', index: number): HTMLElement {
+  return h(ctx.env.doc, 'div', {
+    class: 'pnx-dline',
+    'data-index': index,
+    tabindex: 0,
+    role: 'separator',
+    'aria-orientation': dir === 'row' ? 'vertical' : 'horizontal',
+    'aria-label': ctx.t('dock.line'),
+  });
+}
 
 /** The docked arrangement: splits as flex rows and columns, areas as frames that hold the panels. */
-export function createDockView(ctx: Ctx, onTab: () => void): DockView {
+export function createDockView(ctx: Ctx, onTab: () => void, actions: FrameActions): DockView {
   const { env, layout } = ctx;
   const { doc } = env;
   /** The panel shown in each area of several, by the area's first panel, kept across redraws. */
@@ -81,16 +138,20 @@ export function createDockView(ctx: Ctx, onTab: () => void): DockView {
     const primary = primaryPanels(area);
     const key = area.join(' ');
     const selected = chosen.get(key) ?? primary[0] ?? area[0]!;
+    const min = primary.every((p) => actions.minimized().includes(p));
     const el = h(doc, 'div', { class: 'pnx-dframe', 'data-pnx-area': key });
-    const tabs = primary.length > 1 || !OWN_HEAD.has(primary[0] ?? 'notes');
-    if (tabs)
-      el.append(
-        frameHead(ctx, primary, selected, (p) => {
+    el.classList.toggle('is-min', min);
+    el.append(
+      frameHead(ctx, primary, selected, {
+        min,
+        actions,
+        pick: (p) => {
           chosen.set(key, p);
           redraw();
           onTab();
-        }),
-      );
+        },
+      }),
+    );
     for (const p of area) {
       // The slide list sharing an area with the notes stays their tab, inside the notes panel.
       if (p === 'slides' && area.includes('notes')) {
@@ -100,7 +161,7 @@ export function createDockView(ctx: Ctx, onTab: () => void): DockView {
       const body = h(doc, 'div', { class: 'pnx-dframe-body', 'data-panel': p });
       body.append(layout.panels[p]);
       const owner = p === 'tools' && area.includes('current') ? 'current' : p;
-      body.hidden = primary.length > 1 && owner !== selected;
+      body.hidden = min || (primary.length > 1 && owner !== selected);
       el.append(body);
     }
     return el;
@@ -110,22 +171,16 @@ export function createDockView(ctx: Ctx, onTab: () => void): DockView {
     if ('area' in n) return frame(n.area);
     const el = h(doc, 'div', { class: 'pnx-dsplit', 'data-dir': n.dir });
     const parts = n.parts.map((p, i) => {
-      const part = h(doc, 'div', { class: 'pnx-dpart' }, node(p.node, [...path, i]));
+      const inner = node(p.node, [...path, i]);
+      const part = h(doc, 'div', { class: 'pnx-dpart' }, inner);
       part.style.flexGrow = String(p.ratio);
+      // A minimised frame keeps only its head, as a bar across a column or a strip down a row.
+      part.classList.toggle('is-min', inner.classList.contains('is-min'));
+      if (inner.classList.contains('is-min')) part.style.flex = '0 0 auto';
       return part;
     });
     parts.forEach((part, i) => {
-      if (i > 0)
-        el.append(
-          h(doc, 'div', {
-            class: 'pnx-dline',
-            'data-index': i - 1,
-            tabindex: 0,
-            role: 'separator',
-            'aria-orientation': n.dir === 'row' ? 'vertical' : 'horizontal',
-            'aria-label': ctx.t('dock.line'),
-          }),
-        );
+      if (i > 0) el.append(dline(ctx, n.dir, i - 1));
       el.append(part);
     });
     drawn.push({ el, path, dir: n.dir, parts });

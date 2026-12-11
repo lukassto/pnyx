@@ -31,7 +31,15 @@ export function anyIcon(ctx: Ctx, name: IconName | SpeakerIcon): SVGElement {
  */
 export function barButton(
   ctx: Ctx,
-  o: { icon: IconName | SpeakerIcon; label: string; keys?: string; run?: () => void; cls?: string },
+  o: {
+    icon: IconName | SpeakerIcon;
+    label: string;
+    keys?: string;
+    run?: () => void;
+    cls?: string;
+    /** Words next to the icon: true for the label, or a text of its own. Shown on wide windows. */
+    text?: true | string;
+  },
 ): HTMLButtonElement {
   const b = h(
     ctx.env.doc,
@@ -46,6 +54,12 @@ export function barButton(
     },
     anyIcon(ctx, o.icon),
   );
+  if (o.text !== undefined) {
+    b.classList.add('has-label');
+    b.append(
+      h(ctx.env.doc, 'span', { class: 'pnx-bar-label' }, o.text === true ? o.label : o.text),
+    );
+  }
   if (o.run) b.addEventListener('click', o.run);
   return b;
 }

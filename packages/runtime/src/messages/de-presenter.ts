@@ -169,5 +169,5 @@ export const dePresenter: Record<keyof typeof enPresenter, string> = {
   'mark.hintDelete': 'Markierung anklicken, dann Entf zum Löschen',
   'marks.clearSlide': 'Alle Markierungen dieser Folie löschen',
   'marks.clearAll': 'Alle Markierungen löschen',
-  'key.unmark': 'Ausgewählte Markierung löschen',
+  'key.unmark': 'Ausgewählte Markierung löschen, sonst die letzte dieser Folie',
 };

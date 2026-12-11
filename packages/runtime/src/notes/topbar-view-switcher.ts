@@ -11,7 +11,7 @@ export interface ViewSwitcher {
   select(mode: ViewMode): void;
 }
 
-/** The segmented buttons that choose between the speaker views, in their own group (it sits in the present menu). */
+/** The segmented buttons that choose between the speaker views, in their own group (it sits in the layout menu). */
 export function createViewSwitcher(
   ctx: Ctx,
   onView: (mode: ViewMode) => void,

@@ -1,7 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Lukas Stoll
 // SPDX-License-Identifier: MIT
 
+import { h } from '../dom/h';
 import type { Ctx } from './ctx';
+import { sicon } from './speaker-icons';
 import type { DrawState } from './draw';
 import { createMarkActions } from './mark-actions';
 import { bindMarkEvents } from './mark-events';
@@ -23,5 +25,15 @@ export function createMarkParts(ctx: Ctx, current: Preview, draw: DrawState, bar
   bar.onTool(() => markTool.refresh());
   bindMarkEvents(current.overlay, marksUi);
   const marksel = bindMarkSelect(ctx, current.overlay, actions);
+  // Clearing the marks of the slide is one visible click in the tool row, in every arrangement.
+  const label = ctx.t('marks.clearSlide');
+  const clearMarks = h(
+    ctx.env.doc,
+    'button',
+    { type: 'button', class: 'pnx-btn pnx-ib pnx-clear-marks', title: label, 'aria-label': label },
+    sicon(ctx.env, 'eraseMarks'),
+  );
+  clearMarks.addEventListener('click', () => actions.clear(ctx.session.nav().slide));
+  ctx.layout.slots.tools.querySelector('.pnx-tools-end')?.append(clearMarks);
   return { actions, exporter, store, marksUi, markTool, marksel };
 }

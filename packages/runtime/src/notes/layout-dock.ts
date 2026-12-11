@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 import { h } from '../dom/h';
-import { effectiveTree, isDocked } from '../logic/layout-model';
+import { effectiveTree, isDocked, readTree, withMissing } from '../logic/layout-model';
 import type { PanelId } from '../logic/layout-tree';
 import type { SettingId } from '../logic/settings';
 import type { Ctx } from './ctx';
@@ -14,6 +14,12 @@ import type { LayoutControl } from './layout-control';
 import { sicon } from './speaker-icons';
 
 export interface Dock {
+  /** Minimise panels to a slim head, or give them back; with no panels, give every one back. */
+  minimize(panels: readonly PanelId[]): void;
+  restoreAll(): void;
+  restorePanels(panels: readonly PanelId[]): void;
+  /** The panels minimised now. */
+  minimized(): PanelId[];
   /** Draw the page from the settings: the docked tree, or the grid of the view. */
   refresh(): void;
   /** Maximise a panel over the page, or give it back when it already is. */
@@ -57,11 +63,68 @@ function addGrips(ctx: Ctx): void {
   layout.notesPanel.setAttribute('data-pnx-area', 'notes slides');
 }
 
+/** A stored tree that does not parse, or lacks a panel that is on, is repaired and the presenter told. */
+function createRepair(ctx: Ctx): () => void {
+  const { t, toast, settings } = ctx;
+  const get = (id: SettingId): string => String(settings.get(id));
+  let repaired = '';
+  return (): void => {
+    const raw = get('dock');
+    if (raw === '' || raw === repaired) return;
+    const stored = readTree(raw);
+    const fixed = stored === null ? null : withMissing(stored, get);
+    const lost = stored === null || JSON.stringify(fixed) !== JSON.stringify(stored);
+    if (!lost) return;
+    repaired = raw;
+    if (stored === null) settings.write('dock', null, true);
+    else settings.write('dock', JSON.stringify(fixed), true);
+    toast.show(t('toast.layoutRepaired'));
+  };
+}
+
+/** Minimised panels, kept as a list in the settings: minimise, give back, give all back, each with undo. */
+function minimizeOps(ctx: Ctx, control: LayoutControl) {
+  const { t, toast, settings } = ctx;
+  const get = (id: SettingId): string => String(settings.get(id));
+  const minimized = (): PanelId[] => {
+    try {
+      const v: unknown = JSON.parse(get('minimized') || '[]');
+      return Array.isArray(v) ? (v.filter((p) => typeof p === 'string') as PanelId[]) : [];
+    } catch {
+      return [];
+    }
+  };
+  const setMin = (list: readonly PanelId[], text: string): void => {
+    const before = control.snapshot();
+    settings.write('minimized', list.length === 0 ? null : JSON.stringify([...new Set(list)]));
+    toast.show(text, { label: t('notes.undo'), run: () => control.restoreSaved(before) });
+  };
+  const name = (ps: readonly PanelId[]): string => ps.map((p) => t(`dock.panel.${p}`)).join(', ');
+  const minimize = (panels: readonly PanelId[]): void =>
+    setMin([...minimized(), ...panels], t('toast.minimized', { panel: name(panels) }));
+  const restorePanels = (panels: readonly PanelId[]): void =>
+    setMin(
+      minimized().filter((p) => !panels.includes(p)),
+      t('toast.restoredPanels', { panel: name(panels) }),
+    );
+  const restoreAll = (): void => {
+    if (minimized().length === 0) return void toast.show(t('toast.nothingMinimized'));
+    setMin([], t('toast.restoredAll'));
+  };
+  return { minimized, minimize, restorePanels, restoreAll };
+}
+
 /** The docking of the speaker page: drawing, splitters, drag and drop and maximising. */
 export function createDock(ctx: Ctx, control: LayoutControl, onPlaced: () => void): Dock {
   const { env, t, toast, layout, settings } = ctx;
   const get = (id: SettingId): string => String(settings.get(id));
-  const view = createDockView(ctx, onPlaced);
+  const { minimized, minimize, restorePanels, restoreAll } = minimizeOps(ctx, control);
+  const view = createDockView(ctx, onPlaced, {
+    minimize,
+    restore: restorePanels,
+    maximize: (p) => maximize(p),
+    minimized,
+  });
   addGrips(ctx);
   const wide = (): boolean => env.win.matchMedia?.(WIDE).matches ?? true;
   let docked = false;
@@ -74,7 +137,9 @@ export function createDock(ctx: Ctx, control: LayoutControl, onPlaced: () => voi
     layout.root.querySelectorAll('.is-max').forEach((el) => el.classList.remove('is-max'));
     return true;
   };
+  const repair = createRepair(ctx);
   const refresh = (): void => {
+    repair();
     const want = isDocked(get) && layout.root.getAttribute('data-view') !== 'split' && wide();
     restore();
     if (want) {
@@ -93,7 +158,9 @@ export function createDock(ctx: Ctx, control: LayoutControl, onPlaced: () => voi
   const maximize: Dock['maximize'] = (panel) => {
     if (max === panel) return void restore();
     restore();
-    const area = layout.panels[panel].closest<HTMLElement>('[data-pnx-area]');
+    const area =
+      layout.panels[panel].closest<HTMLElement>('.pnx-dframe') ??
+      layout.panels[panel].closest<HTMLElement>('[data-pnx-area]');
     if (area === null) return;
     max = panel;
     area.classList.add('is-max');
@@ -109,5 +176,5 @@ export function createDock(ctx: Ctx, control: LayoutControl, onPlaced: () => voi
     if (id === null || WATCHED.has(id)) refresh();
   });
   env.win.matchMedia?.(WIDE).addEventListener?.('change', refresh);
-  return { refresh, maximize, restore };
+  return { refresh, maximize, restore, minimize, restoreAll, restorePanels, minimized };
 }

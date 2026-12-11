@@ -2,7 +2,7 @@
 
 Keys of the deck page and the speaker page. The tables say which page takes a key. The deck page shows this list with `?`, the speaker page with `?` or the question mark button in the top bar. Both lists are generated from one key map, and a test checks that every row below is in the help.
 
-Modifier combinations (Ctrl, Cmd, Alt) are never taken, so browser shortcuts keep working. There are two exceptions on the speaker page: Alt with 1, 2 or 3 picks a tab, and Ctrl+K or Cmd+K opens the command palette. Keys are ignored while an input, a textarea or editable text has focus, while an input method editor is composing text, and while a settings or menu panel has focus (arrow keys work inside the panel). With a button or link focused, Enter and Space activate it, and every other key still works.
+Modifier combinations (Ctrl, Cmd, Alt) are never taken, so browser shortcuts keep working. There are three exceptions on the speaker page: Alt with 1, 2 or 3 picks a tab, Ctrl+K or Cmd+K opens the command palette, and Ctrl+Z or Cmd+Z undoes the last stroke or mark (with Shift it redoes, like Z and Shift+Z). Keys are ignored while an input, a textarea or editable text has focus, while an input method editor is composing text, and while a settings or menu panel has focus (arrow keys work inside the panel). With a button or link focused, Enter and Space activate it, and every other key still works.
 
 ## Held keys
 
@@ -50,14 +50,15 @@ Type the digits of a slide, then press Enter: `1`, `2`, Enter opens slide 12. A 
 | L | Laser pointer, shown on the deck page as a dot that fades | speaker |
 | D | Pen | speaker |
 | H | Highlighter | speaker |
-| E | Eraser | speaker |
+| E | Eraser: drag over strokes and marks to remove them, each removed mark offers undo | speaker |
 | M | Marks: click for a numbered pin, drag for a box, anywhere on the slide | speaker |
 | X | Show or hide the marks on the preview | speaker |
 | 1 to 4 | Pen colour (with the pen or highlighter active, otherwise these are digits for Go to slide) | speaker |
 | Z | Undo your last stroke or mark on this slide | speaker |
 | Shift+Z, Y | Redo what you undid, until you draw again | speaker |
 | C | Clear the drawings of this slide (the toast offers undo, marks stay) | speaker |
-| Delete | Delete the selected mark (Backspace does the same while a mark is selected) | speaker |
+| Delete | Delete the selected mark, or the last mark of this slide when none is selected (Backspace does the same while a mark is selected) | speaker |
+| Shift+Delete | Clear the marks of this slide; the toast offers undo. The palette clears this slide or all slides | speaker |
 
 A click on a pin or a box selects it (an outline and a round x appear), Del or Backspace removes it, and Esc deselects without deleting. Pressing the key of a drawing or mark tool again returns to the pointer. Pressing `P` again switches the pointer off. Delete or Backspace on a focused mark or list row deletes that mark, and the toast offers undo. Backspace only goes to the previous slide when no mark has focus.
 

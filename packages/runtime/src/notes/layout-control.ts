@@ -39,6 +39,8 @@ export interface LayoutControl extends DockOps {
   reset(): void;
   /** For a drag: the values before it, a live change, and the toast with undo when it ends. */
   snapshot(): Saved;
+  /** Put back the values of a snapshot, for the undo of an action outside this control. */
+  restoreSaved(saved: Saved): void;
   setSplit(axis: Axis, percent: number): void;
   endDrag(axis: Axis, before: Saved): void;
   resetSplit(axis: Axis): void;
@@ -137,6 +139,7 @@ export function createLayoutControl(ctx: Ctx, hooks: LayoutHooks): LayoutControl
       announce(t('toast.layoutReset'), before);
     },
     snapshot,
+    restoreSaved: (saved) => ops.restore(saved),
     setSplit: (axis, percent) => settings.write(SPLIT_ID[axis], inTree(axis, percent)),
     endDrag: (axis, before) => announce(splitText(axis, get(SPLIT_ID[axis])), before),
     resetSplit: (axis) => {

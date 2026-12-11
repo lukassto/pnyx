@@ -35,6 +35,7 @@ export const LAYOUT_IDS = [
   'showTimer',
   'showSlides',
   'dock',
+  'minimized',
 ] as const;
 
 /** The panels of which at least one stays on. */

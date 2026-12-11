@@ -208,3 +208,24 @@
   background: none;
   box-shadow: none;
 }
+/* The chip row fades at its edges, which says there is more to scroll to. */
+.pnx-snav {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    var(--pnx-chrome-text) 14px,
+    var(--pnx-chrome-text) calc(100% - 24px),
+    transparent
+  );
+  padding: 0 14px 0 2px;
+}
+.pnx-schip.is-on {
+  background: var(--pnx-ui-accent);
+  color: var(--pnx-ui-on-accent);
+}
+.pnx-ssection.is-target .pnx-shead h3 {
+  color: var(--pnx-ui-accent);
+}
+.pnx-sactions {
+  justify-content: flex-start;
+}

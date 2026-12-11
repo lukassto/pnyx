@@ -11,6 +11,7 @@ import type { PopoverHost } from './popover';
 import { createSettingsUi } from './settings-ui';
 import type { Tabs } from './tabs';
 import { type MenuActions, type Topbar, createTopbar } from './topbar';
+import type { PanelState } from './topbar-menu';
 import type { Toolbar } from './toolbar';
 import type { DevApi } from './host';
 
@@ -52,6 +53,7 @@ export function createShell(
   layout: LayoutControl,
   bar: Toolbar,
   palette: (query?: string) => void,
+  panels: PanelState,
 ): Shell {
   const { env, t, session, settings, data, toast } = ctx;
   const { win } = env;
@@ -73,6 +75,7 @@ export function createShell(
     status,
     layout,
     close: () => topbar.settings.close(true),
+    restoreAll: () => panels.restoreAll(),
   });
   const sendMarks = (): void =>
     void dev()
@@ -90,6 +93,7 @@ export function createShell(
     layout,
     bar,
     palette,
+    panels,
   });
   const shell: Shell = {
     topbar,

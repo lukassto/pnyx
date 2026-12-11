@@ -59,6 +59,7 @@ export const KEY_GROUPS: readonly KeyGroup[] = [
       row('⇧Z Y', 'key.redo', 'notes'),
       row('C', 'key.clear', 'notes'),
       row('Del', 'key.unmark', 'notes'),
+      row('⇧Del', 'key.clearMarks', 'notes'),
     ],
   },
   {

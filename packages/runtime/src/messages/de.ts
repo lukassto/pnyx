@@ -42,7 +42,7 @@ export const de: Record<UiKey, string> = {
   'key.laser': 'Laserpointer',
   'key.pen': 'Stift',
   'key.highlighter': 'Textmarker',
-  'key.eraser': 'Radierer',
+  'key.eraser': 'Radierer: Striche und Markierungen',
   'key.mark': 'Marker: Klick für eine Stecknadel, Ziehen für einen Rahmen',
   'key.undo': 'Letzten Strich zurücknehmen',
   'key.clear': 'Diese Folie leeren',

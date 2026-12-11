@@ -11,7 +11,7 @@ import type { Popover, PopoverHost } from './popover';
 import type { SettingsUi } from './settings-ui';
 import { createBlankChip } from './topbar-blank-chip';
 import { createDemoChip } from './topbar-demo-chip';
-import { createLayoutMenu, createPresentMenu, type MenuActions } from './topbar-menu';
+import { createLayoutMenu, type MenuActions, type PanelState } from './topbar-menu';
 import { createModeSwitch } from './topbar-mode';
 import { createSyncChip } from './topbar-sync';
 import { createBarTools } from './topbar-tools';
@@ -25,10 +25,9 @@ export interface Topbar {
   setView(mode: ViewMode): void;
   setStatus(status: LinkStatus): void;
   readonly settings: Popover;
+  /** The layout menu, which holds the views and the actions of a talk too. */
   readonly menu: Popover;
-  readonly layoutMenu: Popover;
   readonly sync: Popover;
-  readonly helpButton: HTMLButtonElement;
   /** Show the dev-only menu items. */
   setDev(on: boolean): void;
   /** Show or hide the "Audience: black" chip. */
@@ -40,7 +39,7 @@ const group = (ctx: Ctx, cls: string, ...kids: HTMLElement[]): HTMLElement =>
 
 /**
  * The bar in three anchored columns: the title and the mode switch on the left, the timer in the
- * middle, and on the right the marking tools, layout, present menu, commands, help and settings.
+ * middle, and on the right the marking tools (in Mark), the layout menu, the commands and the settings.
  * Each column holds its place whatever the others show, so nothing in the bar moves when a clock ticks.
  */
 export function createTopbar(
@@ -58,6 +57,7 @@ export function createTopbar(
     layout: LayoutControl;
     bar: Toolbar;
     palette(query?: string): void;
+    panels: PanelState;
   },
 ): Topbar {
   const { t, layout } = ctx;
@@ -66,41 +66,38 @@ export function createTopbar(
   const sync = createSyncChip(ctx, pops, d);
   const setBlank = createBlankChip(ctx);
   createDemoChip(ctx);
-  const present = createPresentMenu(ctx, pops, d.menu, switcher.el);
-  const layoutMenu = createLayoutMenu(ctx, pops, d.layout, () => d.palette(t('pal.movePrefix')));
-  const swap = barButton(ctx, {
-    icon: 'swap',
-    label: t('menu.layoutSwap'),
-    keys: '⇧A',
-    run: d.layout.swap,
+  const menu = createLayoutMenu(ctx, pops, {
+    layout: d.layout,
+    movePanel: () => d.palette(t('pal.movePrefix')),
+    actions: d.menu,
+    views: switcher.el,
+    panels: d.panels,
   });
   const palette = barButton(ctx, {
     icon: 'search',
     label: t('bar.palette'),
     keys: `${modKey(ctx.env)}K`,
+    text: `${modKey(ctx.env)}K`,
     run: () => d.palette(),
   });
-  const help = barButton(ctx, { icon: 'help', label: t('bar.help'), keys: '?', run: d.onHelp });
   const settings = pops.make({
-    trigger: barButton(ctx, { icon: 'gear', label: t('bar.settings') }),
+    trigger: barButton(ctx, { icon: 'gear', label: t('bar.settings'), text: true }),
     panel: d.settingsUi.panel,
     role: 'dialog',
     label: t('set.title'),
     onOpen: d.settingsUi.refresh,
   });
   settings.panel.classList.add('pnx-drawer');
+  // Five things at a glance: the mode, the tools while marking, the layout, the commands and the settings.
   layout.slots.actions.append(
     createBarTools(ctx, d.bar),
-    group(ctx, 'pnx-bar-layout', layoutMenu.root, swap),
-    group(ctx, 'pnx-bar-app', present.popover.root, palette, help, settings.root),
+    group(ctx, 'pnx-bar-app', menu.popover.root, palette, settings.root),
   );
   return {
     settings,
-    menu: present.popover,
-    layoutMenu,
+    menu: menu.popover,
     sync: sync.popover,
-    helpButton: help,
-    setDev: present.setDev,
+    setDev: menu.setDev,
     setBlank,
     setView: (mode) => {
       switcher.select(mode);

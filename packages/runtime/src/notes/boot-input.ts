@@ -29,7 +29,14 @@ export function bindPageInput(p: PageInputs, parts: Parts): () => void {
   });
   const tab = createTabIdentity(ctx, timers.el);
   tab();
-  const stopLoops = startLoops(ctx, { current, draw, timers, sendLook, tab });
+  const stopLoops = startLoops(ctx, {
+    current,
+    draw,
+    timers,
+    sendLook,
+    tab,
+    removeMark: parts.actions.remove,
+  });
   const stopKeys = bindKeys(
     ctx.env,
     createKeyActions({
@@ -48,6 +55,7 @@ export function bindPageInput(p: PageInputs, parts: Parts): () => void {
       cycleView: () => shell.switchView(cycleView(shell.view())),
       goto: parts.goto,
       marksel,
+      marks: parts.actions,
       overview,
       togglePins: () => {
         live.pinsOn = !live.pinsOn;

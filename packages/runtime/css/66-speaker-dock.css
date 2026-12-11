@@ -68,7 +68,13 @@
   min-width: 0;
   min-height: 0;
 }
-.pnx-dframe-body:is([data-panel='notes'], [data-panel='slides'], [data-panel='timer']) {
+.pnx-dframe-body:is(
+  [data-panel='current'],
+  [data-panel='next'],
+  [data-panel='notes'],
+  [data-panel='slides'],
+  [data-panel='timer']
+) {
   flex: 1 1 0;
 }
 .pnx-dock .pnx-pcurrent,
@@ -79,35 +85,28 @@
   flex: 1 1 0;
   min-height: 0;
 }
-/* The previews fit their frame both ways; the caption, the buttons and the tools of the slide keep their room. */
-.pnx-dock .pnx-dframe:has(> [data-panel='current']),
-.pnx-dock .pnx-dframe:has(> [data-panel='next']) {
-  container-type: size;
-}
-.pnx-dock .pnx-dframe-body:is([data-panel='current'], [data-panel='next']),
-.pnx-dock .pnx-dframe-body:is([data-panel='current'], [data-panel='next']) > * {
-  flex: none;
-}
+/*
+ * The previews fill their panel: the box between the caption and the buttons is a size container,
+ * and the slide takes the largest 16:9 (or the deck's ratio) that fits in it, centred. It follows
+ * every splitter, drop, maximise and minimise as the box changes.
+ */
 .pnx-dock :is(.pnx-current, .pnx-next) {
-  container-type: normal;
+  container-type: size;
   display: flex;
-  flex: none;
+  flex: 1 1 0;
+  min-height: 0;
   justify-content: center;
-  align-items: flex-start;
+  align-items: center;
 }
-.pnx-dock .pnx-preview-current {
-  width: min(100cqw, (100cqh - var(--pnx-ui-slide-reserve, 150px)) * var(--pnx-ratio-n, 1.78));
+.pnx-dock :is(.pnx-preview-current, .pnx-preview-next) {
+  flex: none;
+  width: min(100cqw, 100cqh * var(--pnx-ratio-n, 1.78));
+  margin: 0;
 }
-.pnx-dock .pnx-preview-next {
-  width: min(100cqw, (100cqh - 28px) * var(--pnx-ratio-n, 1.78));
-}
-@container (max-width: 640px) {
-  .pnx-dock .pnx-preview-current {
-    width: min(
-      100cqw,
-      (100cqh - var(--pnx-ui-slide-reserve-narrow, 200px)) * var(--pnx-ratio-n, 1.78)
-    );
-  }
+/* The head of a frame says the panel's name, so the label of the next slide is not needed twice. */
+.pnx-dock .pnx-next-wrap > .pnx-label,
+.pnx-dock :is(.pnx-caption, .pnx-notes-head) > .pnx-grip {
+  display: none;
 }
 .pnx-dock .pnx-caption {
   justify-content: flex-start;
@@ -151,16 +150,38 @@
 }
 .pnx-dframe-head {
   display: flex;
+  align-items: stretch;
+  flex: none;
   gap: 2px;
   min-height: var(--pnx-ui-hit);
   border-bottom: 1px solid var(--pnx-ui-line);
+}
+.pnx-dframe-gap {
+  flex: 1;
+}
+.pnx-dframe-btn {
+  display: inline-grid;
+  place-items: center;
+  width: var(--pnx-ui-hit);
+  border: 0;
+  border-radius: var(--pnx-ui-radius-sm);
+  background: transparent;
+  color: var(--pnx-chrome-muted);
+  cursor: pointer;
+}
+.pnx-dframe-btn:hover {
+  background: var(--pnx-chrome-hover);
+  color: var(--pnx-chrome-text);
+}
+.pnx-dframe-btn.is-restore .pnx-ic {
+  transform: rotate(180deg);
 }
 .pnx-dframe-tab {
   display: inline-flex;
   white-space: nowrap;
   align-items: center;
   gap: 6px;
-  padding: 0 10px 0 4px;
+  padding: 0 12px 0 6px;
   border: 0;
   border-radius: var(--pnx-ui-radius-sm) var(--pnx-ui-radius-sm) 0 0;
   background: transparent;
@@ -168,6 +189,32 @@
   font: 600 var(--pnx-ui-text-sm) var(--pnx-ui-font);
   cursor: grab;
   touch-action: none;
+}
+.pnx-dframe-tab[role='tab'].is-on {
+  background: color-mix(in srgb, var(--pnx-ui-accent) 14%, transparent);
+}
+/* A panel that shows keeps room to be used: a few rows of the list, a readable slide. */
+.pnx-dpart {
+  min-width: 180px;
+  min-height: 120px;
+}
+.pnx-dpart.is-min {
+  min-width: 0;
+  min-height: 0;
+}
+.pnx-dframe.is-min {
+  gap: 0;
+}
+.pnx-dframe.is-min .pnx-dframe-head {
+  border: 0;
+  border-radius: var(--pnx-ui-radius-sm);
+  background: var(--pnx-chrome-sunk);
+}
+/* Minimised in a row: a strip down the side, its name written along it. */
+.pnx-dsplit[data-dir='row'] > .pnx-dpart.is-min .pnx-dframe-head {
+  flex-direction: column;
+  writing-mode: vertical-rl;
+  height: 100%;
 }
 .pnx-dframe-tab.is-on {
   color: var(--pnx-chrome-text);
@@ -239,13 +286,19 @@
 .pnx-drag-ghost[hidden] {
   display: none;
 }
+.is-source {
+  opacity: 0.45;
+  outline: 2px dashed var(--pnx-ui-accent);
+  outline-offset: -2px;
+}
 .pnx-drag-ghost {
   position: fixed;
   left: 0;
   top: 0;
   z-index: 91;
-  padding: 4px 10px;
-  border-radius: 999px;
+  padding: 10px 16px;
+  border-radius: var(--pnx-ui-radius);
+  box-shadow: var(--pnx-ui-pop-shadow);
   background: var(--pnx-ui-accent);
   color: var(--pnx-ui-on-accent);
   font: 600 var(--pnx-ui-text-sm) var(--pnx-ui-font);

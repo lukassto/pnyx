@@ -25,6 +25,8 @@ interface Live {
   arrow(): boolean;
   /** Neighbours each point averages with on either side (the smoothing setting). */
   smoothing(): number;
+  /** The eraser touched this point: marks under it go too, not only strokes. */
+  eraseMarks(slide: number, x: number, y: number): void;
 }
 
 /** A gate that lets a call through at most once per `ms`. */
@@ -80,7 +82,10 @@ export function bindDraw(
     const p = pos(e);
     pressed = true;
     stroke.begin(p);
-    if (state.tool === 'eraser') session.erase(slide(), p[0], p[1]);
+    if (state.tool === 'eraser') {
+      session.erase(slide(), p[0], p[1]);
+      live.eraseMarks(slide(), p[0], p[1]);
+    }
   };
   const dragging: Partial<Record<Tool, (e: PointerEvent, p: readonly [number, number]) => void>> = {
     pointer: (_e, p) => {
@@ -91,7 +96,9 @@ export function bindDraw(
       live.local('pen', []);
     },
     eraser: (_e, p) => {
-      if (pressed) session.erase(slide(), p[0], p[1]);
+      if (!pressed) return;
+      session.erase(slide(), p[0], p[1]);
+      live.eraseMarks(slide(), p[0], p[1]);
     },
     pen: (e) => extendStroke(e),
     highlighter: (e) => extendStroke(e),
