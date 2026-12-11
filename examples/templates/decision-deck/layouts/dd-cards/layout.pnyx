@@ -1,0 +1,12 @@
+pnyx: layout
+v: 1
+name: dd-cards
+title: "Reference cards"
+description: "Up to four reference cards and an optional bar chart over years."
+fields:
+  section: { type: text, required: true, max: 60 }
+  tag: { type: text, max: 80 }
+  heading: { type: text, required: true, max: 400 }
+  cards: { type: items, fields: [label, value, text, accent, flag], maxItems: 4 }
+  span: { type: text, max: 8 }
+  source: { type: markdown, max: 400 }

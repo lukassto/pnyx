@@ -41,6 +41,7 @@ Style:
 - [Write a layout](how-to/write-a-layout.md)
 - [Start from the 3D journey template](how-to/start-from-the-3d-journey-template.md)
 - [Start from the transitions template](how-to/start-from-the-transitions-template.md)
+- [Start from the decision template](how-to/start-from-the-decision-template.md)
 
 Present:
 

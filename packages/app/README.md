@@ -1,23 +1,16 @@
-# @pnyx/app
+<p align="center"><a href="https://lukassto.github.io/pnyx/"><img src="https://raw.githubusercontent.com/lukassto/pnyx/main/assets/readme-lockup-light.svg" alt="pnyx" width="320"></a></p>
 
-The pnyx application layer: the operations behind the CLI and the MCP server, as services over ports.
+**`@pnyx/app`**: The pnyx application layer: the operations behind the CLI and the MCP server, as services over ports.
 
-Part of [pnyx](https://github.com/lukassto/pnyx): agent-made HTML slide decks with a synced speaker-notes page.
+Part of [pnyx](https://lukassto.github.io/pnyx/): agent-made HTML slide decks with a synced speaker-notes page. Most people use [`@pnyx/cli`](https://www.npmjs.com/package/@pnyx/cli) (`npx @pnyx/cli new my-talk`). The adapters of pnyx and tools built on the same services use it directly.
 
-## Install
+## Install and use
 
-```sh
-pnpm add @pnyx/app
-```
-
-## Use
-
-This package is for the adapters of pnyx and for tools built on the same services. Every service takes a `deps` object of ports and returns a result value. `@pnyx/app/node` has `createNodeDeps` and the few real ports that the binaries add, `@pnyx/app/clients` the MCP client configs and `@pnyx/app/testing` in-memory fakes for tests.
+Install with `npm install @pnyx/app`.
 
 ```ts
 import { validateService } from '@pnyx/app';
 import { createNodeDeps } from '@pnyx/app/node';
-
 const deps = createNodeDeps({
   root: process.cwd(),
   env: process.env,
@@ -27,8 +20,20 @@ const deps = createNodeDeps({
 const result = await validateService(deps, { deck: 'deck.md', strict: false });
 ```
 
-Browser features use optional peer dependencies that this package declares and loads: install them next to the CLI or the MCP server. The layering is explained in the [architecture](https://github.com/lukassto/pnyx/blob/main/docs/explanation/architecture.md).
+See the [architecture overview](https://github.com/lukassto/pnyx/blob/main/docs/explanation/architecture.md) and the [documentation](https://lukassto.github.io/pnyx/docs/).
+
+## The pnyx packages
+
+| Package | What it is |
+| --- | --- |
+| [`@pnyx/cli`](https://www.npmjs.com/package/@pnyx/cli) | The `pnyx` command. Start here. |
+| [`@pnyx/mcp`](https://www.npmjs.com/package/@pnyx/mcp) | The MCP server for agents, over stdio. |
+| [`@pnyx/core`](https://www.npmjs.com/package/@pnyx/core) | Deck schema, parser, validation and operations. |
+| [`@pnyx/app`](https://www.npmjs.com/package/@pnyx/app) | The services behind the CLI and the MCP server. |
+| [`@pnyx/render`](https://www.npmjs.com/package/@pnyx/render) | Deck and theme to self-contained HTML. |
+| [`@pnyx/runtime`](https://www.npmjs.com/package/@pnyx/runtime) | The browser code of the deck and speaker pages. |
+| [`@pnyx/lint`](https://www.npmjs.com/package/@pnyx/lint) | Browser lint and screenshots with Playwright. |
 
 ## License
 
-MIT. See `LICENSE`.
+MIT. See [LICENSE](https://github.com/lukassto/pnyx/blob/main/LICENSE).

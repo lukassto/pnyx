@@ -15,11 +15,11 @@ The reasons are in [design decisions](../explanation/design-decisions.md#branche
 1. Every change is a pull request into `next`, squash-merged. The PR title is a [Conventional Commit](https://www.conventionalcommits.org/) and becomes the commit. The `pr-title` workflow checks it.
 2. Testing, freeze, rehearsal and upgrade tests happen on `next`. `main` holds the last release.
 3. Every Tuesday, or on request, one pull request moves `next` into `main`, see [promote next to main](#promote-next-to-main).
-4. On every push to `main`, `release.yml` runs release-please with the default token. It opens or updates one release pull request that bumps the publishable packages and their changelogs.
-5. You start the checks of the release pull request, merge it, and approve the `release` environment. The merge creates one tag and one GitHub release for each package, for example `core-v0.1.0`.
+4. On every push to `main`, `release.yml` runs release-please with the default token. It opens or updates one release pull request, titled `chore: release v<version>`, that bumps every package under `packages/` to the same version and writes the root `CHANGELOG.md`.
+5. You start the checks of the release pull request, merge it, and approve the `release` environment. The merge creates one tag and one GitHub release for the whole version, for example `v0.3.0`, and the `release` job appends the standard footer to its notes, see [the release page](#what-the-release-page-contains).
 6. The `publish` job runs only when the repository variable `PUBLISH_ENABLED` is `true`. After approval it installs Chromium, runs `pnpm check` and publishes every package under `packages/` with provenance. Without the variable the job is skipped, which is the state of a sandbox repository.
 
-The packages `@pnyx/core`, `@pnyx/runtime`, `@pnyx/render`, `@pnyx/lint`, `@pnyx/app`, `@pnyx/cli` and `@pnyx/mcp` share one version through the release-please `linked-versions` plugin. The site and the e2e tests are private and are never published. Before 1.0, `feat` bumps the minor version and `fix` the patch (`bump-minor-pre-major`). A `!` or a `BREAKING CHANGE` footer marks a breaking change.
+The packages `@pnyx/core`, `@pnyx/runtime`, `@pnyx/render`, `@pnyx/lint`, `@pnyx/app`, `@pnyx/cli` and `@pnyx/mcp` always share one version. release-please treats the repository as one root package and bumps the `version` of every `packages/*/package.json` through an `extra-files` glob, so an unchanged package is bumped too. The site and the e2e tests are private and are never published. Before 1.0, `feat` bumps the minor version and `fix` the patch (`bump-minor-pre-major`). A `!` or a `BREAKING CHANGE` footer marks a breaking change.
 
 ## Promote next to main
 
@@ -27,6 +27,14 @@ The packages `@pnyx/core`, `@pnyx/runtime`, `@pnyx/render`, `@pnyx/lint`, `@pnyx
 2. Use the pull request that the `promote` workflow opened. To open one by hand, create a pull request from `next` into `main` with `?template=promote.md` appended to the compare URL, which loads the promotion template. The `pr-title` check skips a pull request from `next` into `main` because its title never becomes a commit.
 3. Start the checks, see [start the checks of a bot pull request](#start-the-checks-of-a-bot-pull-request), and wait for `gate`. This pull request runs the full tier: Node 22 and 24, the CLI tests on Ubuntu, macOS and Windows, and e2e in three browser engines. A failure that the lean tier on `next` did not show is fixed with a pull request into `next` first.
 4. Merge it with Merge pull request, never Squash or Rebase. The squash commits of `next` stay in the history of `main` through the second parent of the merge commit, and release-please builds the changelog and counts the commit types from them. A rebase merge would give them new SHAs, so `next` and `main` would diverge.
+
+## Anchor of the single release line
+
+No tag has to be created by hand. release-please looks for the last release by a tag of the new pattern, `v0.2.0`, which does not exist because releases up to 0.2.0 used one tag per package. The config therefore sets `bootstrap-sha` to the commit tagged `core-v0.2.0`, the merge commit of the 0.2.0 release pull request. For the first release only, release-please then reads the commits after that commit, so the first release pull request lists only changes after 0.2.0 (see the [release-please manifest documentation](https://github.com/googleapis/release-please/blob/main/docs/manifest-releaser.md)).
+
+`bootstrap-sha` applies only while no previous release is found, so after `v0.3.0` exists it has no effect and the second release does not need it. It can stay or be removed in a later cleanup pull request. Do not use `last-release-sha` instead: it applies to every release and would keep listing commits back to the anchor.
+
+Two details of the first release: the compare link that release-please writes at the top of the notes points to `v0.2.0...`, which does not exist, so use the `Full changelog` link of the footer, which falls back to the anchor commit when there is no previous `v` tag. Check the first release pull request before you merge it: it must bump all seven packages and list only commits after 0.2.0.
 
 ## Start the checks of a bot pull request
 
@@ -47,9 +55,30 @@ release-please opens the release pull request on every push to `main`, and updat
 2. Open the `publish` job in the Actions tab and approve the `release` environment.
 3. Wait for the job to report success. The versions then appear in the npm registry within a few minutes, one package after another, so check `npm view @pnyx/core version` for each package before you announce the release.
 
-The release has seven GitHub releases, one per package, with tags such as `core-v0.1.0`.
+The release is one GitHub release with the tag `vX.Y.Z`, for example `v0.3.0`. The packages depend on each other with `workspace:*`, which `pnpm publish` replaces with the exact version of the same release.
 
-If the `publish` job never starts, for example because it stays queued without an approval request, cancel the run and start `release` by hand on `main` from the Actions tab (Run workflow). That run skips release-please and publishes the versions that are not on npm yet, after the same approval of the `release` environment.
+### What the release page contains
+
+release-please writes the notes: the changes grouped by type (features, bug fixes, performance, documentation) and the link to the compare view. After the release exists, the `release` job runs `scripts/release-footer.mjs` and appends the footer from `.github/release-footer.md` with `gh release edit`:
+
+- an install block with `npx @pnyx/cli@<version> new my-talk` and `npm install --global @pnyx/cli@<version>`,
+- a table that links each of the seven packages to its npm page at that version,
+- links to the live site and the documentation, the full changelog compare link from the previous `v` tag, and a note that the packages carry npm provenance.
+
+The footer starts with the marker `<!-- pnyx-release-footer -->`, and the script leaves notes that already contain it unchanged, so a re-run adds it once. If the step failed, add the footer by hand from a clone of `main`:
+
+```sh
+tag=v0.3.0
+gh release view "$tag" --json body --jq .body > notes.md
+node scripts/release-footer.mjs --tag "$tag" --repo lukassto/pnyx --tags "$(git tag --list 'v*')" < notes.md > notes-with-footer.md
+gh release edit "$tag" --notes-file notes-with-footer.md
+```
+
+### Old tags and changelogs
+
+Releases up to 0.2.0 had one tag per package, such as `core-v0.2.0`, and one `CHANGELOG.md` per package. Those tags and files stay as the history of the old setup, and the `tags` ruleset still protects `v*` and `*-v*`. The package changelogs are no longer updated. From the next release on, the root `CHANGELOG.md` and the `v` tags are the record.
+
+If the footer step failed, see [what the release page contains](#what-the-release-page-contains). If the `publish` job never starts, for example because it stays queued without an approval request, cancel the run and start `release` by hand on `main` from the Actions tab (Run workflow). That run skips release-please and publishes the versions that are not on npm yet, after the same approval of the `release` environment.
 
 ## After the release
 
@@ -76,8 +105,8 @@ These steps give identification and evidence. They do not prevent copying, see [
 
 ## Why release-please and not semantic-release?
 
-- **A review step.** release-please puts the versions and changelogs into a pull request first. A human sees what will be published and can edit the changelog. semantic-release publishes on every qualifying push.
-- **Manifest mode.** The manifest records the last released version of each package in a file, so the state is visible in git.
+- **A review step.** release-please puts the versions and the changelog into a pull request first. A human sees what will be published and can edit the changelog. semantic-release publishes on every qualifying push.
+- **Manifest mode.** The manifest records the last released version in a file, so the state is visible in git.
 - **Less to maintain around it.** The release PR approach fits the squash-merge and Conventional Commit rules the project uses anyway, and it needs no plugin chain.
 
 ## One-time setup

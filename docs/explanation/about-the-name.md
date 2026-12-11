@@ -1,6 +1,6 @@
 # About the name
 
-Write it `pnyx`, in lowercase, and say "p-niks". In Greek it is Πνύξ, in Russian Пникс.
+Write it `pnyx`, in lowercase, and say "p-niks", in IPA `/ˈpnɪks/`: one syllable, with the p pronounced. Dictionaries also list `/ˈnɪks/` without the p, which is fine too. In ancient Greek the word was Πνύξ, pronounced `[pnýks]`. In Russian it is Пникс.
 
 The Pnyx is the hill in Athens where citizens gathered to hear speeches and vote. Speakers stepped onto a stone platform, the bema, and addressed the assembly.
 

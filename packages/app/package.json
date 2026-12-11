@@ -10,7 +10,7 @@
     "url": "git+https://github.com/lukassto/pnyx.git",
     "directory": "packages/app"
   },
-  "homepage": "https://github.com/lukassto/pnyx#readme",
+  "homepage": "https://lukassto.github.io/pnyx/",
   "bugs": {
     "url": "https://github.com/lukassto/pnyx/issues"
   },
@@ -21,7 +21,12 @@
     "presentation",
     "services",
     "ports",
-    "agents"
+    "agents",
+    "markdown",
+    "html-slides",
+    "speaker-notes",
+    "cli",
+    "mcp"
   ],
   "sideEffects": false,
   "files": [
