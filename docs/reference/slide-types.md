@@ -10,7 +10,8 @@ pnyx renders every slide type with a layout: markup with slots, its own CSS scop
 - Headings use balanced line breaks, body text uses pretty line breaks and numbers in tables use tabular figures.
 - Text of one slide uses at most three sizes and two weights.
 - Long titles, statements and quotes step down one size class at build time (the `data-fit` attribute). No script runs for this.
-- Every element enters with a short fade and slide, spaced by 70 ms. Reduced motion and `?static` turn it off.
+- Every element enters with a short fade and slide, spaced by 70 ms. A theme's `motion` changes the preset, the spacing and the length for the whole deck, see [add animations](../how-to/add-animations.md). Reduced motion and `?static` turn it off.
+- Pictures behind the content (`layers` of the theme or the slide) sit between the background and the frame, see [layers](format.md#layers). A slide number and a progress bar are opt-in (`brand.slideNumber`, `brand.progress`): the number sits in the footer row beside the pnyx mark and is hidden on `title` and `closing`, like the footer.
 - A theme can set `align`, `density` and `accent` per slide type. They become `data-align`, `data-density` and `data-accent` on the slide.
 - A project or a theme can replace the layout of any type, or add new layout names, see the [render API](render-api.md#layouts).
 
@@ -58,11 +59,11 @@ Limits: Value 6 characters, label 8 words.
 
 ## `cards`
 
-A title and two to four cards. Each card has an optional icon or glyph, a heading and a text. Cards have equal height. Four cards form a two by two grid with compact cards. The tone sets the colour of the top mark and the icon.
+A title and two to six cards. Each card has an optional icon or glyph, a heading and a text. Cards have equal height. Four cards form a two by two grid with compact cards, five and six a three by two grid with compact cards and a smaller heading. The tone sets the colour of the top mark and the icon.
 
-Fields: `title`, `cards`. A card may carry an `image` that shows above its heading.
+Fields: `title`, `cards`. A card may carry an `image` that shows above its heading, and an `animate` preset of its own.
 
-Limits: 2 to 4 cards, heading 5 words, text 20 words or 8 with four cards.
+Limits: 2 to 6 cards, heading 5 words, text 20 words or 8 with four to six cards.
 
 ## `compare`
 
@@ -74,15 +75,17 @@ Limits: Heading 5 words, 1 to 5 items of 10 words per side.
 
 ## `steps`
 
-Three to five numbered cards in a row with arrows between them. With `loop: true` a dashed return line runs under the row.
+Three to five numbered cards in a row with arrows between them. With `loop: true` a dashed return line runs under the row. With `flow: cycle` the cards sit on a ring at fixed places (a triangle, a square or a pentagon) with a numbered badge each, and curved or straight arcs lead from each step to the next and from the last back to the first.
 
-Fields: `title`, `steps`, `loop`.
+`animate: sequence` shows each step and then its arrow in turn. `pulse` lights one step at a time with an accent border and a glow and dims the others, `travel` adds a dot that runs along the arrow to the next step (CSS motion path, `pulse` where the browser has none). The light moves with each key press (`drive: click`, through build steps) or by itself (`drive: auto`, every `interval` ms). The runtime sets `data-pnx-step` on the slide and `data-tick` on the flow, the stylesheet does the rest. Print, `?static` and reduced motion show every step lit and every arrow drawn.
 
-Limits: 3 to 5 steps, title 4 words, text 14 words.
+Fields: `title`, `steps`, `loop`, `flow`, `arrows`, `animate`, `drive`, `interval`, `repeat`.
+
+Limits: 3 to 5 steps, title 4 words, text 14 words. On a ring more than 10 words is a warning.
 
 ## `table`
 
-A table with a header row. The first column is bold, the highlighted column has an accent tint. With five or six rows the text is smaller.
+A table with a header row. The first column is bold, the highlighted columns (one, or a list of two) have an accent tint. With five or six rows the text is smaller.
 
 Fields: `title`, `columns`, `rows`, `highlight`.
 

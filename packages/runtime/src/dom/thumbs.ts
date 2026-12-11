@@ -35,6 +35,9 @@ export function buildThumbs(
     clone?.removeAttribute('id');
     clone?.removeAttribute('inert');
     clone?.querySelectorAll('[id]').forEach((e) => e.removeAttribute('id'));
+    // A running entrance animation must not restart in the copy: the thumbnail is the finished slide.
+    clone?.removeAttribute('data-anim-run');
+    clone?.querySelectorAll('[data-anim-run]').forEach((e) => e.removeAttribute('data-anim-run'));
     clone?.querySelectorAll('[data-build]').forEach((e) => e.classList.add('is-built'));
     stillMedia(env, clone);
     const cell = h(

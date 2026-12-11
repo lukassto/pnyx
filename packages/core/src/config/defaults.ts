@@ -58,6 +58,8 @@ export const DEFAULTS = {
     cardHeading: 5,
     cardBody: 20,
     cardBodyWithFour: 8,
+    /** Body of a step on a ring (`flow: cycle`): the cards are smaller than in a row. */
+    stepCycleDescription: 10,
     compareItem: 10,
     stepLabel: 4,
     stepDescription: 14,
@@ -68,11 +70,15 @@ export const DEFAULTS = {
     short: 6,
   },
   items: {
-    cards: { min: 2, max: 4 },
+    cards: { min: 2, max: 6 },
+    /** From this many cards on, every body keeps to `words.cardBodyWithFour`. */
+    cardsDense: 4,
     compareItems: { min: 1, max: 5 },
     steps: { min: 3, max: 5 },
     tableColumns: { min: 2, max: 5 },
     tableRows: { min: 1, max: 6 },
+    /** Columns a table may highlight at once. */
+    tableHighlights: 2,
     timeline: { min: 4, max: 6 },
     agenda: { min: 3, max: 6 },
     images: { min: 1, max: 3 },
@@ -150,6 +156,55 @@ export const DEFAULTS = {
     maxScale: 1.6,
     maxLength: 64,
   },
+  /** Layers, slide numbers, progress and motion: the design fields of themes and slides. */
+  design: {
+    maxLayers: 3,
+    layerPositions: [
+      'full',
+      'center',
+      'left',
+      'right',
+      'top',
+      'bottom',
+      'top-left',
+      'top-right',
+      'bottom-left',
+      'bottom-right',
+    ],
+    layerFades: ['none', 'left', 'right', 'top', 'bottom'],
+    /** Height of a placed layer as a share of the slide height, in percent. */
+    layerSize: { min: 10, max: 120, initial: 70 },
+    layerOpacity: { min: 0.02, max: 1, initial: 0.5 },
+    /** A full-bleed layer gets this scrim unless it names its own, so text on it stays legible. */
+    layerScrimFull: 0.55,
+    maxScrim: 0.9,
+    maxBlurPx: 40,
+    /** Slide types a layer list may name in `on`. */
+    maxLayerTypes: 8,
+    /** `on: content` means every slide type except these. */
+    nonContentTypes: ['title', 'section', 'closing'],
+    /** A layer this strong without a scrim behind text gets a warning. */
+    strongOpacity: 0.6,
+    strongScrim: 0.4,
+    /** Tokens of `brand.slideNumber`: `{n}` the slide, `{nn}` two digits, `{total}` the count. */
+    slideNumberTokens: ['n', 'nn', 'total'],
+    slideNumberDefault: '{n} / {total}',
+    maxSlideNumber: 24,
+    slideNumberPositions: ['bottom-right', 'bottom-left'],
+    progressStyles: ['bar', 'none'],
+    progressPositions: ['top', 'bottom'],
+    progressSize: { min: 2, max: 12 },
+    transitions: ['fade', 'slide', 'rise', 'zoom', 'none'],
+    stagger: { min: 0, max: 300 },
+    duration: { min: 150, max: 1200 },
+    flows: ['line', 'cycle'],
+    arrows: ['chevron', 'line', 'curve', 'none'],
+    flowAnimations: ['none', 'sequence', 'pulse', 'travel'],
+    drives: ['click', 'auto'],
+    repeats: ['once', 'loop'],
+    /** Milliseconds each step stays lit with `drive: auto`. */
+    interval: { min: 800, max: 6000, initial: 2000 },
+  },
   template: {
     maxVariables: 24,
     maxPlaceholders: 200,
@@ -179,7 +234,17 @@ export const DEFAULTS = {
   /** Extensibility: trust levels, per-slide look fields, custom slides, sanitizer and template limits. */
   extend: {
     trust: ['strict', 'extended', 'custom'],
-    transitions: ['fade', 'slide-left', 'slide-right', 'slide-up', 'slide-down', 'zoom', 'none'],
+    transitions: [
+      'fade',
+      'slide',
+      'slide-left',
+      'slide-right',
+      'slide-up',
+      'slide-down',
+      'rise',
+      'zoom',
+      'none',
+    ],
     densities: ['compact', 'normal', 'spacious'],
     aligns: ['left', 'center'],
     buildModes: ['none', 'items'],

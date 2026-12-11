@@ -1,0 +1,77 @@
+pnyx: theme
+v: 1
+name: atelier
+label: Atelier
+mode: dark
+aspect: 16:9
+colors:
+  bg: "#0A0F24"
+  bgAlt: "#0F1631"
+  surface: "#131B3D"
+  ink: "#EEF1FF"
+  muted: "#B7BFE4"
+  dim: "#8992BF"
+  accent: "#9D8CFF"
+  accentAlt: "#4FD6E8"
+  good: "#5EE0A4"
+  bad: "#FF8597"
+  line: "#27305E"
+fonts:
+  body:
+    family: Manrope
+    fallback: sans-serif
+    cyrillicFallback: Manrope
+  heading:
+    family: Manrope
+    fallback: sans-serif
+    cyrillicFallback: Manrope
+  mono:
+    family: JetBrains Mono
+    fallback: monospace
+    cyrillicFallback: JetBrains Mono
+fontFiles:
+  - family: Manrope
+    src: fonts/manrope.woff2
+    subsets:
+      - latin
+      - cyrillic
+  - family: JetBrains Mono
+    src: fonts/jetbrainsmono.woff2
+    subsets:
+      - latin
+      - cyrillic
+scale:
+  title: 1
+  body: 1
+radius:
+  card: 18px
+  image: 12px
+  button: 999px
+spacing:
+  gap: 28px
+  padding: 104px
+brand:
+  slideNumber: "{nn} / {total}"
+  progress: bar
+  progressPosition: top
+  progressSize: 3
+layers:
+  - image: assets/figure.svg
+    position: right
+    size: 104
+    opacity: 0.13
+    fade: left
+    on: content
+  - image: assets/figure.svg
+    position: right
+    size: 118
+    opacity: 0.4
+    fade: left
+    on:
+      - title
+      - section
+motion:
+  transition: slide
+  enter: fade-up
+  stagger: 90
+  duration: 640

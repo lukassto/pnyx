@@ -2,7 +2,7 @@
   {
     "name": "runtime deck page (gzip)",
     "path": "packages/runtime/build/deck.iife.js",
-    "limit": "22.5 kB",
+    "limit": "23.6 kB",
     "gzip": true
   },
   {
@@ -32,7 +32,7 @@
   {
     "name": "render with embedded fonts (gzip)",
     "path": "packages/render/dist/index.js",
-    "limit": "530 kB",
+    "limit": "540 kB",
     "gzip": true
   },
   {

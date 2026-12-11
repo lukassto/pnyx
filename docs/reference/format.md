@@ -54,6 +54,8 @@ title: Why text decks
 | `brand.name` | plain text | 40 characters. |
 | `brand.logo` | local file | Image inside the deck folder. |
 | `brand.footer` | text | 80 characters. |
+| `brand.slideNumber` | `true`, `false` or a format | A number in the footer row of every slide except `title` and `closing`. `true` means `{n} / {total}`. A format holds plain text and the tokens `{n}` (the slide), `{nn}` (two digits) and `{total}`, 24 characters, with `{n}` or `{nn}`. `false` switches off a number the theme sets. Off by default. |
+| `brand.progress` | `bar` or `none` | A thin bar on every slide that grows with the slide number. It is part of the slide, so PDF and PNG exports show it, and the deck page then hides its own bar. Off by default. |
 | `timing.defaultSeconds` | integer | Seconds assumed for slides without `timing`, 5 to 3600. |
 | `timing.tolerance` | number | Share of `duration` the timings may differ by before a warning. Default 0.15. |
 | `trust` | `strict`, `extended` or `custom` | What the deck may use. Missing means `strict`. See [trust levels](../how-to/trust-levels.md). |
@@ -69,6 +71,7 @@ title: Why text decks
 | `pointer` | `{x, y}` | Where the laser pointer rests, as fractions from 0 to 1. |
 | `marks` | list | Up to 6 highlight rectangles `{x, y, w, h, label}`, fractions from 0 to 1. |
 | `lang` | BCP 47 tag | Optional, for example `de`, `en-GB`, `ru`. The language of this slide when it differs from the deck: it becomes the `lang` attribute of the slide, which hyphenation and screen readers use. |
+| `layers` | list or `none` | Up to 3 pictures behind the content of this slide only, in place of the theme's layers. `none` shows no layer on this slide. See [layers](#layers). |
 
 Unknown fields are errors, in the frontmatter and in slides. The error names the closest known field.
 
@@ -81,12 +84,29 @@ Any slide can restyle itself. These fields are typed and finite, and they work a
 | `class` | class list | Up to 4 lowercase names such as `lead dark`. `none` clears the running value. Names that start with `pnx-` or `s-` are reserved. |
 | `style` | mapping | Colour tokens `accent`, `bg`, `ink`, `muted`, `surface` (hex or `rgb()`/`hsl()`), `align` (`left`, `center`), `density` (`compact`, `normal`, `spacious`). |
 | `background` | text | A preset (`aurora`, `dusk`, `ocean`, `ember`, `mono`, `mesh`, `noise`, `grid`), a colour, `image:<path>`, `video:<path>` (mp4 or webm in the deck folder) or `none`. |
-| `transition` | name | `fade`, `slide-left`, `slide-right`, `slide-up`, `slide-down`, `zoom` or `none`. |
+| `transition` | name | `fade`, `slide`, `slide-left`, `slide-right`, `slide-up`, `slide-down`, `rise`, `zoom` or `none`. `slide` and `rise` follow the direction of the move: going back runs them the other way. |
 | `anim` | slug | The entrance preset for the slide, replacing `fade-up`. `none` turns animation off. See [add animations](../how-to/add-animations.md). |
 | `build` | `none` or `items` | `items` reveals the animated elements after the first one step by step. |
 | `applies` | `this` or `following` | Default `following`. |
 
 A look field holds for the following slides until a later slide sets it again. Write it with a leading underscore (`_background: noise`) or with `applies: this` to hold for one slide only. In JSON use `applies`.
+
+### Layers
+
+A layer is a picture behind the content: a corner illustration, a figure at one side or a full-bleed photo. The theme's `layers` show on every slide (see the [theme schema](theme-schema.md#layers)), a slide's own `layers` replace them on that slide. Each item:
+
+| Field | Rule |
+| --- | --- |
+| `image` | Required. A PNG, JPEG, WebP, GIF or SVG file inside the deck folder (or the theme folder for theme layers), by the same rules as every image. An SVG with a script, an event handler or a link to another file is refused with `E_RENDER_LAYER_UNSAFE`. |
+| `position` | `full`, `center`, `left`, `right` (default), `top`, `bottom`, `top-left`, `top-right`, `bottom-left` or `bottom-right`. |
+| `size` | Height in percent of the slide, 10 to 120. Default 70. `full` covers the slide and ignores it. |
+| `opacity` | 0.02 to 1. Default 0.5. |
+| `fade` | `none` (default), `left`, `right`, `top` or `bottom`: the side towards which the picture fades out. |
+| `blur` | Pixels of blur, 0 to 40. |
+| `scrim` | A veil in the background colour over the picture, 0 to 0.9. A `full` layer gets 0.55 unless it sets its own. |
+| `on` | Where it shows: `all` (default), `content` (every type but `title`, `section` and `closing`), one slide type or a list of up to 8. |
+
+A layer is drawn as an image behind the frame and never takes pointer input. The browser lint judges text contrast on the rendered pixels, layers included, and a layer at opacity 0.6 or more behind the text with a scrim below 0.4 gives `E_RENDER_LAYER_STRONG`.
 
 ## Text and the inline subset
 
@@ -168,12 +188,13 @@ A big number with a label.
 | Field | Rule |
 | --- | --- |
 | `title` | Optional, 10 words. |
-| `cards` | 2 to 4 cards. |
+| `cards` | 2 to 6 cards. Four form a grid of two by two, five and six a grid of three by two. |
 | `cards[].title` | Required, 5 words. |
-| `cards[].text` | Required, 20 words. With four cards, 8 words. |
+| `cards[].text` | Required, 20 words. With four to six cards, 8 words. |
 | `cards[].icon` | Optional plain text, 24 characters. |
 | `cards[].tone` | Optional: `neutral`, `accent`, `good`, `bad`. |
 | `cards[].image` | Optional picture above the heading: `src` (a file inside the deck folder) and `alt` (required plain text, 160 characters). |
+| `cards[].animate` | Optional entrance preset of this card, in place of the slide's `anim`. |
 
 ### `compare`
 
@@ -189,8 +210,16 @@ Two columns.
 | Field | Rule |
 | --- | --- |
 | `title` | Optional, 10 words. |
-| `steps` | 3 to 5 entries. `title` 4 words, optional `text` 14 words. |
-| `loop` | Optional boolean. Draws the steps as a cycle. |
+| `steps` | 3 to 5 entries. `title` 4 words, optional `text` 14 words (with `flow: cycle` more than 10 words give the warning `E_SCHEMA_STEPS_CYCLE_WORDS`), optional `animate` (the entrance preset of this step). |
+| `loop` | Optional boolean. Draws a return line from the last step to the first under the row. |
+| `flow` | `line` (default) or `cycle`: the steps on a ring at fixed places (triangle, square or pentagon), numbered, with arcs that lead back to the first step. |
+| `arrows` | `chevron` (default in a row), `line`, `curve` (default on a ring) or `none`. On a row `line` and `curve` both draw a straight arrow. |
+| `animate` | `none` (default), `sequence` (each step and then its arrow appear in turn), `pulse` (one step at a time is lit, the others dim) or `travel` (as `pulse`, with a dot that runs to the next step). |
+| `drive` | `click` (default) or `auto`, used by `pulse` and `travel` (elsewhere it is the warning `E_SCHEMA_STEPS_DRIVE`). `click` lights one step per key press, plus one press for the way back when the flow closes. `auto` moves the light by itself. |
+| `interval` | Milliseconds each step stays lit with `drive: auto`, 800 to 6000. Default 2000. |
+| `repeat` | `once` (default) or `loop`, with `drive: auto` only. |
+
+`drive: auto` holds while the speaker timer is paused or the tab is hidden, starts again at step 1 when the slide is shown, and never runs with reduced motion, `?static` or in print, where every step shows lit and every arrow drawn. It cannot be combined with `build: items` (`E_SCHEMA_STEPS_TWO_DRIVERS`).
 
 ### `table`
 
@@ -199,7 +228,7 @@ Two columns.
 | `title` | Optional, 10 words. |
 | `columns` | 2 to 5 headings, 6 words each. |
 | `rows` | 1 to 6 rows. Each row has one cell per column, 6 words per cell. |
-| `highlight` | Optional column number, counted from 1. |
+| `highlight` | Optional column number, counted from 1, or a list of up to two. |
 
 ### `timeline`
 

@@ -3,6 +3,7 @@
 
 import { z } from 'zod';
 import { DEFAULTS } from '../config/defaults';
+import { checkLayerOn, slideLayers } from './design';
 import { customShape, htmlShape, lookShape } from './extend';
 import { addCustom, inline, notesText, slideId, unit } from './primitives';
 import { chartShape, checkChart, checkDiagram, diagramShape, langTag } from './slides-visual';
@@ -24,6 +25,7 @@ import { checkDemo, checkVideo, demoShape, videoShape } from './slides-media';
 import {
   cardsShape,
   checkCards,
+  checkSteps,
   checkTable,
   compareShape,
   linksShape,
@@ -52,7 +54,16 @@ const commonShape = {
   pointer: pointer.optional(),
   marks: z.array(mark).max(S.maxMarks).optional(),
   ...lookShape,
+  /** Pictures behind this slide only, in place of the theme's layers. `none` shows none. */
+  layers: slideLayers
+    .superRefine((value, ctx) => {
+      checkLayerOn(value, allTypes(), ctx);
+    })
+    .optional(),
 };
+
+/** Every slide type name, read when a deck is checked, after the lists below exist. */
+const allTypes = (): string[] => [...SLIDE_TYPES, ...EXTENDED_SLIDE_TYPES];
 
 /** Type-specific field shapes by slide type, the single list that drives the union and the docs. */
 export const SLIDE_SHAPES = {
@@ -125,7 +136,7 @@ export const SlideSchema = z.discriminatedUnion('type', [
   withCommon('stat', statShape),
   withCommon('cards', cardsShape).superRefine(checkCards),
   withCommon('compare', compareShape),
-  withCommon('steps', stepsShape),
+  withCommon('steps', stepsShape).superRefine(checkSteps),
   withCommon('table', tableShape).superRefine(checkTable),
   withCommon('timeline', timelineShape),
   withCommon('quote', quoteShape),

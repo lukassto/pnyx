@@ -4,6 +4,7 @@
 import { warningIssue } from '@pnyx/core';
 import type { Issue } from '@pnyx/core';
 import { backgroundCss } from '../css/backgrounds';
+import { designCss } from '../css/design';
 import { KNOWN_PRESETS, presetCss } from '../css/presets';
 import type { Assembled } from '../extend/assemble';
 import type { Html } from '../html/safe';
@@ -17,7 +18,7 @@ export function extraCss(
   backgrounds: ReadonlySet<string>,
   author: string,
 ): string {
-  return [presetCss(usedPresets(sections)), backgroundCss(backgrounds), author]
+  return [presetCss(usedPresets(sections)), backgroundCss(backgrounds), designCss(sections), author]
     .filter((part) => part !== '')
     .join('\n');
 }

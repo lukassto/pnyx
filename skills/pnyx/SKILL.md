@@ -38,6 +38,7 @@ Both run the same core and return the same error codes.
 - Never invent facts, numbers, quotes or sources. Ask, or leave the slide out.
 - Local images only, inside the deck folder, with alt text.
 - Video and demos: a `video` slide takes a local `src` (mp4 or webm) or a `youtube` or `vimeo` id, with a local `poster`. A `demo` slide takes a `url` or an `app` cue. A site player or an embedded demo plays only after the person accepted the host. Never set `--accept-network`, `network.accept` or `PNYX_ACCEPT_NETWORK` yourself and never put a network setting into `deck.md`. Build without it, the slide is then a link card and the warning `E_TRUST_NET_NOT_ACCEPTED` is expected. If the person wants the player inside the deck, tell them the command, for example `npx @pnyx/cli present --accept-network youtube`. Keys `U` (demo) and `K` (video) are on the deck page.
+- Motion and pictures exist at `strict`: `transition`, `anim`, `build`, `background`, `layers` per slide; `layers`, `motion` and `brand.slideNumber`/`progress` in a theme; `steps` with `flow: cycle` and `animate: pulse` or `travel`. Read the limits in the field lines first.
 - Do not pass `--no-lint` or `noLint: true` to get past the lint gate unless you tell the person why.
 
 ## What you may run

@@ -260,6 +260,10 @@ html[data-pnx-vt='zoom']::view-transition-new(pnx-slide) {
   background: linear-gradient(90deg, var(--pnx-chrome-accent), var(--pnx-chrome-accent-alt));
   transition: transform 0.4s var(--c-ease);
 }
+/* A deck that draws its own progress bar on the slides shows no second one. */
+html:has(.pnx-stage .pnx-slide-progress) .pnx-progress {
+  display: none;
+}
 .pnx-controls {
   position: fixed;
   right: 20px;

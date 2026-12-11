@@ -227,10 +227,13 @@ kbd {
     calc(var(--pnx-thumb-w, 240px) * var(--pnx-h, 1080) / var(--pnx-w, 1920)) + 28px
   );
   gap: 16px;
-  justify-content: center;
-  align-content: center;
+  /* "safe" keeps overflow reachable: a plain centre would push the first row above the scroll start. */
+  justify-content: safe center;
+  align-content: safe center;
   padding: 48px;
+  scroll-padding: 24px;
   overflow: auto;
+  outline: none;
   background: color-mix(in srgb, var(--pnx-chrome-bg) 90%, transparent);
   backdrop-filter: blur(16px);
 }
@@ -272,6 +275,14 @@ kbd {
 .pnx-thumb .pnx-slide {
   visibility: visible;
   opacity: 1;
+}
+/* A thumbnail is the finished still slide: animated parts are shown and nothing moves. */
+.pnx-thumb .pnx-thumb-stage [data-anim]:not([data-trigger='hover']) {
+  opacity: 1;
+}
+.pnx-thumb .pnx-thumb-stage * {
+  animation: none !important;
+  transition: none !important;
 }
 .pnx-thumb-cap {
   display: flex;

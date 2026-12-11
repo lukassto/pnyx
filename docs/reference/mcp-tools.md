@@ -46,7 +46,7 @@ Annotations: writes files, does not overwrite content, not idempotent. Result fi
 
 ### `deck_catalog`
 
-The catalog of what a deck can use: the slide layouts with the shape of every field and a valid example of each, the themes, icon names, animation presets, content limits and the recommended call order. Use sections to ask for some parts only. Call it once before writing slides. Limits: 60 slides. Characters and words both apply: titles 80 characters and 10 words, statements 200 characters and 18 words, list items 120 characters, paragraphs 280 characters, up to 4 cards, 5 steps and 6 table rows. Project layouts are included.
+The catalog of what a deck can use: the slide layouts with the shape of every field and a valid example of each, the themes, icon names, animation presets, content limits and the recommended call order. Use sections to ask for some parts only. Call it once before writing slides. Limits: 60 slides. Characters and words both apply: titles 80 characters and 10 words, statements 200 characters and 18 words, list items 120 characters, paragraphs 280 characters, up to 6 cards, 5 steps and 6 table rows. Project layouts are included.
 
 Annotations: read-only, does not overwrite content, idempotent. Result fields: `layouts`, `themes`, `icons`, `animations`, `limits`, `workflow`, `dataNotice`.
 

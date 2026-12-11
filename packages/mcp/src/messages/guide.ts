@@ -27,16 +27,16 @@ export const LAYOUT_GUIDE: Readonly<Record<string, { use: string; limits: string
     limits: `value ${DEFAULTS.text.statValue} characters, label ${W.statLabel} words`,
   },
   cards: {
-    use: 'Two to four parallel points, optionally with icons.',
-    limits: `${I.cards.min} to ${I.cards.max} cards, heading ${W.cardHeading} words, body ${W.cardBody} words (${W.cardBodyWithFour} with four)`,
+    use: 'Two to six parallel points, optionally with icons. Five and six form a grid of three by two.',
+    limits: `${I.cards.min} to ${I.cards.max} cards, heading ${W.cardHeading} words, body ${W.cardBody} words (${W.cardBodyWithFour} with ${I.cardsDense} or more)`,
   },
   compare: {
     use: 'Two options side by side, such as before and after.',
     limits: `${I.compareItems.min} to ${I.compareItems.max} items per side of ${W.compareItem} words`,
   },
   steps: {
-    use: 'A process in order.',
-    limits: `${I.steps.min} to ${I.steps.max} steps, label ${W.stepLabel} words, description ${W.stepDescription} words`,
+    use: 'A process in order, as a row or as a ring (`flow: cycle`), lit step by step with `animate: pulse` or `travel`.',
+    limits: `${I.steps.min} to ${I.steps.max} steps, label ${W.stepLabel} words, description ${W.stepDescription} words (${W.stepCycleDescription} on a ring)`,
   },
   table: {
     use: 'A small comparison of facts.',

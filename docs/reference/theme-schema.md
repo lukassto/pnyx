@@ -50,8 +50,10 @@ radius: { card: 1.25rem }
 | `scale` | object | Required. `title` and `body`, optional `notes`, each from 0.6 to 1.6. |
 | `radius` | object | Required `card`, optional `image` and `button`. |
 | `spacing` | object | Optional `gap` and `padding`. |
-| `brand` | object | Optional `logo` (local file), `logoPosition` (`top-left`, `top-right`, `bottom-left`, `bottom-right`) and `footer` (80 characters). |
+| `brand` | object | Optional `logo` (local file), `logoPosition` (`top-left`, `top-right`, `bottom-left`, `bottom-right`) and `footer` (80 characters), and the [slide number and progress bar](#slide-number-and-progress). |
 | `layouts` | object | Optional per-slide-type options, see below. |
+| `layers` | list | Optional, up to 3 pictures behind the content of every slide, see [layers](#layers). |
+| `motion` | object | Optional motion defaults of the deck, see [motion](#motion). |
 
 Unknown fields are errors.
 
@@ -92,6 +94,35 @@ A length is `0` or a number with `rem`, `em` or `px`, for example `0.75rem` or `
 | `align` | `left`, `center` |
 | `density` | `compact`, `comfortable`, `spacious` |
 | `accent` | boolean, emphasises the accent colour |
+
+### Layers
+
+Each entry has the fields of a slide layer, see [layers](format.md#layers): `image` (a file of the theme pack's `assets/` or of the deck folder), `position`, `size`, `opacity`, `fade`, `blur`, `scrim` and `on`. `on` names where the layer shows: `all`, `content` or slide types, so one picture can show faint on content slides and stronger on `title` and `section`. A slide that sets its own `layers` (or `layers: none`) shows those instead. A slide type in `on` that does not exist is `E_SCHEMA_LAYER_TYPE`.
+
+### Slide number and progress
+
+Both are off unless the theme or the deck turns them on. The deck's `brand` wins over the theme's.
+
+| Field | Rule |
+| --- | --- |
+| `slideNumber` | `true` (`{n} / {total}`), `false` or a format with the tokens `{n}`, `{nn}` and `{total}`, 24 characters (`E_SCHEMA_SLIDE_NUMBER_FORMAT`). |
+| `slideNumberPosition` | `bottom-right` (default) or `bottom-left`. With the pnyx mark on, the number sits beside the mark in its corner, so the deck controls keep the other corner. |
+| `progress` | `bar` or `none`. The deck page hides its own progress bar when the slides draw one. |
+| `progressPosition` | `top` (default) or `bottom`. |
+| `progressSize` | Height in px, 2 to 12. Default 4. |
+
+The number uses the mono font and the `muted` colour, the bar runs from `accent` to `accentAlt` on a faint `ink` track.
+
+### Motion
+
+| Field | Rule |
+| --- | --- |
+| `transition` | `fade`, `slide`, `rise`, `zoom` or `none`: the transition between slides where a slide names none. `slide` and `rise` run the other way when going back. |
+| `enter` | The entrance preset of layout elements where a slide sets no `anim`, such as `fade-up` or `blur-in`. |
+| `stagger` | Milliseconds between elements, 0 to 300. Default 70. |
+| `duration` | Milliseconds of each entrance, 150 to 1200. |
+
+Reduced motion, `?static` and print switch all of it off. See [add animations](../how-to/add-animations.md).
 
 ## Templates
 

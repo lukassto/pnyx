@@ -30,6 +30,25 @@ const locate = (ctx: MapContext, path: readonly PathKey[]) => {
   };
 };
 
+/** Whether a branch of a union failed only because the value has another type or literal. */
+const wrongShape = (branch: readonly ZodIssue[]): boolean =>
+  branch.some(
+    (i) => i.path.length === 0 && (i.code === 'invalid_type' || i.code === 'invalid_value'),
+  );
+
+/**
+ * A union such as "`none` or a list" fails as a whole. When exactly one branch has the shape of
+ * the value, its own issues say more (too many items, a word limit), so they replace the union.
+ */
+function unwrapUnion(issue: ZodIssue): readonly ZodIssue[] {
+  if (issue.code !== 'invalid_union') return [issue];
+  const branches = (issue as { errors?: ZodIssue[][] }).errors ?? [];
+  const fitting = branches.filter((branch) => branch.length > 0 && !wrongShape(branch));
+  const only = fitting.length === 1 ? fitting[0] : undefined;
+  if (only === undefined) return [issue];
+  return only.flatMap((inner) => unwrapUnion({ ...inner, path: [...issue.path, ...inner.path] }));
+}
+
 /** Turns zod issues into catalog-backed issues with slide number, path, line and a suggested fix. */
 export function mapZodIssues(
   issues: readonly ZodIssue[],
@@ -37,7 +56,7 @@ export function mapZodIssues(
   allowedTypes: readonly string[],
 ): Issue[] {
   const out: Issue[] = [];
-  for (const issue of issues) {
+  for (const issue of issues.flatMap(unwrapUnion)) {
     if (issue.code === 'unrecognized_keys') {
       for (const key of issue.keys)
         out.push(

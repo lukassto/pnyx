@@ -27,7 +27,8 @@ describe('slide type descriptions', () => {
     expect(cards).toMatchObject({ required: true });
     expect(cards?.shape).toContain('{ title: string (max 40 chars, max 5 words)');
     expect(cards?.shape).toContain('tone?: "neutral" | "accent" | "good" | "bad"');
-    expect(cards?.shape).toContain('2 to 4 items');
+    expect(cards?.shape).toContain('2 to 6 items');
+    expect(cards?.shape).toContain('max 8 words with 4 or more cards');
     expect(by('compare')?.fields.find((f) => f.name === 'left')?.shape).toContain('items: array');
     const events = by('timeline')?.fields.find((f) => f.name === 'events');
     expect(events?.shape).toContain('label: string');
@@ -43,7 +44,7 @@ describe('slide type descriptions', () => {
 
   it('say what an element of a list expects', () => {
     const found = expectationAt('cards', ['cards', 0]);
-    expect(found?.keys).toEqual(['title', 'text', 'icon?', 'tone?', 'image?']);
+    expect(found?.keys).toEqual(['title', 'text', 'icon?', 'tone?', 'image?', 'animate?']);
     expect(JSON.stringify(found?.example)).toContain('"title"');
     expect(expectationAt('cards', ['nope'])).toBeUndefined();
   });

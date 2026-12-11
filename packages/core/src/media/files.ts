@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Lukas Stoll
 // SPDX-License-Identifier: MIT
 
+import { parseBackground } from '../schema/extend';
 import type { Slide } from '../schema/slide';
 
 /** The files of the deck folder that one slide refers to, by kind. */
@@ -9,8 +10,8 @@ export interface SlideFiles {
   readonly videos: readonly string[];
 }
 
-/** Images and videos a slide refers to: pictures, card images, posters and video files. */
-export function slideFiles(slide: Slide): SlideFiles {
+/** The files a slide's content shows: pictures, card images, posters and video files. */
+function contentFiles(slide: Slide): SlideFiles {
   if (slide.type === 'image') return { images: slide.images.map((image) => image.src), videos: [] };
   if (slide.type === 'cards')
     return {
@@ -23,4 +24,24 @@ export function slideFiles(slide: Slide): SlideFiles {
       videos: slide.src === undefined ? [] : [slide.src],
     };
   return { images: [], videos: [] };
+}
+
+/** The pictures and videos behind a slide: its own background and its layers. */
+function lookFiles(slide: Slide): SlideFiles {
+  const bg = slide.background === undefined ? undefined : parseBackground(slide.background);
+  const layers = slide.layers === undefined || slide.layers === 'none' ? [] : slide.layers;
+  return {
+    images: [...(bg?.kind === 'image' ? [bg.src] : []), ...layers.map((layer) => layer.image)],
+    videos: bg?.kind === 'video' ? [bg.src] : [],
+  };
+}
+
+/** Images and videos a slide refers to: content files, its background and its layers. */
+export function slideFiles(slide: Slide): SlideFiles {
+  const content = contentFiles(slide);
+  const look = lookFiles(slide);
+  return {
+    images: [...content.images, ...look.images],
+    videos: [...content.videos, ...look.videos],
+  };
 }

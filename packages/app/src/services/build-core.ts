@@ -9,7 +9,7 @@ import { asProblems, hasProblemErrors } from '../errors';
 import type { Problem, Res } from '../errors';
 import { join } from '../paths';
 import type { Marking, ServiceDeps } from '../ports';
-import { loadAssets, loadDeck, referencedPaths } from './deck';
+import { loadAssets, loadDeck, referencedPaths, themeFiles } from './deck';
 import type { FileEntry } from './fs-util';
 import type { LoadedDeck } from './deck';
 import { loadExtensionFiles } from './project-files';
@@ -108,20 +108,25 @@ async function writeOutputs(
 
 type LoadedTheme = Extract<Awaited<ReturnType<typeof loadTheme>>, { ok: true }>['value'];
 
-/** The files a deck refers to, plus the logo of the theme pack when the pack ships it. */
+/** The files a deck refers to, plus the logo and layers of the theme pack when the pack ships them. */
 async function deckAssets(
   deps: CoreDeps,
   { deck, dir }: LoadedDeck,
   theme: LoadedTheme,
 ): Promise<Res<{ paths: string[]; assetBytes: AssetMap }>> {
-  // A logo that the theme pack ships is part of the pack, any other logo is a file of the deck.
-  const themeLogo = theme.theme.theme.brand?.logo;
-  const packLogoBytes = themeLogo === undefined ? undefined : theme.pack?.assets?.[themeLogo];
-  const paths = referencedPaths(deck, packLogoBytes === undefined ? themeLogo : undefined);
+  // A file that the theme pack ships is part of the pack, any other is a file of the deck.
+  const named = themeFiles(theme.theme.theme);
+  const packed: Record<string, Uint8Array> = {};
+  for (const path of named) {
+    const bytes = theme.pack?.assets?.[path];
+    if (bytes !== undefined) packed[path] = bytes;
+  }
+  const paths = referencedPaths(
+    deck,
+    named.filter((path) => packed[path] === undefined),
+  );
   const assets = await loadAssets(deps.fs, dir, paths, deck);
   if (!assets.ok) return assets;
-  const packed =
-    themeLogo !== undefined && packLogoBytes !== undefined ? { [themeLogo]: packLogoBytes } : {};
   return ok({ paths, assetBytes: { ...packed, ...assets.value } });
 }
 

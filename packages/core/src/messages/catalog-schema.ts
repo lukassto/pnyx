@@ -2,11 +2,14 @@
 // SPDX-License-Identifier: MIT
 
 import type { MessageEntry } from './catalog';
-import type { ExtendCode, MediaCode, MessageKey, VisualCode } from './codes';
+import type { DesignCode, ExtendCode, MediaCode, MessageKey, VisualCode } from './codes';
 
 /** Messages for one family of codes. Texts use `{name}` placeholders. */
 export const SCHEMA_MESSAGES: Record<
-  Exclude<Extract<MessageKey, `E_SCHEMA_${string}`>, ExtendCode | MediaCode | VisualCode>,
+  Exclude<
+    Extract<MessageKey, `E_SCHEMA_${string}`>,
+    ExtendCode | MediaCode | VisualCode | DesignCode
+  >,
   MessageEntry
 > = {
   E_SCHEMA_NO_SLIDES: {
@@ -104,7 +107,7 @@ export const SCHEMA_MESSAGES: Record<
   },
   E_SCHEMA_TABLE_HIGHLIGHT_RANGE: {
     message: 'The highlighted column {index} does not exist.',
-    fix: 'Use a column number from 1 to {columns}.',
+    fix: 'Use a column number from 1 to {columns}, or a list of up to two such numbers.',
   },
   E_SCHEMA_CODE_TOO_MANY_LINES: {
     message: 'The code has {count} lines, the limit is {max}.',
@@ -137,7 +140,7 @@ export const SCHEMA_MESSAGES: Record<
   },
   E_SCHEMA_CARDS_FOUR_WORDS: {
     message:
-      'Four cards are only allowed with at most {max} words in each body, card {card} has {count}.',
+      'Four to six cards are only allowed with at most {max} words in each body, card {card} has {count}.',
     fix: 'Use three cards or shorten every body to {max} words.',
   },
   E_SCHEMA_NOTES_RESERVED: {

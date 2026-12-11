@@ -36,6 +36,7 @@ Both run the same core and return the same error codes.
 - Never invent facts, numbers, quotes or sources. Ask, or leave the slide out.
 - Local images only, inside the deck folder, with alt text.
 - Video and demos: a `video` slide takes a local `src` (mp4 or webm) or a `youtube` or `vimeo` id, with a local `poster`. A `demo` slide takes a `url` or an `app` cue. A site player or an embedded demo plays only after the person accepted the host. Never set `--accept-network`, `network.accept` or `PNYX_ACCEPT_NETWORK` yourself and never put a network setting into `deck.md`. Build without it, the slide is then a link card and the warning `E_TRUST_NET_NOT_ACCEPTED` is expected. If the person wants the player inside the deck, tell them the command, for example `npx @pnyx/cli present --accept-network youtube`. Keys `U` (demo) and `K` (video) are on the deck page.
+- Motion and pictures exist at `strict`: `transition`, `anim`, `build`, `background`, `layers` per slide; `layers`, `motion` and `brand.slideNumber`/`progress` in a theme; `steps` with `flow: cycle` and `animate: pulse` or `travel`. Read the limits in the field lines first.
 - Do not pass `--no-lint` or `noLint: true` to get past the lint gate unless you tell the person why.
 
 ## What you may run
@@ -75,9 +76,9 @@ Text has a character limit and a word limit, and both apply. A statement of 30 w
 | `agenda` | After the title in talks over ten minutes. | `title`, `items` | 3 to 6 items of 8 words |
 | `statement` | One sentence that carries the point of a part. | `text`, `kicker` | 18 words |
 | `stat` | One number that matters, with a label. | `value`, `label`, `kicker` | value 6 characters, label 8 words |
-| `cards` | Two to four parallel points, optionally with icons. | `title`, `cards` | 2 to 4 cards, heading 5 words, body 20 words (8 with four) |
+| `cards` | Two to six parallel points, optionally with icons. Five and six form a grid of three by two. | `title`, `cards` | 2 to 6 cards, heading 5 words, body 20 words (8 with 4 or more) |
 | `compare` | Two options side by side, such as before and after. | `title`, `left`, `right` | 1 to 5 items per side of 10 words |
-| `steps` | A process in order. | `title`, `steps`, `loop` | 3 to 5 steps, label 4 words, description 14 words |
+| `steps` | A process in order, as a row or as a ring (`flow: cycle`), lit step by step with `animate: pulse` or `travel`. | `title`, `steps`, `loop`, `flow`, `arrows`, `animate`, `drive`, `interval`, `repeat` | 3 to 5 steps, label 4 words, description 14 words (10 on a ring) |
 | `table` | A small comparison of facts. | `title`, `columns`, `rows`, `highlight` | 2 to 5 columns, up to 6 rows, cells 6 words |
 | `timeline` | Dated events in order. | `title`, `events` | 4 to 6 events |
 | `quote` | A real quotation with its author. Never invent one. | `text`, `author`, `source` | 30 words |
@@ -148,7 +149,7 @@ A trailing `?` marks an optional field. Every example is a valid slide. Put `not
 ### `cards`
 
 - `title?`: string (max 80 chars, max 10 words)
-- `cards`: array of { title: string (max 40 chars, max 5 words), text: string (max 160 chars, max 20 words), icon?: string (max 24 chars), tone?: "neutral" | "accent" | "good" | "bad", image?: { src: string (max 200 chars), alt: string (max 160 chars) } } (2 to 4 items). With 4 cards every text is at most 8 words
+- `cards`: array of { title: string (max 40 chars, max 5 words), text: string (max 160 chars, max 20 words, max 8 words with 4 or more cards), icon?: string (max 24 chars), tone?: "neutral" | "accent" | "good" | "bad", image?: { src: string (max 200 chars), alt: string (max 160 chars) }, animate?: string (max 48 chars) } (2 to 6 items). With 6 cards every text is at most 8 words
 
 ```json
 {"type":"cards","cards":[{"title":"Builds take four minutes","text":"One clear sentence"},{"title":"Builds take four minutes","text":"One clear sentence"}]}
@@ -167,8 +168,14 @@ A trailing `?` marks an optional field. Every example is a valid slide. Put `not
 ### `steps`
 
 - `title?`: string (max 80 chars, max 10 words)
-- `steps`: array of { title: string (max 30 chars, max 4 words), text?: string (max 100 chars, max 14 words) } (3 to 5 items)
+- `steps`: array of { title: string (max 30 chars, max 4 words), text?: string (max 100 chars, max 14 words, max 10 words with flow: cycle (a warning)), animate?: string (max 48 chars) } (3 to 5 items)
 - `loop?`: boolean
+- `flow?`: "line" | "cycle"
+- `arrows?`: "chevron" | "line" | "curve" | "none"
+- `animate?`: "none" | "sequence" | "pulse" | "travel"
+- `drive?`: "click" | "auto"
+- `interval?`: integer 800 to 6000
+- `repeat?`: "once" | "loop"
 
 ```json
 {"type":"steps","steps":[{"title":"Builds take four minutes"},{"title":"Builds take four minutes"},{"title":"Builds take four minutes"}]}
@@ -179,7 +186,7 @@ A trailing `?` marks an optional field. Every example is a valid slide. Put `not
 - `title?`: string (max 80 chars, max 10 words)
 - `columns`: array of string (max 40 chars, max 6 words) (2 to 5 items)
 - `rows`: array of array of string (max 60 chars, max 6 words) (1 to 6 items)
-- `highlight?`: integer 1 to 5
+- `highlight?`: integer 1 to 5 or array of integer 1 to 5 (1 to 2 items)
 
 ```json
 {"type":"table","columns":["Option","Cost"],"rows":[["Small","10"],["Large","40"]]}
@@ -356,7 +363,7 @@ Creates a deck project in a new folder: deck.md, pnyx.config.yaml, AGENTS.md, as
 | `look` | string | no | The person's wish for the look, stored as brief.look in deck.md. |
   Arguments: dir, template, theme, title, request, look.
 - `deck_catalog`: 
-The catalog of what a deck can use: the slide layouts with the shape of every field and a valid example of each, the themes, icon names, animation presets, content limits and the recommended call order. Use sections to ask for some parts only. Call it once before writing slides. Limits: 60 slides. Characters and words both apply: titles 80 characters and 10 words, statements 200 characters and 18 words, list items 120 characters, paragraphs 280 characters, up to 4 cards, 5 steps and 6 table rows. Project layouts are included.
+The catalog of what a deck can use: the slide layouts with the shape of every field and a valid example of each, the themes, icon names, animation presets, content limits and the recommended call order. Use sections to ask for some parts only. Call it once before writing slides. Limits: 60 slides. Characters and words both apply: titles 80 characters and 10 words, statements 200 characters and 18 words, list items 120 characters, paragraphs 280 characters, up to 6 cards, 5 steps and 6 table rows. Project layouts are included.
   | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
 | `deck` | string | no | Deck file or folder with deck.md, relative to the workspace root. Default: deck.md. |
@@ -442,7 +449,7 @@ Builds the self-contained deck page and the speaker notes page into dist/. The b
 - E_SCHEMA_INVALID_FONT: The font name in "{field}" may only contain letters, digits, spaces and hyphens. Fix: Use a plain family name such as "Inter".
 - E_SCHEMA_INVALID_LENGTH: The length in "{field}" must be a number with rem, em or px. Fix: Use a value such as "0.75rem".
 - E_SCHEMA_TABLE_ROW_WIDTH: Row {row} has {count} cells but the table has {columns} columns. Fix: Give every row exactly {columns} cells.
-- E_SCHEMA_TABLE_HIGHLIGHT_RANGE: The highlighted column {index} does not exist. Fix: Use a column number from 1 to {columns}.
+- E_SCHEMA_TABLE_HIGHLIGHT_RANGE: The highlighted column {index} does not exist. Fix: Use a column number from 1 to {columns}, or a list of up to two such numbers.
 - E_SCHEMA_CODE_TOO_MANY_LINES: The code has {count} lines, the limit is {max}. Fix: Show only the relevant lines.
 - E_SCHEMA_CODE_LINE_TOO_LONG: Line {line} of the code has {length} characters, the limit is {max}. Fix: Break the line or shorten it.
 - E_SCHEMA_HIGHLIGHT_OUT_OF_RANGE: Highlighted line {line} is outside the code ({count} lines). Fix: Use line numbers from 1 to {count}.
@@ -451,7 +458,7 @@ Builds the self-contained deck page and the speaker notes page into dist/. The b
 - E_SCHEMA_TOO_MANY_WORDS: The text in "{field}" has {count} words, the limit is {max}. Fix: Cut it to {max} words or move detail into the notes.
 - E_SCHEMA_VERSION_INVALID: schemaVersion must be a whole number of 1 or more. Fix: Set "schemaVersion: {current}".
 - E_SCHEMA_VERSION_UNSUPPORTED: The deck uses schemaVersion {found}, this pnyx reads up to {current}. Fix: Update pnyx to a newer version.
-- E_SCHEMA_CARDS_FOUR_WORDS: Four cards are only allowed with at most {max} words in each body, card {card} has {count}. Fix: Use three cards or shorten every body to {max} words.
+- E_SCHEMA_CARDS_FOUR_WORDS: Four to six cards are only allowed with at most {max} words in each body, card {card} has {count}. Fix: Use three cards or shorten every body to {max} words.
 - E_SCHEMA_NOTES_RESERVED: The notes contain a line that is only "---", which would end the slide. Fix: Remove the line or write it as "- - -".
 - E_SCHEMA_RESERVED_NAME: The name "{name}" is reserved for the renderer. Fix: Do not start class names or ids with "pnx-" or "s-".
 - E_SCHEMA_BACKGROUND_INVALID: The background "{detail}" is not a preset, a colour, "image:<path>" or "video:<path>". Fix: Use a preset such as "aurora", a colour such as "#112233", or "image:images/bg.jpg".
@@ -475,6 +482,12 @@ Builds the self-contained deck page and the speaker notes page into dist/. The b
 - E_SCHEMA_DEMO_URL: The address in "{field}" is not allowed. Only https, and http on this computer, are. Fix: Use an https:// address without a user name, or http:// with localhost, 127.0.0.1 or [::1].
 - E_SCHEMA_DEMO_EMBED_URL: The mode "embed" shows a page, so it needs a "url". Fix: Set "url" or use the mode "window".
 - E_SCHEMA_DEMO_QR: A QR code needs a public https address, a local address means nothing to the audience. Fix: Use an https:// "url" or set "qr" to false.
+- E_SCHEMA_LAYER_IMAGE: The layer "{src}" is not a picture file. Fix: Use a PNG, JPEG, WebP, GIF or SVG file from the deck or theme folder.
+- E_SCHEMA_LAYER_TYPE: The layer names the slide type "{name}", which does not exist. Fix: Use "all", "content" or slide types from: {types}.
+- E_SCHEMA_SLIDE_NUMBER_FORMAT: The slide number format can only hold plain text and the tokens {tokens} in braces. Fix: Write it like "{n} / {total}", with at least {n} or {nn}, or use true for that format.
+- E_SCHEMA_STEPS_CYCLE_WORDS: A ring card fits about {max} words, step {step} has {count}. Fix: Shorten the text to {max} words, or use flow: line, and check the render for overflow.
+- E_SCHEMA_STEPS_DRIVE: drive, interval or repeat change nothing here: drive moves the light of animate: pulse or travel, interval and repeat time drive: auto. Fix: Add animate: pulse or travel, set drive: auto for interval and repeat, or remove them.
+- E_SCHEMA_STEPS_TWO_DRIVERS: drive: auto and build: items would both move this slide. Fix: Use drive: click to light one step per key press, or remove build: items.
 - E_THEME_UNKNOWN: Theme not found: "{name}" in "{field}". Built-in themes: {themes}. Fix: Use one of the built-in themes, or the path of a theme.pnyx file such as "themes/mine/theme.pnyx".
 - E_LINT_MISSING_NOTES: Slide {slide} has no speaker notes. Fix: Add a "Notes:" section with what you will say.
 - E_LINT_TIMING_MISMATCH: Slide timings add up to {total} s, the planned duration is {planned} s. Fix: Adjust the slide timings or the duration.

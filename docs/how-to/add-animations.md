@@ -29,6 +29,56 @@ build: items
 | `marquee` | Scrolls the content sideways in a loop. Repeat the content twice. |
 | `parallax-tilt` | Tilts on hover. |
 
+## How do I set the motion of the whole deck?
+
+Give the theme a `motion` block. Every value only replaces today's default, and a slide's own `anim` and `transition` still win:
+
+```yaml
+motion:
+  transition: slide
+  enter: fade-up
+  stagger: 90
+  duration: 640
+```
+
+`transition` is `fade`, `slide`, `rise`, `zoom` or `none`; `slide` and `rise` run the other way when you go back. `enter` is the entrance preset of every layout element, `stagger` the spacing in ms (0 to 300, default 70) and `duration` the length in ms (150 to 1200). See the [theme schema](../reference/theme-schema.md#motion).
+
+## How do I animate one card or one step?
+
+Give the item an `animate` preset. It replaces the slide's `anim` and the theme's `enter` for that item only:
+
+```
+::: cards
+title: Three ideas
+cards:
+  - title: First
+    text: Arrives like the others.
+  - title: Second
+    text: Pops in.
+    animate: pop
+:::
+```
+
+## How do I make a flow that lights up step by step?
+
+A `steps` slide takes `flow`, `arrows`, `animate`, `drive`, `interval` and `repeat`:
+
+```
+::: steps
+title: The loop
+steps:
+  - title: Notice
+  - title: Act
+  - title: Reflect
+  - title: Adjust
+flow: cycle
+animate: travel
+drive: click
+:::
+```
+
+`flow: cycle` puts the steps on a ring with arcs back to the first one. `animate: sequence` shows each step and then its arrow, `pulse` lights one step at a time, `travel` adds a dot that runs to the next step. With `drive: click` each key press lights the next step; with `drive: auto` the light moves every `interval` ms, `repeat: loop` starts over, and the light holds while the speaker timer is paused. Everything is CSS except the timer of `drive: auto`. The fields are in the [format reference](../reference/format.md#steps).
+
 ## How do I animate a single element?
 
 In an `html` slide or a layout, add attributes: `data-anim="count-up"`, `data-delay="200"` (ms), `data-duration="1400"` (ms), `data-stagger="70"` and `data-trigger="enter"`, `build` or `hover`. `data-build="2"` shows the element at step 2.
@@ -39,4 +89,4 @@ Give the theme pack or the project keyframes: `{ animations: { wobble: { keyfram
 
 ## What about transitions and reduced motion?
 
-`transition` takes `fade`, `slide-left`, `slide-right`, `slide-up`, `slide-down`, `zoom` or `none`, per slide or for the following slides. Presets, transitions and builds are off with `?static`, `?print` and when the system asks for reduced motion. View transitions are skipped inside iframes, see the [runtime contract](../reference/runtime-contract.md#view-transitions-in-frames).
+`transition` takes `fade`, `slide`, `slide-left`, `slide-right`, `slide-up`, `slide-down`, `rise`, `zoom` or `none`, per slide or for the following slides; the theme's `motion.transition` applies where no slide sets one. Presets, transitions, builds and the moving light of a flow are off with `?static`, `?print` and when the system asks for reduced motion, which shows a complete still view: every step lit, every arrow drawn. View transitions are skipped inside iframes, see the [runtime contract](../reference/runtime-contract.md#view-transitions-in-frames).

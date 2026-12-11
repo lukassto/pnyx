@@ -3,6 +3,7 @@
 
 import type { z } from 'zod';
 import { WORD_LIMITS } from './primitives';
+import { WORDS_WHEN } from './word-notes';
 
 /** The parts of a Zod 4 schema definition that the descriptions read. */
 export interface Def {
@@ -84,9 +85,11 @@ const range = (min: number | undefined, max: number | undefined, unit: string): 
 function stringShape(schema: z.ZodType): string {
   const bag = boundsOf(schema);
   const words = WORD_LIMITS.get(schema);
+  const when = WORDS_WHEN.get(schema);
   const limits = [
     bag.maximum === undefined ? '' : `max ${bag.maximum} chars`,
     words === undefined ? '' : `max ${words} words`,
+    when === undefined ? '' : `max ${when.words} words ${when.when}`,
   ].filter((part) => part !== '');
   return limits.length === 0 ? 'string' : `string (${limits.join(', ')})`;
 }
