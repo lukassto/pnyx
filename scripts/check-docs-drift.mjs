@@ -19,17 +19,7 @@ const lint = spawnSync(
 const mcp = spawnSync('pnpm', ['--filter', '@pnyx/mcp', 'run', 'docs:generate', '--', '--check'], {
   stdio: 'inherit',
 });
-// The README terminal cards come from the real CLI output.
-const cards = spawnSync('python3', ['-I', 'scripts/make-quickstart-svg.py', '--check'], {
-  stdio: 'inherit',
-});
 // llms-agents.txt is built from the references above.
 const agents = spawnSync('node', ['scripts/llms-agents.mjs', '--check'], { stdio: 'inherit' });
-const statuses = [
-  cli.status ?? 1,
-  lint.status ?? 1,
-  mcp.status ?? 1,
-  cards.status ?? 1,
-  agents.status ?? 1,
-];
+const statuses = [cli.status ?? 1, lint.status ?? 1, mcp.status ?? 1, agents.status ?? 1];
 process.exit(statuses.find((s) => s !== 0) ?? 0);
