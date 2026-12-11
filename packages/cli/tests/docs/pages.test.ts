@@ -52,14 +52,23 @@ describe('the documentation tree', () => {
 
 describe('README.md', () => {
   const readme = read('README.md');
-  it('is short and has one row of at most four badges', () => {
+  it('is short and has a quiet link row instead of badge images', () => {
     expect(readme.split('\n').length).toBeLessThanOrEqual(90);
-    expect(readme.match(/<img [^>]*alt="[^"]*"[^>]*src="https:\/\/(img\.shields\.io|github\.com)|<img src="https:\/\/(img\.shields\.io|github\.com)/g) ?? []).toHaveLength(4);
+    expect(readme).not.toMatch(/img\.shields\.io|actions\/workflows\/[^"]*badge\.svg/);
+    expect(readme).toContain('https://lukassto.github.io/pnyx/');
+    expect(readme).toContain('https://www.npmjs.com/package/@pnyx/cli');
   });
   it('carries the pronunciation, the demo and the licence line', () => {
     expect(readme).toContain('pnyx (p-niks)');
     expect(readme).toContain('assets/agent-demo-static.png');
     expect(readme).toContain('open source under the [MIT License]');
+  });
+  it('shows the animated showcase, which stays a self-contained SVG', () => {
+    expect(readme).toContain('assets/readme-showcase.svg');
+    expect(existsSync(path.join(root, 'assets/readme-showcase.svg'))).toBe(true);
+    const svg = read('assets/readme-showcase.svg');
+    expect(svg).not.toContain('<script');
+    expect(svg.match(/https?:\/\/[^"'\s)]+/g)).toEqual(['http://www.w3.org/2000/svg']);
   });
   it('shows a quick start that names the scoped package', () => {
     expect(readme).toMatch(/npx @pnyx\/cli init/);
