@@ -15,6 +15,14 @@ Neutral example decks, written for this repository. Each one validates with no w
 | `atelier` | A theme pack with a faded line drawing behind every slide (`layers`), a slide number and a progress bar, motion defaults, six cards, a table with two highlighted columns, a ring of steps with a travelling dot and a row that lights up by itself. Needs `trust: extended` for the stylesheet of the pack. | 15 | 10 | `themes/atelier` |
 | `agent-brief` | The optional `brief` in the frontmatter: thesis, audience, `mustInclude` and `mustAvoid`. | 7 | 8 | `cyan-mint` |
 
+## HTML templates
+
+`html-templates/` holds standalone HTML examples that are not decks. They are not built by `pnyx` and the examples test skips them.
+
+| Folder | What it shows |
+| --- | --- |
+| `html-templates/world-journey` | A presentation as a flight through a procedural 3D city, in one HTML file with raw WebGL2. A template with a documented content block, plus a sample journey made from it. |
+
 ## Lint warnings
 
 `pnyx build` prints the browser lint warnings of a deck. Warnings never fail a build. The examples are written so that content causes none. The warnings that remain come from the layouts, not from the text:

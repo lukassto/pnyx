@@ -11,6 +11,8 @@ extend-exclude = [
   "packages/runtime/src/messages/de*.ts",
   "examples/intro-de/",
   "examples/intro-ru/",
+  # Hand-written WebGL pages: GLSL identifiers and short variable names look like typos.
+  "examples/html-templates/**/*.html",
 ]
 
 [default.extend-words]
