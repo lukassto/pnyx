@@ -99,6 +99,7 @@ export { migrateService } from './services/migrate';
 export type { MigrateMode } from './services/migrate';
 export { scanProject } from './services/scan';
 export { BROWSER_CHOICES } from './present/browsers';
+export { PRESENT_LAYOUTS } from './present/layouts';
 export type { BrowserChoice } from './present/browsers';
 export type { WindowRequest } from './present/plan';
 export { presentService } from './services/present';

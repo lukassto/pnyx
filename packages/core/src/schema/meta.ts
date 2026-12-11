@@ -47,6 +47,17 @@ const timingDefaultsSchema = z.strictObject({
   tolerance: z.number().min(0).max(1).optional(),
 });
 
+/** The arrangements of the speaker page a deck may suggest. The speaker page adds `custom` for its own. */
+const PRESENTER_LAYOUTS = ['balanced', 'stage', 'notes', 'preview', 'next', 'notes-only'] as const;
+
+/** What the deck suggests for the speaker page. A choice the presenter stored always wins. */
+const presenterSchema = z.strictObject({
+  layout: z.enum(PRESENTER_LAYOUTS).optional(),
+  side: z.enum(['left', 'right']).optional(),
+  /** Notes text size in rem, the range of the notes size setting. */
+  notesSize: z.number().min(0.9).max(3.5).optional(),
+});
+
 /** Deck frontmatter. The key order is the canonical order in deck.md. */
 export const DeckMetaSchema = z.strictObject({
   schemaVersion: z.number().int().min(1).default(DEFAULTS.deck.schemaVersion),
@@ -59,6 +70,7 @@ export const DeckMetaSchema = z.strictObject({
   theme: themeRef.optional(),
   brand: brandSchema.optional(),
   timing: timingDefaultsSchema.optional(),
+  presenter: presenterSchema.optional(),
   /** Missing means `strict`. See the trust levels page. */
   trust: trustLevel.optional(),
   brief: brief.optional(),

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 /** The sections of the settings panel that list table rows. */
-export type FieldGroup = 'marks' | 'pointer' | 'laser' | 'pen' | 'presenter' | 'deck';
+export type FieldGroup = 'marks' | 'pointer' | 'laser' | 'pen' | 'layout' | 'presenter' | 'deck';
 
 /**
  * One enumerated setting. The look table (what the audience sees) and the presenter table (what
@@ -20,6 +20,8 @@ export interface Field<I extends string = string> {
   readonly custom?: boolean;
   /** The values are palette names and show as colour dots. */
   readonly palette?: boolean;
+  /** The values are whole numbers in steps and show as a slider. */
+  readonly slider?: boolean;
 }
 
 /** A typed colour: six hex digits, nothing else, so it can never carry markup or a function. */
@@ -37,3 +39,7 @@ export const keyOfField = (id: string): string =>
 
 export const ON_OFF = ['on', 'off'] as const;
 export const OFF_ON = ['off', 'on'] as const;
+
+/** The whole numbers from `lo` to `hi` in steps of `step`, as the strings a table row lists. */
+export const stepped = (lo: number, hi: number, step: number): readonly string[] =>
+  Array.from({ length: Math.floor((hi - lo) / step) + 1 }, (_, i) => String(lo + i * step));

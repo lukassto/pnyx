@@ -13,6 +13,9 @@ export interface MenuActions {
   readonly exportMarks: () => void;
   readonly print: () => void;
   readonly resetTimer: () => void;
+  readonly layoutNext: () => void;
+  readonly layoutSwap: () => void;
+  readonly layoutReset: () => void;
   /** Only offered in dev: write the marks file. */
   readonly sendMarks: () => void;
 }
@@ -54,6 +57,9 @@ export function createMoreMenu(ctx: Ctx, pops: PopoverHost, actions: MenuActions
       item(t('deck.fullscreen'), actions.fullscreen),
       item(t('menu.exportMarks'), actions.exportMarks),
       sendItem,
+      item(t('menu.layoutNext'), actions.layoutNext),
+      item(t('menu.layoutSwap'), actions.layoutSwap),
+      item(t('menu.layoutReset'), actions.layoutReset),
       item(t('menu.print'), actions.print),
       item(t('menu.resetTimer'), actions.resetTimer),
     ),

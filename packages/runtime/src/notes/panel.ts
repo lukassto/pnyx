@@ -43,7 +43,7 @@ export function createPanel(ctx: Ctx, steps: readonly number[], onOverview: () =
     btn('A−', t('notes.smaller'), 'pnx-btn pnx-small', () => font(-1)),
     btn('A+', t('notes.larger'), 'pnx-btn pnx-small', () => font(1)),
   );
-  const stepText = h(doc, 'span', { class: 'pnx-step' });
+  const stepText = h(doc, 'span', { class: 'pnx-stepno' });
   const captionText = h(doc, 'span', { class: 'pnx-caption-text' });
   slots.caption.append(captionText);
   slots.nav.append(

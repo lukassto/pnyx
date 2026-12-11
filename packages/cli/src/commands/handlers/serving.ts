@@ -5,6 +5,7 @@ import { ok } from '@pnyx/core';
 import {
   APP_DEFAULTS,
   BROWSER_CHOICES,
+  PRESENT_LAYOUTS,
   devService,
   presentService,
   refuseInAgentSession,
@@ -83,15 +84,27 @@ function windowRequest(ctx: CommandContext): Res<WindowRequest> {
   });
 }
 
+/** The `--layout` choice, or nothing when the flag is absent. */
+function presentLayout(ctx: CommandContext): Res<string | undefined> {
+  if (ctx.str('layout') === undefined) return ok(undefined);
+  return choiceFlag(ctx, 'layout', PRESENT_LAYOUTS, PRESENT_LAYOUTS[0]);
+}
+
 export const present: Handler = async (ctx) => {
   // A window opens on the person's screen, so an agent must ask the person to run it.
   const guard = refuseInAgentSession((n) => ctx.deps.system.env(n), 'present');
   if (!guard.ok) return guard;
   const input = devInput(ctx, !ctx.flag('no-speaker'));
   const window = windowRequest(ctx);
+  const layout = presentLayout(ctx);
   if (!input.ok) return input;
   if (!window.ok) return window;
-  const result = await presentService(ctx.deps, { ...input.value, window: window.value });
+  if (!layout.ok) return layout;
+  const result = await presentService(ctx.deps, {
+    ...input.value,
+    ...(layout.value === undefined ? {} : { layout: layout.value }),
+    window: window.value,
+  });
   return result.ok ? ok({ data: { stopped: true }, lines: [] }) : result;
 };
 

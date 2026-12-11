@@ -137,8 +137,19 @@ function guarded(storage: KeyValueStore | null) {
   };
 }
 
-/** The settings of one deck over a key-value store. A missing or failing store means defaults. */
-export function createSettings(storage: KeyValueStore | null, deckId: string): Settings {
+/**
+ * The settings of one deck over a key-value store. A missing or failing store means defaults.
+ * Two read-only layers sit around the store: `deckDefaults` come after a stored value and before
+ * the built-in default, `once` comes before a stored value and lasts until that setting is
+ * changed, so an address can show an arrangement without saving it.
+ */
+export function createSettings(
+  storage: KeyValueStore | null,
+  deckId: string,
+  deckDefaults: Readonly<Record<string, string>> = {},
+  once: Readonly<Record<string, string>> = {},
+): Settings {
+  const top = new Map(Object.entries(once));
   const listeners = new Set<(id: SettingId | null) => void>();
   const emit = (id: SettingId | null): void => listeners.forEach((fn) => fn(id));
   const keyOf = (id: SettingId): string => {
@@ -154,10 +165,12 @@ export function createSettings(storage: KeyValueStore | null, deckId: string): S
   for (const [k, v] of oldKeyWrites(safe.read, DEFAULTS.storagePrefix, keyOf)) safe.write(k, v);
   const get = <K extends SettingId>(id: K): ValueOf<K> => {
     const d = SETTINGS[id] as Def<ValueOf<K>>;
-    const raw = rawOf(id);
+    const raw = top.get(id) ?? rawOf(id) ?? deckDefaults[id] ?? null;
     return (raw === null ? null : d.parse(raw)) ?? d.fallback;
   };
   const write = (id: SettingId, raw: string | null, quiet = false): void => {
+    // A change belongs to the presenter from now on, so the one-off value of that setting is over.
+    top.delete(id);
     put(id, raw);
     if (!quiet) emit(id);
   };

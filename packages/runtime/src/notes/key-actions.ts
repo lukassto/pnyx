@@ -15,6 +15,8 @@ import type { Panel } from './panel';
 import type { DevApi } from './host';
 import type { Goto } from '../dom/goto';
 import type { Overview } from '../dom/overview';
+import type { LayoutControl } from './layout-control';
+import type { NotesScroll } from './notes-scroll';
 
 /** The parts that key actions drive. */
 export interface KeyTargets {
@@ -31,6 +33,8 @@ export interface KeyTargets {
   readonly goto: Goto;
   readonly marksel: { clear(): boolean; removeSelected(): boolean };
   readonly overview: Overview;
+  readonly layout: LayoutControl;
+  readonly notesScroll: NotesScroll;
 }
 
 type Handlers = { [K in KeyAction['t']]?: (a: Extract<KeyAction, { t: K }>) => void };
@@ -55,10 +59,29 @@ export function createKeyActions(k: KeyTargets): (a: KeyAction) => void {
       if (overview.isOpen()) return;
       if (a.via === 'enter' && goto.commit()) return;
       if (a.via === 'backspace' && goto.backspace()) return;
+      // With the setting on, a page key first scrolls notes that run on, and goes on when they end.
+      const dir = a.to === 'next' ? 1 : -1;
+      if (a.via === 'page' && ctx.settings.get('notesScroll') === 'page' && k.notesScroll.page(dir))
+        return;
       goto.cancel();
       session.go({ t: a.to });
     },
-    tool: (a) => bar.setTool(a.tool),
+    tool: (a) => {
+      // Drawing needs the current slide. The pointer tool draws nothing, so it stays.
+      if (ctx.settings.get('showCurrent') === 'off' && a.tool !== 'pointer')
+        return void toast.show(t('toast.toolsHidden'));
+      bar.setTool(a.tool);
+    },
+    notesScroll: (a) => {
+      if (!k.notesScroll.page(a.dir)) toast.show(t('toast.notesEdge'));
+    },
+    layout: (a) => {
+      const { layout } = k;
+      if (a.op === 'cycle') layout.cycle();
+      else if (a.op === 'swap') layout.swap();
+      else if (a.op === 'nextPreview') layout.togglePanel('nextPreview');
+      else layout.nudge('x', a.op === 'wider' ? 1 : -1);
+    },
     undo: () => bar.undo(),
     redo: () => bar.redo(),
     clear: () => bar.clear(),

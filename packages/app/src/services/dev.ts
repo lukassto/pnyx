@@ -13,6 +13,7 @@ import { failWith } from '../errors';
 import { createEditHandlers } from './edit';
 import { removeSession, writeSession } from './session-file';
 import { findingLine, uniqueFindings } from './dev-report';
+import { withLayout } from '../present/layouts';
 import { infoFor, untilAborted } from './serve';
 import type { ServeInfo } from './serve';
 
@@ -22,6 +23,8 @@ export interface DevInput extends Omit<BuildRequest, 'singleFile' | 'liveReload'
   readonly host?: string;
   /** Open the speaker page in the default browser once the server runs. */
   readonly open?: boolean;
+  /** An arrangement of the speaker page for this run: `?layout=` in its address, never stored. */
+  readonly layout?: string;
   /** Run the lint on every build and report its findings. */
   readonly lint?: boolean;
   readonly announce: (info: ServeInfo) => void;
@@ -80,7 +83,8 @@ export async function devService(
   });
   if (!started.ok) return started;
   const server = started.value;
-  const info = infoFor(deps, server.port, server.token, false, input.host);
+  const made = infoFor(deps, server.port, server.token, false, input.host);
+  const info = { ...made, presenterUrl: withLayout(made.presenterUrl, input.layout) };
   input.announce(info);
   await writeSession(deps, { port: server.port, token: server.token, lan: false });
   const findings = (built: BuiltDeck): Promise<number> => reportFindings(deps, input, built);

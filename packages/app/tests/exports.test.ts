@@ -12,6 +12,7 @@ describe('entry points', () => {
         "APP_DEFAULTS",
         "BROWSER_CHOICES",
         "CHECKS",
+        "PRESENT_LAYOUTS",
         "SKILL_DEFAULTS",
         "STDOUT_PATH",
         "agentSessionOf",
