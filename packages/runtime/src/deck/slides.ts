@@ -92,7 +92,8 @@ function announce(
 }
 
 /** Slide visibility, build steps, animation triggers and transitions.
- * Animations and transitions are skipped in `?static`, `?print` and with reduced motion.
+ * Animations are skipped in `?static`, `?print` and with reduced motion. Transitions are skipped
+ * in `?static` and `?print`, and reduced motion keeps a short cross-fade.
  */
 export function createSlides(
   env: Env,
@@ -115,7 +116,12 @@ export function createSlides(
   let currentStep = -1;
   if (!calm) preparePresets(stage);
   const run = createAnimationStarter(env, calm);
-  const transition = createSlideTransition(env, { nodes, fallback: dflt, calm });
+  const transition = createSlideTransition(env, {
+    nodes,
+    fallback: dflt,
+    calm: mode.isStatic || mode.print,
+    reduced: mode.reduced,
+  });
 
   const apply = (slide: number, step: number): void => {
     const entering = slide !== current;

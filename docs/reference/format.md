@@ -115,7 +115,7 @@ Any slide can restyle itself. These fields are typed and finite, and they work a
 | `class` | class list | Up to 4 lowercase names such as `lead dark`. `none` clears the running value. Names that start with `pnx-` or `s-` are reserved. |
 | `style` | mapping | Colour tokens `accent`, `bg`, `ink`, `muted`, `surface` (hex or `rgb()`/`hsl()`), `align` (`left`, `center`), `density` (`compact`, `normal`, `spacious`). |
 | `background` | text | A preset (`aurora`, `dusk`, `ocean`, `ember`, `mono`, `mesh`, `noise`, `grid`), a colour, `image:<path>`, `video:<path>` (mp4 or webm in the deck folder) or `none`. |
-| `transition` | name | `fade`, `slide`, `slide-left`, `slide-right`, `slide-up`, `slide-down`, `rise`, `zoom` or `none`. `slide` and `rise` follow the direction of the move: going back runs them the other way. |
+| `transition` | name | `fade`, `slide`, `slide-left`, `slide-right`, `slide-up`, `slide-down`, `rise`, `zoom`, `wipe`, `iris`, `diag`, `scan`, `flip`, `glitch`, `morph` or `none`, see [add animations](../how-to/add-animations.md). Going back runs a transition the other way. |
 | `anim` | slug | The entrance preset for the slide, replacing `fade-up`. `none` turns animation off. See [add animations](../how-to/add-animations.md). |
 | `build` | `none` or `items` | `items` reveals the animated elements after the first one step by step. |
 | `applies` | `this` or `following` | Default `following`. |
@@ -409,6 +409,7 @@ A node:
 | `style` | Optional: `solid`, `outline`, `dashed` or `ghost`. |
 | `enter` | Optional: `fade` (default), `pop`, `rise`, `draw` or `none`. It plays when the node comes on, at the slide entry or at the step that shows it. |
 | `idle` | Optional loop while on show: `pulse`, `halo` or `breathe`. |
+| `morph` | Optional slug. With `transition: morph` on the next slide, a node with the same `morph` id there flies from this place to that one. |
 | `effect` | Optional `{ kind, ms }`: `type` writes the label behind a caret, `scramble` settles it from random glyphs, `count` counts up to the number in it. `ms` is 200 to 4000. The real text is always the last frame. |
 | `before`, `after`, `value` | For `shape: slider`: the two panes `{ label, image }` and where the divider starts, 0 to 100. The presenter can drag the divider on the deck page, and a step can move it with `slider`. |
 

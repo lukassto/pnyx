@@ -80,7 +80,7 @@ export function nodeHtml(
   return html`<div class="pnx-sc-node" data-e="${index}" data-shape="${text(box.shape)}"${attr('data-tone', node.tone)}${attr(
     'data-style',
     node.style,
-  )}${attr('data-idle', node.idle === 'none' ? undefined : node.idle)}${slider ? html` data-no-advance data-prevent-swipe` : NONE} style="${text(
+  )}${attr('data-idle', node.idle === 'none' ? undefined : node.idle)}${attr('data-pnx-morph', node.morph)}${slider ? html` data-no-advance data-prevent-swipe` : NONE} style="${text(
     `${boxStyle(box, p)}${labelSize(node, box)}`,
   )}">${glow}${body}</div>`;
 }

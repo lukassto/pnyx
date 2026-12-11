@@ -65,6 +65,8 @@ const node = z.strictObject({
   enter: z.enum(SCENE_ENTERS).optional(),
   idle: z.enum(SCENE_IDLES).optional(),
   effect: effect.optional(),
+  /** With `transition: morph`, a node with the same id on the next slide flies to its place. */
+  morph: id.optional(),
   /** The two panes of a `slider` node and where the divider starts, in percent. */
   before: pane.optional(),
   after: pane.optional(),

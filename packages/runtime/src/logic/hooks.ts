@@ -38,8 +38,31 @@ export function createHookRegistry(): {
   };
 }
 
-export type TransitionStyle = 'fade' | 'slide' | 'zoom' | 'none';
-const STYLES: readonly string[] = ['fade', 'slide', 'zoom', 'none'];
+export type TransitionStyle =
+  | 'fade'
+  | 'slide'
+  | 'zoom'
+  | 'wipe'
+  | 'iris'
+  | 'diag'
+  | 'scan'
+  | 'flip'
+  | 'glitch'
+  | 'morph'
+  | 'none';
+const STYLES: readonly string[] = [
+  'fade',
+  'slide',
+  'zoom',
+  'wipe',
+  'iris',
+  'diag',
+  'scan',
+  'flip',
+  'glitch',
+  'morph',
+  'none',
+];
 export const parseTransition = (
   v: string | null | undefined,
   fallback: TransitionStyle = 'fade',

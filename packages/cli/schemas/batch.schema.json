@@ -185,13 +185,20 @@
                         "enum": [
                           "fade",
                           "slide",
+                          "rise",
+                          "zoom",
+                          "wipe",
+                          "iris",
+                          "diag",
+                          "scan",
+                          "flip",
+                          "glitch",
+                          "morph",
+                          "none",
                           "slide-left",
                           "slide-right",
                           "slide-up",
-                          "slide-down",
-                          "rise",
-                          "zoom",
-                          "none"
+                          "slide-down"
                         ]
                       },
                       "anim": {
@@ -476,13 +483,20 @@
                         "enum": [
                           "fade",
                           "slide",
+                          "rise",
+                          "zoom",
+                          "wipe",
+                          "iris",
+                          "diag",
+                          "scan",
+                          "flip",
+                          "glitch",
+                          "morph",
+                          "none",
                           "slide-left",
                           "slide-right",
                           "slide-up",
-                          "slide-down",
-                          "rise",
-                          "zoom",
-                          "none"
+                          "slide-down"
                         ]
                       },
                       "anim": {
@@ -767,13 +781,20 @@
                         "enum": [
                           "fade",
                           "slide",
+                          "rise",
+                          "zoom",
+                          "wipe",
+                          "iris",
+                          "diag",
+                          "scan",
+                          "flip",
+                          "glitch",
+                          "morph",
+                          "none",
                           "slide-left",
                           "slide-right",
                           "slide-up",
-                          "slide-down",
-                          "rise",
-                          "zoom",
-                          "none"
+                          "slide-down"
                         ]
                       },
                       "anim": {
@@ -1053,13 +1074,20 @@
                         "enum": [
                           "fade",
                           "slide",
+                          "rise",
+                          "zoom",
+                          "wipe",
+                          "iris",
+                          "diag",
+                          "scan",
+                          "flip",
+                          "glitch",
+                          "morph",
+                          "none",
                           "slide-left",
                           "slide-right",
                           "slide-up",
-                          "slide-down",
-                          "rise",
-                          "zoom",
-                          "none"
+                          "slide-down"
                         ]
                       },
                       "anim": {
@@ -1344,13 +1372,20 @@
                         "enum": [
                           "fade",
                           "slide",
+                          "rise",
+                          "zoom",
+                          "wipe",
+                          "iris",
+                          "diag",
+                          "scan",
+                          "flip",
+                          "glitch",
+                          "morph",
+                          "none",
                           "slide-left",
                           "slide-right",
                           "slide-up",
-                          "slide-down",
-                          "rise",
-                          "zoom",
-                          "none"
+                          "slide-down"
                         ]
                       },
                       "anim": {
@@ -1690,13 +1725,20 @@
                         "enum": [
                           "fade",
                           "slide",
+                          "rise",
+                          "zoom",
+                          "wipe",
+                          "iris",
+                          "diag",
+                          "scan",
+                          "flip",
+                          "glitch",
+                          "morph",
+                          "none",
                           "slide-left",
                           "slide-right",
                           "slide-up",
-                          "slide-down",
-                          "rise",
-                          "zoom",
-                          "none"
+                          "slide-down"
                         ]
                       },
                       "anim": {
@@ -2039,13 +2081,20 @@
                         "enum": [
                           "fade",
                           "slide",
+                          "rise",
+                          "zoom",
+                          "wipe",
+                          "iris",
+                          "diag",
+                          "scan",
+                          "flip",
+                          "glitch",
+                          "morph",
+                          "none",
                           "slide-left",
                           "slide-right",
                           "slide-up",
-                          "slide-down",
-                          "rise",
-                          "zoom",
-                          "none"
+                          "slide-down"
                         ]
                       },
                       "anim": {
@@ -2397,13 +2446,20 @@
                         "enum": [
                           "fade",
                           "slide",
+                          "rise",
+                          "zoom",
+                          "wipe",
+                          "iris",
+                          "diag",
+                          "scan",
+                          "flip",
+                          "glitch",
+                          "morph",
+                          "none",
                           "slide-left",
                           "slide-right",
                           "slide-up",
-                          "slide-down",
-                          "rise",
-                          "zoom",
-                          "none"
+                          "slide-down"
                         ]
                       },
                       "anim": {
@@ -2720,13 +2776,20 @@
                         "enum": [
                           "fade",
                           "slide",
+                          "rise",
+                          "zoom",
+                          "wipe",
+                          "iris",
+                          "diag",
+                          "scan",
+                          "flip",
+                          "glitch",
+                          "morph",
+                          "none",
                           "slide-left",
                           "slide-right",
                           "slide-up",
-                          "slide-down",
-                          "rise",
-                          "zoom",
-                          "none"
+                          "slide-down"
                         ]
                       },
                       "anim": {
@@ -3032,13 +3095,20 @@
                         "enum": [
                           "fade",
                           "slide",
+                          "rise",
+                          "zoom",
+                          "wipe",
+                          "iris",
+                          "diag",
+                          "scan",
+                          "flip",
+                          "glitch",
+                          "morph",
+                          "none",
                           "slide-left",
                           "slide-right",
                           "slide-up",
-                          "slide-down",
-                          "rise",
-                          "zoom",
-                          "none"
+                          "slide-down"
                         ]
                       },
                       "anim": {
@@ -3323,13 +3393,20 @@
                         "enum": [
                           "fade",
                           "slide",
+                          "rise",
+                          "zoom",
+                          "wipe",
+                          "iris",
+                          "diag",
+                          "scan",
+                          "flip",
+                          "glitch",
+                          "morph",
+                          "none",
                           "slide-left",
                           "slide-right",
                           "slide-up",
-                          "slide-down",
-                          "rise",
-                          "zoom",
-                          "none"
+                          "slide-down"
                         ]
                       },
                       "anim": {
@@ -3636,13 +3713,20 @@
                         "enum": [
                           "fade",
                           "slide",
+                          "rise",
+                          "zoom",
+                          "wipe",
+                          "iris",
+                          "diag",
+                          "scan",
+                          "flip",
+                          "glitch",
+                          "morph",
+                          "none",
                           "slide-left",
                           "slide-right",
                           "slide-up",
-                          "slide-down",
-                          "rise",
-                          "zoom",
-                          "none"
+                          "slide-down"
                         ]
                       },
                       "anim": {
@@ -3982,13 +4066,20 @@
                         "enum": [
                           "fade",
                           "slide",
+                          "rise",
+                          "zoom",
+                          "wipe",
+                          "iris",
+                          "diag",
+                          "scan",
+                          "flip",
+                          "glitch",
+                          "morph",
+                          "none",
                           "slide-left",
                           "slide-right",
                           "slide-up",
-                          "slide-down",
-                          "rise",
-                          "zoom",
-                          "none"
+                          "slide-down"
                         ]
                       },
                       "anim": {
@@ -4355,13 +4446,20 @@
                         "enum": [
                           "fade",
                           "slide",
+                          "rise",
+                          "zoom",
+                          "wipe",
+                          "iris",
+                          "diag",
+                          "scan",
+                          "flip",
+                          "glitch",
+                          "morph",
+                          "none",
                           "slide-left",
                           "slide-right",
                           "slide-up",
-                          "slide-down",
-                          "rise",
-                          "zoom",
-                          "none"
+                          "slide-down"
                         ]
                       },
                       "anim": {
@@ -4648,13 +4746,20 @@
                         "enum": [
                           "fade",
                           "slide",
+                          "rise",
+                          "zoom",
+                          "wipe",
+                          "iris",
+                          "diag",
+                          "scan",
+                          "flip",
+                          "glitch",
+                          "morph",
+                          "none",
                           "slide-left",
                           "slide-right",
                           "slide-up",
-                          "slide-down",
-                          "rise",
-                          "zoom",
-                          "none"
+                          "slide-down"
                         ]
                       },
                       "anim": {
@@ -4959,13 +5064,20 @@
                         "enum": [
                           "fade",
                           "slide",
+                          "rise",
+                          "zoom",
+                          "wipe",
+                          "iris",
+                          "diag",
+                          "scan",
+                          "flip",
+                          "glitch",
+                          "morph",
+                          "none",
                           "slide-left",
                           "slide-right",
                           "slide-up",
-                          "slide-down",
-                          "rise",
-                          "zoom",
-                          "none"
+                          "slide-down"
                         ]
                       },
                       "anim": {
@@ -5250,13 +5362,20 @@
                         "enum": [
                           "fade",
                           "slide",
+                          "rise",
+                          "zoom",
+                          "wipe",
+                          "iris",
+                          "diag",
+                          "scan",
+                          "flip",
+                          "glitch",
+                          "morph",
+                          "none",
                           "slide-left",
                           "slide-right",
                           "slide-up",
-                          "slide-down",
-                          "rise",
-                          "zoom",
-                          "none"
+                          "slide-down"
                         ]
                       },
                       "anim": {
@@ -5597,13 +5716,20 @@
                         "enum": [
                           "fade",
                           "slide",
+                          "rise",
+                          "zoom",
+                          "wipe",
+                          "iris",
+                          "diag",
+                          "scan",
+                          "flip",
+                          "glitch",
+                          "morph",
+                          "none",
                           "slide-left",
                           "slide-right",
                           "slide-up",
-                          "slide-down",
-                          "rise",
-                          "zoom",
-                          "none"
+                          "slide-down"
                         ]
                       },
                       "anim": {
@@ -5907,13 +6033,20 @@
                         "enum": [
                           "fade",
                           "slide",
+                          "rise",
+                          "zoom",
+                          "wipe",
+                          "iris",
+                          "diag",
+                          "scan",
+                          "flip",
+                          "glitch",
+                          "morph",
+                          "none",
                           "slide-left",
                           "slide-right",
                           "slide-up",
-                          "slide-down",
-                          "rise",
-                          "zoom",
-                          "none"
+                          "slide-down"
                         ]
                       },
                       "anim": {
@@ -6277,6 +6410,11 @@
                                 "kind"
                               ],
                               "additionalProperties": false
+                            },
+                            "morph": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 32
                             },
                             "before": {
                               "type": "object",
@@ -6777,13 +6915,20 @@
                         "enum": [
                           "fade",
                           "slide",
+                          "rise",
+                          "zoom",
+                          "wipe",
+                          "iris",
+                          "diag",
+                          "scan",
+                          "flip",
+                          "glitch",
+                          "morph",
+                          "none",
                           "slide-left",
                           "slide-right",
                           "slide-up",
-                          "slide-down",
-                          "rise",
-                          "zoom",
-                          "none"
+                          "slide-down"
                         ]
                       },
                       "anim": {
@@ -7071,13 +7216,20 @@
                         "enum": [
                           "fade",
                           "slide",
+                          "rise",
+                          "zoom",
+                          "wipe",
+                          "iris",
+                          "diag",
+                          "scan",
+                          "flip",
+                          "glitch",
+                          "morph",
+                          "none",
                           "slide-left",
                           "slide-right",
                           "slide-up",
-                          "slide-down",
-                          "rise",
-                          "zoom",
-                          "none"
+                          "slide-down"
                         ]
                       },
                       "anim": {
@@ -7357,13 +7509,20 @@
                         "enum": [
                           "fade",
                           "slide",
+                          "rise",
+                          "zoom",
+                          "wipe",
+                          "iris",
+                          "diag",
+                          "scan",
+                          "flip",
+                          "glitch",
+                          "morph",
+                          "none",
                           "slide-left",
                           "slide-right",
                           "slide-up",
-                          "slide-down",
-                          "rise",
-                          "zoom",
-                          "none"
+                          "slide-down"
                         ]
                       },
                       "anim": {
@@ -7679,13 +7838,20 @@
                         "enum": [
                           "fade",
                           "slide",
+                          "rise",
+                          "zoom",
+                          "wipe",
+                          "iris",
+                          "diag",
+                          "scan",
+                          "flip",
+                          "glitch",
+                          "morph",
+                          "none",
                           "slide-left",
                           "slide-right",
                           "slide-up",
-                          "slide-down",
-                          "rise",
-                          "zoom",
-                          "none"
+                          "slide-down"
                         ]
                       },
                       "anim": {

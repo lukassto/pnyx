@@ -1031,6 +1031,13 @@
             "slide",
             "rise",
             "zoom",
+            "wipe",
+            "iris",
+            "diag",
+            "scan",
+            "flip",
+            "glitch",
+            "morph",
             "none"
           ]
         },
