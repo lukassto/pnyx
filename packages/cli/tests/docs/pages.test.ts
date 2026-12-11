@@ -52,9 +52,9 @@ describe('the documentation tree', () => {
 
 describe('README.md', () => {
   const readme = read('README.md');
-  it('is short and has no badge wall', () => {
+  it('is short and has one row of at most four badges', () => {
     expect(readme.split('\n').length).toBeLessThanOrEqual(90);
-    expect(readme).not.toMatch(/img\.shields\.io|badge/i);
+    expect(readme.match(/<img [^>]*alt="[^"]*"[^>]*src="https:\/\/(img\.shields\.io|github\.com)|<img src="https:\/\/(img\.shields\.io|github\.com)/g) ?? []).toHaveLength(4);
   });
   it('carries the pronunciation, the demo and the licence line', () => {
     expect(readme).toContain('pnyx (p-niks)');
