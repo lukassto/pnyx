@@ -29,7 +29,7 @@ Two readers use these docs. If you are an agent that makes decks, start with the
 
 - Get started: [install pnyx](docs/how-to/install.md), [use pnyx with an AI agent](docs/how-to/use-with-agents.md) and [prompts for agents](docs/how-to/prompts-for-agents.md)
 - Build and edit: [build a deck](docs/how-to/build-a-deck.md), [edit a deck](docs/how-to/edit-a-deck.md), [add charts and diagrams](docs/how-to/charts-and-diagrams.md), [embed video and live demos](docs/how-to/embed-video-and-demos.md), [add icons](docs/how-to/add-icons.md), [add animations](docs/how-to/add-animations.md) and [build a free, creative deck](docs/how-to/build-a-free-deck.md)
-- Style: [restyle a deck](docs/how-to/restyle-a-deck.md), [import a theme from an existing deck](docs/how-to/import-a-theme.md), [write a layout](docs/how-to/write-a-layout.md) and [start from the decision template](docs/how-to/start-from-the-decision-template.md)
+- Style: [restyle a deck](docs/how-to/restyle-a-deck.md), [import a theme from an existing deck](docs/how-to/import-a-theme.md), [write a layout](docs/how-to/write-a-layout.md), [start from the transitions template](docs/how-to/start-from-the-transitions-template.md) and [start from the decision template](docs/how-to/start-from-the-decision-template.md)
 - Present: [present with the speaker page](docs/how-to/present.md), [present in a window of its own](docs/how-to/present-in-a-window.md) and [mark up slides](docs/how-to/mark-up-slides.md)
 - Export: [export a deck](docs/how-to/export.md)
 - Safety: [trust levels](docs/how-to/trust-levels.md): what `strict`, `extended` and `custom` allow. [Lint a deck in the browser](docs/how-to/lint-a-deck.md). [Support pnyx](docs/how-to/support-pnyx.md): how to switch the mark off and how to support the project.
