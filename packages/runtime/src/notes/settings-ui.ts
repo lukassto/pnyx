@@ -11,6 +11,8 @@ import { layoutGroup } from './settings-layout';
 import { presenterGroup } from './settings-presenter';
 import { createRows } from './settings-rows';
 import { bindDrop, profileBar } from './settings-transfer';
+import { drawerHead } from './settings-head';
+import { filterSettings } from './settings-search';
 
 const GROUPS = ['marks', 'pointer', 'laser', 'pen', 'layout', 'presenter', 'deck'] as const;
 
@@ -20,9 +22,9 @@ export interface SettingsUi {
 }
 
 /**
- * The settings panel. Everything applies at once, every row has a reset arrow that shows only when
- * the value differs from the default, and the less common drawing options sit in a closed section
- * to keep the panel short.
+ * The settings drawer. Everything applies at once, a search field filters the rows as you type,
+ * every row has a reset arrow and a mark that show only when the value differs from the default,
+ * every section has its own reset with undo, and the less common options sit in a closed More.
  */
 export function createSettingsUi(
   ctx: Ctx,
@@ -32,6 +34,7 @@ export function createSettingsUi(
     transports(): string;
     status(): string;
     layout: LayoutControl;
+    close(): void;
   },
 ): SettingsUi {
   const { doc } = ctx.env;
@@ -45,12 +48,7 @@ export function createSettingsUi(
     ReturnType<typeof fieldRows>
   >;
   const { marks, pointer, laser, pen, presenter, deck } = f;
-  const panel = h(
-    doc,
-    'div',
-    { class: 'pnx-settings' },
-    h(doc, 'h2', {}, t('set.title')),
-    profiles.el,
+  const sections = [
     group(
       t('set.marks'),
       [row(t('set.mirrorMarks'), onOff('mirrorMarks'), 'mirrorMarks'), ...marks.main],
@@ -69,8 +67,25 @@ export function createSettingsUi(
     presenterGroup(ctx, rows, presenter),
     layoutGroup(ctx, rows, f.layout, on.layout),
     group(t('set.deck'), deck.main, deck.more),
+  ];
+  const head = drawerHead(ctx, sections, on.close);
+  const body = h(
+    doc,
+    'div',
+    { class: 'pnx-sbody' },
+    profiles.el,
+    ...sections,
+    head.empty,
     sync.el,
     filesSection(ctx),
+  );
+  head.search.addEventListener('input', () => filterSettings(body, head.empty, head.search.value));
+  const panel = h(
+    doc,
+    'div',
+    { class: 'pnx-settings' },
+    head.el,
+    body,
     settingsFooter(ctx, on.keys),
   );
   bindDrop(ctx, panel);

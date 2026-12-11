@@ -46,4 +46,13 @@ describe('key map', () => {
     expect(mapKey({ key: '1', altKey: true, code: 'Digit1' }, 'deck')).toBeNull();
     expect(mapKey({ key: 'm', metaKey: true }, 'notes')).toBeNull();
   });
+  it('takes Ctrl or Cmd+K for the palette and S for the mode, on the speaker page only', () => {
+    expect(mapKey({ key: 'k', ctrlKey: true }, 'notes')).toEqual({ t: 'palette' });
+    expect(mapKey({ key: 'K', metaKey: true }, 'notes')).toEqual({ t: 'palette' });
+    expect(mapKey({ key: 'k', ctrlKey: true, altKey: true }, 'notes')).toBeNull();
+    expect(mapKey({ key: 'f', ctrlKey: true }, 'notes')).toBeNull();
+    expect(mapKey({ key: 'k', ctrlKey: true }, 'deck')).toBeNull();
+    expect(mapKey({ key: 's' }, 'notes')).toEqual({ t: 'mode' });
+    expect(mapKey({ key: 's' }, 'deck')).toEqual({ t: 'speaker' });
+  });
 });

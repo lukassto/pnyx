@@ -3,6 +3,8 @@
 
 /** The values of `--layout`: the arrangements of the speaker page that a deck may suggest too. */
 export const PRESENT_LAYOUTS = [
+  'notes-first',
+  'mark',
   'balanced',
   'stage',
   'notes',

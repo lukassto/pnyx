@@ -35,6 +35,8 @@ export interface KeyTargets {
   readonly overview: Overview;
   readonly layout: LayoutControl;
   readonly notesScroll: NotesScroll;
+  readonly palette: { open(): void };
+  readonly dock: { restore(): boolean };
 }
 
 type Handlers = { [K in KeyAction['t']]?: (a: Extract<KeyAction, { t: K }>) => void };
@@ -94,6 +96,8 @@ export function createKeyActions(k: KeyTargets): (a: KeyAction) => void {
       else if (a.op === 'nextPreview') layout.togglePanel('nextPreview');
       else layout.nudge('x', a.op === 'wider' ? 1 : -1);
     },
+    palette: () => k.palette.open(),
+    mode: () => k.layout.toggleMode(),
     undo: () => bar.undo(),
     redo: () => bar.redo(),
     clear: () => bar.clear(),
@@ -130,8 +134,8 @@ export function createKeyActions(k: KeyTargets): (a: KeyAction) => void {
       if (goto.cancel() || k.marksel.clear()) return;
       if (overview.isOpen()) return overview.close();
       if (k.pops.closeTop()) return;
-      if (k.help.isOpen()) k.help.toggle(false);
-      else bar.leave();
+      if (k.help.isOpen()) return void k.help.toggle(false);
+      if (!k.dock.restore()) bar.leave();
     },
   };
   return (a) => (handlers[a.t] as ((a: KeyAction) => void) | undefined)?.(a);

@@ -46,7 +46,7 @@ export const deLayout = {
   'layout.splitX': 'Breite der Vorschau',
   'layout.splitY': 'Höhe der nächsten Folie',
   'key.layout':
-    'Nächste Anordnung: ausgewogen, Bühne, Notizen, Vorschau, nächste Folie, nur Notizen',
+    'Nächste Anordnung: Notizen zuerst, Markieren, ausgewogen, Bühne, Notizen, Vorschau, nächste Folie, nur Notizen',
   'key.side': 'Vorschau auf die andere Seite',
   'key.split': 'Vorschau schmaler oder breiter',
   'key.nextPreview': 'Nächste Folie ein- oder ausblenden',

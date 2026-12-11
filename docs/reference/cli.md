@@ -257,7 +257,7 @@ pnyx present [deck] [options]
 | `--fullscreen` | Open the deck window fullscreen. Firefox uses its kiosk mode. |
 | `--position <x,y>` | Screen position of the window in pixels, for example 1920,0 for a second screen to the right. Chrome, Edge and Brave only. |
 | `--size <w,h>` | Window size in pixels. Default 1280,720. Chrome, Edge and Brave only. |
-| `--layout <name>` | Arrangement of the speaker page for this run: balanced, stage, notes, preview, next or notes-only. It goes into the speaker page address as ?layout= and is not stored. |
+| `--layout <name>` | Arrangement of the speaker page for this run: notes-first, mark, balanced, stage, notes, preview, next or notes-only. It goes into the speaker page address as ?layout= and is not stored. |
 | `--no-speaker` | Do not open the speaker page. Its URL is still printed. |
 | `--no-lint` | Skip the browser lint on each rebuild. The deck checks still run. Env: PNYX_LINT=false. Config: lint. |
 | `-o`, `--output <dir>` | Folder for the build output. Default dist. Env: `PNYX_OUTPUT`. |

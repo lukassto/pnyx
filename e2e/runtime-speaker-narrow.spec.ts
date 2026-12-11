@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromium, expect, firefox, test, webkit } from '@playwright/test';
 import type { Browser, Page } from '@playwright/test';
+import { showView } from './helpers/speaker';
 import { writeFixture } from './helpers/runtime-fixture';
 import { settle } from './helpers/settle';
 
@@ -49,7 +50,8 @@ async function run(browser: Browser): Promise<void> {
     await notes.goto(urls.notes);
     await notes.getByRole('button', { name: 'Got it' }).click();
     for (const view of ['presenter', 'split']) {
-      await notes.locator(`.pnx-seg[data-view="${view}"]`).click();
+      await showView(notes, view === 'split' ? 'Split' : 'Presenter');
+      await notes.keyboard.press('Escape');
       for (const tab of ['notes', 'marks']) {
         if (view === 'presenter') await notes.locator(`.pnx-tab[data-tab="${tab}"]`).click();
         await settle(notes);

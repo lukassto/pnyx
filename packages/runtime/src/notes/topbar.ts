@@ -2,17 +2,22 @@
 // SPDX-License-Identifier: MIT
 
 import { h } from '../dom/h';
-import { icon } from '../dom/icons';
 import type { LinkStatus } from '../logic/link';
 import type { ViewMode } from '../logic/view';
 import type { Ctx } from './ctx';
+import { barButton } from './bar-button';
+import type { LayoutControl } from './layout-control';
 import type { Popover, PopoverHost } from './popover';
 import type { SettingsUi } from './settings-ui';
 import { createBlankChip } from './topbar-blank-chip';
 import { createDemoChip } from './topbar-demo-chip';
-import { createMoreMenu, type MenuActions } from './topbar-menu';
+import { createLayoutMenu, createPresentMenu, type MenuActions } from './topbar-menu';
+import { createModeSwitch } from './topbar-mode';
 import { createSyncChip } from './topbar-sync';
+import { createBarTools } from './topbar-tools';
 import { createViewSwitcher } from './topbar-view-switcher';
+import type { Toolbar } from './toolbar';
+import { modKey } from './palette-keys';
 
 export type { MenuActions };
 
@@ -21,6 +26,7 @@ export interface Topbar {
   setStatus(status: LinkStatus): void;
   readonly settings: Popover;
   readonly menu: Popover;
+  readonly layoutMenu: Popover;
   readonly sync: Popover;
   readonly helpButton: HTMLButtonElement;
   /** Show the dev-only menu items. */
@@ -29,17 +35,14 @@ export interface Topbar {
   setBlank(mode: 'none' | 'black' | 'white'): void;
 }
 
-/** An icon-only bar button. */
-function iconButton(ctx: Ctx, glyph: 'help' | 'gear', label: string): HTMLButtonElement {
-  return h(
-    ctx.env.doc,
-    'button',
-    { type: 'button', class: 'pnx-btn pnx-ib', title: label, 'aria-label': label },
-    icon(ctx.env, glyph),
-  );
-}
+const group = (ctx: Ctx, cls: string, ...kids: HTMLElement[]): HTMLElement =>
+  h(ctx.env.doc, 'div', { class: `pnx-bar-group ${cls}` }, ...kids);
 
-/** View switcher, sync chip with its popover, the more menu, help and the settings gear. */
+/**
+ * The bar in three anchored columns: the title and the mode switch on the left, the timer in the
+ * middle, and on the right the marking tools, layout, present menu, commands, help and settings.
+ * Each column holds its place whatever the others show, so nothing in the bar moves when a clock ticks.
+ */
 export function createTopbar(
   ctx: Ctx,
   pops: PopoverHost,
@@ -52,30 +55,52 @@ export function createTopbar(
     describe(): string;
     /** The page was rearranged for a view. */
     onPlaced(): void;
+    layout: LayoutControl;
+    bar: Toolbar;
+    palette(query?: string): void;
   },
 ): Topbar {
   const { t, layout } = ctx;
   const switcher = createViewSwitcher(ctx, d.onView);
+  createModeSwitch(ctx, d.layout);
   const sync = createSyncChip(ctx, pops, d);
   const setBlank = createBlankChip(ctx);
   createDemoChip(ctx);
-  const more = createMoreMenu(ctx, pops, d.menu);
-  const help = iconButton(ctx, 'help', t('bar.help'));
-  help.addEventListener('click', d.onHelp);
+  const present = createPresentMenu(ctx, pops, d.menu, switcher.el);
+  const layoutMenu = createLayoutMenu(ctx, pops, d.layout, () => d.palette(t('pal.movePrefix')));
+  const swap = barButton(ctx, {
+    icon: 'swap',
+    label: t('menu.layoutSwap'),
+    keys: '⇧A',
+    run: d.layout.swap,
+  });
+  const palette = barButton(ctx, {
+    icon: 'search',
+    label: t('bar.palette'),
+    keys: `${modKey(ctx.env)}K`,
+    run: () => d.palette(),
+  });
+  const help = barButton(ctx, { icon: 'help', label: t('bar.help'), keys: '?', run: d.onHelp });
   const settings = pops.make({
-    trigger: iconButton(ctx, 'gear', t('bar.settings')),
+    trigger: barButton(ctx, { icon: 'gear', label: t('bar.settings') }),
     panel: d.settingsUi.panel,
     role: 'dialog',
     label: t('set.title'),
     onOpen: d.settingsUi.refresh,
   });
-  layout.slots.actions.append(more.popover.root, help, settings.root);
+  settings.panel.classList.add('pnx-drawer');
+  layout.slots.actions.append(
+    createBarTools(ctx, d.bar),
+    group(ctx, 'pnx-bar-layout', layoutMenu.root, swap),
+    group(ctx, 'pnx-bar-app', present.popover.root, palette, help, settings.root),
+  );
   return {
     settings,
-    menu: more.popover,
+    menu: present.popover,
+    layoutMenu,
     sync: sync.popover,
     helpButton: help,
-    setDev: more.setDev,
+    setDev: present.setDev,
     setBlank,
     setView: (mode) => {
       switcher.select(mode);

@@ -10,6 +10,9 @@ import { createJump } from './jump';
 import { createNotesScroll } from './notes-scroll';
 import { createLayoutControl } from './layout-control';
 import { bindSplitters } from './layout-splitters';
+import { createDock } from './layout-dock';
+import { createPalette } from './palette';
+import { buildCommands } from './palette-commands';
 import { createMarkParts } from './marks-setup';
 import { createPanel } from './panel';
 import type { Preview } from './preview';
@@ -59,6 +62,10 @@ export function assembleParts(p: PageInputs) {
     showNotesTab: () => tabs.select('notes'),
   });
   bindSplitters(ctx, layout);
+  const dock = createDock(ctx, layout, () => {
+    tabs.refresh();
+    render();
+  });
   const notesScroll = createNotesScroll(ctx);
   const shell = createShell(
     ctx,
@@ -67,13 +74,24 @@ export function assembleParts(p: PageInputs) {
     p.help,
     marks.exporter,
     () => live.dev,
-    () => {
-      tabs.refresh();
-      render();
-    },
+    dock.refresh,
     layout,
+    p.bar,
+    (query) => palette.open(query),
   );
   const { topbar, settingsUi } = shell;
+  const palette = createPalette(ctx, () =>
+    buildCommands(ctx, {
+      layout,
+      dock,
+      bar: p.bar,
+      menu: shell.menu,
+      font: (dir) => panel.font(dir),
+      view: (m) => shell.switchView(m),
+      help: () => void p.help.toggle(true),
+      settings: () => topbar.settings.open(),
+    }),
+  );
   const render = createRenderer({
     slides: slidesList,
     blank: createBlankView(ctx, { topbar, panel, current }),
@@ -98,6 +116,8 @@ export function assembleParts(p: PageInputs) {
     topbar,
     settingsUi,
     layout,
+    dock,
+    palette,
     notesScroll,
     render,
   };

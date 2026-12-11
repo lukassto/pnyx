@@ -11,6 +11,9 @@
   --pnx-chrome-tone-mint: #2dd4bf;
   --pnx-chrome-tone-mint-alt: #34d399;
   --pnx-chrome-tone-ink-soft: #111;
+  --pnx-chrome-tone-live-red: #ff1f3d;
+  --pnx-chrome-tone-amber: #f59e0b;
+  --pnx-chrome-tone-yellow: #ffe14d;
   --pnx-chrome-blackout: var(--pnx-chrome-tone-black);
   --pnx-chrome-whiteout: var(--pnx-chrome-tone-white);
   --pnx-chrome-neutral: var(--pnx-chrome-tone-grey);
@@ -28,6 +31,10 @@
   --pnx-chrome-pointer-halo: var(--pnx-chrome-tone-white);
   --pnx-chrome-pointer-white-fill: var(--pnx-chrome-tone-white);
   --pnx-chrome-pointer-white-halo: var(--pnx-chrome-tone-ink-soft);
+  --pnx-chrome-live: var(--pnx-chrome-tone-live-red);
+  --pnx-chrome-live-paused: var(--pnx-chrome-tone-amber);
+  --pnx-chrome-live-idle: var(--pnx-chrome-tone-grey);
+  --pnx-chrome-live-ring: var(--pnx-chrome-tone-white);
 }
 :root {
   --pnx-chrome-bg: var(--pnx-bg, #0b1218);
@@ -111,5 +118,47 @@ html[data-pnx-chrome='dark'] {
   --pnx-chrome-cue-point: #fb923c;
   --pnx-chrome-cue-pause: #fbbf24;
   --pnx-chrome-cue-demo: #f472b6;
+  color-scheme: dark;
+}
+html[data-pnx-skin='studio'] {
+  --pnx-chrome-bg: #07080a;
+  --pnx-chrome-bg-alt: #0d0f13;
+  --pnx-chrome-surface: #121419;
+  --pnx-chrome-text: #f4f5f7;
+  --pnx-chrome-muted: #9aa0ab;
+  --pnx-chrome-dim: #5d636e;
+  --pnx-chrome-border: #22262e;
+  --pnx-chrome-success: #5eead4;
+  --pnx-chrome-danger: #ff5d73;
+  --pnx-chrome-accent: #ff7a1a;
+  --pnx-chrome-accent-alt: #ffb15c;
+  --pnx-chrome-shadow: #000;
+  --pnx-chrome-overlay: rgb(0 0 0 / 0.6);
+  --pnx-chrome-cue-do: #7cc4ff;
+  --pnx-chrome-cue-ask: #d0a5ff;
+  --pnx-chrome-cue-point: #ffa35c;
+  --pnx-chrome-cue-pause: #ffd166;
+  --pnx-chrome-cue-demo: #ff8fc7;
+  color-scheme: dark;
+}
+html[data-pnx-skin='contrast'] {
+  --pnx-chrome-bg: #000;
+  --pnx-chrome-bg-alt: #000;
+  --pnx-chrome-surface: #000;
+  --pnx-chrome-text: #fff;
+  --pnx-chrome-muted: #fff;
+  --pnx-chrome-dim: #d0d0d0;
+  --pnx-chrome-border: #fff;
+  --pnx-chrome-success: #00ff7f;
+  --pnx-chrome-danger: #ff4d4d;
+  --pnx-chrome-accent: var(--pnx-chrome-tone-yellow);
+  --pnx-chrome-accent-alt: var(--pnx-chrome-tone-yellow);
+  --pnx-chrome-shadow: #000;
+  --pnx-chrome-overlay: rgb(0 0 0 / 0.8);
+  --pnx-chrome-cue-do: #66b3ff;
+  --pnx-chrome-cue-ask: #e0a3ff;
+  --pnx-chrome-cue-point: #ffa64d;
+  --pnx-chrome-cue-pause: #ffe14d;
+  --pnx-chrome-cue-demo: #ff8fd0;
   color-scheme: dark;
 }

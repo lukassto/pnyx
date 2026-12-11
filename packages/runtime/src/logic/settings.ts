@@ -57,6 +57,23 @@ const text = (key: string, scope: Scope, max: number): Def<string> => ({
   format: (v) => v,
 });
 
+/** JSON of at most `max` characters, for arrangements. What it means is checked where it is read. */
+const json = (key: string, max: number): Def<string> => ({
+  key,
+  scope: 'global',
+  fallback: '',
+  parse: (raw) => {
+    if (raw.length > max) return null;
+    try {
+      const v: unknown = JSON.parse(raw);
+      return typeof v === 'object' && v !== null ? raw : null;
+    } catch {
+      return null;
+    }
+  },
+  format: (v) => v,
+});
+
 /** A table setting: stored as its own key, valid values and default come from its table row. */
 const fieldDef = (f: Field): Def<string> => ({
   key: keyOfField(f.id),
@@ -79,6 +96,8 @@ export const lookOf = (s: Pick<Settings, 'get'>): Look =>
   Object.fromEntries(LOOK_FIELDS.map((f) => [f.id, s.get(f.id)])) as Look;
 
 const { fontMin, fontMax, fontDefault } = DEFAULTS.notes;
+/** A layout tree has at most six panels in four levels, which stays far below this. */
+const TREE_CHARS = 4000;
 const flag = (key: string): Def<'on' | 'off'> => oneOf(key, 'deck', ['on', 'off'], 'on');
 
 /** The catalogue. Keys are the contract documented in the runtime reference. */
@@ -96,6 +115,11 @@ export const SETTINGS = {
   ...fieldDefs,
   motion: oneOf('motion', 'global', ['auto', 'on', 'off'], 'auto'),
   view: oneOf('view', 'global', ['', 'deck', 'presenter', 'split'], ''),
+  dock: json('layout-tree-v1', TREE_CHARS),
+  modeNotesFirst: json('mode-notes-first-v1', TREE_CHARS),
+  modeMark: json('mode-mark-v1', TREE_CHARS),
+  myLayout: json('my-layout-v1', TREE_CHARS),
+  paletteRecent: json('palette-recent', TREE_CHARS),
 } as const;
 
 export type SettingId = keyof typeof SETTINGS;

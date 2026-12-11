@@ -69,6 +69,8 @@ export const KEY_GROUPS: readonly KeyGroup[] = [
       row('R', 'key.timerReset', 'notes'),
       row('⌥ 1 2 3', 'key.tabs', 'notes'),
       row('⇧E', 'key.edit', 'notes'),
+      row('S', 'key.mode', 'notes'),
+      row('Ctrl+K ⌘K', 'key.palette', 'notes'),
       row('A', 'key.layout', 'notes'),
       row('⇧A', 'key.side', 'notes'),
       row('[ ]', 'key.split', 'notes'),

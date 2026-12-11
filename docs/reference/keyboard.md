@@ -2,7 +2,7 @@
 
 Keys of the deck page and the speaker page. The tables say which page takes a key. The deck page shows this list with `?`, the speaker page with `?` or the question mark button in the top bar. Both lists are generated from one key map, and a test checks that every row below is in the help.
 
-Modifier combinations (Ctrl, Cmd, Alt) are never taken, so browser shortcuts keep working. The one exception is Alt with 1, 2 or 3 on the speaker page, which picks a tab. Keys are ignored while an input, a textarea or editable text has focus, while an input method editor is composing text, and while a settings or menu panel has focus (arrow keys work inside the panel). With a button or link focused, Enter and Space activate it, and every other key still works.
+Modifier combinations (Ctrl, Cmd, Alt) are never taken, so browser shortcuts keep working. There are two exceptions on the speaker page: Alt with 1, 2 or 3 picks a tab, and Ctrl+K or Cmd+K opens the command palette. Keys are ignored while an input, a textarea or editable text has focus, while an input method editor is composing text, and while a settings or menu panel has focus (arrow keys work inside the panel). With a button or link focused, Enter and Space activate it, and every other key still works.
 
 ## Held keys
 
@@ -70,13 +70,15 @@ A click on a pin or a box selects it (an outline and a round x appear), Del or B
 | R | Reset the timer | speaker |
 | Alt+1, Alt+2, Alt+3 | Notes, marks or slides tab | speaker |
 | Shift+E | Edit the notes of this slide (only with `pnyx dev`) | speaker |
-| A | Next layout: balanced, stage, notes, preview, next slide, notes only | speaker |
+| S | Switch between the two modes of a talk, Notes first and Mark, see [switch between notes and marking](../how-to/present.md#switch-between-notes-and-marking) | speaker |
+| Ctrl+K, Cmd+K | Command palette: search and run any action or setting, with the key of each and the recent ones first | speaker |
+| A | Next layout: notes first, mark, balanced, stage, notes, preview, next slide, notes only | speaker |
 | Shift+A | Swap the preview to the other side | speaker |
 | [ and ] | Preview one step narrower or wider (`<` and `>` do the same, for keyboards where a bracket needs Alt) | speaker |
 | N | Show or hide the next slide | speaker |
 | Shift+Page Down, Shift+Page Up | Scroll the notes by a page. Plain Page Down and Page Up do it too while the notes run on, see [long notes](presenter-settings.md#long-notes) | speaker |
 
-The tab list also takes Left and Right arrows when focused. The layout keys change the same settings as the Layout section of the settings, see [layout](presenter-settings.md#layout). A resize handle that has focus takes the arrow keys for itself, so they move the handle and not the slide.
+In the command palette, Up and Down choose, Enter runs and Esc closes. The `?` cheat sheet has a search field of its own and closes with Esc. The tab list also takes Left and Right arrows when focused. The layout keys change the same settings as the Layout section of the settings, see [layout](presenter-settings.md#layout). A resize handle that has focus takes the arrow keys for itself, so they move the handle and not the slide.
 
 ## Touch
 

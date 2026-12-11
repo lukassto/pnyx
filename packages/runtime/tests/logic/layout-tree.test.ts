@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MEMBERS, PRESETS, PRESET_NAMES } from '../../src/logic/layout';
+import { MEMBERS, PRESETS, PRESET_NAMES, isMode } from '../../src/logic/layout';
 import {
   PRESET_TREES,
   drawn,
@@ -27,7 +27,8 @@ describe('preset trees', () => {
     }
   });
   it('give the values of the preset back when read for drawing', () => {
-    for (const name of PRESET_NAMES) {
+    // The modes are trees of their own; their values only serve the one-column page and Split.
+    for (const name of PRESET_NAMES.filter((n) => !isMode(n))) {
       const d = drawn(PRESET_TREES[name]);
       const p = PRESETS[name];
       if (p.showCurrent === 'on' && d.splitX !== null) expect(d.splitX).toBe(Number(p.splitX));
@@ -35,6 +36,14 @@ describe('preset trees', () => {
       expect(d.side).toBe('left');
     }
     expect(MEMBERS).toHaveLength(5);
+  });
+  it('draw Notes first with the notes in the middle and Mark with the slide largest', () => {
+    const notes = PRESET_TREES['notes-first'].root as {
+      readonly parts: readonly { readonly ratio: number; readonly node: unknown }[];
+    };
+    expect(notes.parts.map((p) => p.ratio)).toEqual([28, 44, 28]);
+    expect(notes.parts[1]!.node).toEqual({ area: ['notes'] });
+    expect(drawn(PRESET_TREES.mark)).toMatchObject({ current: true, splitX: 70, side: 'left' });
   });
   it('puts the preview on the other side and keeps the width of the preview', () => {
     const tree = treeOf({ ...PRESETS.notes, previewSide: 'right' });

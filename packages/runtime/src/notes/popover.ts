@@ -62,7 +62,9 @@ function makePopover(doc: Document, open: Set<Popover>, id: string, o: PopoverOp
   const root = h(doc, 'span', { class: 'pnx-pop' }, trigger, panel);
   const items = (): HTMLElement[] =>
     Array.from(
-      panel.querySelectorAll<HTMLElement>(role === 'menu' ? '[role="menuitem"]' : FOCUSABLE),
+      panel.querySelectorAll<HTMLElement>(
+        role === 'menu' ? '[role^="menuitem"]:not([hidden])' : FOCUSABLE,
+      ),
     );
   const pop: Popover = {
     root,

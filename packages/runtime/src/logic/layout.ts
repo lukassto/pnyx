@@ -3,6 +3,8 @@
 
 /** The arrangements the presenter picks from. `custom` is what any hand change turns into. */
 export const PRESET_NAMES = [
+  'notes-first',
+  'mark',
   'balanced',
   'stage',
   'notes',
@@ -12,17 +14,41 @@ export const PRESET_NAMES = [
 ] as const;
 export type Preset = (typeof PRESET_NAMES)[number];
 
+/**
+ * The two arrangements of a talk that one key flips between: the notes in the middle of the page,
+ * or the current slide large with its drawing tools. Each is a tree of its own (see layout-tree.ts),
+ * and its five values below only serve the one-column page and the Split view.
+ */
+export const MODES = ['notes-first', 'mark'] as const;
+export type Mode = (typeof MODES)[number];
+export const isMode = (name: string): name is Mode => (MODES as readonly string[]).includes(name);
+
 /** The ids a preset writes. The side, the timer and the slide list are never part of one. */
 export const MEMBERS = ['splitX', 'splitY', 'showCurrent', 'nextPreview', 'showNotes'] as const;
 type Member = (typeof MEMBERS)[number];
 
 /** Every id the layout reset puts back, and the layout export carries. */
-export const LAYOUT_IDS = ['layout', 'previewSide', ...MEMBERS, 'showTimer', 'showSlides'] as const;
+export const LAYOUT_IDS = [
+  'layout',
+  'previewSide',
+  ...MEMBERS,
+  'showTimer',
+  'showSlides',
+  'dock',
+] as const;
 
 /** The panels of which at least one stays on. */
 export const PANELS = ['showCurrent', 'nextPreview', 'showNotes'] as const;
 
 export const PRESETS: Readonly<Record<Preset, Readonly<Record<Member, string>>>> = {
+  'notes-first': {
+    splitX: '30',
+    splitY: '25',
+    showCurrent: 'on',
+    nextPreview: 'on',
+    showNotes: 'on',
+  },
+  mark: { splitX: '70', splitY: '30', showCurrent: 'on', nextPreview: 'on', showNotes: 'on' },
   balanced: { splitX: '65', splitY: '35', showCurrent: 'on', nextPreview: 'on', showNotes: 'on' },
   stage: { splitX: '35', splitY: '20', showCurrent: 'on', nextPreview: 'on', showNotes: 'on' },
   notes: { splitX: '40', splitY: '25', showCurrent: 'on', nextPreview: 'on', showNotes: 'on' },
@@ -50,10 +76,15 @@ export const SPLIT = {
   sideMinPx: 300,
 } as const;
 
-/** The preset whose values the given ones equal, or `custom`. */
+/**
+ * The preset whose values the given ones equal, or `custom`. The two modes are trees and are only
+ * ever chosen by name, so values never turn into one.
+ */
 export function matchPreset(get: (id: Member) => string): Preset | 'custom' {
   return (
-    PRESET_NAMES.find((name) => MEMBERS.every((id) => get(id) === PRESETS[name][id])) ?? 'custom'
+    PRESET_NAMES.find(
+      (name) => !isMode(name) && MEMBERS.every((id) => get(id) === PRESETS[name][id]),
+    ) ?? 'custom'
   );
 }
 

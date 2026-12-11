@@ -524,9 +524,150 @@
               },
               "required": ["fallback", "light", "dark"],
               "additionalProperties": false
+            },
+            "skins": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$"
+              },
+              "additionalProperties": {
+                "type": "object",
+                "properties": {
+                  "bg": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 160,
+                    "pattern": "^[^;{}<>@]+$"
+                  },
+                  "bg-alt": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 160,
+                    "pattern": "^[^;{}<>@]+$"
+                  },
+                  "surface": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 160,
+                    "pattern": "^[^;{}<>@]+$"
+                  },
+                  "text": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 160,
+                    "pattern": "^[^;{}<>@]+$"
+                  },
+                  "muted": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 160,
+                    "pattern": "^[^;{}<>@]+$"
+                  },
+                  "dim": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 160,
+                    "pattern": "^[^;{}<>@]+$"
+                  },
+                  "border": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 160,
+                    "pattern": "^[^;{}<>@]+$"
+                  },
+                  "success": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 160,
+                    "pattern": "^[^;{}<>@]+$"
+                  },
+                  "danger": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 160,
+                    "pattern": "^[^;{}<>@]+$"
+                  },
+                  "accent": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 160,
+                    "pattern": "^[^;{}<>@]+$"
+                  },
+                  "accent-alt": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 160,
+                    "pattern": "^[^;{}<>@]+$"
+                  },
+                  "shadow": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 160,
+                    "pattern": "^[^;{}<>@]+$"
+                  },
+                  "overlay": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 160,
+                    "pattern": "^[^;{}<>@]+$"
+                  },
+                  "cue-do": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 160,
+                    "pattern": "^[^;{}<>@]+$"
+                  },
+                  "cue-ask": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 160,
+                    "pattern": "^[^;{}<>@]+$"
+                  },
+                  "cue-point": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 160,
+                    "pattern": "^[^;{}<>@]+$"
+                  },
+                  "cue-pause": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 160,
+                    "pattern": "^[^;{}<>@]+$"
+                  },
+                  "cue-demo": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 160,
+                    "pattern": "^[^;{}<>@]+$"
+                  }
+                },
+                "required": [
+                  "bg",
+                  "bg-alt",
+                  "surface",
+                  "text",
+                  "muted",
+                  "dim",
+                  "border",
+                  "success",
+                  "danger",
+                  "accent",
+                  "accent-alt",
+                  "shadow",
+                  "overlay",
+                  "cue-do",
+                  "cue-ask",
+                  "cue-point",
+                  "cue-pause",
+                  "cue-demo"
+                ],
+                "additionalProperties": false
+              }
             }
           },
-          "required": ["tones", "fixed", "follow", "followAlways", "schemes"],
+          "required": ["tones", "fixed", "follow", "followAlways", "schemes", "skins"],
           "additionalProperties": false
         }
       },

@@ -47,6 +47,12 @@ export const KEY_SPEC: Record<string, { docs: string; action: KeyAction['t']; sa
   },
   'key.edit': { docs: 'Shift+E', action: 'edit', sample: { key: 'E', shiftKey: true } },
   'key.layout': { docs: 'A', action: 'layout', sample: { key: 'a' } },
+  'key.mode': { docs: 'S', action: 'mode', sample: { key: 's' } },
+  'key.palette': {
+    docs: 'Ctrl+K, Cmd+K',
+    action: 'palette',
+    sample: { key: 'k', ctrlKey: true },
+  },
   'key.side': { docs: 'Shift+A', action: 'layout', sample: { key: 'A', shiftKey: true } },
   'key.split': { docs: '[ and ]', action: 'layout', sample: { key: ']' } },
   'key.notesScroll': {

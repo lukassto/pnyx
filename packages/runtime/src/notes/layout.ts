@@ -5,6 +5,7 @@ import type { Translate } from '../dom/data';
 import type { Env } from '../dom/env';
 import { h } from '../dom/h';
 import type { UiKey } from '../messages';
+import type { PanelId } from '../logic/layout-tree';
 import type { Tool } from './draw';
 
 /** The drawing tools in toolbar order. */
@@ -49,6 +50,12 @@ export interface Layout {
   /** The two columns, and the handles that resize them: between the columns and below the next slide. */
   readonly grid: HTMLElement;
   readonly splitters: { readonly x: HTMLElement; readonly y: HTMLElement };
+  /** Where a docked arrangement is drawn instead of the grid. */
+  readonly dock: HTMLElement;
+  /** What each panel is made of, so a docked arrangement can move it whole into its frame. */
+  readonly panels: Record<PanelId, HTMLElement>;
+  /** The drag handle of each panel, empty until the dock fills it. */
+  readonly grips: Partial<Record<PanelId, HTMLElement>>;
   /**
    * Arrange the page for a view. Presenter: slide, controls and tools on the left, next slide and
    * notes on the right. Split: tools on top, slide with the notes underneath, next slide and the
@@ -106,17 +113,18 @@ export function createLayout(env: Env, t: Translate, title: string): Layout {
     marks: el('div', 'pnx-pane pnx-pane-marks', slots.marks),
     slides: el('div', 'pnx-pane pnx-pane-slides', slots.dots),
   };
+  // Three anchored columns, so what one shows or hides never moves the others.
+  const mid = el('div', 'pnx-bar-mid', slots.timers);
   const header = el(
     'header',
     'pnx-bar',
-    slots.title,
-    slots.switcher,
-    slots.chip,
-    slots.blank,
-    slots.timers,
-    slots.actions,
+    el('div', 'pnx-bar-start', slots.title, slots.switcher),
+    mid,
+    el('div', 'pnx-bar-end', slots.blank, slots.chip, slots.actions),
   );
-  const main = el('section', 'pnx-col-main', slots.caption, slots.current, slots.nav);
+  // The slide with its caption and buttons is one panel; in the grid its box does not exist for the layout.
+  const pcurrent = el('div', 'pnx-pcurrent', slots.caption, slots.current, slots.nav);
+  const main = el('section', 'pnx-col-main', pcurrent);
   const notesPanel = el(
     'div',
     'pnx-notes',
@@ -133,8 +141,14 @@ export function createLayout(env: Env, t: Translate, title: string): Layout {
   const side = el('aside', 'pnx-col-side', nextWrap, splitters.y, notesPanel);
   const top = el('div', 'pnx-top');
   const grid = el('div', 'pnx-grid', main, splitters.x, side);
-  const root = el('div', 'pnx-speaker', header, slots.banner, top, grid);
+  const dock = el('div', 'pnx-dock');
+  dock.hidden = true;
+  const root = el('div', 'pnx-speaker', header, slots.banner, top, grid, dock);
   const place: Layout['place'] = (view) => {
+    // A docked arrangement may have taken any panel, so every one goes back to its grid place.
+    main.prepend(pcurrent);
+    side.prepend(nextWrap, splitters.y);
+    mid.append(slots.timers);
     if (view === 'split') {
       top.append(slots.tools);
       main.append(notesPanel);
@@ -147,7 +161,15 @@ export function createLayout(env: Env, t: Translate, title: string): Layout {
     root.setAttribute('data-view', view);
   };
   place('presenter');
-  return { root, slots, panes, notesPanel, grid, splitters, place };
+  const panels: Layout['panels'] = {
+    current: pcurrent,
+    tools: slots.tools,
+    next: nextWrap,
+    notes: notesPanel,
+    slides: panes.slides,
+    timer: slots.timers,
+  };
+  return { root, slots, panes, notesPanel, grid, splitters, dock, panels, grips: {}, place };
 }
 
 /** The message key of a tool's name. */

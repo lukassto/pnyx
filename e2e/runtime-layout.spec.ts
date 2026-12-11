@@ -9,6 +9,9 @@ import { settle } from './helpers/settle';
 async function open(page: Page): Promise<void> {
   const urls = writeFixture(mkdtempSync(join(tmpdir(), 'pnx-layout-')));
   await page.goto(urls.notes);
+  // These tests are about the two columns, so the page starts from Balanced instead of a mode.
+  await page.evaluate(() => localStorage.setItem('pnyx:layout', 'balanced'));
+  await page.reload();
   await page.getByRole('button', { name: 'Got it' }).click();
   await settle(page);
 }

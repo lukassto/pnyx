@@ -36,6 +36,10 @@ export type KeyAction =
   /** Pause or resume the motion of the slides. */
   | { t: 'motion' }
   | { t: 'tab'; index: number }
+  /** The command palette, Ctrl or Cmd+K. */
+  | { t: 'palette' }
+  /** Flip between the Notes first and Mark modes. */
+  | { t: 'mode' }
   /** The arrangement of the speaker page: next preset, swap sides, preview width, next slide on or off. */
   | { t: 'layout'; op: 'cycle' | 'swap' | 'narrower' | 'wider' | 'nextPreview' };
 
@@ -111,6 +115,7 @@ const NOTES: Readonly<Record<string, KeyAction>> = {
   t: { t: 'timer', op: 'toggle' },
   r: { t: 'timer', op: 'reset' },
   a: { t: 'layout', op: 'cycle' },
+  s: { t: 'mode' },
   n: { t: 'layout', op: 'nextPreview' },
   // The angle brackets are the same keys on layouts where a bracket needs AltGr, which Alt rules out.
   '[': { t: 'layout', op: 'narrower' },
@@ -170,7 +175,9 @@ export const mapDeckKey = (e: KeyInfo): KeyAction | null =>
  */
 export function mapKey(e: KeyInfo, page: Page): KeyAction | null {
   if (page === 'deck') return mapDeckKey(e);
-  if (e.ctrlKey === true || e.metaKey === true) return null;
+  // The palette is the one Ctrl or Cmd shortcut, as in editors; every other one stays the browser's.
+  if (e.ctrlKey === true || e.metaKey === true)
+    return e.key.toLowerCase() === 'k' && e.altKey !== true ? { t: 'palette' } : null;
   if (e.altKey === true) return altAction(e);
   if (e.shiftKey === true && (e.key === 'PageDown' || e.key === 'PageUp'))
     return { t: 'notesScroll', dir: e.key === 'PageDown' ? 1 : -1 };

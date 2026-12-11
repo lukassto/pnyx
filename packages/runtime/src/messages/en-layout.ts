@@ -44,7 +44,8 @@ export const enLayout = {
   'menu.layoutReset': 'Reset layout',
   'layout.splitX': 'Preview width',
   'layout.splitY': 'Next slide height',
-  'key.layout': 'Next layout: balanced, stage, notes, preview, next slide, notes only',
+  'key.layout':
+    'Next layout: notes first, mark, balanced, stage, notes, preview, next slide, notes only',
   'key.side': 'Swap the preview to the other side',
   'key.split': 'Narrower or wider preview',
   'key.nextPreview': 'Show or hide the next slide',

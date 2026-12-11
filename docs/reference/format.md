@@ -59,7 +59,7 @@ title: Why text decks
 | `brand.progress` | `bar` or `none` | A thin bar on every slide that grows with the slide number. It is part of the slide, so PDF and PNG exports show it, and the deck page then hides its own bar. Off by default. |
 | `timing.defaultSeconds` | integer | Seconds assumed for slides without `timing`, 5 to 3600. |
 | `timing.tolerance` | number | Share of `duration` the timings may differ by before a warning. Default 0.15. |
-| `presenter.layout` | `balanced`, `stage`, `notes`, `preview`, `next` or `notes-only` | How the speaker page is arranged when the person who presents has not chosen an arrangement of their own, see [layout](presenter-settings.md#layout). Optional. |
+| `presenter.layout` | `notes-first`, `mark`, `balanced`, `stage`, `notes`, `preview`, `next` or `notes-only` | How the speaker page is arranged when the person who presents has not chosen an arrangement of their own, see [layout](presenter-settings.md#layout). Optional. |
 | `presenter.side` | `left` or `right` | The side of the preview. Optional. |
 | `presenter.notesSize` | number | Notes text size in rem, 0.9 to 3.5. Optional. |
 | `trust` | `strict`, `extended` or `custom` | What the deck may use. Missing means `strict`, or the owner's free mode level. The owner's level is also the ceiling. See [trust levels](../how-to/trust-levels.md#how-do-i-turn-on-free-mode). |

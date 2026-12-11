@@ -4,7 +4,8 @@
 import { DEFAULTS } from '../config/defaults';
 import { markCorner, readData, translator } from '../dom/data';
 import { type Env } from '../dom/env';
-import { createHelp } from '../dom/help';
+import type { createHelp } from '../dom/help';
+import { createCheatSheet } from './cheatsheet';
 import { h } from '../dom/h';
 import { hintStore } from '../dom/prefs';
 import { createToaster } from '../dom/toast';
@@ -58,7 +59,7 @@ export function mountPage(env: Env, input: BootInput, settings: Settings): Mount
   const layout = createLayout(env, t, data.title);
   root.replaceChildren(layout.root);
   const toastHost = h(doc, 'div', { class: 'pnx-toasts' });
-  const help = createHelp(env, t, 'notes');
+  const help = createCheatSheet(env, t, settings);
   doc.body.append(toastHost, help.el);
   const ctx: Ctx = {
     env,

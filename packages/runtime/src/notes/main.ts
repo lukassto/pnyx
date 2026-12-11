@@ -11,7 +11,7 @@ import { findBootInput, lastSlideKey, mountPage, mountPreviews } from './boot-pa
 import { bindPageInput } from './boot-input';
 import { assembleParts, type LiveState } from './boot-parts';
 import { type DrawState } from './draw';
-import { exposeHost, loadEditBundle, tokenFromHash } from './host';
+import { exposeHost, loadEditBundle, pageToken } from './host';
 import { renderNotes } from './panel';
 import { createPopoverHost } from './popover';
 import { resumeTalk } from './resume';
@@ -36,7 +36,7 @@ export function bootNotes(env: Env): (() => void) | null {
     win.location.replace(target);
     return null;
   }
-  const hashToken = tokenFromHash(win.location.hash);
+  const hashToken = pageToken(env);
   const { ctx, slides, builds, help } = mountPage(env, input, settings);
   const { session, layout } = ctx;
 

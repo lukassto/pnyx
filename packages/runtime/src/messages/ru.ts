@@ -6,6 +6,7 @@ import { ruMedia } from './ru-media';
 import type { UiKey } from './en';
 import { ruFields } from './ru-fields';
 import { ruLayout } from './ru-layout';
+import { ruSpeaker } from './ru-speaker';
 import { ruPresenter } from './ru-presenter';
 
 export const ru: Record<UiKey, string> = {
@@ -124,4 +125,5 @@ export const ru: Record<UiKey, string> = {
   ...ruMedia,
   ...ruFields,
   ...ruLayout,
+  ...ruSpeaker,
 };

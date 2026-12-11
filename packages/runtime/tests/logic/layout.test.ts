@@ -8,6 +8,8 @@ import {
   deckDefaults,
   fitSplitX,
   keepsPanel,
+  MODES,
+  isMode,
   matchPreset,
   nextPreset,
   stepSplit,
@@ -33,21 +35,30 @@ describe('presets', () => {
     const seen = new Set(PRESET_NAMES.map((n) => JSON.stringify(PRESETS[n])));
     expect(seen.size).toBe(PRESET_NAMES.length);
   });
-  it('have a table row for every id of the layout group, with the default as the first preset', () => {
+  it('have a table row for every id of the layout group, Notes first as the default arrangement', () => {
     const ids = LOCAL_FIELDS.filter((f) => f.group === 'layout').map((f) => f.id);
-    expect([...ids].sort()).toEqual([...LAYOUT_IDS].sort());
+    // The docked tree is JSON, not a value of the table, so it is listed under the other settings.
+    expect([...ids].sort()).toEqual(LAYOUT_IDS.filter((id) => id !== 'dock').sort());
+    expect(LOCAL_FIELDS.find((f) => f.id === 'layout')?.fallback).toBe('notes-first');
     for (const id of MEMBERS)
       expect(LOCAL_FIELDS.find((f) => f.id === id)?.fallback).toBe(PRESETS.balanced[id]);
   });
   it('are found again from their values, and a changed value means custom', () => {
-    for (const name of PRESET_NAMES) expect(matchPreset((id) => PRESETS[name][id])).toBe(name);
+    for (const name of PRESET_NAMES.filter((n) => !isMode(n)))
+      expect(matchPreset((id) => PRESETS[name][id])).toBe(name);
     expect(matchPreset((id) => (id === 'splitX' ? '50' : PRESETS.balanced[id]))).toBe('custom');
   });
-  it('cycle in order and go from custom to the first', () => {
+  it('never turn values into a mode, which is only chosen by name', () => {
+    for (const mode of MODES) expect(matchPreset((id) => PRESETS[mode][id])).toBe('custom');
+    expect(isMode('mark')).toBe(true);
+    expect(isMode('balanced')).toBe(false);
+  });
+  it('cycle in order, the two modes first, and go from custom to the first', () => {
+    expect(nextPreset('notes-first')).toBe('mark');
+    expect(nextPreset('mark')).toBe('balanced');
     expect(nextPreset('balanced')).toBe('stage');
-    expect(nextPreset('stage')).toBe('notes');
-    expect(nextPreset('notes-only')).toBe('balanced');
-    expect(nextPreset('custom')).toBe('balanced');
+    expect(nextPreset('notes-only')).toBe('notes-first');
+    expect(nextPreset('custom')).toBe('notes-first');
   });
 });
 

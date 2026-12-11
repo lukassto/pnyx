@@ -42,21 +42,37 @@ A presentation clicker sends keys, so it works without setup. Next and previous 
 
 Open the deck on the external display and press `F`. Keep the speaker page on your laptop. If the operating system mirrors the screens, switch to extended mode first.
 
+## Switch between notes and marking
+
+The speaker page has two modes for a talk, and the switch at the left of the top bar shows which one is on. Notes first, the default, puts the notes large in the middle of the page, the current slide with the drawing tools on the left, and the next slide and the slide list on the right. Mark puts the current slide large with its tools right under it, and the next slide and the notes, smaller but readable, beside it. Press `S`, or click the other half of the switch, to flip between them. The slide, the timer, the drawings and the marks stay as they are, and the first switch tells you the key.
+
+Each mode remembers its own panel sizes and its own notes text size, so you can read large notes in Notes first and keep them small in Mark. The pointer, laser, pen, highlighter and marks are also in the top bar, so a marking tool is one click or one key (`P`, `L`, `D`, `H`, `M`) away in either mode.
+
 ## Arrange the speaker page
 
-The speaker page can be arranged for the room you stand in. Press `A` to step through the layouts: balanced (the default), stage (wide notes, small previews and a large clock, the one for a talk read from notes), notes (a narrow preview and wide notes), preview (a wide preview), next slide (no current slide, for a laptop whose screen the audience sees) and notes only. `Shift+A` puts the preview on the other side, `[` and `]` make it narrower or wider, and `N` shows or hides the next slide. The same choices are in the Layout section of the settings and in the more menu, together with switches for the current slide, next slide, notes, timer and slide list. At least one of the current slide, the next slide and the notes always stays on.
+Every panel (current slide, next slide, notes, slide list, drawing tools and the timer) can go anywhere. Drag the grip of a panel, the six dots next to its title, onto another panel: the highlighted part shows where it lands. Drop it near an edge of a panel to put it beside that panel, in the middle to stack it there as a tab, or at the edge of the page to give it a column or a row of its own. Esc cancels a drag. Stacked panels show tabs, and a tab can be dragged out again. Drag the lines between panels to resize them, or focus a line and use the arrow keys. A double click on a grip maximises its panel, and a second double click or Esc gives it back. Every move says what it did and offers Undo, and nothing typed, drawn or scrolled is lost.
 
-Drag the thin handle between the columns, or the one under the next slide, to resize them. Focus a handle and press the arrow keys for one step (Shift for two), Enter or a double click for the default. Every change says what it did and offers Undo, and Reset layout in the settings or the more menu puts all of it back. Hidden panels keep their state: nothing typed, drawn or scrolled is lost.
+Without a mouse, open the command palette with `Ctrl+K` (`Cmd+K` on a Mac) and type, for example, `move notes left`: every panel can be moved to an edge of the page or stacked with another one from there. The layout menu in the top bar lists the arrangements and has Swap the sides, Move a panel, Save as my layout, Use my layout and Reset layout. The button next to it swaps the sides in one click, and so does `Shift+A`.
 
-A deck can suggest its own arrangement with a `presenter` block in the frontmatter, see [deck settings](../reference/format.md#deck-settings-frontmatter). A choice you made yourself always wins over the deck. `pnyx present --layout notes` opens the speaker page in an arrangement for that run only, and so does `?layout=notes` in the address. The rules of the sizes, the one-column windows and the order of these sources are in [presenter settings](../reference/presenter-settings.md#layout).
+Press `A` to step through the arrangements: notes first, mark, balanced, stage (wide notes, small previews and a large clock), notes (a narrow preview and wide notes), preview (a wide preview), next slide (no current slide, for a laptop whose screen the audience sees) and notes only. `[` and `]` make the slide smaller or larger, and `N` shows or hides the next slide. The Layout section of the settings has the same choices, together with switches for the current slide, next slide, notes, timer and slide list. At least one of the current slide, the next slide and the notes always stays on.
+
+A deck can suggest its own arrangement with a `presenter` block in the frontmatter, see [deck settings](../reference/format.md#deck-settings-frontmatter). A choice you made yourself always wins over the deck. `pnyx present --layout mark` opens the speaker page in an arrangement for that run only, and so does `?layout=mark` in the address. The rules of the sizes, the one-column windows, the stored layout tree and the order of these sources are in [presenter settings](../reference/presenter-settings.md#layout).
 
 ## Settings
 
-The gear in the top bar opens the settings. Everything applies at once, and every row has a reset arrow that shows when the value is not the default. The groups are profile (Projector or Laptop, one click each), marks, pointer, laser, pen and highlighter, presenter, layout, deck, sync, and export and import. Every setting, with its values and default, is listed in [presenter settings](../reference/presenter-settings.md).
+The gear in the top bar opens the settings as a panel on the right, over the page, so nothing moves. Type in its search field to find a setting by its name or by one of its values, or jump to a section with the chips under the search field. Everything applies at once. A changed row has a mark on its left and a reset arrow, every section has Reset section, and "Reset all" at the bottom brings back every default. Each reset offers Undo. The groups are profile (Projector or Laptop, one click each), marks, pointer, laser, pen and highlighter, presenter, layout, deck, sync, and export and import. Every setting, with its values and default, is listed in [presenter settings](../reference/presenter-settings.md).
 
 What the audience sees (marks, pointer, laser, pen, highlighter, progress bar, counter) comes from your settings and travels to the deck page with the sync, so the deck page needs no settings. Export settings saves `pnyx-settings.pnyx`, see [pnyx files](../reference/pnyx-files.md). Import takes that file by the file picker, by dropping it on the panel, or as pasted text. A file with a value that is not allowed is refused and the value is named, and nothing changes.
 
-"Reset all" brings back the defaults, with an undo. "Replay hints" shows the first-use banner again. The values are stored in the browser (see the [runtime contract](../reference/runtime-contract.md)), and a second window of the same browser follows a change at once.
+"Replay hints" shows the first-use hints again. The values are stored in the browser (see the [runtime contract](../reference/runtime-contract.md)), and a second window of the same browser follows a change at once.
+
+The command palette (`Ctrl+K` or `Cmd+K`) finds every action and every value of every setting, shows the key of each and lists the ones you used last first. `?` opens the keyboard cheat sheet, grouped by area, with a search field and the settings you changed.
+
+### Restyle the speaker page
+
+The Skin setting has three looks for the speaker page: Calm (the appearance you chose, light or dark), Studio (dark, sharp corners and monospaced type) and High contrast (black, white and yellow, larger controls). The bar, menus, settings, palette, cheat sheet and panels read their shape, size, type and motion from `--pnx-ui-*` tokens and their colours from `--pnx-chrome-*` tokens, so a stylesheet of your own that sets them restyles the whole page. The tokens and the stable class names are listed in [presenter settings](../reference/presenter-settings.md#speaker-page-tokens-and-class-names). The deck the audience sees is not affected.
+
+The browser tab of the speaker page reads `● Presenter: <title> (3/10)` and its icon carries a loud dot, so it is easy to find among many tabs: red while the timer runs, amber while it is paused, red with a white ring when the talk is over time, and grey before it starts.
 
 ## Watch your timing
 

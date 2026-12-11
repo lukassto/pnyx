@@ -1,0 +1,334 @@
+/*
+ * The speaker page UI tokens. Everything below reads them, so a skin or an owner stylesheet can
+ * restyle the bar, menus, drawer, palette and docking by setting these on :root (see the presenter
+ * reference). Colours come from the chrome tokens; these add shape, size, type and motion.
+ */
+:root {
+  --pnx-ui-bar-h: 56px;
+  --pnx-ui-hit: 32px;
+  --pnx-ui-gap: 6px;
+  --pnx-ui-pad: 16px;
+  --pnx-ui-radius: 10px;
+  --pnx-ui-radius-sm: 7px;
+  --pnx-ui-radius-pop: 14px;
+  --pnx-ui-font: var(--c-font);
+  --pnx-ui-mono: var(--c-mono);
+  --pnx-ui-text: 13px;
+  --pnx-ui-text-sm: 11.5px;
+  --pnx-ui-motion: 0.16s;
+  --pnx-ui-ease: var(--c-ease);
+  --pnx-ui-blur: 0px;
+  --pnx-ui-bar-bg: var(--pnx-chrome-surface);
+  --pnx-ui-pop-bg: var(--pnx-chrome-surface);
+  --pnx-ui-pop-shadow: var(--pnx-chrome-elevation-pop);
+  --pnx-ui-accent: var(--pnx-chrome-accent);
+  --pnx-ui-on-accent: var(--pnx-chrome-bg);
+  --pnx-ui-line: var(--pnx-chrome-border);
+  --pnx-ui-clock-w: 172px;
+  --pnx-ui-total-w: 78px;
+  --pnx-ui-pace-w: 200px;
+  --pnx-ui-gutter: 14px;
+}
+/* Three anchored columns: what one shows never moves another, and nothing is centred by content. */
+.pnx-bar {
+  position: relative;
+  z-index: 50;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(max-content, 1fr);
+  align-items: center;
+  gap: 16px;
+  height: var(--pnx-ui-bar-h);
+  min-height: 0;
+  padding: 0 var(--pnx-ui-pad);
+  background: var(--pnx-ui-bar-bg);
+  border-bottom: 1px solid var(--pnx-ui-line);
+  font: var(--pnx-ui-text) var(--pnx-ui-font);
+}
+.pnx-bar-start,
+.pnx-bar-end,
+.pnx-bar-group,
+.pnx-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--pnx-ui-gap);
+  min-width: 0;
+}
+.pnx-bar-start .pnx-title {
+  flex: 0 1 auto;
+  max-width: 26ch;
+}
+.pnx-bar-end {
+  justify-content: flex-end;
+}
+.pnx-bar-group + .pnx-bar-group {
+  padding-left: var(--pnx-ui-gap);
+  border-left: 1px solid var(--pnx-ui-line);
+}
+.pnx-actions {
+  gap: var(--pnx-ui-gap);
+}
+/* Chips that come and go sit over the page under the bar, so they never push the bar around. */
+.pnx-slot-blank {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  z-index: 60;
+  display: flex;
+  gap: 8px;
+  transform: translateX(-50%);
+}
+.pnx-slot-blank:empty,
+.pnx-slot-blank:not(:has(> :not([hidden]))) {
+  display: none;
+}
+.pnx-bar .pnx-btn.pnx-ib,
+.pnx-mode-btn {
+  position: relative;
+  width: var(--pnx-ui-hit);
+  height: var(--pnx-ui-hit);
+  border-radius: var(--pnx-ui-radius-sm);
+  transition:
+    background var(--pnx-ui-motion),
+    color var(--pnx-ui-motion);
+}
+.pnx-bar .pnx-btn.pnx-ib:focus-visible,
+.pnx-mode-btn:focus-visible,
+.pnx-grip:focus-visible,
+.pnx-dline:focus-visible {
+  outline: 2px solid var(--pnx-ui-accent);
+  outline-offset: 1px;
+}
+.pnx-bar .pnx-ib.is-on,
+.pnx-bar .pnx-ib[aria-expanded='true'] {
+  background: color-mix(in srgb, var(--pnx-ui-accent) 18%, transparent);
+  color: var(--pnx-chrome-text);
+}
+.pnx-bar-tool.is-on {
+  box-shadow: inset 0 -2px 0 var(--pnx-ui-accent);
+}
+/* The mode switch: the one control of the bar that stands out. */
+.pnx-mode {
+  display: inline-flex;
+  flex: none;
+  padding: 3px;
+  gap: 2px;
+  border-radius: var(--pnx-ui-radius);
+  background: var(--pnx-chrome-sunk);
+}
+.pnx-mode-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: auto;
+  height: calc(var(--pnx-ui-hit) - 2px);
+  padding: 0 12px;
+  border: 0;
+  background: transparent;
+  color: var(--pnx-chrome-muted);
+  font: 600 var(--pnx-ui-text) var(--pnx-ui-font);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.pnx-mode-btn:hover {
+  color: var(--pnx-chrome-text);
+}
+.pnx-mode-btn.is-on {
+  background: var(--pnx-ui-accent);
+  color: var(--pnx-ui-on-accent);
+}
+/* Tooltips with the key, drawn from attributes: they appear over the page and move nothing. */
+[data-tip]::after {
+  content: attr(data-tip);
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  z-index: 80;
+  padding: 5px 9px;
+  border-radius: var(--pnx-ui-radius-sm);
+  background: var(--pnx-chrome-text);
+  color: var(--pnx-chrome-bg);
+  font: 500 var(--pnx-ui-text-sm) / 1.3 var(--pnx-ui-font);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, -2px);
+  transition:
+    opacity var(--pnx-ui-motion) 0s,
+    transform var(--pnx-ui-motion) 0s;
+}
+[data-tip][data-key]::after {
+  content: attr(data-tip) '   ' attr(data-key);
+}
+.pnx-bar-end [data-tip]::after {
+  left: auto;
+  right: 0;
+  transform: translateY(-2px);
+}
+[data-tip]:is(:hover, :focus-visible)::after {
+  opacity: 1;
+  transform: translate(-50%, 0);
+  transition-delay: 0.35s;
+}
+.pnx-bar-end [data-tip]:is(:hover, :focus-visible)::after {
+  transform: none;
+}
+[data-tip][aria-expanded='true']::after {
+  display: none;
+}
+/* The sync chip is a dot; its words are in the tooltip and the popover. */
+.pnx-bar .pnx-status {
+  width: var(--pnx-ui-hit);
+  height: var(--pnx-ui-hit);
+  padding: 0;
+  justify-content: center;
+  font-size: 0;
+  gap: 0;
+  border-radius: var(--pnx-ui-radius-sm);
+}
+/* The timer keeps its width whatever it shows: fixed columns, tabular digits, ellipsis. */
+.pnx-bar .pnx-timers {
+  display: grid;
+  grid-template-columns: var(--pnx-ui-hit) var(--pnx-ui-clock-w) var(--pnx-ui-pace-w);
+  align-items: center;
+  gap: 10px;
+}
+.pnx-bar :is(.pnx-clock, .pnx-pace) {
+  min-width: 0;
+  overflow: hidden;
+}
+.pnx-bar .pnx-total {
+  display: inline-block;
+  width: var(--pnx-ui-total-w);
+  text-align: right;
+  vertical-align: bottom;
+}
+.pnx-bar :is(.pnx-total, .pnx-plan, .pnx-slide-clock, .pnx-chip, .pnx-pace-why) {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.pnx-bar :is(.pnx-slide-clock, .pnx-chip, .pnx-pace-why)[hidden] {
+  display: block;
+  visibility: hidden;
+}
+.pnx-bar .pnx-chip[hidden],
+.pnx-bar .pnx-chip {
+  display: inline-block;
+  box-sizing: border-box;
+  min-width: 11ch;
+}
+.pnx-bar .pnx-pace-why {
+  display: block;
+  max-width: none;
+}
+/* The popovers of the bar and the menus. */
+.pnx-bar .pnx-pop-panel {
+  border-radius: var(--pnx-ui-radius-pop);
+  background: var(--pnx-ui-pop-bg);
+  box-shadow: var(--pnx-ui-pop-shadow);
+}
+.pnx-menu-head {
+  padding: 6px 12px 4px;
+  color: var(--pnx-chrome-dim);
+  font: 600 10.5px var(--pnx-ui-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.pnx-menu-sep {
+  height: 1px;
+  margin: 4px 6px;
+  background: var(--pnx-ui-line);
+}
+.pnx-menu .pnx-switch {
+  margin: 2px 8px 4px;
+}
+.pnx-menuitem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: var(--pnx-ui-hit);
+}
+.pnx-menuitem-label {
+  flex: 1;
+}
+.pnx-menuitem-key {
+  color: var(--pnx-chrome-dim);
+  font: 500 var(--pnx-ui-text-sm) var(--pnx-ui-mono);
+}
+.pnx-menuitem[role='menuitemradio']::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  margin-right: -4px;
+}
+.pnx-menuitem[aria-checked='true']::before {
+  background: var(--pnx-ui-accent);
+}
+@media (max-width: 1240px) {
+  .pnx-mode-btn span {
+    display: none;
+  }
+  .pnx-mode-btn {
+    padding: 0 9px;
+  }
+}
+@media (max-width: 1100px) {
+  .pnx-bar-tools,
+  .pnx-bar .pnx-pace {
+    display: none;
+  }
+  .pnx-bar .pnx-timers {
+    grid-template-columns: var(--pnx-ui-hit) var(--pnx-ui-clock-w);
+  }
+}
+@media (max-width: 700px) {
+  .pnx-bar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    height: auto;
+    padding: 6px 12px;
+  }
+  .pnx-bar-mid {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .pnx-bar-layout {
+    display: none;
+  }
+}
+/* Skins: each sets the shape, type and motion tokens; their colours come from tokens.css. */
+html[data-pnx-skin='studio'] {
+  --pnx-ui-radius: 4px;
+  --pnx-ui-radius-sm: 3px;
+  --pnx-ui-radius-pop: 6px;
+  --pnx-ui-font: var(--c-mono);
+  --pnx-ui-text: 12.5px;
+  --pnx-ui-on-accent: var(--pnx-chrome-bg);
+  --pnx-ui-bar-bg: var(--pnx-chrome-bg);
+  --pnx-ui-motion: 0.1s;
+}
+html[data-pnx-skin='contrast'] {
+  --pnx-ui-hit: 40px;
+  --pnx-ui-bar-h: 64px;
+  --pnx-ui-text: 15px;
+  --pnx-ui-text-sm: 13px;
+  --pnx-ui-radius: 0px;
+  --pnx-ui-radius-sm: 0px;
+  --pnx-ui-radius-pop: 0px;
+  --pnx-ui-line: var(--pnx-chrome-text);
+  --pnx-ui-pop-shadow: 0 0 0 2px var(--pnx-chrome-text);
+  --pnx-ui-motion: 0s;
+}
+html[data-pnx-skin='contrast'] :is(.pnx-btn, .pnx-seg, .pnx-mode-btn):focus-visible {
+  outline-width: 3px;
+}
+html[data-pnx-density='compact'] {
+  --pnx-ui-bar-h: 46px;
+}
+/* Stage reads the clock from arm's length: the same fixed columns, wider. */
+html[data-pnx-layout='stage'] {
+  --pnx-ui-clock-w: 300px;
+  --pnx-ui-total-w: 196px;
+}

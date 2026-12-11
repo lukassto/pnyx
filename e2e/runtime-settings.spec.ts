@@ -2,6 +2,7 @@ import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { type BrowserContext, type Locator, type Page, expect, test } from '@playwright/test';
+import { setSwitch } from './helpers/speaker';
 import { writeFixture } from './helpers/runtime-fixture';
 
 interface Pair {
@@ -38,7 +39,11 @@ const row = (notes: Page, section: string, label: string): Locator =>
     .first();
 const pick = async (notes: Page, section: string, label: string, value: string): Promise<void> => {
   await panel(notes);
-  await row(notes, section, label).getByRole('button', { name: value, exact: true }).click();
+  const at = row(notes, section, label);
+  // An on and off setting is a switch; every other one is a group of buttons.
+  if ((value === 'On' || value === 'Off') && (await at.getByRole('switch').count()) > 0)
+    return setSwitch(at, value);
+  await at.getByRole('button', { name: value, exact: true }).click();
 };
 const stroke = async (notes: Page): Promise<void> => {
   const a = await at(notes, 0.2, 0.5);

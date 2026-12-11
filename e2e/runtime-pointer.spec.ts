@@ -2,6 +2,7 @@ import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { type BrowserContext, type Page, expect, test } from '@playwright/test';
+import { setSwitch } from './helpers/speaker';
 import { writeFixture } from './helpers/runtime-fixture';
 import { settle } from './helpers/settle';
 
@@ -172,7 +173,7 @@ test.describe('marks in progress on the deck', () => {
     await settings(notes);
     await notes.locator('.pnx-settings details').first().evaluate((d) => d.setAttribute('open', ''));
     const row = notes.locator('.pnx-srow', { hasText: 'Show marks while drawing on the deck' });
-    await row.getByRole('button', { name: 'Off', exact: true }).click();
+    await setSwitch(row, 'Off');
     await notes.keyboard.press('Escape');
     await notes.mouse.move(a.x, a.y);
     await notes.mouse.down();

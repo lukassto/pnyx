@@ -1,11 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Lukas Stoll
 // SPDX-License-Identifier: MIT
 
-import { PRESETS, PRESET_NAMES, type Preset } from './layout';
+import { PRESETS, PRESET_NAMES, type Mode, type Preset, isMode } from './layout';
 import type { SettingId } from './settings';
 
-/** The panels of the speaker page that an arrangement places. The timer sits in the bar and is not placed. */
-const PANEL_IDS = ['current', 'next', 'notes', 'slides', 'tools'] as const;
+/** The panels of the speaker page that an arrangement places. The timer sits in the bar unless a tree places it. */
+export const PANEL_IDS = ['current', 'next', 'notes', 'slides', 'tools', 'timer'] as const;
 export type PanelId = (typeof PANEL_IDS)[number];
 
 /** Panels shown together in one place, as tabs when there are several. */
@@ -116,9 +116,44 @@ export function treeOf(v: {
   return { v: 1, root: { dir: 'row', parts } };
 }
 
-/** The named arrangements as trees. `PRESETS` of the values and these describe the same pages. */
+/**
+ * The two modes as trees. Notes first: the notes in the middle, the current slide with its tools
+ * on the left, the next slide and the slide list on the right. Mark: the current slide large with
+ * its tools, the next slide and the notes beside it.
+ */
+const MODE_TREES: Readonly<Record<Mode, LayoutTree>> = {
+  'notes-first': {
+    v: 1,
+    root: {
+      dir: 'row',
+      parts: [
+        part(28, area('current', 'tools')),
+        part(44, area('notes')),
+        part(28, { dir: 'column', parts: [part(40, area('next')), part(60, area('slides'))] }),
+      ],
+    },
+  },
+  mark: {
+    v: 1,
+    root: {
+      dir: 'row',
+      parts: [
+        part(70, area('current', 'tools')),
+        part(30, {
+          dir: 'column',
+          parts: [part(30, area('next')), part(70, area('notes', 'slides'))],
+        }),
+      ],
+    },
+  },
+};
+
+/** The named arrangements as trees. For the presets of values, `PRESETS` and these describe the same pages. */
 export const PRESET_TREES = Object.fromEntries(
-  PRESET_NAMES.map((name) => [name, treeOf({ previewSide: 'left', ...PRESETS[name] })]),
+  PRESET_NAMES.map((name) => [
+    name,
+    isMode(name) ? MODE_TREES[name] : treeOf({ previewSide: 'left', ...PRESETS[name] }),
+  ]),
 ) as Readonly<Record<Preset, LayoutTree>>;
 
 /** What the page needs from a tree: which panels show, where the preview sits and the two split sizes. */

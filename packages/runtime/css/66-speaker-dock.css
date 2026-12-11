@@ -1,0 +1,276 @@
+/* A docked arrangement: rows and columns of frames drawn from the layout tree, with lines between. */
+.pnx-pcurrent {
+  display: contents;
+}
+.pnx-dock {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  padding: 4px var(--pnx-ui-pad) var(--pnx-ui-pad);
+}
+.pnx-dock[hidden],
+.pnx-grid[hidden],
+.pnx-dframe-body[hidden] {
+  display: none;
+}
+.pnx-dsplit,
+.pnx-dpart {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+}
+.pnx-dsplit[data-dir='column'] {
+  flex-direction: column;
+}
+.pnx-dpart > *,
+.pnx-dock > * {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+}
+.pnx-dline {
+  position: relative;
+  flex: 0 0 var(--pnx-ui-gutter);
+  cursor: col-resize;
+  touch-action: none;
+}
+.pnx-dsplit[data-dir='column'] > .pnx-dline {
+  cursor: row-resize;
+}
+.pnx-dline::after {
+  content: '';
+  position: absolute;
+  inset: 20% calc(50% - 1px);
+  border-radius: 2px;
+  background: var(--pnx-ui-line);
+  opacity: 0;
+  transition: opacity var(--pnx-ui-motion);
+}
+.pnx-dsplit[data-dir='column'] > .pnx-dline::after {
+  inset: calc(50% - 1px) 25%;
+}
+.pnx-dline:is(:hover, :focus-visible, .is-drag)::after {
+  opacity: 1;
+}
+.pnx-dline:is(:focus-visible, .is-drag)::after {
+  background: var(--pnx-ui-accent);
+}
+.pnx-dframe {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow: hidden;
+}
+.pnx-dframe-body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.pnx-dframe-body:is([data-panel='notes'], [data-panel='slides'], [data-panel='timer']) {
+  flex: 1 1 0;
+}
+.pnx-dock .pnx-pcurrent,
+.pnx-dock .pnx-next-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1 1 0;
+  min-height: 0;
+}
+/* The previews fit their frame both ways; the caption, the buttons and the tools of the slide keep their room. */
+.pnx-dock .pnx-dframe:has(> [data-panel='current']),
+.pnx-dock .pnx-dframe:has(> [data-panel='next']) {
+  container-type: size;
+}
+.pnx-dock .pnx-dframe-body:is([data-panel='current'], [data-panel='next']),
+.pnx-dock .pnx-dframe-body:is([data-panel='current'], [data-panel='next']) > * {
+  flex: none;
+}
+.pnx-dock :is(.pnx-current, .pnx-next) {
+  container-type: normal;
+  display: flex;
+  flex: none;
+  justify-content: center;
+  align-items: flex-start;
+}
+.pnx-dock .pnx-preview-current {
+  width: min(100cqw, (100cqh - var(--pnx-ui-slide-reserve, 150px)) * var(--pnx-ratio-n, 1.78));
+}
+.pnx-dock .pnx-preview-next {
+  width: min(100cqw, (100cqh - 28px) * var(--pnx-ratio-n, 1.78));
+}
+@container (max-width: 640px) {
+  .pnx-dock .pnx-preview-current {
+    width: min(
+      100cqw,
+      (100cqh - var(--pnx-ui-slide-reserve-narrow, 200px)) * var(--pnx-ratio-n, 1.78)
+    );
+  }
+}
+.pnx-dock .pnx-caption {
+  justify-content: flex-start;
+}
+.pnx-notes-head .pnx-fontbar {
+  margin-left: auto;
+}
+.pnx-dock .pnx-notes {
+  flex: 1 1 0;
+  min-height: 0;
+}
+.pnx-dock .pnx-pane-slides {
+  overflow: auto;
+}
+.pnx-dframe-body[data-panel='slides'] {
+  overflow: auto;
+}
+/* The timer as a panel: the clock large, readable from the lectern. */
+.pnx-dframe-body[data-panel='timer'] {
+  justify-content: center;
+  align-items: center;
+  border-radius: var(--pnx-ui-radius);
+  background: var(--pnx-chrome-surface);
+  box-shadow: 0 0 0 1px var(--pnx-ui-line);
+}
+.pnx-dframe .pnx-timers {
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.pnx-dframe .pnx-total {
+  font: 600 clamp(28px, 5vw, 64px) / 1.1 var(--pnx-ui-mono);
+}
+/* Small columns: the tool row keeps its icons and drops the words. */
+.pnx-dock .pnx-dframe-body[data-panel='tools'] {
+  container-type: inline-size;
+}
+@container (max-width: 640px) {
+  .pnx-tools .pnx-tool-label {
+    display: none;
+  }
+}
+.pnx-dframe-head {
+  display: flex;
+  gap: 2px;
+  min-height: var(--pnx-ui-hit);
+  border-bottom: 1px solid var(--pnx-ui-line);
+}
+.pnx-dframe-tab {
+  display: inline-flex;
+  white-space: nowrap;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px 0 4px;
+  border: 0;
+  border-radius: var(--pnx-ui-radius-sm) var(--pnx-ui-radius-sm) 0 0;
+  background: transparent;
+  color: var(--pnx-chrome-muted);
+  font: 600 var(--pnx-ui-text-sm) var(--pnx-ui-font);
+  cursor: grab;
+  touch-action: none;
+}
+.pnx-dframe-tab.is-on {
+  color: var(--pnx-chrome-text);
+  box-shadow: inset 0 -2px 0 var(--pnx-ui-accent);
+}
+/* The grip of a panel: drag it to move the panel, double-click to maximise. */
+.pnx-grip {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin-right: 4px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--pnx-chrome-dim);
+  cursor: grab;
+  touch-action: none;
+  vertical-align: middle;
+}
+.pnx-grip::before {
+  content: '';
+  position: absolute;
+  inset: -5px;
+}
+.pnx-grip .pnx-ic {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2.6;
+}
+.pnx-grip:hover {
+  background: var(--pnx-chrome-hover);
+  color: var(--pnx-chrome-text);
+}
+.pnx-dframe-tab .pnx-ic {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2.6;
+  color: var(--pnx-chrome-dim);
+}
+[data-drag-panel] {
+  user-select: none;
+}
+[data-pnx-dragging] {
+  cursor: grabbing;
+}
+[data-pnx-dragging] [data-pnx-area] {
+  outline: 1px dashed var(--pnx-ui-line);
+  outline-offset: 2px;
+  border-radius: var(--pnx-ui-radius);
+}
+.pnx-dropzone {
+  position: fixed;
+  z-index: 90;
+  border-radius: var(--pnx-ui-radius);
+  background: color-mix(in srgb, var(--pnx-ui-accent) 20%, transparent);
+  box-shadow: inset 0 0 0 2px var(--pnx-ui-accent);
+  pointer-events: none;
+  transition:
+    left 0.08s,
+    top 0.08s,
+    width 0.08s,
+    height 0.08s;
+}
+.pnx-dropzone[hidden],
+.pnx-drag-ghost[hidden] {
+  display: none;
+}
+.pnx-drag-ghost {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 91;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--pnx-ui-accent);
+  color: var(--pnx-ui-on-accent);
+  font: 600 var(--pnx-ui-text-sm) var(--pnx-ui-font);
+  pointer-events: none;
+}
+/* A maximised panel covers the page under the bar until it is given back. */
+[data-pnx-max] .is-max {
+  position: fixed;
+  inset: calc(var(--pnx-ui-bar-h) + 8px) var(--pnx-ui-pad) var(--pnx-ui-pad);
+  z-index: 40;
+  padding: 8px;
+  border-radius: var(--pnx-ui-radius);
+  background: var(--pnx-chrome-bg);
+  box-shadow: var(--pnx-ui-pop-shadow);
+}
+/* Switching modes: the frames fade in place, quickly, and never with motion off. */
+[data-pnx-switching] .pnx-dframe {
+  animation: pnx-dock-in 0.2s var(--pnx-ui-ease);
+}
+@keyframes pnx-dock-in {
+  from {
+    opacity: 0.4;
+    transform: scale(0.985);
+  }
+}
+.pnx-dock .pnx-notes-head {
+  flex-wrap: wrap;
+}

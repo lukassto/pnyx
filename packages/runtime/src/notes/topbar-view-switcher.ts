@@ -11,8 +11,11 @@ export interface ViewSwitcher {
   select(mode: ViewMode): void;
 }
 
-/** The segmented buttons that choose between the speaker views. */
-export function createViewSwitcher(ctx: Ctx, onView: (mode: ViewMode) => void): ViewSwitcher {
+/** The segmented buttons that choose between the speaker views, in their own group (it sits in the present menu). */
+export function createViewSwitcher(
+  ctx: Ctx,
+  onView: (mode: ViewMode) => void,
+): ViewSwitcher & { readonly el: HTMLElement } {
   const { doc } = ctx.env;
   const { t } = ctx;
   const buttons = DEFAULTS.views.map((mode) => {
@@ -25,11 +28,12 @@ export function createViewSwitcher(ctx: Ctx, onView: (mode: ViewMode) => void): 
     b.addEventListener('click', () => onView(mode));
     return b;
   });
-  const host = ctx.layout.slots.switcher;
+  const host = h(doc, 'div', { class: 'pnx-switch' });
   host.setAttribute('role', 'group');
   host.setAttribute('aria-label', t('view.label'));
   host.append(...buttons);
   return {
+    el: host,
     select: (mode) =>
       buttons.forEach((b) => {
         const on = b.getAttribute('data-view') === mode;

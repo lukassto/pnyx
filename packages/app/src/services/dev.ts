@@ -14,6 +14,7 @@ import { createEditHandlers } from './edit';
 import { removeSession, writeSession } from './session-file';
 import { findingLine, uniqueFindings } from './dev-report';
 import { withLayout } from '../present/layouts';
+import { APP_DEFAULTS } from '../config/defaults';
 import { infoFor, untilAborted } from './serve';
 import type { ServeInfo } from './serve';
 
@@ -145,7 +146,10 @@ export async function devService(
       await rebuild();
     }
   };
-  const stop = deps.watcher.watch(deps.fs.root, [input.output], () => void rebuild());
+  // The marks file is written by this server while the talk runs; a rebuild for it would reload
+  // the speaker page mid-talk and drop the token of its address, so it is no source to watch.
+  const marksFile = `${first.value.loaded.file.split(/[\\/]/).pop()?.replace(/\.md$/, '') ?? ''}${APP_DEFAULTS.files.marksSuffix}`;
+  const stop = deps.watcher.watch(deps.fs.root, [input.output, marksFile], () => void rebuild());
   await untilAborted(input.signal);
   stop();
   await removeSession(deps);

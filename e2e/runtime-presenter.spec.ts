@@ -2,6 +2,7 @@ import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { type BrowserContext, type Page, expect, test } from '@playwright/test';
+import { setSwitch, showView } from './helpers/speaker';
 import { writeFixture } from './helpers/runtime-fixture';
 import { idle, settle } from './helpers/settle';
 
@@ -138,7 +139,7 @@ test.describe('marks', () => {
     expect(pill.y >= slide.y + slide.height || pill.y + pill.height <= slide.y).toBe(true);
     await notes.keyboard.press('Escape');
     await notes.getByRole('button', { name: 'Settings', exact: true }).click();
-    await notes.locator('.pnx-srow', { hasText: 'Show marks on the deck' }).getByRole('button', { name: 'Off' }).first().click();
+    await setSwitch(notes.locator('.pnx-srow', { hasText: 'Show marks on the deck' }).first(), 'Off');
     await notes.keyboard.press('Escape');
     await notes.keyboard.press('m');
     await expect(notes.locator('.pnx-hint-state')).toHaveText('Private');
@@ -164,7 +165,8 @@ test.describe('notes and layout', () => {
   });
 
   test('Presenter puts notes right and fills the height, Split puts them under a big slide, Next fills its column', async ({ context }) => {
-    const { notes } = await open(context);
+    // The two columns of Balanced, which this test measures, for this load only.
+    const { notes } = await open(context, '?layout=balanced');
     await notes.setViewportSize({ width: 1440, height: 860 });
     const box = async (sel: string) => (await notes.locator(sel).boundingBox())!;
     const cur = await box('.pnx-preview-current');
@@ -173,7 +175,7 @@ test.describe('notes and layout', () => {
     expect(panel.x).toBeGreaterThan(cur.x + cur.width);
     expect(panel.y + panel.height).toBeGreaterThan(860 - 30);
     expect(next.width).toBeGreaterThan(panel.width - 4);
-    await notes.getByRole('button', { name: 'Split' }).click();
+    await showView(notes, 'Split');
     await expect(notes.locator('.pnx-speaker')).toHaveAttribute('data-view', 'split');
     const cur2 = await box('.pnx-preview-current');
     const panel2 = await box('.pnx-notes');

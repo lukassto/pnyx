@@ -69,5 +69,7 @@ export const CssSchema = z.strictObject({
       light: schemeValues,
       dark: schemeValues,
     }),
+    // Skins of the speaker page: every scheme token, set on top of any appearance.
+    skins: z.record(tokenName, schemeValues),
   }),
 });

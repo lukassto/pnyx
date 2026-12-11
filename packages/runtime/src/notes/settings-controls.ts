@@ -11,13 +11,37 @@ export interface Control {
   sync(): void;
 }
 
-/** A group of buttons where one is pressed. */
+/** An on and off pair as one switch: a button with `role="switch"` that names what it turns on. */
+function onOffSwitch<T extends string>(
+  env: Env,
+  label: string,
+  get: () => T,
+  set: (v: T) => void,
+): Control {
+  const knob = h(env.doc, 'span', { class: 'pnx-switch-knob' });
+  const el = h(
+    env.doc,
+    'button',
+    { type: 'button', role: 'switch', class: 'pnx-toggle', 'aria-label': label },
+    knob,
+  );
+  el.addEventListener('click', () => set((get() === 'on' ? 'off' : 'on') as T));
+  return { el, sync: () => el.setAttribute('aria-checked', String(get() === 'on')) };
+}
+
+/** A group of buttons where one is pressed. An on and off pair is drawn as a switch. */
 export function segmented<T extends string>(
   env: Env,
   options: readonly { value: T; label: string }[],
   get: () => T,
   set: (v: T) => void,
+  label = '',
 ): Control {
+  const values = options
+    .map((o) => o.value)
+    .sort()
+    .join(' ');
+  if (values === 'off on') return onOffSwitch(env, label, get, set);
   const el = h(env.doc, 'div', { class: 'pnx-seg-group', role: 'group' });
   const buttons = options.map((o) => {
     const b = h(env.doc, 'button', { type: 'button', class: 'pnx-seg' }, o.label);

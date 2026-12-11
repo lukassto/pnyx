@@ -2,8 +2,10 @@
 // SPDX-License-Identifier: MIT
 
 import { h } from '../dom/h';
-import { icon } from '../dom/icons';
+import { PRESET_NAMES } from '../logic/layout';
 import type { Ctx } from './ctx';
+import { barButton, menuItem } from './bar-button';
+import type { LayoutControl } from './layout-control';
 import type { Popover, PopoverHost } from './popover';
 
 export interface MenuActions {
@@ -26,45 +28,93 @@ export interface MoreMenu {
   setDev(on: boolean): void;
 }
 
-/** The "more" menu of the speaker bar. */
-export function createMoreMenu(ctx: Ctx, pops: PopoverHost, actions: MenuActions): MoreMenu {
-  const { env, t } = ctx;
-  const { doc } = env;
-  const item = (label: string, run: () => void): HTMLButtonElement => {
-    const b = h(doc, 'button', { type: 'button', class: 'pnx-menuitem', role: 'menuitem' }, label);
-    b.addEventListener('click', () => {
-      popover.close(true);
-      run();
-    });
-    return b;
-  };
+const sep = (ctx: Ctx): HTMLElement =>
+  h(ctx.env.doc, 'div', { class: 'pnx-menu-sep', role: 'separator' });
+
+/**
+ * The present menu of the bar: the views (the switcher goes in `views`), the second screen and
+ * the things one does with a talk: links, fullscreen, the handout, marks and the timer.
+ */
+export function createPresentMenu(
+  ctx: Ctx,
+  pops: PopoverHost,
+  actions: MenuActions,
+  views: HTMLElement,
+): MoreMenu {
+  const { t } = ctx;
+  const close = (): void => popover.close(true);
+  const item = (label: string, run: () => void, keys?: string): HTMLButtonElement =>
+    menuItem(ctx, label, run, close, keys);
   const sendItem = item(t('marks.send'), actions.sendMarks);
   sendItem.hidden = true;
-  const more = h(
-    doc,
-    'button',
-    { type: 'button', class: 'pnx-btn pnx-ib', title: t('bar.menu'), 'aria-label': t('bar.menu') },
-    icon(env, 'dots'),
-  );
   const popover = pops.make({
-    trigger: more,
+    trigger: barButton(ctx, { icon: 'present', label: t('bar.menu'), cls: 'pnx-present-btn' }),
     panel: h(
-      doc,
+      ctx.env.doc,
       'div',
       { class: 'pnx-menu' },
+      h(ctx.env.doc, 'div', { class: 'pnx-menu-head' }, t('view.label')),
+      views,
+      sep(ctx),
       item(t('menu.second'), actions.secondScreen),
+      item(t('deck.fullscreen'), actions.fullscreen, 'F'),
       item(t('menu.copyLink'), actions.copyLink),
-      item(t('deck.fullscreen'), actions.fullscreen),
+      item(t('menu.print'), actions.print),
+      sep(ctx),
       item(t('menu.exportMarks'), actions.exportMarks),
       sendItem,
-      item(t('menu.layoutNext'), actions.layoutNext),
-      item(t('menu.layoutSwap'), actions.layoutSwap),
-      item(t('menu.layoutReset'), actions.layoutReset),
-      item(t('menu.print'), actions.print),
-      item(t('menu.resetTimer'), actions.resetTimer),
+      item(t('menu.resetTimer'), actions.resetTimer, 'R'),
     ),
     role: 'menu',
     label: t('bar.menu'),
   });
   return { popover, setDev: (on) => void (sendItem.hidden = !on) };
+}
+
+/** The layout menu: the arrangements with the current one ticked, swap, my layout, reset, move a panel. */
+export function createLayoutMenu(
+  ctx: Ctx,
+  pops: PopoverHost,
+  layout: LayoutControl,
+  movePanel: () => void,
+): Popover {
+  const { t, settings, env } = ctx;
+  const close = (): void => popover.close(true);
+  const item = (label: string, run: () => void, keys?: string): HTMLButtonElement =>
+    menuItem(ctx, label, run, close, keys);
+  const presets = PRESET_NAMES.map((name) => {
+    const b = item(t(`set.layout.${name}`), () => layout.preset(name));
+    b.setAttribute('role', 'menuitemradio');
+    b.setAttribute('data-layout', name);
+    return b;
+  });
+  const sync = (): void =>
+    presets.forEach((b) =>
+      b.setAttribute(
+        'aria-checked',
+        String(b.getAttribute('data-layout') === settings.get('layout')),
+      ),
+    );
+  const popover = pops.make({
+    trigger: barButton(ctx, { icon: 'layout', label: t('bar.layout'), keys: 'A' }),
+    panel: h(
+      env.doc,
+      'div',
+      { class: 'pnx-menu' },
+      h(env.doc, 'div', { class: 'pnx-menu-head' }, t('set.layout')),
+      ...presets,
+      sep(ctx),
+      item(t('menu.layoutSwap'), layout.swap, '⇧A'),
+      item(t('menu.movePanel'), movePanel),
+      item(t('menu.saveMine'), layout.saveMine),
+      item(t('menu.useMine'), layout.useMine),
+      item(t('menu.layoutReset'), layout.reset),
+    ),
+    role: 'menu',
+    label: t('bar.layout'),
+    onOpen: sync,
+  });
+  // Radio items count as menu items for the arrow keys of the popover.
+  presets.forEach((b) => b.classList.add('pnx-menuitem'));
+  return popover;
 }

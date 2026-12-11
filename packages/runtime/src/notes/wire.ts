@@ -59,7 +59,7 @@ export function wirePage(ctx: Ctx, p: Parts): () => void {
 /** Drawing on the preview, the timer tick and the look heartbeat. Returns one function that stops all three. */
 export function startLoops(
   ctx: Ctx,
-  p: { current: Preview; draw: DrawState; timers: Timers; sendLook: () => void },
+  p: { current: Preview; draw: DrawState; timers: Timers; sendLook: () => void; tab: () => void },
 ): () => void {
   const { env, session, settings } = ctx;
   const stops = [
@@ -68,7 +68,10 @@ export function startLoops(
       arrow: () => settings.get('mirrorPointer') === 'on',
       smoothing: () => smoothingOf(settings),
     }),
-    env.clock.every(DEFAULTS.heartbeatMs / 4, () => p.timers.update()),
+    env.clock.every(DEFAULTS.heartbeatMs / 4, () => {
+      p.timers.update();
+      p.tab();
+    }),
     env.clock.every(DEFAULTS.heartbeatMs, p.sendLook),
   ];
   return () => stops.forEach((stop) => stop());

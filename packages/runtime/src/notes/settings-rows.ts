@@ -50,6 +50,34 @@ function resetButton(
   return reset;
 }
 
+const slug = (s: string): string => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-');
+
+/** The reset of a whole section: every row in it back to its default, with undo. */
+function groupReset(
+  ctx: Ctx,
+  ops: ReturnType<typeof resetOps>,
+  section: HTMLElement,
+): HTMLButtonElement {
+  const { t, toast } = ctx;
+  const b = h(
+    ctx.env.doc,
+    'button',
+    { type: 'button', class: 'pnx-link pnx-greset' },
+    t('set.groupReset'),
+  );
+  b.addEventListener('click', () => {
+    const ids = Array.from(section.querySelectorAll('[data-ids]')).flatMap(
+      (r) => (r.getAttribute('data-ids') ?? '').split(' ').filter(Boolean) as SettingId[],
+    );
+    const before = Object.fromEntries(ids.map((id) => [id, ops.reset(id)] as const));
+    toast.show(t('toast.groupReset', { group: section.querySelector('h3')?.textContent ?? '' }), {
+      label: t('notes.undo'),
+      run: () => ops.restore(before),
+    });
+  });
+  return b;
+}
+
 /** The closed "More" block of a group, or nothing when the group has no rare rows. */
 function moreSection(ctx: Ctx, more: readonly HTMLElement[]): HTMLElement[] {
   const { doc } = ctx.env;
@@ -64,24 +92,29 @@ export function createRows(ctx: Ctx): Rows {
   const { env, t, settings } = ctx;
   const ops = resetOps(settings);
   const { doc } = env;
-  const rows: { ids: SettingId[]; ctl: Control; reset: HTMLButtonElement }[] = [];
+  const rows: { ids: SettingId[]; ctl: Control; reset: HTMLButtonElement; el: HTMLElement }[] = [];
   const sync = (): void => {
     for (const r of rows) {
       r.ctl.sync();
-      r.reset.hidden = r.ids.every((id) => ops.isDefault(id));
+      const same = r.ids.every((id) => ops.isDefault(id));
+      r.reset.hidden = same;
+      r.el.toggleAttribute('data-changed', !same);
     }
   };
   const row = (label: string, ctl: Control, ...ids: SettingId[]): HTMLElement => {
     const reset = resetButton(ctx, ops, label, ids);
-    rows.push({ ids, ctl, reset });
-    return h(
+    // A switch carries no words of its own, so it takes the label of its row.
+    if (ctl.el.getAttribute('role') === 'switch') ctl.el.setAttribute('aria-label', label);
+    const el = h(
       doc,
       'div',
-      { class: 'pnx-srow' },
+      { class: 'pnx-srow', 'data-ids': ids.join(' ') },
       h(doc, 'span', { class: 'pnx-slabel' }, label),
       ctl.el,
       reset,
     );
+    rows.push({ ids, ctl, reset, el });
+    return el;
   };
   const onOff = (id: OnOff): Control =>
     segmented(
@@ -100,8 +133,14 @@ export function createRows(ctx: Ctx): Rows {
       () => settings.get(id) as string,
       (v) => settings.set(id, v as never),
     );
-  const section = (title: string, ...kids: HTMLElement[]): HTMLElement =>
-    h(doc, 'section', { class: 'pnx-ssection' }, h(doc, 'h3', {}, title), ...kids);
+  const section = (title: string, ...kids: HTMLElement[]): HTMLElement => {
+    const el = h(doc, 'section', { class: 'pnx-ssection', id: `pnx-set-${slug(title)}` });
+    el.append(
+      h(doc, 'div', { class: 'pnx-shead' }, h(doc, 'h3', {}, title), groupReset(ctx, ops, el)),
+      ...kids,
+    );
+    return el;
+  };
   const group = (title: string, main: readonly HTMLElement[], more: readonly HTMLElement[]) =>
     section(title, ...main, ...moreSection(ctx, more));
   return { row, sync, onOff, choice, section, group };

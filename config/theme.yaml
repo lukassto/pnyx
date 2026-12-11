@@ -24,6 +24,9 @@ css:
       mint: '#2dd4bf'
       mint-alt: '#34d399'
       ink-soft: '#111'
+      live-red: '#ff1f3d'
+      amber: '#f59e0b'
+      yellow: '#ffe14d'
     # Roles that look the same in every scheme.
     fixed:
       # The blank screens and the chips that stand for them.
@@ -46,6 +49,12 @@ css:
       pointer-halo: var(--pnx-chrome-tone-white)
       pointer-white-fill: var(--pnx-chrome-tone-white)
       pointer-white-halo: var(--pnx-chrome-tone-ink-soft)
+      # The badge of the speaker page's tab icon: loud, so the tab stands out among many. Running,
+      # paused, not started, and the ring that sets it off (white when the talk is over time).
+      live: var(--pnx-chrome-tone-live-red)
+      live-paused: var(--pnx-chrome-tone-amber)
+      live-idle: var(--pnx-chrome-tone-grey)
+      live-ring: var(--pnx-chrome-tone-white)
     # The deck variable that `auto` reads for each token. The scheme value is its fallback, so a page
     # without a deck theme still looks right.
     follow:
@@ -123,6 +132,47 @@ css:
         cue-point: '#fb923c'
         cue-pause: '#fbbf24'
         cue-demo: '#f472b6'
+    # Skins of the speaker page: a full set of colours each, set by the `skin` setting on top of any
+    # appearance. Calm is the appearance itself and has no block. A skin never follows the deck.
+    skins:
+      studio:
+        bg: '#07080a'
+        bg-alt: '#0d0f13'
+        surface: '#121419'
+        text: '#f4f5f7'
+        muted: '#9aa0ab'
+        dim: '#5d636e'
+        border: '#22262e'
+        success: '#5eead4'
+        danger: '#ff5d73'
+        accent: '#ff7a1a'
+        accent-alt: '#ffb15c'
+        shadow: '#000'
+        overlay: rgb(0 0 0 / 0.6)
+        cue-do: '#7cc4ff'
+        cue-ask: '#d0a5ff'
+        cue-point: '#ffa35c'
+        cue-pause: '#ffd166'
+        cue-demo: '#ff8fc7'
+      contrast:
+        bg: '#000'
+        bg-alt: '#000'
+        surface: '#000'
+        text: '#fff'
+        muted: '#fff'
+        dim: '#d0d0d0'
+        border: '#fff'
+        success: '#00ff7f'
+        danger: '#ff4d4d'
+        accent: var(--pnx-chrome-tone-yellow)
+        accent-alt: var(--pnx-chrome-tone-yellow)
+        shadow: '#000'
+        overlay: rgb(0 0 0 / 0.8)
+        cue-do: '#66b3ff'
+        cue-ask: '#e0a3ff'
+        cue-point: '#ffa64d'
+        cue-pause: '#ffe14d'
+        cue-demo: '#ff8fd0'
 
 shared:
   # The stage at 1920 px wide. Render lays out on it and lint judges against it.

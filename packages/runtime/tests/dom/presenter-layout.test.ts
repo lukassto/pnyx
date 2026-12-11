@@ -10,6 +10,8 @@ const html = (name: string): string | null => document.documentElement.getAttrib
 const stored = (env: { storage: { map: Map<string, string> } }): string[] =>
   [...env.storage.map.keys()].filter((k) => /layout|split|show|side|next-preview|font/.test(k));
 const undo = (): void => $('.pnx-toast-action').click();
+/** The two-column arrangements: the tests of the grid start from Balanced, for this load only. */
+const classic = (): void => url('/notes.html?layout=balanced');
 const withDeck = (presenter: unknown): string =>
   notesMarkup().replace('"v":1,', `"v":1,"presenter":${JSON.stringify(presenter)},`);
 
@@ -23,6 +25,7 @@ describe('arranging the speaker page', () => {
   });
 
   it('leaves the columns to the stylesheet until something is changed', () => {
+    classic();
     const env = boot();
     expect(root().style.getPropertyValue('--pnx-fr-main')).toBe('');
     expect(html('data-pnx-layout')).toBe('balanced');
@@ -31,6 +34,7 @@ describe('arranging the speaker page', () => {
   });
 
   it('cycles the presets with A, shows the width and offers undo that restores every value', () => {
+    classic();
     const env = boot();
     key('a');
     expect(html('data-pnx-layout')).toBe('stage');
@@ -38,7 +42,8 @@ describe('arranging the speaker page', () => {
     expect(root().style.getPropertyValue('--pnx-sy')).toBe('20');
     expect($('.pnx-toast').textContent).toContain('Layout: Stage');
     undo();
-    expect(html('data-pnx-layout')).toBe('balanced');
+    // The address only showed Balanced until the first change; undo gives back what is stored.
+    expect(html('data-pnx-layout')).toBe('notes-first');
     expect(root().style.getPropertyValue('--pnx-fr-main')).toBe('');
     expect(env.storage.map.has('pnyx:split-x')).toBe(false);
   });
@@ -66,6 +71,7 @@ describe('arranging the speaker page', () => {
   });
 
   it('moves a splitter with the arrow keys without changing the slide', () => {
+    classic();
     const env = boot();
     const bar = $('.pnx-split-x');
     expect(bar.getAttribute('role')).toBe('separator');
@@ -83,6 +89,7 @@ describe('arranging the speaker page', () => {
   });
 
   it('turns the arrow keys around when the preview sits on the right', () => {
+    classic();
     const env = boot();
     key('A', { shiftKey: true });
     $('.pnx-split-x').dispatchEvent(
@@ -92,13 +99,14 @@ describe('arranging the speaker page', () => {
   });
 
   it('resets the layout and offers undo, leaving the notes size alone', () => {
+    classic();
     const env = boot();
     key('a');
     key('+');
     $$('.pnx-menuitem')
       .find((b) => b.textContent === 'Reset layout')!
       .click();
-    expect(html('data-pnx-layout')).toBe('balanced');
+    expect(html('data-pnx-layout')).toBe('notes-first');
     expect(env.storage.map.has('pnyx:font')).toBe(true);
     undo();
     expect(html('data-pnx-layout')).toBe('stage');

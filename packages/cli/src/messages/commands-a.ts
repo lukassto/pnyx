@@ -150,7 +150,7 @@ export const COMMANDS_A: readonly CommandDef[] = [
         type: 'string',
         value: 'name',
         summary:
-          'Arrangement of the speaker page for this run: balanced, stage, notes, preview, next or notes-only. It goes into the speaker page address as ?layout= and is not stored.',
+          'Arrangement of the speaker page for this run: notes-first, mark, balanced, stage, notes, preview, next or notes-only. It goes into the speaker page address as ?layout= and is not stored.',
       },
       {
         name: 'no-speaker',

@@ -6,6 +6,7 @@ import { deMedia } from './de-media';
 import type { UiKey } from './en';
 import { deFields } from './de-fields';
 import { deLayout } from './de-layout';
+import { deSpeaker } from './de-speaker';
 import { dePresenter } from './de-presenter';
 
 export const de: Record<UiKey, string> = {
@@ -125,4 +126,5 @@ export const de: Record<UiKey, string> = {
   ...deMedia,
   ...deFields,
   ...deLayout,
+  ...deSpeaker,
 };

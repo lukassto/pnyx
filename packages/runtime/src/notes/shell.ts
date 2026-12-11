@@ -10,11 +10,13 @@ import type { LayoutControl } from './layout-control';
 import type { PopoverHost } from './popover';
 import { createSettingsUi } from './settings-ui';
 import type { Tabs } from './tabs';
-import { type Topbar, createTopbar } from './topbar';
+import { type MenuActions, type Topbar, createTopbar } from './topbar';
+import type { Toolbar } from './toolbar';
 import type { DevApi } from './host';
 
 export interface Shell {
   readonly topbar: Topbar;
+  readonly menu: MenuActions;
   readonly settingsUi: ReturnType<typeof createSettingsUi>;
   view(): ViewMode;
   switchView(mode: ViewMode): void;
@@ -48,6 +50,8 @@ export function createShell(
   dev: () => DevApi | null,
   onPlaced: () => void,
   layout: LayoutControl,
+  bar: Toolbar,
+  palette: (query?: string) => void,
 ): Shell {
   const { env, t, session, settings, data, toast } = ctx;
   const { win } = env;
@@ -68,22 +72,28 @@ export function createShell(
     transports: describe,
     status,
     layout,
+    close: () => topbar.settings.close(true),
   });
   const sendMarks = (): void =>
     void dev()
       ?.postMarks(exporter.file())
       .then((ok) => toast.show(t(ok ? 'marks.sent' : 'marks.sendFailed')));
+  const menu = createMenuActions(ctx, exporter, sendMarks, layout);
   const topbar = createTopbar(ctx, pops, {
     onView: (m) => shell.switchView(m),
     onHelp: () => help.toggle(),
     settingsUi,
-    menu: createMenuActions(ctx, exporter, sendMarks, layout),
+    menu,
     reconnect: () => session.reconnect(),
     describe,
     onPlaced,
+    layout,
+    bar,
+    palette,
   });
   const shell: Shell = {
     topbar,
+    menu,
     settingsUi,
     view: () => view,
     tab: () => parsed.tab,
