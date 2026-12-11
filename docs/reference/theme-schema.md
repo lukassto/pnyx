@@ -12,7 +12,7 @@ v: 1
 name: my-theme
 label: My theme
 mode: dark
-aspect: '16:9'
+aspect: fill
 colors:
   bg: '#06161B'
   bgAlt: '#0D2630'
@@ -42,7 +42,7 @@ radius: { card: 1.25rem }
 | `name` | slug | Required. Lowercase letters, digits and hyphens. |
 | `label` | text | Optional display name, 40 characters. |
 | `mode` | enum | Required: `light` or `dark`. The scheme that `colors` describes. |
-| `aspect` | enum | Stage shape: `16:9` (default), `16:10`, `4:3` or `fill` (follows the browser window, see the [stage reference](stage.md)). The deck field `aspect` wins over it. |
+| `aspect` | enum | Stage shape: `fill` (default, follows the browser window, see the [stage reference](stage.md)), or `16:9`, `16:10` and `4:3` for older projectors and fixed-format exports. The deck field `aspect` wins over it. |
 | `colors` | object | Required. All eleven colour tokens below. |
 | `colorsAlt` | object | Optional. Any of the colour tokens, for the other colour scheme. |
 | `fonts` | object | Required. Roles `body`, `heading` and `mono`. |

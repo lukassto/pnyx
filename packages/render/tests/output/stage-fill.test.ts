@@ -48,8 +48,14 @@ describe('fill css', () => {
 });
 
 describe('render with a fill stage', () => {
-  it('leaves a deck without a fill stage untouched', () => {
-    const out = mustRender(STARTER, 'cyan-mint');
+  it('fills the browser by default', () => {
+    const page = fileOf(mustRender(STARTER, 'cyan-mint'), 'index.html');
+    expect(page).toContain('data-aspect="fill"');
+    expect(dataOf(page).aspect).toMatchObject({ w: 1920, h: 1080 });
+  });
+
+  it('leaves a deck with a fixed shape untouched', () => {
+    const out = mustRender(STARTER, 'cyan-mint', { aspect: '16:9' });
     expect(fileOf(out, 'assets/deck.css')).not.toContain(FILL_RULE);
     expect(dataOf(fileOf(out, 'index.html')).aspect).toEqual({ w: 1920, h: 1080 });
   });
@@ -68,10 +74,10 @@ describe('render with a fill stage', () => {
   });
 
   it('reads the shape from the deck before the theme, and an option wins over both', () => {
-    const deck = { ...STARTER, meta: { ...STARTER.meta, aspect: 'fill' as const } };
-    expect(fileOf(mustRender(deck, 'cyan-mint'), 'index.html')).toContain('data-aspect="fill"');
-    expect(fileOf(mustRender(deck, 'cyan-mint', { aspect: '4:3' }), 'index.html')).toContain(
-      'data-aspect="4:3"',
+    const deck = { ...STARTER, meta: { ...STARTER.meta, aspect: '4:3' as const } };
+    expect(fileOf(mustRender(deck, 'cyan-mint'), 'index.html')).toContain('data-aspect="4:3"');
+    expect(fileOf(mustRender(deck, 'cyan-mint', { aspect: '16:9' }), 'index.html')).toContain(
+      'data-aspect="16:9"',
     );
   });
 });

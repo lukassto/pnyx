@@ -13,7 +13,7 @@ Options
       --single-file             One self-contained page per file.
       --theme <name|file>       Built-in theme name or theme file path. Overrides the deck.
       --no-lint                 Skip the lint gate: the browser lint and the check for sample text. Env: PNYX_LINT=false. Config: lint.
-      --aspect <shape>          Stage shape: 16:9, 16:10, 4:3 or fill (the stage takes the shape of the browser window). Overrides the deck and the theme.
+      --aspect <shape>          Stage shape: fill (the default, the slides fill the browser window), or 16:9, 16:10 and 4:3 for older projectors and fixed-format exports. Overrides the deck, the theme and the config.
       --no-watermark            Leave the pnyx mark out. Env: PNYX_WATERMARK=false. Config: watermark.
       --accept-network <hosts>  Hosts the deck may load content from: youtube, vimeo or exact origins such as https://example.org, separated by commas (plain http only for this computer). No wildcards. Default: none. Env: PNYX_ACCEPT_NETWORK. Config: network.accept (presets only, a project file may not name origins).
       --trust <level>           Free mode: build at this trust level, strict, extended or custom, without a grant in the deck, and cap a deck that asks for more. Fit, density and word limits become warnings above strict. Refused in an agent session. Env: PNYX_TRUST. Config: trust.default (strict or extended in a project file).

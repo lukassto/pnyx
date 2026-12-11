@@ -4,7 +4,7 @@ Generated from the schema and the render data. Do not edit by hand, run `pnpm --
 
 Monospace on near black with a prompt. Good for developer and operations talks.
 
-Mode: dark. Aspect ratio: 16:9. Fonts: JetBrains Mono for headings, JetBrains Mono for text, JetBrains Mono for code.
+Mode: dark. Aspect ratio: fill. Fonts: JetBrains Mono for headings, JetBrains Mono for text, JetBrains Mono for code.
 
 Set it with `setTheme` (needs the person's agreement) or `theme: mono-terminal` in the frontmatter.
 

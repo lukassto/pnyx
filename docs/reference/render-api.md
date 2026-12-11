@@ -36,7 +36,7 @@
 | `print` | `false` | Marks the page for static print: all slides stacked, no animation (`class="pnx-print pnx-static"`). |
 | `assetBase` | `assets/` | URL prefix of the stylesheet and scripts in the pages. |
 | `liveReload` | `false` | Allows `connect-src 'self'` so the dev server can push reloads. |
-| `aspect` | the deck, then the theme | `16:9`, `16:10`, `4:3` or `fill`, see the [stage reference](stage.md). |
+| `aspect` | the deck, then the theme (`fill`) | `fill`, `16:9`, `16:10` or `4:3`, see the [stage reference](stage.md). |
 | `size` | `{ w: 1920, h: 1080 }` | The window size a `fill` deck exports and prints at. The stage becomes the canvas of that window. A fixed shape ignores it. |
 | `scheme` | `primary` | `alt` selects the `colorsAlt` colours of the theme. |
 | `watermark` | `true` | `false` leaves the pnyx mark out. No key or licence is needed. |

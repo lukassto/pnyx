@@ -4,16 +4,18 @@ The stage is the box every slide is laid out in. Layouts size their content in p
 
 ## Shapes
 
-The shape comes from the render option `aspect` (`--aspect` on the CLI), then the deck field `aspect`, then the theme field `aspect`. The default is `16:9`.
+The shape comes from `--aspect` on the CLI (or the render option `aspect`), then `aspect` in `pnyx.config.yaml`, then the deck field `aspect`, then the theme field `aspect`. The default is `fill`. The fixed shapes are for older projectors and fixed-format exports.
+
+The default changed from a fixed 16:9 stage to `fill`. Set `aspect: 16:9` in the deck, the theme or `pnyx.config.yaml` to get the old frame back.
 
 | Shape | Design canvas | On screen |
 | --- | --- | --- |
+| `fill` (default) | Follows the window, at least 1920 x 1080 px | Covers the window between the narrowest and the widest shape, and letterboxes beyond. |
 | `16:9` | 1920 x 1080 px | Scaled to fit the window, centred, with bands where the window has another shape. |
 | `16:10` | 1920 x 1200 px | The same. |
 | `4:3` | 1920 x 1440 px | The same. |
-| `fill` | Follows the window, at least 1920 x 1080 px | Covers the window between the narrowest and the widest shape, and letterboxes beyond. |
 
-The fixed shapes never change with the window. A deck without `aspect` and a theme without `aspect` stay `16:9`.
+The fixed shapes never change with the window.
 
 ## The fill stage
 
@@ -22,6 +24,8 @@ A `fill` stage takes the shape of the window, clamped between 4:3 (the narrowest
 - A window wider than 16:9 keeps the canvas 1080 px high and widens it, so text scales with the window height and the layouts get the extra width. A 2200 x 1100 window gets a 2160 x 1080 canvas.
 - A window narrower than 16:9 keeps the canvas 1920 px wide and makes it taller, like the `16:10` and `4:3` stages. A 1440 x 900 window gets a 1920 x 1200 canvas.
 - A window beyond the range gets the canvas of the nearest end of the range and the stage letterboxes. A 2560 x 1080 window gets a 2520 x 1080 canvas with a 20 px band on each side. The bands show the background colour of the theme (`--pnx-bg`), so they read as part of the slide.
+
+Phones and tablets follow the same rules, without a layout of their own: a portrait screen is narrower than 4:3, so it shows the whole 1920 x 1440 slide at the full screen width, centred, with bands above and below. 4:3 stays the narrowest shape, rather than a portrait shape such as 3:4, because the layouts are designed for landscape slides and would otherwise need a second design. The speaker page keeps its desktop layout.
 
 The canvas size is in whole px. The runtime computes it again whenever the window changes, so a deck reflows while the window is resized.
 

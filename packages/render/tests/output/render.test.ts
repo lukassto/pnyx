@@ -270,7 +270,7 @@ describe('page structure', () => {
 
   it('has the markup the runtime looks for', () => {
     expect(deck).toContain(
-      '<html lang="en" data-theme="cyan-mint" data-aspect="16:9" data-scheme="primary">',
+      '<html lang="en" data-theme="cyan-mint" data-aspect="fill" data-scheme="primary">',
     );
     expect(deck).toContain(
       '<main class="pnx-viewport"><div class="pnx-stage" style="--pnx-w:1920;--pnx-h:1080">',

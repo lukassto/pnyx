@@ -9,7 +9,7 @@ export const ASPECT_OPTION: OptionDef = {
   type: 'string',
   value: 'shape',
   summary:
-    'Stage shape: 16:9, 16:10, 4:3 or fill (the stage takes the shape of the browser window). Overrides the deck and the theme.',
+    'Stage shape: fill (the default, the slides fill the browser window), or 16:9, 16:10 and 4:3 for older projectors and fixed-format exports. Overrides the deck, the theme and the config.',
 };
 
 /** `--size`, for the commands that export a picture of each slide. */
@@ -18,5 +18,5 @@ export const SIZE_OPTION: OptionDef = {
   type: 'string',
   value: 'w,h',
   summary:
-    'Window size a fill deck exports at, such as 2560,1080. Default 1920,1080. A fixed shape keeps its own size.',
+    'Window size the export renders at, such as 2560,1080. Default 1920,1080. A fixed shape keeps its own size.',
 };

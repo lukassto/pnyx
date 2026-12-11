@@ -64,7 +64,7 @@ export const ThemeSchema = z.strictObject({
   name: slug,
   label: inline(DEFAULTS.text.label).optional(),
   mode: z.enum(['light', 'dark']),
-  aspect: z.enum(DEFAULTS.theme.aspectRatios).default('16:9'),
+  aspect: z.enum(DEFAULTS.theme.aspectRatios).default('fill'),
   colors: z.strictObject(colorShape),
   colorsAlt: z.strictObject(colorShape).partial().optional(),
   fonts: z.strictObject({ body: role, heading: role, mono: role }),

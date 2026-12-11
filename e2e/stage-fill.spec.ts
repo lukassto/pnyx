@@ -6,7 +6,7 @@ import { pathToFileURL } from 'node:url';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
-// examples/atelier sets `aspect: fill`. It is built twice, as it is and with `--aspect 16:9`, and
+// examples/atelier uses the default fill stage. It is built twice, as it is and with `--aspect 16:9`, and
 // each case runs once.
 const BIN = join(process.cwd(), 'packages/cli/dist/bin.js');
 const EXAMPLE = join(process.cwd(), 'examples/atelier');
@@ -57,10 +57,16 @@ const stageOf = (page: Page) =>
   });
 
 test('the fill stage covers the window up to the clamp and letterboxes beyond', async ({ page }) => {
+  // `cover` windows lie inside the 4:3 to 21:9 range. Phones and tablets in portrait are
+  // narrower: the whole slide shows at the full width, centred, with bands above and below.
   const cases = [
-    { w: 1440, h: 900, canvas: '1920x1200' },
-    { w: 1728, h: 1000, canvas: '1920x1111' },
-    { w: 2200, h: 1100, canvas: '2160x1080' },
+    { w: 1440, h: 900, canvas: '1920x1200', cover: true },
+    { w: 1728, h: 1000, canvas: '1920x1111', cover: true },
+    { w: 2200, h: 1100, canvas: '2160x1080', cover: true },
+    { w: 844, h: 390, canvas: '2337x1080', cover: true },
+    { w: 1024, h: 768, canvas: '1920x1440', cover: true },
+    { w: 768, h: 1024, canvas: '1920x1440', cover: false },
+    { w: 390, h: 844, canvas: '1920x1440', cover: false },
   ];
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`${urls.fill}#four-rules`);
@@ -68,12 +74,21 @@ test('the fill stage covers the window up to the clamp and letterboxes beyond', 
     await page.setViewportSize({ width: c.w, height: c.h });
     await expect.poll(async () => (await stageOf(page)).canvas).toBe(c.canvas);
     const s = await stageOf(page);
-    expect(Math.abs(s.x) + Math.abs(s.y)).toBeLessThan(1);
+    expect(Math.abs(s.x)).toBeLessThan(1);
     expect(Math.abs(s.w - c.w)).toBeLessThan(1);
-    expect(Math.abs(s.h - c.h)).toBeLessThan(1);
-    // The card grid uses the width: it reaches past the middle of the window on both sides.
-    const grid = await page.locator('.pnx-slide.is-active .pnx-card-grid').boundingBox();
-    expect(grid!.width).toBeGreaterThan(c.w * 0.75);
+    if (c.cover) expect(Math.abs(s.y) + Math.abs(s.h - c.h)).toBeLessThan(1);
+    else expect(s.y).toBeCloseTo((c.h - s.h) / 2, 0);
+    // Nothing of the slide is cut: the card grid and the footer sit inside the stage.
+    for (const part of ['.pnx-card-grid', '.pnx-foot']) {
+      const box = (await page.locator(`.pnx-slide.is-active ${part}`).boundingBox())!;
+      expect(box.x).toBeGreaterThanOrEqual(s.x - 1);
+      expect(box.y).toBeGreaterThanOrEqual(s.y - 1);
+      expect(box.x + box.width).toBeLessThanOrEqual(s.x + s.w + 1);
+      expect(box.y + box.height).toBeLessThanOrEqual(s.y + s.h + 1);
+    }
+    // The card grid uses the width of the slide.
+    const grid = (await page.locator('.pnx-slide.is-active .pnx-card-grid').boundingBox())!;
+    expect(grid.width).toBeGreaterThan(s.w * 0.75);
   }
   // Beyond 21:9 the bands carry the slide background.
   await page.setViewportSize({ width: 2560, height: 1080 });

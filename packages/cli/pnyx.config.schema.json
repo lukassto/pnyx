@@ -26,6 +26,16 @@
       "maxLength": 300,
       "description": "Built-in theme name or a theme file path. Overrides the deck."
     },
+    "aspect": {
+      "type": "string",
+      "enum": [
+        "fill",
+        "16:9",
+        "16:10",
+        "4:3"
+      ],
+      "description": "Stage shape. Default fill: the slides fill the browser window. 16:9, 16:10 and 4:3 are for older projectors and fixed-format exports. Overrides the deck."
+    },
     "singleFile": {
       "type": "boolean",
       "description": "Build one self-contained page."

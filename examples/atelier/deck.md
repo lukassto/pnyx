@@ -4,7 +4,6 @@ title: Small habits, steady change
 lang: en
 duration: 10
 theme: themes/atelier/theme.pnyx
-aspect: fill
 trust: extended
 brand:
   name: Atelier

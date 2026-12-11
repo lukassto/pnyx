@@ -9,7 +9,7 @@ export const MONO_TERMINAL: Theme = {
   name: 'mono-terminal',
   label: 'Mono terminal',
   mode: 'dark',
-  aspect: '16:9',
+  aspect: 'fill',
   colors: LOOK_THEMES['mono-terminal'].colors,
   fonts: {
     body: { family: 'JetBrains Mono', fallback: 'monospace', cyrillicFallback: 'JetBrains Mono' },

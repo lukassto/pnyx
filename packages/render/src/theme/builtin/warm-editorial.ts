@@ -9,7 +9,7 @@ export const WARM_EDITORIAL: Theme = {
   name: 'warm-editorial',
   label: 'Warm editorial',
   mode: 'light',
-  aspect: '16:9',
+  aspect: 'fill',
   colors: LOOK_THEMES['warm-editorial'].colors,
   fonts: {
     body: { family: 'Source Sans 3', fallback: 'sans-serif', cyrillicFallback: 'Manrope' },

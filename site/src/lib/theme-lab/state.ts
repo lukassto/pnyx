@@ -35,7 +35,7 @@ export const initialState = (base: ThemeId = DEFAULT_THEME): EditorState => ({
   colors: {},
   pairing: null,
   radius: null,
-  aspect: '16:9',
+  aspect: 'fill',
 });
 
 export const isThemeId = (value: unknown): value is ThemeId =>

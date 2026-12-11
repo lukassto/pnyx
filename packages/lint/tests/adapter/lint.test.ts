@@ -90,11 +90,14 @@ describe('createBrowserLint', () => {
     expect(result.ok).toBe(true);
     expect(written).toContain('index.html');
     expect(written.at(-1)).toBe('removed');
-    expect(fake.urls).toEqual([
-      'file:///scratch/index.html?mode=print',
-      'file:///scratch/index.html',
-    ]);
-    expect(fake.shots).toEqual(['one:true']);
+    // The default `fill` stage is measured at three windows, each in print mode and for motion.
+    expect(fake.urls).toEqual(
+      Array.from({ length: 3 }, () => [
+        'file:///scratch/index.html?mode=print',
+        'file:///scratch/index.html',
+      ]).flat(),
+    );
+    expect(fake.shots).toEqual(['one:true', 'one:true', 'one:true']);
     if (result.ok) {
       expect(
         result.value.findings.some((f) => f.rule === 'min-font-size' && f.severity === 'error'),

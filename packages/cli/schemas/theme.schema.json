@@ -26,13 +26,13 @@
       ]
     },
     "aspect": {
-      "default": "16:9",
+      "default": "fill",
       "type": "string",
       "enum": [
+        "fill",
         "16:9",
         "16:10",
-        "4:3",
-        "fill"
+        "4:3"
       ]
     },
     "colors": {

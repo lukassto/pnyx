@@ -10,9 +10,21 @@ describe('stage flags', () => {
     expect(text(r.files.get('dist/index.html'))).toContain('data-aspect="fill"');
   });
 
-  it('keeps the shape of the theme without the flag', async () => {
+  it('fills the browser without the flag, and keeps a fixed frame on request', async () => {
     const r = await runCli(['build', '--no-lint', '--json', '--quiet']);
-    expect(text(r.files.get('dist/index.html'))).toContain('data-aspect="16:9"');
+    expect(text(r.files.get('dist/index.html'))).toContain('data-aspect="fill"');
+    const old = await runCli(['build', '--aspect', '4:3', '--no-lint', '--json', '--quiet']);
+    expect(text(old.files.get('dist/index.html'))).toContain('data-aspect="4:3"');
+  });
+
+  it('reads the shape from the config, and the flag wins over it', async () => {
+    const config = 'aspect: "16:10"\n';
+    const r = await runCli(['build', '--no-lint', '--json', '--quiet'], { config });
+    expect(text(r.files.get('dist/index.html'))).toContain('data-aspect="16:10"');
+    const f = await runCli(['build', '--aspect', 'fill', '--no-lint', '--json', '--quiet'], {
+      config,
+    });
+    expect(text(f.files.get('dist/index.html'))).toContain('data-aspect="fill"');
   });
 
   it.each([

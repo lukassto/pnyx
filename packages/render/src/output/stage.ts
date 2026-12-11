@@ -23,7 +23,7 @@ export interface Stage {
 const ratio = ([w, h]: readonly [number, number]): number => Math.round((w / h) * 1e4) / 1e4;
 
 /** The `fill` range from the config. */
-export function fillRange(): FillRange {
+function fillRange(): FillRange {
   const F = RENDER_DEFAULTS.stage.fill;
   return { w: F.base[0], h: F.base[1], min: ratio(F.narrowest), max: ratio(F.widest) };
 }

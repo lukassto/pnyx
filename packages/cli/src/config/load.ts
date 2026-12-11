@@ -40,6 +40,7 @@ export function mergeSettings(...layers: readonly Config[]): Settings {
       deck: c.deck,
       output: c.output,
       theme: c.theme,
+      aspect: c.aspect,
       singleFile: c.singleFile,
       author: c.author,
       keywords: c.keywords,

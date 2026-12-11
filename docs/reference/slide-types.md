@@ -4,7 +4,7 @@ pnyx renders every slide type with a layout: markup with slots, its own CSS scop
 
 ## Shared rules
 
-- The stage is 1920 px wide. The height is 1080 px (16:9), 1200 px (16:10) or 1440 px (4:3), set by the render option `aspect`, the deck or the theme. The `fill` stage follows the window and is at least 1920 x 1080 px, see the [stage reference](stage.md).
+- The stage follows the browser window and is at least 1920 x 1080 px (`fill`, the default), see the [stage reference](stage.md). The fixed stages are 1920 px wide and 1080 px (16:9), 1200 px (16:10) or 1440 px (4:3) high.
 - The safe area is 96 px at the sides and 80 px at the top and bottom. The footer sits in the bottom margin.
 - The type scale and the rhythm of a content slide are in the [themes reference](themes.md#type-scale-and-vertical-rhythm). A theme scales titles and body with `scale`.
 - Headings use balanced line breaks, body text uses pretty line breaks and numbers in tables use tabular figures.

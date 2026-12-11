@@ -130,8 +130,11 @@ export const DEFAULTS = {
       'bold-gradient',
       'mono-bw',
     ],
-    /** `fill` takes the shape of the window within a range, see the fill stage in config/theme.yaml. */
-    aspectRatios: ['16:9', '16:10', '4:3', 'fill'],
+    /**
+     * `fill`, the default, takes the shape of the window within a range, see the fill stage in
+     * config/theme.yaml. The fixed shapes are for older projectors and fixed-format exports.
+     */
+    aspectRatios: ['fill', '16:9', '16:10', '4:3'],
     maxColors: 24,
     maxFontFiles: 8,
     minScale: 0.6,
