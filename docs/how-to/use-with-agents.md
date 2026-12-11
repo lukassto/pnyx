@@ -4,7 +4,9 @@ This page is generated from the client table of `@pnyx/mcp`. Do not edit it by h
 
 pnyx reaches an agent in three ways: the CLI with `--json` when the agent has a shell, the MCP server when it has not, and the skill that teaches either path. Every client below can start the MCP server. Several also load the skill. All of them run the same core, so a deck behaves the same everywhere.
 
-Run `npx @pnyx/cli init` once per machine to connect the agents it finds. It runs the add command of each agent itself, never edits an agent's settings files, and prints the snippets below for agents without a verified add command. `npx @pnyx/cli doctor` repeats the check at any time.
+Run `npx @pnyx/cli init` once per machine to connect the agents it finds. It runs the add command of each agent itself and prints the snippets below for agents without a verified add command. With `--write`, or with a yes in a terminal, it edits the MCP config file of an agent instead: it shows the diff first, keeps a backup copy beside the file, changes only the pnyx entry and refuses a file it cannot parse. It never runs an add command that asks questions. `npx @pnyx/cli doctor` repeats the check at any time.
+
+For a fast start run `npm install --global @pnyx/cli` first. `init` then registers `pnyx mcp`. Without it the agents start `npx -y @pnyx/cli mcp`, which checks the npm registry at every start.
 
 Any other MCP client uses the [generic entry](#any-other-mcp-client), or run `npx @pnyx/cli mcp config generic`. A model or provider (DeepSeek, a local model, an LLM proxy) is configured in the agent, never in pnyx: pnyx calls no model and needs no key.
 
@@ -12,11 +14,11 @@ Aider has no entry here: its documentation describes no MCP client support. Use 
 
 ## Check that it works
 
-Restart the client, then ask the agent: "List the pnyx tools." It should name `deck_templates`, `deck_new`, `deck_catalog`, `deck_get`, `deck_apply`, `deck_validate`, `deck_render`, `deck_build`. If it cannot, see [troubleshooting](#troubleshooting).
+Load the server as the last lines of `pnyx init` say, which is a command of the agent for a running session or a new session. Then ask the agent: "List the pnyx tools." It should name `deck_templates`, `deck_new`, `deck_catalog`, `deck_get`, `deck_apply`, `deck_validate`, `deck_render`, `deck_build`. If it cannot, see [troubleshooting](#troubleshooting). `init` reports three separate things: the entry is present, the server starts and lists its tools, and the agent itself has not been checked, because pnyx cannot look inside a running agent.
 
 Pin the version in the config (`@pnyx/cli@<version>`) once you rely on it. Without a version, npx runs the latest release.
 
-To install the skill by hand, copy the folder `skills/pnyx` of the pnyx repository into one of the folders listed under each client. The plugin of Claude Code does this for you.
+The skill ships inside `@pnyx/cli`. Run `npx @pnyx/cli skill install --agent <id>` to copy it into the skill folder of one agent: the folder in your home folder with `--scope user`, the folder of the project with `--scope project`. Without `--scope` it uses the project inside a pnyx project and your home folder elsewhere. `pnyx init --skill` does it for every agent it finds. To copy it by hand, take the folder `skills/pnyx` of the pnyx repository into one of the folders listed under each client. The plugin of Claude Code installs the skill and the server together.
 
 ## Claude Code
 
@@ -658,7 +660,11 @@ Agents installed with npm are `.cmd` batch shims on Windows. Node cannot start t
 
 ### The first start is slow or fails
 
-npx downloads the package once. Behind a company registry set it first (`npm config set registry <url>`).
+npx downloads the package once and then checks the registry at every start of the agent. Run `npm install --global @pnyx/cli` and then `pnyx init` again, so the agents start `pnyx mcp` directly. Behind a company registry set it first (`npm config set registry <url>`).
+
+### `pnyx init` says a config file was not changed
+
+The file could not be read as JSON, YAML or TOML, for example because it holds comments in a JSON file. pnyx leaves it as it is and prints the snippet to add by hand with `pnyx mcp config <id>`. Backups of files it did change are named `<file>.bak-<time>` and sit beside the file.
 
 ### `E_MCP_NO_BROWSER`
 
