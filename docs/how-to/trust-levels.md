@@ -26,6 +26,7 @@ At `extended`, HTML in `html` slides and the output of layout templates pass an 
 - Attributes: `class`, `id`, `title`, `lang`, `dir`, `aria-label`, `aria-hidden`, `role`, the `data-anim`, `data-delay`, `data-duration`, `data-from`, `data-ease`, `data-stagger`, `data-trigger` and `data-build` attributes, `href` on links, `src`, `alt`, `width` and `height` on images, and SVG geometry and paint attributes.
 - Links are https, mailto or relative. Images come from the deck folder or are base64 raster data URIs.
 - Inline `style` keeps the properties of the [reference list](../reference/html-sanitizer.md#style-properties) and never `url()`. A refused declaration is dropped alone and named in a warning, the other declarations of the same `style` stay.
+- Inline `style` also keeps custom properties of your own (`--i: 3`, `--delay: 120ms`) with a plain number or length, `offset-path` with `path()` data only, `offset-distance`, `offset-rotate`, `clip-path` shapes, `animation-delay` and `animation-duration`. Your CSS reads them, for example `animation-delay: calc(var(--i) * 80ms)`. Names that start with `--pnx-` follow the theme rule.
 - Class names and ids cannot start with `pnx-` or `s-`, except the hooks `pnx-heading`, `pnx-hero`, `pnx-kicker`, `pnx-lead`, `pnx-ico` and `pnx-icon-chip`.
 - Never allowed: `script`, `style`, `iframe`, `form` and its controls, `object`, `embed`, `header`, `footer`, media tags, event handlers, `javascript:` links.
 
