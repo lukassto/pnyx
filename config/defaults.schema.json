@@ -1319,52 +1319,40 @@
               "exclusiveMinimum": 0,
               "maximum": 600000
             },
-            "totalMs": {
+            "revealMs": {
               "type": "integer",
               "exclusiveMinimum": 0,
               "maximum": 600000
             },
-            "markRowMs": {
-              "type": "integer",
-              "exclusiveMinimum": 0,
-              "maximum": 600000
-            },
-            "nameStartMs": {
-              "type": "integer",
-              "exclusiveMinimum": 0,
-              "maximum": 600000
-            },
-            "nameSweepMs": {
-              "type": "integer",
-              "exclusiveMinimum": 0,
-              "maximum": 600000
-            },
-            "taglineStartMs": {
-              "type": "integer",
-              "exclusiveMinimum": 0,
-              "maximum": 600000
-            },
-            "taglineTypeMs": {
-              "type": "integer",
-              "exclusiveMinimum": 0,
-              "maximum": 600000
-            },
-            "markerFile": {
+            "sessionFile": {
               "type": "string",
               "minLength": 1,
               "maxLength": 80
+            },
+            "sessionIdleMin": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 1440
             }
           },
-          "required": [
-            "stepMs",
-            "totalMs",
-            "markRowMs",
-            "nameStartMs",
-            "nameSweepMs",
-            "taglineStartMs",
-            "taglineTypeMs",
-            "markerFile"
-          ],
+          "required": ["stepMs", "revealMs", "sessionFile", "sessionIdleMin"],
+          "additionalProperties": false
+        },
+        "term": {
+          "type": "object",
+          "properties": {
+            "spinnerMs": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 600000
+            },
+            "spinnerDelayMs": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 600000
+            }
+          },
+          "required": ["spinnerMs", "spinnerDelayMs"],
           "additionalProperties": false
         },
         "wizard": {
@@ -1407,6 +1395,7 @@
         "openGraceMs",
         "clicker",
         "banner",
+        "term",
         "wizard"
       ],
       "additionalProperties": false

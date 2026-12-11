@@ -12,7 +12,7 @@ The `pnyx` command from `@pnyx/cli`. This page is generated from the command tab
 - Colour: `--color` forces it and `--no-color` removes it. Otherwise a non-empty `NO_COLOR` or `TERM=dumb` removes it, `FORCE_COLOR` or `CLICOLOR_FORCE` (not 0) forces it, and without those it is on when the stream is a terminal. Messages go to stderr, so that is the stream that counts.
 - Questions are asked only on a terminal. `--no-input` (or `PNYX_INPUT=false`), CI (`CI` is set) and agent sessions turn them off: the command then uses its defaults or fails with the flag that answers the question, such as `--yes`.
 - An unknown command, subcommand or option exits 2 and names the nearest one when it is within two edits. `pnyx help <command>` shows the help of a command. `pnyx` alone shows the logo and the commands.
-- The logo shows on `pnyx init`, `pnyx new` and `pnyx` with no arguments only, never with `--json`, `--quiet`, `--no-banner`, `PNYX_BANNER=false`, in CI, in an agent session, without a terminal, with `NO_COLOR` set (it then has no colour) or with `TERM=dumb`. It is animated the first time it runs on a machine and printed plain after that.
+- The banner shows on `pnyx init`, `pnyx new` and `pnyx` with no arguments only, at most once per run, never with `--json`, `--quiet`, `--no-banner`, `PNYX_BANNER=false`, in CI, in an agent session, without a terminal or with `TERM=dumb`. The first command in a terminal tab gets the three-row banner, later ones one line. `NO_COLOR`, `--no-animation` and `--ascii` print it without the short reveal. What else changes on a terminal, and what stays the same in a pipe, is in [terminal output](terminal-output.md).
 - `--verbose` or `PNYX_VERBOSE=1` prints stack traces of unexpected errors and the run time. Without it an unexpected error is one line with the address for a report. Ctrl+C prints `Interrupted.` and stops the command, a second Ctrl+C leaves at once.
 
 ## Exit codes
@@ -1087,6 +1087,8 @@ pnyx scene check --slide one-round
 | `--color` | Force colour. Turn off with --no-color, NO_COLOR or TERM=dumb. |
 | `--no-input` | Never ask a question. A command that needs an answer fails with a hint. Env: `PNYX_INPUT=false`. |
 | `--no-banner` | Do not print the logo. Env: `PNYX_BANNER=false`. |
+| `--no-animation` | No spinners, no banner reveal, no lines that update in place. Env: `PNYX_ANIMATION=false`. |
+| `--ascii` | Draw with ASCII characters only, for terminals without Unicode. Env: `PNYX_ASCII=true`. |
 | `--cwd <dir>` | Run as if started in this folder. |
 | `--config <file>` | Config file. Default: found by walking up from the folder. |
 | `-h`, `--help` | Show help. |

@@ -62,7 +62,7 @@ Errors:
 
 ## What `pnyx dev` reports and opens
 
-After every build, `dev` prints one line per finding of the deck checks and, when `@pnyx/lint` and a browser are installed, of the browser lint: the slide id, the code, the message and the fix. `--no-lint` skips the browser lint. The toast of the page shows the count. `--open` opens the speaker page in the default browser (`open` on macOS, `xdg-open` on Linux, `start` on Windows). Only a local http address is ever passed to the opener. `--port` sets the port and an error says when it is taken. `--host` picks `127.0.0.1` or `localhost` for the printed addresses, and the server always listens on the loopback address only.
+After every build, `dev` reports the findings of the deck checks and, when `@pnyx/lint` and a browser are installed, of the browser lint: the slide id, the code, the message and the fix. Without a terminal that is one line per finding. On a terminal the screen counts them and `l` lists them, see [terminal output](terminal-output.md#what-each-command-prints). `--no-lint` skips the browser lint. The toast of the page shows the count. `--open` opens the speaker page in the default browser (`open` on macOS, `xdg-open` on Linux, `start` on Windows). Only a local http address is ever passed to the opener. `--port` sets the port and an error says when it is taken. `--host` picks `127.0.0.1` or `localhost` for the printed addresses, and the server always listens on the loopback address only.
 
 ## The phone clicker
 

@@ -13,7 +13,7 @@ import {
 import type { ExtraMode } from '@pnyx/app';
 import { checkMarks, extraLines, reloadLines, resultLines } from '../../connect/result-lines';
 import { CLI_DEFAULTS } from '../../config/defaults';
-import { initBanner } from '../../wizard/banner-step';
+import { term } from '../../messages/term';
 import type { CommandContext, Handler } from '../types';
 
 /** `--skill` installs, `--no-skill` does not, neither asks. Both together are a usage error. */
@@ -67,7 +67,7 @@ export const init: Handler = async (ctx) => {
     const guard = refuseInAgentSession((n) => ctx.deps.system.env(n), 'init');
     if (!guard.ok) return guard;
   }
-  await initBanner(ctx);
+  await ctx.banner(term('bannerInit'));
   const result = await connectService(ctx.deps, {
     agent: ctx.str('agent'),
     yes: ctx.flag('yes'),

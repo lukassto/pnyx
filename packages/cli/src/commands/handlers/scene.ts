@@ -3,7 +3,7 @@
 
 import { listRecipes, recipeOf, sceneCheckService } from '@pnyx/app';
 import { ok } from '@pnyx/core';
-import { deckPath, say } from '../common';
+import { deckPath, richOf, say } from '../common';
 import type { Handler } from '../types';
 
 export const recipesCmd: Handler = (ctx) => {
@@ -37,5 +37,9 @@ export const sceneCheckCmd: Handler = async (ctx) => {
     data: { scenes },
     warnings,
     lines: [say('sceneCheck', { scenes: scenes.length, warnings: warnings.length })],
+    rich: richOf(say('sceneCheck', { scenes: scenes.length, warnings: warnings.length }), {
+      status: warnings.length > 0 ? 'warn' : 'ok',
+      allWarnings: true,
+    }),
   });
 };

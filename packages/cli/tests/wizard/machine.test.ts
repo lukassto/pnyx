@@ -5,11 +5,11 @@ describe('step 1: title', () => {
   it('shows the grey example and lets Enter skip', () => {
     const w = make();
     const s = screen(w);
-    expect(s).toContain('1/3  Talk title');
+    expect(s).toContain('Talk title  1/3');
     expect(s).toContain('[Q]uarterly product review');
     expect(s).toContain('Enter to skip, the agent can name it');
     press(w, 'return');
-    expect(screen(w)).toContain('2/3  What is it about?');
+    expect(screen(w)).toContain('What is it about?  2/3');
     expect(screen(w)).toContain('Title   left to the agent');
   });
   it('takes typed text, edits with backspace and the arrows', () => {
@@ -27,7 +27,7 @@ describe('step 1: title', () => {
     type(w, 'x'.repeat(81));
     press(w, 'return');
     expect(screen(w)).toContain('Keep the title under 80 characters.');
-    expect(screen(w)).toContain('1/3  Talk title');
+    expect(screen(w)).toContain('Talk title  1/3');
     press(w, 'backspace', 'return');
     expect(screen(w)).toContain('2/3');
   });

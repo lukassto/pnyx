@@ -40,6 +40,7 @@ Two readers use these docs. If you are an agent that makes decks, start with the
 - [Slide types](docs/reference/slide-types.md) and [themes](docs/reference/themes.md)
 - [Theme schema](docs/reference/theme-schema.md)
 - [CLI](docs/reference/cli.md): every command, option and exit code.
+- [Terminal output](docs/reference/terminal-output.md): what the CLI prints on a terminal and in a pipe, and the options that change it.
 - [Dev server](docs/reference/dev-server.md)
 - [Doctor checks](docs/reference/doctor-checks.md): every check of `pnyx doctor`.
 - [HTML sanitizer](docs/reference/html-sanitizer.md): the tags, attributes, style properties and limits of html slides.

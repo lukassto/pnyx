@@ -33,7 +33,7 @@ export const titleStep: Step<LineState> = {
   },
   render: (u, c) => [
     ...head(c.style, 1, 'titleHead'),
-    `${gutter}${c.style.mint('›')} ${caret(c.style, u.buf, u.pos, wiz('titlePlaceholder'))}`,
+    `${gutter}${c.style.mint(c.style.g.pointer)} ${caret(c.style, u.buf, u.pos, wiz('titlePlaceholder'))}`,
     ...(u.err === null ? [] : [warnLine(c.style, u.err)]),
     hint(c.style, u.buf === '' ? wiz('titleHint') : 'Enter continue  ·  Esc back'),
   ],

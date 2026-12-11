@@ -199,17 +199,11 @@ export const DefaultsSchema = z.strictObject({
     openGraceMs: ms,
     clicker: times('toastMs', 'baseBackoffMs', 'maxBackoffMs', 'reloadDelayMs', 'tickMs'),
     banner: z.strictObject({
-      ...times(
-        'stepMs',
-        'totalMs',
-        'markRowMs',
-        'nameStartMs',
-        'nameSweepMs',
-        'taglineStartMs',
-        'taglineTypeMs',
-      ).shape,
-      markerFile: name,
+      ...times('stepMs', 'revealMs').shape,
+      sessionFile: name,
+      sessionIdleMin: z.number().int().positive().max(1440),
     }),
+    term: times('spinnerMs', 'spinnerDelayMs'),
     wizard: z.strictObject({
       ...times('lineMs', 'spinMs', 'handoverMs').shape,
       defaultDir: name,
@@ -227,6 +221,27 @@ const ground = <T extends z.ZodType>(item: T) => z.strictObject({ dark: item, li
 const stand = z.strictObject({ dark: palette256, light: palette256 });
 const ansi = (i16Extra: z.ZodRawShape = {}) =>
   z.strictObject({ ...i16Extra, i256: stand, i16: palette256 });
+const glyph = z.string().min(1).max(12);
+/** The terminal glyphs, a Unicode set and its ASCII stand-ins with the same keys. */
+const glyphSet = () =>
+  group(
+    glyph,
+    'ok',
+    'fail',
+    'warn',
+    'info',
+    'step',
+    'done',
+    'arrow',
+    'pointer',
+    'dot',
+    'ellipsis',
+    'bar',
+    'rule',
+    'box',
+    'spinner',
+  );
+const glyphSets = () => z.strictObject({ unicode: glyphSet(), ascii: glyphSet() });
 
 export const ThemeSchema = z.strictObject({
   css: CssSchema,
@@ -306,7 +321,9 @@ export const ThemeSchema = z.strictObject({
     term: z.strictObject({
       mint: ansi({ dark: rgb, light: rgb }),
       warn: ansi({ dark: rgb, light: rgb }),
+      error: ansi({ dark: rgb, light: rgb }),
     }),
+    glyphs: glyphSets(),
   }),
   site: z.strictObject({
     brandBackground: hex,

@@ -72,7 +72,7 @@ export type { SkillScope } from './clients/skill-dirs';
 export { loadDeck } from './services/deck';
 export type { LoadedDeck } from './services/deck';
 export { devService } from './services/dev';
-export type { DevInput } from './services/dev';
+export type { BuildEvent, DevInput } from './services/dev';
 export { diffService } from './services/diff-decks';
 export type { DiffOutput, DiffRequest } from './services/diff-decks';
 export { splitGitSpec } from './services/diff-source';

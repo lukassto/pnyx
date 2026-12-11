@@ -145,7 +145,7 @@
   {
     "name": "cli without dependencies (gzip)",
     "path": "packages/cli/dist/start.js",
-    "limit": "56.5 kB",
+    "limit": "62 kB",
     "gzip": true,
     "ignore": [
       "@pnyx/app",

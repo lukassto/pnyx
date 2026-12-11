@@ -9,6 +9,7 @@ import type { Style } from '../term/style';
 import { pad } from '../term/style';
 import { findAgent, launchArgv } from './agents';
 import { commandLine } from './prompt';
+import { box } from '../term/blocks';
 import { gutter } from './render-parts';
 import type { WizardResult } from './types';
 
@@ -61,8 +62,8 @@ export function progressLines(
     else {
       const mark =
         age >= W.lineMs
-          ? s.mint('✓')
-          : s.mint(W.spinner[Math.floor(age / W.spinMs) % W.spinner.length] ?? '');
+          ? s.mint(s.g.ok)
+          : s.mint(s.g.spinner[Math.floor(age / W.spinMs) % s.g.spinner.length] ?? '');
       lines.push(`${gutter}${mark} ${pad(file, W.filePad)}${s.dim(why)}`);
     }
   });
@@ -88,6 +89,16 @@ export interface EndOptions {
   readonly platform: string;
   /** The prompt was put on the clipboard. */
   readonly copied: boolean;
+  /** Draw the Next block in a box: only on a terminal, a pipe gets plain lines. */
+  readonly boxed?: boolean;
+}
+
+/** The Next block in a rounded box with its head as the title, indented like the rest. */
+function boxNext(s: Style, lines: readonly string[]): string[] {
+  const [, ...body] = lines.map((l) => l.slice(gutter.length));
+  return box({ s, width: W.maxCols - gutter.length }, body, wiz('nextHead')).map(
+    (l) => `${gutter}${l}`,
+  );
 }
 
 /** The lines after the progress block: the hand-over line or the Next block, and the closing line. */
@@ -104,6 +115,7 @@ export function endLines(s: Style, r: WizardResult, o: EndOptions): string[] {
       cmd(commandLine(argv, o.platform)),
     );
   } else {
+    const start = out.length;
     out.push(`${gutter}${s.bold(wiz('nextHead'))}`);
     if (r.dir !== '.') out.push(cmd(commandLine(['cd', r.dir], o.platform)));
     if (agent !== undefined && argv !== null) {
@@ -119,6 +131,7 @@ export function endLines(s: Style, r: WizardResult, o: EndOptions): string[] {
       out.push(note(wiz('nextOpen')), ...wrapWords(handoffPrompt(), W.maxCols - 6).map(cmd));
       out.push(note(wiz(o.copied ? 'nextCopied' : 'nextPromptNote')));
     }
+    if (o.boxed === true) out.push(...boxNext(s, out.splice(start)));
     out.push('', note(wiz('connectHint')));
   }
   out.push('', note(wiz('closing')), '');

@@ -20,6 +20,8 @@ Options
       --color                   Force colour. Turn off with --no-color, NO_COLOR or TERM=dumb.
       --no-input                Never ask a question. A command that needs an answer fails with a hint.
       --no-banner               Do not print the logo.
+      --no-animation            No spinners, no banner reveal, no lines that update in place.
+      --ascii                   Draw with ASCII characters only, for terminals without Unicode.
       --cwd <dir>               Run as if started in this folder.
       --config <file>           Config file. Default: found by walking up from the folder.
   -h, --help                    Show help.
