@@ -67,6 +67,7 @@ test('the present-it tutorial works in a browser', async ({ context }) => {
   await notes.keyboard.press('Alt+2');
   await expect(notes.locator('.pnx-mrow')).toHaveCount(1);
   await notes.getByRole('button', { name: 'Layout', exact: true }).click();
+  await notes.locator('.pnx-layouts').getByRole('tab', { name: 'View' }).click();
   await expect(notes.getByText('Open deck on second screen')).toBeVisible();
   await expect(notes.getByText('Copy link to this view')).toBeVisible();
   await notes.keyboard.press('Escape');

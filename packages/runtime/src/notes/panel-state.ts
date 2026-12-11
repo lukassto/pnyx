@@ -42,6 +42,7 @@ export function createPanelState(ctx: Ctx, layout: LayoutControl, dock: Dock): P
       })),
     minimized: dock.minimized,
     restore: dock.restorePanels,
+    minimize: dock.minimize,
     restoreAll: () => {
       const before = layout.snapshot();
       for (const [, id] of SWITCHES) settings.write(id, null, true);

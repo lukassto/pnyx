@@ -118,7 +118,7 @@ export const SETTINGS = {
   dock: json('layout-tree-v1', TREE_CHARS),
   modeNotesFirst: json('mode-notes-first-v1', TREE_CHARS),
   modeMark: json('mode-mark-v1', TREE_CHARS),
-  myLayout: json('my-layout-v1', TREE_CHARS),
+  myLayouts: json('my-layouts-v1', TREE_CHARS * 8),
   paletteRecent: json('palette-recent', TREE_CHARS),
   minimized: json('minimized-v1', TREE_CHARS),
 } as const;

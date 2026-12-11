@@ -48,6 +48,7 @@ export function bindPageInput(p: PageInputs, parts: Parts): () => void {
       layout: parts.layout,
       notesScroll: parts.notesScroll,
       palette: parts.palette,
+      layouts: parts.topbar.menu,
       dock: parts.dock,
       pops: p.pops,
       help: p.help,

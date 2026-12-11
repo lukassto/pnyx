@@ -83,7 +83,7 @@ test.describe('removing marks', () => {
     await expect(trash.first()).toBeVisible();
     await trash.nth(1).click();
     await expect(deckMarks(deck)).toHaveCount(2);
-    await notes.getByRole('button', { name: 'Clear all marks on this slide' }).click();
+    await notes.getByRole('button', { name: 'Clear all marks on this slide', exact: true }).click();
     await expect(deckMarks(deck)).toHaveCount(0);
     await notes.locator('.pnx-toast-action').click();
     await expect(deckMarks(deck)).toHaveCount(2);

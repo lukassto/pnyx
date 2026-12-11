@@ -104,6 +104,7 @@ export function assembleParts(p: PageInputs) {
       view: (m) => shell.switchView(m),
       help: () => void p.help.toggle(true),
       settings: () => topbar.settings.open(),
+      layouts: () => topbar.menu.open(),
     }),
   );
   const render = createRenderer({

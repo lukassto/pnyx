@@ -73,6 +73,7 @@ A click on a pin or a box selects it (an outline and a round x appear), Del or B
 | Shift+E | Edit the notes of this slide (only with `pnyx dev`) | speaker |
 | S | Switch between the two modes of a talk, Notes first and Mark, see [switch between notes and marking](../how-to/present.md#switch-between-notes-and-marking) | speaker |
 | Ctrl+K, Cmd+K | Command palette: search and run any action or setting, with the key of each and the recent ones first | speaker |
+| Shift+L | Layouts: the built-in layouts, my layouts, the panels and the view, in one window (L alone is the laser) | speaker |
 | A | Next layout: notes first, mark, balanced, stage, notes, preview, next slide, notes only | speaker |
 | Shift+A | Swap the preview to the other side | speaker |
 | [ and ] | Preview one step narrower or wider (`<` and `>` do the same, for keyboards where a bracket needs Alt) | speaker |

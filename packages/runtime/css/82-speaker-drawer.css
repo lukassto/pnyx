@@ -1,28 +1,32 @@
-/* The settings drawer: a sheet on the right over the page, so opening it moves nothing. */
+/* The settings: a modal in the middle of the window, over a dimmed page, so opening it moves nothing. */
 .pnx-pop-panel.pnx-drawer {
   position: fixed;
-  top: calc(var(--pnx-ui-bar-h) + 6px);
-  right: 6px;
-  bottom: 6px;
-  left: auto;
-  width: min(440px, calc(100vw - 12px));
+  top: 50%;
+  left: 50%;
+  right: auto;
+  bottom: auto;
+  width: min(940px, calc(100vw - 32px));
+  height: min(760px, calc(100vh - 48px));
   min-width: 0;
   padding: 0;
   border-radius: var(--pnx-ui-radius-pop);
   background: var(--pnx-ui-pop-bg);
-  box-shadow: var(--pnx-ui-pop-shadow);
-  animation: pnx-drawer-in var(--pnx-ui-motion) var(--pnx-ui-ease);
+  box-shadow:
+    var(--pnx-ui-pop-shadow),
+    0 0 0 100vmax color-mix(in srgb, var(--pnx-chrome-shadow) 45%, transparent);
+  transform: translate(-50%, -50%);
+  animation: pnx-modal-in var(--pnx-ui-motion) var(--pnx-ui-ease);
 }
 .pnx-pop-panel.pnx-drawer[hidden] {
   display: none;
 }
-@keyframes pnx-drawer-in {
+@keyframes pnx-modal-in {
   from {
     opacity: 0;
-    transform: translateX(16px);
+    transform: translate(-50%, calc(-50% + 8px));
   }
 }
-.pnx-drawer.pnx-settings {
+.pnx-pop-panel.pnx-drawer {
   display: flex;
   flex-direction: column;
   max-height: none;
@@ -32,18 +36,72 @@
 .pnx-shead-bar {
   position: relative;
   display: grid;
-  gap: 8px;
-  padding: 14px 16px 10px;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 16px;
   border-bottom: 1px solid var(--pnx-ui-line);
 }
 .pnx-shead-bar h2 {
   margin: 0;
-  font: 600 15px var(--pnx-ui-font);
+  font: 600 16px var(--pnx-ui-font);
 }
-.pnx-drawer .pnx-shead-bar > .pnx-btn.pnx-ib {
-  position: absolute;
-  top: 8px;
-  right: 10px;
+/* The tabs on the left, the content of one tab scrolling on the right. */
+.pnx-smain {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr);
+}
+.pnx-drawer .pnx-snav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 10px;
+  overflow: auto;
+  border-right: 1px solid var(--pnx-ui-line);
+}
+.pnx-drawer .pnx-section-chip {
+  height: var(--pnx-ui-hit);
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--pnx-ui-radius-sm);
+  background: transparent;
+  color: var(--pnx-chrome-muted);
+  font: 500 var(--pnx-ui-text) var(--pnx-ui-font);
+  text-align: left;
+  cursor: pointer;
+}
+.pnx-drawer .pnx-section-chip:hover {
+  background: var(--pnx-chrome-hover);
+  color: var(--pnx-chrome-text);
+}
+.pnx-drawer .pnx-section-chip.is-on {
+  background: color-mix(in srgb, var(--pnx-ui-accent) 18%, transparent);
+  color: var(--pnx-chrome-text);
+  box-shadow: inset 3px 0 0 var(--pnx-ui-accent);
+}
+.pnx-drawer .pnx-section-chip:focus-visible {
+  outline: 2px solid var(--pnx-ui-accent);
+  outline-offset: -2px;
+}
+.pnx-drawer:not(.is-searching) .pnx-ssection[data-off] {
+  display: none;
+}
+.pnx-drawer.is-searching .pnx-snav {
+  opacity: 0.5;
+}
+@media (max-width: 700px) {
+  .pnx-smain {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .pnx-drawer .pnx-snav {
+    flex-direction: row;
+    flex-wrap: wrap;
+    border-right: 0;
+    border-bottom: 1px solid var(--pnx-ui-line);
+  }
 }
 .pnx-sfield {
   display: flex;
@@ -58,29 +116,9 @@
 .pnx-sfield:focus-within {
   box-shadow: inset 0 0 0 1.5px var(--pnx-ui-accent);
 }
-.pnx-sfield .pnx-drawer-search {
+.pnx-sfield .pnx-modal-search {
   height: 34px;
   font-size: var(--pnx-ui-text);
-}
-.pnx-snav {
-  display: flex;
-  gap: 4px;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-.pnx-section-chip {
-  flex: none;
-  height: 26px;
-  padding: 0 10px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--pnx-chrome-sunk);
-  color: var(--pnx-chrome-muted);
-  font: 500 var(--pnx-ui-text-sm) var(--pnx-ui-font);
-  cursor: pointer;
-}
-.pnx-section-chip:hover {
-  color: var(--pnx-chrome-text);
 }
 .pnx-sbody {
   flex: 1;
@@ -204,28 +242,94 @@
   outline-offset: 2px;
 }
 /* The actions of the drawer are words. A theme styles the `.pnx-link` cards of its slides, which share the name. */
-.pnx-drawer.pnx-settings .pnx-link {
+.pnx-pop-panel.pnx-drawer .pnx-link {
   background: none;
   box-shadow: none;
-}
-/* The chip row fades at its edges, which says there is more to scroll to. */
-.pnx-snav {
-  mask-image: linear-gradient(
-    to right,
-    transparent,
-    var(--pnx-chrome-text) 14px,
-    var(--pnx-chrome-text) calc(100% - 24px),
-    transparent
-  );
-  padding: 0 14px 0 2px;
-}
-.pnx-section-chip.is-on {
-  background: var(--pnx-ui-accent);
-  color: var(--pnx-ui-on-accent);
 }
 .pnx-ssection.is-target .pnx-shead h3 {
   color: var(--pnx-ui-accent);
 }
 .pnx-sactions {
   justify-content: flex-start;
+}
+/* The Layout modal: cards with a thumbnail drawn from the tree. */
+.pnx-lgrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 10px;
+  padding: 6px 0 12px;
+}
+.pnx-drawer .pnx-lcard {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  min-height: 0;
+  padding: 10px;
+  border: 0;
+  border-radius: var(--pnx-ui-radius);
+  background: var(--pnx-chrome-sunk);
+  color: var(--pnx-chrome-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background var(--pnx-ui-motion),
+    box-shadow var(--pnx-ui-motion);
+}
+.pnx-drawer .pnx-lcard:hover {
+  background: var(--pnx-chrome-hover);
+}
+.pnx-drawer .pnx-lcard.is-on {
+  box-shadow: inset 0 0 0 2px var(--pnx-ui-accent);
+}
+.pnx-lmine {
+  cursor: default;
+}
+.pnx-lthumb {
+  width: 96px;
+  height: 60px;
+}
+.pnx-lthumb-area {
+  fill: var(--pnx-chrome-border);
+}
+.pnx-lthumb-area[data-panel='current'] {
+  fill: var(--pnx-ui-accent);
+}
+.pnx-lthumb-area[data-panel='notes'] {
+  fill: var(--pnx-chrome-muted);
+}
+.pnx-ltext {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.pnx-lname {
+  font-weight: 600;
+}
+.pnx-ldesc {
+  color: var(--pnx-chrome-muted);
+  font-size: var(--pnx-ui-text-sm);
+}
+.pnx-lbadge {
+  justify-self: start;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--pnx-ui-accent);
+  color: var(--pnx-ui-on-accent);
+  font-size: var(--pnx-ui-text-sm);
+}
+.pnx-lactions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  grid-column: 1 / -1;
+  justify-content: flex-start;
+}
+.pnx-lsave {
+  justify-content: flex-start;
+}
+.pnx-lsave .pnx-idea {
+  flex: 1 1 200px;
+  width: auto;
 }

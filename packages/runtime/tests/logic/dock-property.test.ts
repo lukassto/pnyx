@@ -16,7 +16,14 @@ import type { SettingId } from '../../src/logic/settings';
 const panel = fc.constantFrom(...PANEL_IDS);
 const zone = fc.constantFrom<Zone>('left', 'right', 'top', 'bottom', 'center');
 const op: fc.Arbitrary<Op> = fc.oneof(
-  fc.record({ k: fc.constant('move' as const), p: panel, t: fc.option(panel), z: zone }),
+  fc.record({
+    k: fc.constant('move' as const),
+    p: panel,
+    t: fc.option(panel),
+    z: zone,
+    // A place among the tabs, as a drop on a tab bar gives it.
+    i: fc.option(fc.integer({ min: 0, max: 5 })),
+  }),
   fc.record({ k: fc.constant('edge' as const), p: panel, e: fc.integer({ min: 0, max: 100 }) }),
   fc.record({ k: fc.constant('grow' as const), p: panel, d: fc.integer({ min: -30, max: 30 }) }),
   fc.record({ k: fc.constant('mirror' as const) }),
@@ -24,13 +31,13 @@ const op: fc.Arbitrary<Op> = fc.oneof(
 
 /** One step of a presenter: a drop, a line moved, a part grown or the sides swapped. */
 type Op =
-  | { k: 'move'; p: PanelId; t: PanelId | null; z: Zone }
+  | { k: 'move'; p: PanelId; t: PanelId | null; z: Zone; i: number | null }
   | { k: 'edge'; p: PanelId; e: number }
   | { k: 'grow'; p: PanelId; d: number }
   | { k: 'mirror' };
 
 function apply(tree: LayoutTree, o: Op): LayoutTree {
-  if (o.k === 'move') return movePanel(tree, o.p, o.t, o.z) ?? tree;
+  if (o.k === 'move') return movePanel(tree, o.p, o.t, o.z, o.i ?? undefined) ?? tree;
   if (o.k === 'mirror') return mirror(tree);
   if (o.k === 'grow') return grow(tree, o.p, 'row', o.d);
   const at = splitOf(tree, o.p, 'row') ?? splitOf(tree, o.p, 'column');

@@ -37,7 +37,7 @@
 }
 .pnx-palette-input,
 .pnx-sheet-input,
-.pnx-drawer-search {
+.pnx-modal-search {
   flex: 1;
   min-width: 0;
   height: 48px;

@@ -8,7 +8,7 @@
   {
     "name": "runtime notes page (gzip)",
     "path": "packages/runtime/build/notes.iife.js",
-    "limit": "54 kB",
+    "limit": "60 kB",
     "gzip": true
   },
   {

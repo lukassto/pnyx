@@ -35,6 +35,13 @@ async function drag(page: Page, grip: string, to: (b: Rect) => [number, number],
   await settle(page);
 }
 
+/** Restore all panels from the Panels tab of the Layout window. */
+async function restoreAll(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Layout', exact: true }).click();
+  await page.locator('.pnx-layouts').getByRole('tab', { name: 'Panels' }).click();
+  await page.locator('.pnx-layouts').getByRole('button', { name: 'Restore all panels' }).click();
+}
+
 /** Every panel the page shows: on screen, or as a tab of its area. */
 const shown = (page: Page): Promise<string[]> =>
   page.evaluate(() => {
@@ -69,7 +76,7 @@ test('the tools go above and below the slide without losing a panel, and the sli
   await open(page);
   await fills(page);
   const current = '.pnx-dframe[data-pnx-area^="current"]';
-  await drag(page, '.pnx-tools .pnx-grip', (b) => [b.x + b.width / 2, b.y + 12], current);
+  await drag(page, '.pnx-tools .pnx-grip', (b) => [b.x + b.width / 2, b.y + 60], current);
   await expect(page.locator('.pnx-toast')).toContainText('Drawing tools moved');
   expect(await shown(page)).toEqual(ALL);
   const tools = (await page.locator('.pnx-tools').boundingBox())!;
@@ -103,32 +110,45 @@ test('a sequence of drops, a tab, a minimised panel and undo keep every panel', 
   expect(await page.evaluate(() => localStorage.getItem('pnyx:layout-tree-v1'))).toBe(moved);
   await page.getByRole('button', { name: 'Minimise Slide list' }).click();
   await expect(page.locator('.pnx-dframe.is-min')).toHaveCount(1);
-  await page.getByRole('button', { name: 'Layout', exact: true }).click();
-  await page.getByRole('menuitem', { name: 'Restore all panels' }).click();
+  await restoreAll(page);
   await expect(page.locator('.pnx-dframe.is-min')).toHaveCount(0);
   expect(await shown(page)).toEqual(ALL);
   expect(before).toBeNull();
 });
 
-test('the section chips of the settings jump to their section and follow the scrolling', async ({
-  page,
-}) => {
-  await open(page);
-  await page.getByRole('button', { name: 'Settings', exact: true }).click();
-  const chips = page.locator('.pnx-section-chip');
-  const count = await chips.count();
-  for (let i = 0; i < count; i++) {
-    await chips.nth(i).click();
-    await expect(chips.nth(i)).toHaveClass(/is-on/);
-    const offset = await page.evaluate((n) => {
-      const body = document.querySelector('.pnx-sbody')!;
-      const section = document.querySelectorAll('.pnx-drawer .pnx-ssection')[n]!;
-      return section.getBoundingClientRect().top - body.getBoundingClientRect().top;
-    }, i);
-    // The last sections may not reach the top when the body ends; they are at least in view.
-    expect(offset).toBeLessThan(400);
-  }
-});
+for (const width of [1280, 1440]) {
+  test(`every tab of the settings is reachable and shows its settings at ${width} px`, async ({
+    page,
+  }) => {
+    await open(page);
+    await page.setViewportSize({ width, height: width === 1280 ? 720 : 900 });
+    await page.getByRole('button', { name: 'Settings', exact: true }).click();
+    const modal = page.locator('.pnx-settings');
+    const box = (await modal.boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(width);
+    const tabs = modal.getByRole('tab');
+    const count = await tabs.count();
+    expect(count).toBeGreaterThan(6);
+    for (let i = 0; i < count; i++) {
+      const tab = tabs.nth(i);
+      // Every tab is inside the modal, so none is cut off.
+      const t = (await tab.boundingBox())!;
+      expect(t.y + t.height).toBeLessThanOrEqual(box.y + box.height);
+      await tab.click();
+      await expect(tab).toHaveAttribute('aria-selected', 'true');
+      await expect(page.locator(`#${await tab.getAttribute('aria-controls')}`)).toBeVisible();
+    }
+    // The arrow keys move between tabs, and the search reaches across them.
+    await tabs.first().click();
+    await page.keyboard.press('ArrowDown');
+    await expect(tabs.nth(1)).toHaveAttribute('aria-selected', 'true');
+    await page.locator('.pnx-drawer-search').fill('progress bar');
+    await expect(modal.locator('.pnx-srow:visible')).toHaveCount(1);
+    await page.keyboard.press('Escape');
+    await expect(modal).toBeHidden();
+  });
+}
 
 test('the slide keeps filling its panel when other panels are minimised and restored', async ({
   page,
@@ -142,8 +162,7 @@ test('the slide keeps filling its panel when other panels are minimised and rest
   await page.keyboard.press('s');
   await settle(page);
   await fills(page);
-  await page.getByRole('button', { name: 'Layout', exact: true }).click();
-  await page.getByRole('menuitem', { name: 'Restore all panels' }).click();
+  await restoreAll(page);
   await settle(page);
   await fills(page);
   expect(await shown(page)).toEqual(ALL);
@@ -207,26 +226,30 @@ test('the icons of the bar have a contrast of at least 3:1 in every skin, light 
 test('every control of the settings drawer does what it says and answers', async ({ page }) => {
   await open(page);
   await page.getByRole('button', { name: 'Settings', exact: true }).click();
-  const drawer = page.locator('.pnx-drawer');
+  const drawer = page.locator('.pnx-settings');
   await drawer.locator('details').evaluateAll((all) => all.forEach((d) => d.setAttribute('open', '')));
-  const rows = drawer.locator('.pnx-srow[data-ids]');
-  const n = await rows.count();
   let changed = 0;
-  for (let i = 0; i < n; i++) {
-    const row = rows.nth(i);
-    const ids = (await row.getAttribute('data-ids')) ?? '';
-    // The arrangement, the view and the appearance rows rearrange the page; their own tests cover them.
-    if (/layout|startView|scheme|skin|font|duration|theme|splitX|splitY/.test(ids)) continue;
-    const toggle = row.getByRole('switch');
-    const other = row.locator('.pnx-seg:not(.is-on), .pnx-swatch:not(.is-on)').first();
-    if ((await toggle.count()) > 0) await toggle.click();
-    else if ((await other.count()) > 0) await other.click();
-    else continue;
-    await expect(row, ids).toHaveAttribute('data-changed', '');
-    await row.locator('.pnx-reset').click();
-    await expect(row, ids).not.toHaveAttribute('data-changed');
-    await expect(page.locator('.pnx-toast').last()).toContainText('reset', { ignoreCase: true });
-    changed++;
+  const tabs = drawer.getByRole('tab');
+  for (let k = 0; k < (await tabs.count()); k++) {
+    await tabs.nth(k).click();
+    const rows = drawer.locator('.pnx-srow[data-ids]:visible');
+    const n = await rows.count();
+    for (let i = 0; i < n; i++) {
+      const row = rows.nth(i);
+      const ids = (await row.getAttribute('data-ids')) ?? '';
+      // The arrangement, the view and the appearance rows rearrange the page; their own tests cover them.
+      if (/layout|startView|scheme|skin|font|duration|theme|splitX|splitY/.test(ids)) continue;
+      const toggle = row.getByRole('switch');
+      const other = row.locator('.pnx-seg:not(.is-on), .pnx-swatch:not(.is-on)').first();
+      if ((await toggle.count()) > 0) await toggle.click();
+      else if ((await other.count()) > 0) await other.click();
+      else continue;
+      await expect(row, ids).toHaveAttribute('data-changed', '');
+      await row.locator('.pnx-reset').click();
+      await expect(row, ids).not.toHaveAttribute('data-changed');
+      await expect(page.locator('.pnx-toast').last()).toContainText('reset', { ignoreCase: true });
+      changed++;
+    }
   }
   expect(changed).toBeGreaterThan(20);
   await drawer.getByRole('button', { name: 'Replay hints' }).click();
@@ -265,4 +288,70 @@ test('the palette runs the commands of every group and each one answers', async 
     // Closes what the command opened (the cheat sheet) and puts down a tool.
     await page.keyboard.press('Escape');
   }
+});
+
+test('the tools dock as a tab next to the current slide when dropped on its tab bar', async ({
+  page,
+}) => {
+  await open(page);
+  const bar = '.pnx-dframe[data-pnx-area^="current"] .pnx-dframe-head';
+  await drag(page, '.pnx-tools .pnx-grip', (b) => [b.x + b.width - 60, b.y + b.height / 2], bar);
+  await expect(page.locator('.pnx-toast')).toContainText('Drawing tools moved');
+  const tabs = page.locator('.pnx-dframe[data-pnx-area="current tools"] .pnx-dframe-tab');
+  await expect(tabs).toHaveText(['Current slide', 'Drawing tools']);
+  await tabs.nth(1).click();
+  await expect(page.locator('.pnx-tools')).toBeVisible();
+  await tabs.nth(0).click();
+  await fills(page);
+  expect(await shown(page)).toEqual(ALL);
+});
+
+test('the preview shows the laser and the arrow as the audience sees them, and the deck gets them', async ({
+  context,
+}) => {
+  const urls = writeFixture(mkdtempSync(join(tmpdir(), 'pnx-echo-')));
+  const deck = await context.newPage();
+  const notes = await context.newPage();
+  await notes.setViewportSize({ width: 1440, height: 900 });
+  await deck.goto(urls.deck);
+  await notes.goto(urls.notes);
+  await notes.getByRole('button', { name: 'Got it' }).click();
+  await expect(notes.locator('.pnx-status')).toHaveAttribute('data-status', 'synced');
+  const stage = (await notes.locator('.pnx-preview-current .pnx-stage').boundingBox())!;
+  await notes.keyboard.press('l');
+  await notes.mouse.move(stage.x + stage.width * 0.3, stage.y + stage.height * 0.4);
+  await notes.mouse.move(stage.x + stage.width * 0.5, stage.y + stage.height * 0.5, { steps: 6 });
+  await expect(notes.locator('.pnx-preview-current .pnx-laser')).toHaveClass(/is-on/);
+  await expect(deck.locator('.pnx-stage > .pnx-overlay .pnx-laser')).toHaveClass(/is-on/);
+  await notes.keyboard.press('p');
+  await notes.mouse.move(stage.x + stage.width * 0.6, stage.y + stage.height * 0.6, { steps: 6 });
+  await expect(notes.locator('.pnx-preview-current .pnx-cur')).toHaveClass(/is-on/);
+  await expect(deck.locator('.pnx-stage > .pnx-overlay .pnx-cur')).toHaveClass(/is-on/);
+});
+
+test('the Layout window applies a preset, saves, renames and deletes my layout', async ({ page }) => {
+  await open(page);
+  const modal = page.locator('.pnx-layouts');
+  await page.getByRole('button', { name: 'Layout', exact: true }).click();
+  await modal.locator('.pnx-lpreset[data-layout="balanced"]').click();
+  await expect(modal).toBeHidden();
+  await expect(page.locator('html')).toHaveAttribute('data-pnx-layout', 'balanced');
+  await page.keyboard.press('Shift+L');
+  await expect(modal).toBeVisible();
+  await modal.getByRole('tab', { name: 'My layouts' }).click();
+  await modal.getByRole('textbox', { name: 'Save current as' }).fill('Lectern');
+  await modal.getByRole('button', { name: 'Save current as' }).click();
+  await expect(modal.locator('.pnx-lmine .pnx-lname')).toHaveText(['Lectern']);
+  await modal.locator('.pnx-lmine').getByRole('button', { name: 'Rename' }).click();
+  const edit = modal.locator('.pnx-lname-edit');
+  await edit.fill('Big room');
+  await edit.press('Enter');
+  await expect(modal.locator('.pnx-lmine .pnx-lname')).toHaveText(['Big room']);
+  const stored = await page.evaluate(() => localStorage.getItem('pnyx:my-layouts-v1'));
+  expect(stored).toContain('"v":1');
+  expect(stored).toContain('Big room');
+  await modal.locator('.pnx-lmine').getByRole('button', { name: 'Delete' }).click();
+  await expect(modal.locator('.pnx-lmine')).toHaveCount(0);
+  await page.locator('.pnx-toast-action').click();
+  await expect(modal.locator('.pnx-lmine .pnx-lname')).toHaveText(['Big room']);
 });

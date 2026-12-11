@@ -57,7 +57,7 @@ test('the mode switch keeps the slide and the timer, and the bar never moves', a
 test('the settings drawer searches, resets a section and undoes it', async ({ page }) => {
   await open(page);
   await page.getByRole('button', { name: 'Settings', exact: true }).click();
-  const drawer = page.locator('.pnx-drawer');
+  const drawer = page.locator('.pnx-settings');
   await expect(drawer).toBeVisible();
   await page.locator('.pnx-drawer-search').fill('pin size');
   await expect(drawer.locator('.pnx-srow:visible')).toHaveCount(1);

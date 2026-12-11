@@ -25,7 +25,8 @@ export interface DockView {
  * The panels of an area that need a place of their own. The tools belong under the current slide
  * and the slide list is a tab of the notes when they share an area, as in the two-column page.
  */
-function primaryPanels(area: readonly PanelId[]): PanelId[] {
+function primaryPanels(area: readonly PanelId[], tabs = false): PanelId[] {
+  if (tabs) return [...area];
   return area.filter(
     (p) =>
       !(p === 'tools' && area.includes('current')) && !(p === 'slides' && area.includes('notes')),
@@ -134,8 +135,8 @@ export function createDockView(ctx: Ctx, onTab: () => void, actions: FrameAction
   const chosen = new Map<string, PanelId>();
   let drawn: DrawnSplit[] = [];
 
-  const frame = (area: readonly PanelId[]): HTMLElement => {
-    const primary = primaryPanels(area);
+  const frame = (area: readonly PanelId[], tabs = false): HTMLElement => {
+    const primary = primaryPanels(area, tabs);
     const key = area.join(' ');
     const selected = chosen.get(key) ?? primary[0] ?? area[0]!;
     const min = primary.every((p) => actions.minimized().includes(p));
@@ -154,13 +155,13 @@ export function createDockView(ctx: Ctx, onTab: () => void, actions: FrameAction
     );
     for (const p of area) {
       // The slide list sharing an area with the notes stays their tab, inside the notes panel.
-      if (p === 'slides' && area.includes('notes')) {
+      if (!tabs && p === 'slides' && area.includes('notes')) {
         layout.notesPanel.append(layout.panels.slides);
         continue;
       }
       const body = h(doc, 'div', { class: 'pnx-dframe-body', 'data-panel': p });
       body.append(layout.panels[p]);
-      const owner = p === 'tools' && area.includes('current') ? 'current' : p;
+      const owner = !tabs && p === 'tools' && area.includes('current') ? 'current' : p;
       body.hidden = min || (primary.length > 1 && owner !== selected);
       el.append(body);
     }
@@ -168,7 +169,7 @@ export function createDockView(ctx: Ctx, onTab: () => void, actions: FrameAction
   };
 
   const node = (n: LayoutNode, path: number[]): HTMLElement => {
-    if ('area' in n) return frame(n.area);
+    if ('area' in n) return frame(n.area, n.tabs === true);
     const el = h(doc, 'div', { class: 'pnx-dsplit', 'data-dir': n.dir });
     const parts = n.parts.map((p, i) => {
       const inner = node(p.node, [...path, i]);
@@ -207,7 +208,7 @@ export function createDockView(ctx: Ctx, onTab: () => void, actions: FrameAction
 
 /** Whether `a` and `b` share an area, or `b` is not placed at all. */
 function sameArea(n: LayoutNode, a: PanelId, b: PanelId): boolean {
-  if ('area' in n) return n.area.includes(a) && n.area.includes(b);
+  if ('area' in n) return n.area.includes(a) && n.area.includes(b) && n.tabs !== true;
   const has = (m: LayoutNode, p: PanelId): boolean =>
     'area' in m ? m.area.includes(p) : m.parts.some((q) => has(q.node, p));
   if (!has(n, b)) return true;

@@ -51,7 +51,7 @@ function tidy(dir: Split['dir'], parts: readonly Part[]): LayoutNode | null {
 export function removePanel(node: LayoutNode, panel: PanelId): LayoutNode | null {
   if (!isSplit(node)) {
     const rest = node.area.filter((p) => p !== panel);
-    return rest.length === 0 ? null : { area: rest };
+    return rest.length === 0 ? null : { ...node, area: rest };
   }
   const kept: Part[] = [];
   for (const p of node.parts) {
@@ -81,7 +81,19 @@ function centreOf(panel: PanelId, area: readonly PanelId[]): Zone {
 }
 
 /** `panel` put into or beside `node`, the area of the target or the whole page. */
-function dockAt(node: LayoutNode, panel: PanelId, page: boolean, asked: Zone): LayoutNode {
+function dockAt(
+  node: LayoutNode,
+  panel: PanelId,
+  page: boolean,
+  asked: Zone,
+  index?: number,
+): LayoutNode {
+  // A drop on a tab bar puts the panel there as a tab of its own, at that place among the tabs.
+  if (index !== undefined && !isSplit(node)) {
+    const list = [...node.area];
+    list.splice(Math.max(0, Math.min(index, list.length)), 0, panel);
+    return { area: list, tabs: true };
+  }
   const zone = asked === 'center' && !isSplit(node) ? centreOf(panel, node.area) : asked;
   if (zone === 'center' && !isSplit(node)) return { area: ordered([...node.area, panel]) };
   const { dir, first } = besideOf(zone === 'center' ? 'bottom' : zone);
@@ -99,13 +111,19 @@ function dockAt(node: LayoutNode, panel: PanelId, page: boolean, asked: Zone): L
 }
 
 /** `panel` put beside or into the area that holds `target`. `target` null means the whole page. */
-function insert(node: LayoutNode, panel: PanelId, target: PanelId | null, zone: Zone): LayoutNode {
+function insert(
+  node: LayoutNode,
+  panel: PanelId,
+  target: PanelId | null,
+  zone: Zone,
+  index?: number,
+): LayoutNode {
   if (target === null) return dockAt(node, panel, true, zone);
-  if (!isSplit(node) && node.area.includes(target)) return dockAt(node, panel, false, zone);
+  if (!isSplit(node) && node.area.includes(target)) return dockAt(node, panel, false, zone, index);
   if (!isSplit(node)) return node;
   const parts = node.parts.map((p) =>
     panelsOf(p.node).includes(target)
-      ? { ratio: p.ratio, node: insert(p.node, panel, target, zone) }
+      ? { ratio: p.ratio, node: insert(p.node, panel, target, zone, index) }
       : p,
   );
   return tidy(node.dir, parts) ?? node;
@@ -121,12 +139,14 @@ export function movePanel(
   panel: PanelId,
   target: PanelId | null,
   zone: Zone,
+  /** A place among the tabs of the target's area (a drop on its tab bar). */
+  index?: number,
 ): LayoutTree | null {
   if (target === panel) return null;
   const without = removePanel(tree.root, panel);
   if (without === null) return null;
   if (target !== null && !panelsOf(without).includes(target)) return null;
-  const moved = parseTree({ v: 1, root: insert(without, panel, target, zone) });
+  const moved = parseTree({ v: 1, root: insert(without, panel, target, zone, index) });
   return moved === null || JSON.stringify(moved) === JSON.stringify(tree) ? null : moved;
 }
 

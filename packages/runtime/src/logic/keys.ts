@@ -42,6 +42,8 @@ export type KeyAction =
   | { t: 'mode' }
   /** Remove every mark of the slide on show, with undo. */
   | { t: 'clearMarks' }
+  /** The Layout modal: presets, my layouts, panels and view. */
+  | { t: 'layouts' }
   /** The arrangement of the speaker page: next preset, swap sides, preview width, next slide on or off. */
   | { t: 'layout'; op: 'cycle' | 'swap' | 'narrower' | 'wider' | 'nextPreview' };
 
@@ -138,6 +140,8 @@ function notesAction(k: string, low: string, shift: boolean): KeyAction | null {
   if (low === 'a' && shift) return { t: 'layout', op: 'swap' };
   if (low === 'z') return shift ? { t: 'redo' } : { t: 'undo' };
   if (low === 'delete' && shift) return { t: 'clearMarks' };
+  // L alone is the laser; with Shift it opens the layouts.
+  if (low === 'l' && shift) return { t: 'layouts' };
   const tool = (TOOLS as Record<string, ToolName | undefined>)[low];
   if (tool !== undefined) return { t: 'tool', tool };
   if (/^[1-4]$/.test(k)) return { t: 'color', index: Number(k) - 1 };

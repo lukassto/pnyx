@@ -2,7 +2,7 @@ import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { type BrowserContext, type Locator, type Page, expect, test } from '@playwright/test';
-import { setSwitch } from './helpers/speaker';
+import { setSwitch, showTab } from './helpers/speaker';
 import { writeFixture } from './helpers/runtime-fixture';
 
 interface Pair {
@@ -39,6 +39,7 @@ const row = (notes: Page, section: string, label: string): Locator =>
     .first();
 const pick = async (notes: Page, section: string, label: string, value: string): Promise<void> => {
   await panel(notes);
+  await showTab(notes, section);
   const at = row(notes, section, label);
   // An on and off setting is a switch; every other one is a group of buttons.
   if ((value === 'On' || value === 'Off') && (await at.getByRole('switch').count()) > 0)
@@ -59,6 +60,7 @@ test.describe('more settings', () => {
   test('laser colour and size reach the deck', async ({ context }) => {
     const { deck, notes } = await open(context);
     await panel(notes);
+    await showTab(notes, 'Laser');
     await row(notes, 'Laser', 'Colour').getByLabel('bad').click();
     await pick(notes, 'Laser', 'Size', 'Large');
     await notes.keyboard.press('Escape');
@@ -168,6 +170,7 @@ test.describe('more settings', () => {
       'aria-pressed',
       'true',
     );
+    await showTab(notes, 'Presenter');
     await expect(
       row(notes, 'Presenter', 'Deck controls').getByRole('button', { name: 'After 5 s' }),
     ).toHaveAttribute('aria-pressed', 'true');
@@ -181,6 +184,7 @@ test.describe('more settings', () => {
     const { deck, notes } = await open(context);
     await pick(notes, 'Presenter', 'Density', 'Compact');
     await pick(notes, 'Marks', 'Pin size', 'Large');
+    await showTab(notes, 'Sync and files');
     const [download] = await Promise.all([
       notes.waitForEvent('download'),
       notes.getByRole('button', { name: 'Export settings' }).click(),
@@ -193,7 +197,7 @@ test.describe('more settings', () => {
     });
     await notes.getByRole('button', { name: 'Reset all' }).click();
     await expect(deck.locator('html')).toHaveAttribute('data-pinsize', 'medium');
-    await notes.locator('input[type="file"]').setInputFiles(file);
+    await notes.locator('.pnx-settings input[type="file"]').setInputFiles(file);
     await expect(deck.locator('html')).toHaveAttribute('data-pinsize', 'large');
     await expect(notes.locator('html')).toHaveAttribute('data-pnx-density', 'compact');
     await notes

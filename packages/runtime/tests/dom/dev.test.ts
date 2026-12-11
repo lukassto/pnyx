@@ -154,7 +154,7 @@ describe('loading the editing bundle', () => {
     });
     expect(document.querySelector('[data-dev]')).not.toBeNull();
     expect(
-      Array.from(document.querySelectorAll('.pnx-menuitem'))
+      Array.from(document.querySelectorAll('.pnx-layouts button'))
         .find((b) => b.textContent === 'Send marks to agent')
         ?.hasAttribute('hidden'),
     ).toBe(false);

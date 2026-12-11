@@ -63,26 +63,3 @@ export function barButton(
   if (o.run) b.addEventListener('click', o.run);
   return b;
 }
-
-/** A menu item with its key hint on the right. A click closes the menu first, then runs. */
-export function menuItem(
-  ctx: Ctx,
-  label: string,
-  run: () => void,
-  close: () => void,
-  keys?: string,
-): HTMLButtonElement {
-  const { doc } = ctx.env;
-  const b = h(
-    doc,
-    'button',
-    { type: 'button', class: 'pnx-menuitem', role: 'menuitem' },
-    h(doc, 'span', { class: 'pnx-menuitem-label' }, label),
-    keys === undefined ? null : h(doc, 'kbd', { class: 'pnx-menuitem-key' }, keys),
-  );
-  b.addEventListener('click', () => {
-    close();
-    run();
-  });
-  return b;
-}

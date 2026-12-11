@@ -327,3 +327,21 @@
 .pnx-dock .pnx-notes-head {
   flex-wrap: wrap;
 }
+/* The drop preview glides between places, and on a tab bar it is a thin marker between two tabs. */
+.pnx-dropzone {
+  transition:
+    left 120ms var(--pnx-ui-ease),
+    top 120ms var(--pnx-ui-ease),
+    width 120ms var(--pnx-ui-ease),
+    height 120ms var(--pnx-ui-ease),
+    border-radius 120ms var(--pnx-ui-ease);
+}
+.pnx-dropzone[data-zone='tab'] {
+  border-radius: 2px;
+  background: var(--pnx-ui-accent);
+}
+/* The dragged panel is lifted: a card that floats above the page. */
+.pnx-drag-ghost {
+  scale: 1.04;
+  rotate: -1.5deg;
+}

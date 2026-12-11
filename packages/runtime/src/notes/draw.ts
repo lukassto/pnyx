@@ -27,6 +27,11 @@ interface Live {
   smoothing(): number;
   /** The eraser touched this point: marks under it go too, not only strokes. */
   eraseMarks(slide: number, x: number, y: number): void;
+  /** The laser and the mirrored arrow drawn on this page's preview too, as the audience sees them. */
+  echo: {
+    laser(on: boolean, x: number, y: number): void;
+    cursor(on: boolean, x: number, y: number): void;
+  };
 }
 
 /** A gate that lets a call through at most once per `ms`. */
@@ -42,6 +47,25 @@ function createGate(clock: Env['clock']): (ms: number) => boolean {
 
 /** The tools that need a press on the preview to start a gesture. */
 const PRESS_TOOLS: readonly Tool[] = ['pen', 'highlighter', 'eraser'];
+
+/** The pointer left the preview: the laser and the mirrored arrow go out, here and on the deck. */
+function leaveTool(
+  tool: Tool,
+  session: Session,
+  live: Live,
+  slide: number,
+  resetArrow: () => void,
+): void {
+  if (tool === 'laser') {
+    session.pointer(false, 0, 0, slide);
+    live.echo.laser(false, 0, 0);
+  }
+  if (tool === 'pointer') {
+    resetArrow();
+    session.cursor(false, 0, 0, slide);
+    live.echo.cursor(false, 0, 0);
+  }
+}
 
 /**
  * Pointer input on the current preview: mouse arrow, laser, pen, highlighter, eraser. Marks have their own
@@ -89,10 +113,13 @@ export function bindDraw(
   };
   const dragging: Partial<Record<Tool, (e: PointerEvent, p: readonly [number, number]) => void>> = {
     pointer: (_e, p) => {
-      if (live.arrow()) arrow.push(p[0], p[1]);
+      if (!live.arrow()) return;
+      arrow.push(p[0], p[1]);
+      live.echo.cursor(true, p[0], p[1]);
     },
     laser: (_e, p) => {
       if (throttled(DEFAULTS.pointerThrottleMs)) session.pointer(true, p[0], p[1], slide());
+      live.echo.laser(true, p[0], p[1]);
       live.local('pen', []);
     },
     eraser: (_e, p) => {
@@ -114,13 +141,7 @@ export function bindDraw(
     stroke.end(painting());
     pressed = false;
   };
-  const leave = (): void => {
-    if (state.tool === 'laser') session.pointer(false, 0, 0, slide());
-    if (state.tool === 'pointer') {
-      arrow.reset();
-      session.cursor(false, 0, 0, slide());
-    }
-  };
+  const leave = (): void => leaveTool(state.tool, session, live, slide(), arrow.reset);
   return listen(surface, [
     ['pointerdown', down],
     ['pointermove', move],

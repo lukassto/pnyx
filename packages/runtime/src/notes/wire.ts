@@ -5,6 +5,7 @@ import { DEFAULTS } from '../config/defaults';
 import type { Overlay } from '../dom/ink';
 import { lookOf } from '../logic/settings';
 import { marksAt } from '../logic/marks';
+import { createCursor } from '../dom/cursor';
 import { visibleMarks } from '../logic/state';
 import type { Ctx } from './ctx';
 import type { LayoutControl } from './layout-control';
@@ -71,11 +72,14 @@ export function startLoops(
   },
 ): () => void {
   const { env, session, settings } = ctx;
+  // The speaker sees on the preview what the audience sees: the arrow eased like on the deck.
+  const preview = createCursor(env, p.current.overlay.el, ctx.data.aspect);
   const stops = [
     bindDraw(env, p.current.viewport, p.current.stage, session, p.draw, {
       local: (tool, pts) => p.current.overlay.live(tool, p.draw.color, pts),
       arrow: () => settings.get('mirrorPointer') === 'on',
       smoothing: () => smoothingOf(settings),
+      echo: { laser: p.current.overlay.laser, cursor: preview.move },
       eraseMarks: (slide, x, y) =>
         marksAt(visibleMarks(session.state(), slide), x, y).forEach((m) => p.removeMark(m.id)),
     }),

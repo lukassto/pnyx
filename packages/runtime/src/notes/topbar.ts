@@ -11,7 +11,8 @@ import type { Popover, PopoverHost } from './popover';
 import type { SettingsUi } from './settings-ui';
 import { createBlankChip } from './topbar-blank-chip';
 import { createDemoChip } from './topbar-demo-chip';
-import { createLayoutMenu, type MenuActions, type PanelState } from './topbar-menu';
+import type { MenuActions, PanelState } from './topbar-menu';
+import { createLayoutModal } from './layout-modal';
 import { createModeSwitch } from './topbar-mode';
 import { createSyncChip } from './topbar-sync';
 import { createBarTools } from './topbar-tools';
@@ -66,9 +67,8 @@ export function createTopbar(
   const sync = createSyncChip(ctx, pops, d);
   const setBlank = createBlankChip(ctx);
   createDemoChip(ctx);
-  const menu = createLayoutMenu(ctx, pops, {
+  const menu = createLayoutModal(ctx, pops, {
     layout: d.layout,
-    movePanel: () => d.palette(t('pal.movePrefix')),
     actions: d.menu,
     views: switcher.el,
     panels: d.panels,

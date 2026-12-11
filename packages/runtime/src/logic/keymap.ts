@@ -72,6 +72,7 @@ export const KEY_GROUPS: readonly KeyGroup[] = [
       row('⇧E', 'key.edit', 'notes'),
       row('S', 'key.mode', 'notes'),
       row('Ctrl+K ⌘K', 'key.palette', 'notes'),
+      row('⇧L', 'key.layouts', 'notes'),
       row('A', 'key.layout', 'notes'),
       row('⇧A', 'key.side', 'notes'),
       row('[ ]', 'key.split', 'notes'),

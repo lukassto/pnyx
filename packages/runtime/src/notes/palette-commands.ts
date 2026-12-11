@@ -29,6 +29,7 @@ export interface CommandTargets {
   view(mode: ViewMode): void;
   help(): void;
   settings(): void;
+  layouts(): void;
   panels: PanelState;
   marks: { clear(slide?: number): void };
 }
@@ -129,6 +130,7 @@ export function buildCommands(ctx: Ctx, k: CommandTargets): Command[] {
         p === 'notes-first' || p === 'mark' ? MODE_KEY : undefined,
       ),
     ),
+    cmd('layout.modal', layout, t('pal.layouts'), k.layouts, '⇧L'),
     cmd('layout.toggleMode', layout, t('pal.toggleMode'), k.layout.toggleMode, MODE_KEY),
     cmd('layout.next', layout, t('menu.layoutNext'), k.layout.cycle, 'A'),
     cmd('layout.swap', layout, t('menu.layoutSwap'), k.layout.swap, '⇧A'),

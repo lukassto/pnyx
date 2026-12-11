@@ -68,28 +68,21 @@ export function createSettingsUi(
     presenterGroup(ctx, rows, presenter),
     layoutGroup(ctx, rows, f.layout, on.layout, on.restoreAll),
     group(t('set.deck'), deck.main, deck.more),
+    // The link and the files get a tab of their own, so every part of the settings is one tab away.
+    rows.section(t('set.syncFiles'), sync.el, filesSection(ctx)),
   ];
   const head = drawerHead(ctx, sections, on.close);
-  const body = h(
-    doc,
-    'div',
-    { class: 'pnx-sbody' },
-    profiles.el,
-    ...sections,
-    head.empty,
-    sync.el,
-    filesSection(ctx),
-  );
+  const body = h(doc, 'div', { class: 'pnx-sbody' }, profiles.el, ...sections, head.empty);
   head.search.addEventListener('input', () => filterSettings(body, head.empty, head.search.value));
-  head.bind(body);
   const panel = h(
     doc,
     'div',
     { class: 'pnx-settings' },
     head.el,
-    body,
+    h(doc, 'div', { class: 'pnx-smain' }, head.nav, body),
     settingsFooter(ctx, on.keys),
   );
+  head.bind(panel);
   bindDrop(ctx, panel);
   return {
     panel,

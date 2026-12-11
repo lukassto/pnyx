@@ -19,6 +19,7 @@ import { splitThroughTree } from '../logic/layout-tree';
 import { grow, mirror } from '../logic/dock';
 import { isDocked, readTree, baseTree } from '../logic/layout-model';
 import { type DockOps, type LayoutCore, dockOps } from './layout-dock-ops';
+import { readLayouts } from '../logic/my-layouts';
 import { watchLayout } from './layout-watch';
 import { createLayoutApply, type LayoutHooks, SPLIT_ID, RANGE } from './layout-apply';
 import { type Saved, resetOps } from './settings-reset';
@@ -135,6 +136,10 @@ export function createLayoutControl(ctx: Ctx, hooks: LayoutHooks): LayoutControl
     reset: () => {
       const before = snapshot();
       for (const id of ids) settings.write(id, null, true);
+      // A layout of my own that is set as default is what Reset gives back.
+      const list = readLayouts(get('myLayouts'));
+      const mine = list.items.find((i) => i.id === list.default);
+      if (mine) put({ dock: JSON.stringify(mine.tree), layout: 'custom' });
       settings.refresh(null);
       announce(t('toast.layoutReset'), before);
     },

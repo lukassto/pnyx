@@ -103,7 +103,7 @@ describe('arranging the speaker page', () => {
     const env = boot();
     key('a');
     key('+');
-    $$('.pnx-menuitem')
+    $$('.pnx-layouts button')
       .find((b) => b.textContent === 'Reset layout')!
       .click();
     expect(html('data-pnx-layout')).toBe('notes-first');

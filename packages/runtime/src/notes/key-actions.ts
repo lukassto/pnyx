@@ -38,6 +38,7 @@ export interface KeyTargets {
   readonly layout: LayoutControl;
   readonly notesScroll: NotesScroll;
   readonly palette: { open(): void };
+  readonly layouts: { open(): void };
   readonly dock: { restore(): boolean };
 }
 
@@ -70,6 +71,7 @@ function markKeys(k: KeyTargets): Handlers {
     },
     clearMarks: () => k.marks.clear(session.nav().slide),
     palette: () => k.palette.open(),
+    layouts: () => k.layouts.open(),
     mode: () => k.layout.toggleMode(),
   };
 }

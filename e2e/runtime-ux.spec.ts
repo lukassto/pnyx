@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { type BrowserContext, type Page, expect, test } from '@playwright/test';
 import { EDIT_RUNTIME_JS } from '../packages/runtime/src/index';
-import { setSwitch, showView } from './helpers/speaker';
+import { setSwitch, showTab, showView } from './helpers/speaker';
 import { writeFixture } from './helpers/runtime-fixture';
 import { idle } from './helpers/settle';
 import { stagePoint } from './helpers/stage';
@@ -198,6 +198,7 @@ test.describe('views and settings', () => {
   test('settings persist across a reload, reset restores the default, timer mode changes the display', async ({ context }) => {
     const { notes } = await open(context);
     await notes.getByRole('button', { name: 'Settings' }).click();
+    await showTab(notes, 'Presenter');
     const range = notes.locator('.pnx-settings input[type="range"]').first();
     await range.fill('2.2');
     await expect(notes.locator('.pnx-notes-body')).toHaveCSS('font-size', /3[0-9.]+px/);
@@ -205,6 +206,7 @@ test.describe('views and settings', () => {
     await expect(notes.locator('.pnx-plan')).toHaveText('');
     await notes.reload();
     await notes.getByRole('button', { name: 'Settings' }).click();
+    await showTab(notes, 'Presenter');
     await expect(notes.locator('.pnx-settings input[type="range"]').first()).toHaveValue('2.2');
     await notes.locator('.pnx-srow', { hasText: 'Notes text size' }).getByRole('button', { name: /Reset/ }).click();
     await expect(notes.locator('.pnx-settings input[type="range"]').first()).toHaveValue('1.5');

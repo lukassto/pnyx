@@ -14,7 +14,7 @@ const gz = (s: string): number => gzipSync(s, { level: 9 }).length;
 describe('bundle contract', () => {
   it('stays inside the gzip budgets', () => {
     expect(gz(DECK_RUNTIME_JS)).toBeLessThanOrEqual(25.8 * 1000);
-    expect(gz(NOTES_RUNTIME_JS)).toBeLessThanOrEqual(54 * 1000);
+    expect(gz(NOTES_RUNTIME_JS)).toBeLessThanOrEqual(60 * 1000);
     expect(gz(EDIT_RUNTIME_JS)).toBeLessThanOrEqual(6 * 1000);
     expect(gz(SYNC_RUNTIME_JS)).toBeLessThanOrEqual(2.2 * 1000);
     expect(gz(CHROME_CSS)).toBeLessThanOrEqual(15.7 * 1000);

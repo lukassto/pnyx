@@ -53,6 +53,7 @@ export const KEY_SPEC: Record<string, { docs: string; action: KeyAction['t']; sa
   'key.edit': { docs: 'Shift+E', action: 'edit', sample: { key: 'E', shiftKey: true } },
   'key.layout': { docs: 'A', action: 'layout', sample: { key: 'a' } },
   'key.mode': { docs: 'S', action: 'mode', sample: { key: 's' } },
+  'key.layouts': { docs: 'Shift+L', action: 'layouts', sample: { key: 'L', shiftKey: true } },
   'key.palette': {
     docs: 'Ctrl+K, Cmd+K',
     action: 'palette',

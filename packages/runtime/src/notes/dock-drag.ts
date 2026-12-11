@@ -13,6 +13,37 @@ const DRAG_PX = 6;
 interface Drop {
   readonly target: PanelId | null;
   readonly zone: Zone;
+  /** A place among the tabs of the target's area, for a drop on its tab bar. */
+  readonly index?: number;
+}
+
+/** How far around a tab bar a drop still counts as on it, in pixels. */
+const BAR_MARGIN = 6;
+
+/** A drop on the tab bar of a frame: the place among its tabs and a thin marker where the tab goes. */
+function tabDrop(ctx: Ctx, panel: PanelId, x: number, y: number): { drop: Drop; box: Box } | null {
+  for (const head of ctx.layout.dock.querySelectorAll<HTMLElement>('.pnx-dframe-head')) {
+    const b = head.getBoundingClientRect();
+    if (x < b.left || x > b.right || y < b.top - BAR_MARGIN || y > b.bottom + BAR_MARGIN) continue;
+    const area = (head.parentElement?.getAttribute('data-pnx-area') ?? '').split(' ') as PanelId[];
+    const target = area.find((p) => p !== panel);
+    if (target === undefined) return null;
+    const tabs = [...head.querySelectorAll<HTMLElement>('.pnx-dframe-tab')].filter(
+      (tab) => tab.getAttribute('data-drag-panel') !== panel,
+    );
+    const rects = tabs.map((tab) => tab.getBoundingClientRect());
+    const index = rects.filter((r) => r.left + r.width / 2 < x).length;
+    const at = index < rects.length ? rects[index]!.left : (rects.at(-1)?.right ?? b.left);
+    // The tab goes among the others; its place in the area counts the panels that have no tab too.
+    const order = area.filter((p) => p !== panel);
+    const before = tabs[index]?.getAttribute('data-drag-panel') as PanelId | undefined;
+    const place = before === undefined ? order.length : order.indexOf(before);
+    return {
+      drop: { target, zone: 'center', index: place },
+      box: { left: at - 2, top: b.top + 4, width: 4, height: b.height - 8 },
+    };
+  }
+  return null;
 }
 
 const boxOf = (el: Element): Box => {
@@ -60,6 +91,9 @@ function dropAt(
   const { layout } = ctx;
   const page = layout.root.hasAttribute('data-pnx-docked') ? layout.dock : layout.grid;
   const pageBox = boxOf(page);
+  // A tab bar wins over the page edge it may touch: a drop there is meant as a tab.
+  const onBar = layout.root.hasAttribute('data-pnx-docked') ? tabDrop(ctx, panel, x, y) : null;
+  if (onBar !== null) return onBar;
   const edge = pageEdgeAt(x, y, pageBox);
   if (edge !== null)
     return { drop: { target: null, zone: edge }, box: previewBox(pageBox, edge, true) };
@@ -97,7 +131,7 @@ function overlays(doc: Document): { shade: HTMLElement; ghost: HTMLElement } {
 }
 
 /** Put the rectangle over the box where the panel would land. */
-function placeShade(shade: HTMLElement, box: Box | null, zone: Zone): void {
+function placeShade(shade: HTMLElement, box: Box | null, zone: Zone | 'tab'): void {
   shade.hidden = box === null;
   if (box === null) return;
   Object.assign(shade.style, {
@@ -133,7 +167,7 @@ function placeGhost(env: Ctx['env'], ghost: HTMLElement, e: PointerEvent): void 
 export function bindDockDrag(
   ctx: Ctx,
   on: {
-    move(panel: PanelId, target: PanelId | null, zone: Zone): boolean;
+    move(panel: PanelId, target: PanelId | null, zone: Zone, index?: number): boolean;
     maximize(panel: PanelId): void;
   },
 ): () => void {
@@ -152,7 +186,7 @@ export function bindDockDrag(
     layout.root.querySelectorAll('.is-source').forEach((el) => el.classList.remove('is-source'));
     if (!dragging) return;
     if (!commit) return void toast.show(t('toast.dragCancelled'));
-    if (drop === null || !on.move(panel, drop.target, drop.zone))
+    if (drop === null || !on.move(panel, drop.target, drop.zone, drop.index))
       toast.show(t('toast.dragNowhere'));
   };
   const down = (e: PointerEvent): void => {
@@ -177,7 +211,11 @@ export function bindDockDrag(
     placeGhost(env, ghost, e);
     const hit = dropAt(ctx, drag.panel, e.clientX, e.clientY, drag.drop);
     drag.drop = hit?.drop ?? null;
-    placeShade(shade, hit?.box ?? null, hit?.drop.zone ?? 'center');
+    placeShade(
+      shade,
+      hit?.box ?? null,
+      hit?.drop.index === undefined ? (hit?.drop.zone ?? 'center') : 'tab',
+    );
   };
   const up = (): void => end(true);
   const key = (e: KeyboardEvent): void => {

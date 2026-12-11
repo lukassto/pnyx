@@ -26,7 +26,7 @@ export function createMarkParts(ctx: Ctx, current: Preview, draw: DrawState, bar
   bindMarkEvents(current.overlay, marksUi);
   const marksel = bindMarkSelect(ctx, current.overlay, actions);
   // Clearing the marks of the slide is one visible click in the tool row, in every arrangement.
-  const label = ctx.t('marks.clearSlide');
+  const label = ctx.t('tools.clearMarks');
   const clearMarks = h(
     ctx.env.doc,
     'button',

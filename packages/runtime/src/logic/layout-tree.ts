@@ -11,6 +11,11 @@ export type PanelId = (typeof PANEL_IDS)[number];
 /** Panels shown together in one place, as tabs when there are several. */
 interface Area {
   readonly area: readonly PanelId[];
+  /**
+   * Every panel of the area is a tab of its own, in the order given. Without it the tools sit under
+   * the current slide and the slide list is a tab inside the notes, as in the presets.
+   */
+  readonly tabs?: true;
 }
 
 /** Children side by side (`row`) or on top of each other (`column`). Ratios are percents and add up to 100. */

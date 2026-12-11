@@ -20,12 +20,12 @@ describe('the bar', () => {
     const tips = $$('.pnx-bar [data-tip]').map(
       (b) => `${b.getAttribute('data-tip')} ${b.getAttribute('data-key') ?? ''}`,
     );
-    expect(tips).toEqual(expect.arrayContaining(['Laser L', 'Layout A']));
+    expect(tips).toEqual(expect.arrayContaining(['Laser L', 'Layout ⇧L']));
     const labels = $$('.pnx-bar .pnx-bar-label').map((l) => l.textContent);
     expect(labels).toEqual(expect.arrayContaining(['Layout', 'Settings']));
     expect(document.querySelector('.pnx-bar button[aria-label="Keyboard help"]')).toBeNull();
     expect(document.querySelector('.pnx-ic-dots')).toBeNull();
-    const items = $$('.pnx-menu .pnx-menuitem-label').map((b) => b.textContent);
+    const items = $$('.pnx-layouts button').map((b) => b.textContent);
     expect(items).toEqual(
       expect.arrayContaining([
         'Swap the sides',
@@ -128,12 +128,12 @@ describe('the settings drawer', () => {
     $('button[aria-label="Settings"]').click();
     const search = $<HTMLInputElement>('.pnx-drawer-search');
     type(search, 'pin size');
-    const shown = $$('.pnx-srow').filter((r) => !r.hidden);
+    const shown = $$('.pnx-settings .pnx-srow').filter((r) => !r.hidden);
     expect(shown.map((r) => r.querySelector('.pnx-slabel')?.textContent)).toEqual(['Pin size']);
     type(search, 'zzzz');
-    expect($('.pnx-sempty').hidden).toBe(false);
+    expect($('.pnx-settings .pnx-sempty').hidden).toBe(false);
     type(search, '');
-    expect($$('.pnx-srow').every((r) => !r.hidden)).toBe(true);
+    expect($$('.pnx-settings .pnx-srow').every((r) => !r.hidden)).toBe(true);
   });
   it('marks changed rows and resets a section with undo', () => {
     const env = boot();
