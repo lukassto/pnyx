@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { failWith, hasProblemErrors, isMissingTool, makeProblem, problem } from '../src/errors';
+import {
+  dedupeProblems,
+  failWith,
+  hasProblemErrors,
+  isMissingTool,
+  makeProblem,
+  problem,
+} from '../src/errors';
 
 describe('problems', () => {
   it('fills the message and the fix from the catalog entry', () => {
@@ -24,5 +31,19 @@ describe('problems', () => {
     expect(hasProblemErrors([problem('E_FS_IO')])).toBe(true);
     expect(isMissingTool(problem('E_CLI_DEP_LINT'))).toBe(true);
     expect(isMissingTool(problem('E_FS_IO'))).toBe(false);
+  });
+});
+
+describe('dedupeProblems', () => {
+  const made = (file?: string) => ({
+    ...problem('E_FS_NOT_FOUND', { path: 'a' }, 'warning', 'html'),
+    slide: 1,
+    ...(file === undefined ? {} : { file }),
+  });
+
+  it('keeps the first of two reports of the same problem, with its file', () => {
+    const out = dedupeProblems([made('deck.md'), made(), problem('E_FS_NOT_FOUND', { path: 'b' })]);
+    expect(out).toHaveLength(2);
+    expect(out[0]?.file).toBe('deck.md');
   });
 });

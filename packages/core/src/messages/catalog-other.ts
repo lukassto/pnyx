@@ -9,6 +9,7 @@ import type {
   FileCode,
   MediaCode,
   MessageKey,
+  OpenCode,
   VisualCode,
 } from './codes';
 
@@ -22,6 +23,7 @@ export const OTHER_MESSAGES: Record<
     | ExtendCode
     | FileCode
     | MediaCode
+    | OpenCode
     | VisualCode
     | DesignCode
   >,

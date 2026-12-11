@@ -92,7 +92,7 @@ Now the three parts, one by one.
 [point 2] Then the second.
 ```
 
-The cue words are `[do]`, `[demo]`, `[ask]`, `[point N]`, `[pause]` and `[time 2m]`. `[point N]` names the Nth item of the slide, and `pnyx lint` warns when the slide has fewer. Keep cues short and few, up to 12 per slide. The [format reference](../reference/format.md#cues-in-notes) lists every cue and its argument. Your agent can write them too: ask for "notes with cues for what to say, do, ask and point at". Why cues are plain lines is in [how speaker note cues work](../explanation/notes-cues.md).
+The cue words are `[do]`, `[demo]`, `[ask]`, `[point N]`, `[pause]` and `[time 2m]`. `[point N]` names the Nth item of the slide, and `pnyx lint` warns when the slide has fewer. An `html` or `custom` slide has no countable items, so its `[point N]` cues are not checked. Keep cues short and few, up to 12 per slide. The [format reference](../reference/format.md#cues-in-notes) lists every cue and its argument. Your agent can write them too: ask for "notes with cues for what to say, do, ask and point at". Why cues are plain lines is in [how speaker note cues work](../explanation/notes-cues.md).
 
 ## Change the look
 

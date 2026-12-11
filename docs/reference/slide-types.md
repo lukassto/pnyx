@@ -171,6 +171,14 @@ Fields: `title`, `kicker`, `url`, `mode`, `app`, `text`, `qr`.
 
 Limits: `url` or `app` is required, text 18 words, address up to 300 characters. `url` is https, or http for `localhost`, `127.0.0.1` and `[::1]` only, never with a user name.
 
+## `scene`
+
+A free canvas for diagrams that move: nodes on their own places or in a row, ring, grid or lanes, edges that route themselves as lines, right angles, curves or loops, groups, packets that travel along the edges and light the nodes they pass, text effects, a before and after slider, and a timeline of steps driven by the keys, the speaker page or a timer. It is data, so it works at `strict`. Reduced motion shows the export state and the summary line.
+
+Fields: `title`, `caption`, `canvas`, `layout`, `lanes`, `nodes`, `edges`, `groups`, `packets`, `steps`, `drive`, `interval`, `repeat`, `summary`, `export`. See the [format reference](format.md#scene).
+
+Limits: 24 nodes, 32 edges, 6 groups, 5 lanes, 4 packets, 12 steps, labels of 6 words.
+
 ## `closing`
 
 A short headline, one line of text, the address as a link and, with `qr: true`, a QR code. The footer is hidden.
@@ -185,7 +193,7 @@ Needs `trust: extended`. A title and a block of sanitized author HTML. Elements 
 
 Fields: `title`, `html`.
 
-Limits: 6000 characters. What is removed is reported as `E_TRUST_HTML_TAG` and `E_TRUST_HTML_ATTR` warnings.
+Limits: 6000 characters. What is removed is reported as `E_TRUST_HTML_TAG`, `E_TRUST_HTML_ATTR` and `E_TRUST_HTML_STYLE` warnings, and a refused style declaration is the only part of its `style` that is dropped. The lists are in the [HTML sanitizer reference](html-sanitizer.md), the practical limits and the rule for absolute positioning in [trust levels](../how-to/trust-levels.md#known-limits-of-html-slides). A `[point N]` cue in the notes of an `html` or `custom` slide is not range-checked, because the slide has no countable items.
 
 ## `custom`
 

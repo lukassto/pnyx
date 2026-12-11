@@ -1,7 +1,7 @@
 import { parsePnyxFile } from '@pnyx/core';
 import { checkContrast } from '@pnyx/render';
 import { describe, expect, it } from 'vitest';
-import { fixture, runImport } from './helpers';
+import { fixture, page, runImport } from './helpers';
 
 const NAMES = ['dark-gradient', 'light-flat', 'var-heavy', 'sparse'] as const;
 
@@ -139,5 +139,49 @@ describe('theme import options and refusals', () => {
     }
     const missing = await runImport({}, { file: 'nothing.html' });
     expect(!missing.result.ok && missing.result.error[0]?.code).toBe('E_FS_NOT_FOUND');
+  });
+});
+
+describe('theme import with short variable names and glow elements', () => {
+  it('takes the roles from --a, --b and --mute, not from emphasis, badge or legend rules', async () => {
+    const { result } = await runImport({ 's.html': fixture('short-vars') }, { file: 's.html' });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    const { theme, report } = result.value;
+    expect(theme.colors).toMatchObject({
+      bg: '#0e1116',
+      ink: '#eef1f5',
+      accent: '#ff6b3d',
+      accentAlt: '#3dd6c6',
+      muted: '#8b93a1',
+      line: '#262c36',
+    });
+    expect(theme.colors.bad).not.toBe('#ff00aa');
+    expect(theme.colors.muted).not.toBe('#55ffcc');
+    expect(report.items.some((i) => i.field === 'colors.accent' && i.note.includes('--a'))).toBe(
+      true,
+    );
+  });
+
+  it('turns the glow elements into placed gradient layers and reports them', async () => {
+    const { result, text } = await runImport(
+      { 's.html': fixture('short-vars') },
+      { file: 's.html', name: 'short-vars' },
+    );
+    if (!result.ok) throw new Error('import failed');
+    const { theme, report } = result.value;
+    expect(theme.layers).toHaveLength(3);
+    const glow = text('themes/short-vars/assets/gradient-1.svg');
+    // #bg .glow1 sits at left 60%, width 50%: the centre is at 85% and the radius 0.3 of the larger side.
+    expect(glow).toContain('cx="0.85"');
+    expect(glow).toContain('r="0.3"');
+    expect(report.items.filter((i) => i.note.startsWith('glow of')).length).toBe(3);
+  });
+
+  it('uses the colours of large text and areas for the accent when no variable fits', async () => {
+    const css =
+      ':root{background:#101418;color:#f0f0f0}h1{color:#ff6b3d}.bar{background:#ff6b3d}strong{color:#2c8de0}.badge{color:#aa22cc}';
+    const { result } = await runImport({ 'p.html': page(css) }, { file: 'p.html' });
+    expect(result.ok && result.value.theme.colors.accent).toBe('#ff6b3d');
   });
 });

@@ -36,6 +36,7 @@ import {
 import { init } from './handlers/connect';
 import { skillInstallCmd } from './handlers/skill';
 import { newDeck } from './handlers/new';
+import { recipesCmd, sceneCheckCmd } from './handlers/scene';
 import { build, validate } from './handlers/project';
 import { dev, present, serve } from './handlers/serving';
 import type { Handler } from './types';
@@ -81,4 +82,6 @@ export const HANDLERS: Readonly<Record<string, Handler>> = {
   update: updateCmd,
   migrate: migrateCmd,
   completion: completionCmd,
+  recipes: recipesCmd,
+  'scene check': sceneCheckCmd,
 };

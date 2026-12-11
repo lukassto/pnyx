@@ -13,15 +13,9 @@ Neutral example decks, written for this repository. Each one validates with no w
 | `visuals` | Charts (bar, line, donut), a Mermaid diagram, inline icons, image frames and duotone, code steps and a slide in another language. Building it needs Playwright and `mermaid`. | 9 | 8 | `cyan-mint` |
 | `media` | Video and live demos: a local video, YouTube and Vimeo slides that stay link cards until a host is accepted, a demo in an embedded page, a demo cue for a program, a QR code and cards with pictures. | 9 | 8 | `cyan-mint` |
 | `atelier` | A theme pack with a faded line drawing behind every slide (`layers`), a slide number and a progress bar, motion defaults, six cards, a table with two highlighted columns, a ring of steps with a travelling dot and a row that lights up by itself. Needs `trust: extended` for the stylesheet of the pack. | 15 | 10 | `themes/atelier` |
+| `scenes` | The `scene` slide at `strict`: a cycle with a travelling dot, a branch with packets, a layered flow, a before and after slider with a drawn picture, a pipeline, counters, typing commands, and one slide per transition kind, including `glitch` and `morph`. | 10 | 9 | `cyan-mint` |
+| `space-journey` | A flight through the history of space exploration, made from the `world-journey` template: a WebGL city behind the slides, one landmark and mood per stop, a typing terminal, an animated diagram, a timeline flight and an editable live link. Needs `trust: custom` for its script. | 12 | 12 | `themes/journey` |
 | `agent-brief` | The optional `brief` in the frontmatter: thesis, audience, `mustInclude` and `mustAvoid`. | 7 | 8 | `cyan-mint` |
-
-## HTML templates
-
-`html-templates/` holds standalone HTML examples that are not decks. They are not built by `pnyx` and the examples test skips them.
-
-| Folder | What it shows |
-| --- | --- |
-| `html-templates/world-journey` | A presentation as a flight through a procedural 3D city, in one HTML file with raw WebGL2. A template with a documented content block, plus a sample journey made from it. |
 
 ## Lint warnings
 
@@ -29,6 +23,7 @@ Neutral example decks, written for this repository. Each one validates with no w
 
 - `E_LINT_TOO_MANY_SIZES`, `E_LINT_ORPHAN_WORD` and `E_LINT_CENTRED_BODY` on `steps` slides, because the card text is centred in narrow columns.
 - `E_LINT_LOW_FILL` on slides with few items, such as `agenda` with six items and the showcase slides with one large block.
+- `E_LINT_REPEATED_LAYOUT` and `E_LINT_LOW_FILL` on the `scenes` example, which has many scenes in a row, some of them a single row of nodes.
 - `E_LINT_FONT_TOO_SMALL` on a `code` slide when a line is longer than the layout draws at full size.
 
 ## Try one

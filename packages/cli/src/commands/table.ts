@@ -10,6 +10,7 @@ import { COMMANDS_D } from '../messages/commands-d';
 import { COMMANDS_E } from '../messages/commands-e';
 import { COMMANDS_F } from '../messages/commands-f';
 import { COMMANDS_C } from '../messages/commands-c';
+import { COMMANDS_SCENE } from '../messages/commands-scene';
 import type { CommandDef, OptionDef } from './types';
 
 /** Commands that render pages, so they accept the options for the pnyx mark. */
@@ -48,6 +49,17 @@ const NETWORK_OPTIONS: readonly OptionDef[] = [
   },
 ];
 
+/** Commands that build a deck, so the owner can set free mode for them with a flag. */
+const TRUST_OPTIONS: readonly OptionDef[] = [
+  {
+    name: 'trust',
+    type: 'string',
+    value: 'level',
+    summary:
+      'Free mode: build at this trust level, strict, extended or custom, without a grant in the deck, and cap a deck that asks for more. Fit, density and word limits become warnings above strict. Refused in an agent session. Env: PNYX_TRUST. Config: trust.default (strict or extended in a project file).',
+  },
+];
+
 /** Every command of the binary. Help, completion and the reference pages are generated from it. */
 export const COMMAND_TABLE: readonly CommandDef[] = [
   COMMAND_NEW,
@@ -59,12 +71,13 @@ export const COMMAND_TABLE: readonly CommandDef[] = [
   ...COMMANDS_D,
   ...COMMANDS_E,
   ...COMMANDS_F,
+  ...COMMANDS_SCENE,
 ].map((def) => ({
   ...def,
   options: [
     ...def.options,
     ...(MARKED.has(def.name) ? MARK_OPTIONS : []),
-    ...(NETWORKED.has(def.name) ? NETWORK_OPTIONS : []),
+    ...(NETWORKED.has(def.name) ? [...NETWORK_OPTIONS, ...TRUST_OPTIONS] : []),
   ],
 }));
 

@@ -1,0 +1,31 @@
+pnyx: theme
+v: 1
+name: journey
+label: Journey
+mode: dark
+aspect: "16:9"
+colors:
+  bg: "#03050A"
+  bgAlt: "#070B1A"
+  surface: "#0B1226"
+  ink: "#EEF3F6"
+  muted: "#A3B2BD"
+  dim: "#7F909C"
+  accent: "#5DF2FF"
+  accentAlt: "#FFCF8A"
+  good: "#45FF9C"
+  bad: "#FF4D5E"
+  line: "#1B2A4A"
+fonts:
+  body: { family: Geist, fallback: sans-serif, cyrillicFallback: Manrope }
+  heading: { family: Geist, fallback: sans-serif, cyrillicFallback: Manrope }
+  mono: { family: Geist Mono, fallback: monospace, cyrillicFallback: JetBrains Mono }
+scale: { title: 1, body: 1 }
+radius: { card: 2px }
+brand:
+  slideNumber: "{nn} / {total}"
+  progress: bar
+  progressPosition: bottom
+  progressSize: 2
+motion:
+  transition: none

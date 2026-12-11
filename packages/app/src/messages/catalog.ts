@@ -17,7 +17,7 @@ export const APP_CATALOG = {
   },
   E_FS_OUTSIDE_ROOT: {
     message: 'The path "{path}" is outside the project folder.',
-    fix: 'Use a path inside {root}.',
+    fix: 'Output and input stay inside the project folder {root}. Use a path below it, such as a folder next to deck.md.',
   },
   E_FS_SYMLINK_ESCAPE: {
     message: 'The path "{path}" leads through a link to a place outside the project folder.',
@@ -98,6 +98,10 @@ export const APP_CATALOG = {
   E_CLI_RANGE_INVALID: {
     message: 'The range "{value}" is not valid.',
     fix: 'Use slide numbers such as 3, 2-5 or 1,4-6.',
+  },
+  E_CLI_RECIPE_NOT_FOUND: {
+    message: 'There is no recipe named "{name}".',
+    fix: 'Use one of: {known}. Run `pnyx recipes` to list them.',
   },
   E_CLI_SLIDE_NOT_FOUND: {
     message: 'There is no slide with the id "{id}".',

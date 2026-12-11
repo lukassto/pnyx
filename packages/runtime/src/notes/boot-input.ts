@@ -22,6 +22,7 @@ export function bindPageInput(p: PageInputs, parts: Parts): () => void {
     timers,
     topbar: parts.topbar,
     settingsUi: parts.settingsUi,
+    layout: parts.layout,
     onMarks: parts.markTool.paint,
     render,
   });
@@ -34,6 +35,8 @@ export function bindPageInput(p: PageInputs, parts: Parts): () => void {
       bar,
       panel: parts.panel,
       tabs: parts.tabs,
+      layout: parts.layout,
+      notesScroll: parts.notesScroll,
       pops: p.pops,
       help: p.help,
       dev: () => live.dev,

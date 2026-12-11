@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Lukas Stoll
 // SPDX-License-Identifier: MIT
 
+import { SLIDE_TRANSITIONS, TRANSITIONS } from './transitions';
+
 /**
  * The one place for every default value and limit. Schemas, validators and docs read from here,
  * so a limit changes in exactly one line. Limits exist so that layouts cannot overflow.
@@ -196,7 +198,7 @@ export const DEFAULTS = {
     progressStyles: ['bar', 'none'],
     progressPositions: ['top', 'bottom'],
     progressSize: { min: 2, max: 12 },
-    transitions: ['fade', 'slide', 'rise', 'zoom', 'none'],
+    transitions: TRANSITIONS,
     stagger: { min: 0, max: 300 },
     duration: { min: 150, max: 1200 },
     flows: ['line', 'cycle'],
@@ -236,17 +238,7 @@ export const DEFAULTS = {
   /** Extensibility: trust levels, per-slide look fields, custom slides, sanitizer and template limits. */
   extend: {
     trust: ['strict', 'extended', 'custom'],
-    transitions: [
-      'fade',
-      'slide',
-      'slide-left',
-      'slide-right',
-      'slide-up',
-      'slide-down',
-      'rise',
-      'zoom',
-      'none',
-    ],
+    transitions: SLIDE_TRANSITIONS,
     densities: ['compact', 'normal', 'spacious'],
     aligns: ['left', 'center'],
     buildModes: ['none', 'items'],

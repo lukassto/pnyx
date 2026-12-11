@@ -17,6 +17,7 @@ import type {
 } from '@pnyx/render';
 import type { Res } from './errors';
 import type { FormatDef } from './services/formats';
+import type { TrustPort } from './ports-trust';
 
 /** One entry of a folder listing. */
 export interface DirEntry {
@@ -242,6 +243,8 @@ export interface ServiceDeps {
   readonly system: SystemPort;
   /** Templates shared across projects, confined to their own folder. Absent when there is no home. */
   readonly userTemplates?: FsPort | undefined;
+  /** The template folders that ship with this installation (a template with theme, layouts and scripts), confined to them. Absent when the package carries none. */
+  readonly packageTemplates?: FsPort | undefined;
   /** The home folder of the person, confined to it. Where agents keep their config and skills. Absent when there is no home. */
   readonly userHome?: FsPort | undefined;
   /** The skill files that ship with this installation, confined to the skill folder. Absent when the package carries none. */
@@ -256,6 +259,8 @@ export interface ServiceDeps {
   readonly marking?: MarkingPort | undefined;
   /** The hosts the owner accepts decks to load content from. Absent: none, so decks load nothing. */
   readonly accept?: AcceptPort | undefined;
+  /** The owner's trust setting. Absent: none, so each deck builds at the level it declares. */
+  readonly trust?: TrustPort | undefined;
 }
 
 /**
@@ -286,3 +291,4 @@ export interface MarkingPort {
 }
 
 export type * from './ports-serve';
+export type * from './ports-trust';

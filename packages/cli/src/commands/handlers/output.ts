@@ -2,17 +2,19 @@
 // SPDX-License-Identifier: MIT
 
 import { fail, ok } from '@pnyx/core';
+import type { Res } from '@pnyx/app';
 import {
   APP_DEFAULTS,
   captureStdout,
   exportPdfService,
   exportTextService,
+  failWith,
   join,
   lintService,
   shotsService,
   STDOUT_PATH,
 } from '@pnyx/app';
-import { deckPath, outputDir, pathFlag, say, wantsStdout } from '../common';
+import { deckPath, intFlag, outputDir, pathFlag, say, wantsStdout } from '../common';
 import type { CommandContext, Handler } from '../types';
 
 const deckOf = (ctx: CommandContext): string => {
@@ -37,11 +39,27 @@ export const lint: Handler = async (ctx) => {
   });
 };
 
+/** `--step <n|last>`: a build step number, `last`, or undefined for step 0. */
+function stepFlag(ctx: CommandContext): Res<number | 'last' | undefined> {
+  const raw = ctx.str('step');
+  if (raw === 'last') return ok('last');
+  const n = intFlag(ctx, 'step', { min: 0, max: 99 }, undefined);
+  return n.ok
+    ? n
+    : failWith('E_CLI_USAGE_BAD_VALUE', {
+        value: raw ?? '',
+        option: '--step',
+        expected: 'Use a whole number from 0 to 99, or last.',
+      });
+}
+
 export const render: Handler = async (ctx) => {
   const deck = deckPath(ctx);
   const dir = pathFlag(ctx, 'output', APP_DEFAULTS.files.shotsDir);
   if (!deck.ok) return deck;
   if (!dir.ok) return dir;
+  const step = stepFlag(ctx);
+  if (!step.ok) return step;
   const result = await shotsService(ctx.deps, {
     deck: deck.value,
     output: outputDir(ctx, deck.value),
@@ -49,6 +67,7 @@ export const render: Handler = async (ctx) => {
     slide: ctx.str('slide'),
     contactSheet: ctx.flag('contact-sheet'),
     dir: dir.value,
+    step: step.value,
   });
   if (!result.ok) return result;
   const v = result.value;

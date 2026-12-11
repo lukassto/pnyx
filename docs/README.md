@@ -32,12 +32,14 @@ Build and edit:
 - [Embed video and live demos](how-to/embed-video-and-demos.md)
 - [Add icons](how-to/add-icons.md)
 - [Add animations](how-to/add-animations.md)
+- [Build a free, creative deck](how-to/build-a-free-deck.md)
 
 Style:
 
 - [Restyle a deck](how-to/restyle-a-deck.md)
 - [Import a theme from an existing deck](how-to/import-a-theme.md)
 - [Write a layout](how-to/write-a-layout.md)
+- [Start from the 3D journey template](how-to/start-from-the-3d-journey-template.md)
 
 Present:
 
@@ -66,7 +68,7 @@ Maintain:
 `reference/` is the single source for the format, the CLI, the MCP tools and the themes. Pages marked generated come from the catalogs in the code, and `pnpm docs:drift` fails when they differ.
 
 - [Deck format](reference/format.md), [slide types](reference/slide-types.md), [themes](reference/themes.md) and the [theme schema](reference/theme-schema.md)
-- [CLI](reference/cli.md) (generated), its [doctor checks](reference/doctor-checks.md) (generated) the [dev server](reference/dev-server.md) and the [pnyx files](reference/pnyx-files.md)
+- [CLI](reference/cli.md) (generated), its [doctor checks](reference/doctor-checks.md) (generated), the [HTML sanitizer](reference/html-sanitizer.md) (generated), the [dev server](reference/dev-server.md) and the [pnyx files](reference/pnyx-files.md)
 - [MCP tools](reference/mcp-tools.md) (generated)
 - [Error codes](reference/error-codes.md) (generated) and [lint rules](reference/lint-rules.md) (generated)
 - [Keyboard](reference/keyboard.md), [presenter settings](reference/presenter-settings.md), [runtime contract](reference/runtime-contract.md) and [sync protocol](reference/sync-protocol.md)

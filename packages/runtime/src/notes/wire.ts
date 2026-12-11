@@ -5,6 +5,7 @@ import { DEFAULTS } from '../config/defaults';
 import type { Overlay } from '../dom/ink';
 import { lookOf } from '../logic/settings';
 import type { Ctx } from './ctx';
+import type { LayoutControl } from './layout-control';
 import type { Panel } from './panel';
 import { applySettings } from './settings-apply';
 import type { SettingsUi } from './settings-ui';
@@ -22,6 +23,7 @@ interface Parts {
   readonly timers: Timers;
   readonly topbar: Topbar;
   readonly settingsUi: SettingsUi;
+  readonly layout: LayoutControl;
   readonly onMarks: () => void;
   readonly render: () => void;
 }

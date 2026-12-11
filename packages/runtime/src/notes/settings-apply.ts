@@ -8,6 +8,7 @@ import { applyLook } from '../dom/look';
 import { LOOK_FIELDS } from '../logic/look';
 import { type SettingId, type Settings, lookOf, motionOff } from '../logic/settings';
 import type { TbData } from '../types';
+import type { LayoutControl } from './layout-control';
 import type { Panel } from './panel';
 import type { Timers } from './timers';
 import type { Toolbar } from './toolbar';
@@ -18,6 +19,7 @@ interface To {
   bar: Toolbar;
   overlays: readonly Overlay[];
   timers: Timers;
+  layout: LayoutControl;
   data: TbData;
 }
 
@@ -60,5 +62,6 @@ export function applySettings(env: Env, id: Id, settings: Settings, to: To): voi
   if (id === null || LOOK_FIELDS.some((f) => f.id === id)) applyLookSettings(html, settings, to);
   if (concerns(id, 'density')) html.setAttribute('data-pnx-density', settings.get('density'));
   if (concerns(id, 'nextPreview')) html.setAttribute('data-pnx-next', settings.get('nextPreview'));
+  to.layout.apply(id);
   to.timers.update();
 }

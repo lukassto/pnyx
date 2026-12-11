@@ -17,7 +17,7 @@ export const IMPORT_LIMITS = {
   maxVarSteps: 400,
   maxValueChars: 4000,
   maxGradientStops: 8,
-  maxGradientLayers: 2,
+  maxGradientLayers: 3,
   maxAttributes: 64,
   /** One copied picture, and the larger bound for a vector one. */
   maxImageBytes: 1_000_000,

@@ -4,6 +4,7 @@
 import { readStore, type Env } from '../dom/env';
 import { createPrefs } from '../dom/prefs';
 import { parseLocation } from '../logic/hash';
+import { deckDefaults, urlLayout } from '../logic/layout';
 import { redirectTarget } from '../logic/view';
 import { showIntroBanner } from './banner';
 import { findBootInput, lastSlideKey, mountPage, mountPreviews } from './boot-page';
@@ -22,7 +23,10 @@ export function bootNotes(env: Env): (() => void) | null {
   const input = findBootInput(env);
   if (!input) return null;
   const { data } = input;
-  const prefs = createPrefs(env, data.deckId);
+  const prefs = createPrefs(env, data.deckId, {
+    deck: deckDefaults(data.presenter),
+    once: urlLayout(win.location.search),
+  });
   const { settings } = prefs;
   // Read before the first paint, which stores the slide it shows.
   const remembered = Number(readStore(env, lastSlideKey(data.deckId)));

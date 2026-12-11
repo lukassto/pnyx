@@ -6,6 +6,7 @@ import { type ViewMode, parseView, pickMode } from '../logic/view';
 import type { Ctx } from './ctx';
 import type { MarkExport } from './mark-export';
 import { createMenuActions } from './menus';
+import type { LayoutControl } from './layout-control';
 import type { PopoverHost } from './popover';
 import { createSettingsUi } from './settings-ui';
 import type { Tabs } from './tabs';
@@ -46,6 +47,7 @@ export function createShell(
   exporter: MarkExport,
   dev: () => DevApi | null,
   onPlaced: () => void,
+  layout: LayoutControl,
 ): Shell {
   const { env, t, session, settings, data, toast } = ctx;
   const { win } = env;
@@ -65,6 +67,7 @@ export function createShell(
     reconnect: () => session.reconnect(),
     transports: describe,
     status,
+    layout,
   });
   const sendMarks = (): void =>
     void dev()
@@ -74,7 +77,7 @@ export function createShell(
     onView: (m) => shell.switchView(m),
     onHelp: () => help.toggle(),
     settingsUi,
-    menu: createMenuActions(ctx, exporter, sendMarks),
+    menu: createMenuActions(ctx, exporter, sendMarks, layout),
     reconnect: () => session.reconnect(),
     describe,
     onPlaced,

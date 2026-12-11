@@ -103,7 +103,7 @@
     container-type: size;
   }
   [data-view='split'] .pnx-notes {
-    flex: 0 0 min(34%, 300px);
+    flex: 0 0 clamp(220px, 40%, 340px);
   }
   [data-view='split'] .pnx-preview-current {
     width: min(100cqw, 100cqh * var(--pnx-ratio-n, 1.78));

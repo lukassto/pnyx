@@ -46,6 +46,9 @@ export interface Layout {
   readonly panes: Record<'notes' | 'marks' | 'slides', HTMLElement>;
   /** The notes panel with its tabs, so the view can move it. */
   readonly notesPanel: HTMLElement;
+  /** The two columns, and the handles that resize them: between the columns and below the next slide. */
+  readonly grid: HTMLElement;
+  readonly splitters: { readonly x: HTMLElement; readonly y: HTMLElement };
   /**
    * Arrange the page for a view. Presenter: slide, controls and tools on the left, next slide and
    * notes on the right. Split: tools on top, slide with the notes underneath, next slide and the
@@ -123,16 +126,14 @@ export function createLayout(env: Env, t: Translate, title: string): Layout {
     panes.slides,
   );
   const nextWrap = el('div', 'pnx-next-wrap', label(t('notes.next')), slots.next);
-  const side = el('aside', 'pnx-col-side', nextWrap, notesPanel);
+  const splitters = {
+    x: el('div', 'pnx-split pnx-split-x'),
+    y: el('div', 'pnx-split pnx-split-y'),
+  };
+  const side = el('aside', 'pnx-col-side', nextWrap, splitters.y, notesPanel);
   const top = el('div', 'pnx-top');
-  const root = el(
-    'div',
-    'pnx-speaker',
-    header,
-    slots.banner,
-    top,
-    el('div', 'pnx-grid', main, side),
-  );
+  const grid = el('div', 'pnx-grid', main, splitters.x, side);
+  const root = el('div', 'pnx-speaker', header, slots.banner, top, grid);
   const place: Layout['place'] = (view) => {
     if (view === 'split') {
       top.append(slots.tools);
@@ -146,7 +147,7 @@ export function createLayout(env: Env, t: Translate, title: string): Layout {
     root.setAttribute('data-view', view);
   };
   place('presenter');
-  return { root, slots, panes, notesPanel, place };
+  return { root, slots, panes, notesPanel, grid, splitters, place };
 }
 
 /** The message key of a tool's name. */

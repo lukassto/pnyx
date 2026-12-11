@@ -105,6 +105,16 @@ export const APP_DEFAULTS = {
   userDirs: ENV_USER_DIRS,
   /** Deck checks that count as errors for `build` unless the lint gate is skipped. */
   gatedCodes: ['E_LINT_PLACEHOLDER_TEXT'],
+  /** Lint findings about fit and density that free mode reports as warnings instead of errors. */
+  freeModeWarnings: [
+    'E_LINT_OVERFLOW',
+    'E_LINT_OUTSIDE_SAFE_AREA',
+    'E_LINT_TEXT_OVERLAP',
+    'E_LINT_TOO_DENSE',
+    'E_LINT_TITLE_WRAPS',
+    'E_LINT_LOW_FILL',
+    'E_LINT_COLUMN_IMBALANCE',
+  ],
   /** Seconds that an MCP client waits for the server to answer a call. */
   clientTimeoutSec: ENV_CLIENT_TIMEOUT_SEC,
   connect: CONNECT_DEFAULTS,

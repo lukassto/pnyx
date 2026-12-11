@@ -56,6 +56,23 @@ data:
 
 Data that the layout does not declare, or that breaks its limits, is an error with `E_TEMPLATE_DATA`.
 
+## Which limits apply?
+
+The schema sets hard limits so a layout cannot overflow. A file that breaks one fails with `E_FILE_PAYLOAD_INVALID`, which names the file and the field.
+
+| Where | Limit |
+| --- | --- |
+| `layout.pnyx`, the `fields` of one `items` field | At most 8 |
+| `layout.pnyx`, `max` of a field | 1 to 400 characters |
+| `layout.pnyx`, `maxItems` of a field | 1 to 12 items |
+| `layout.pnyx`, `title` | At most 40 characters |
+| `layout.pnyx`, `description` | At most 100 characters |
+| `data` of a `custom` slide | At most 24 fields, each key a lower-case name of up to 32 characters |
+| One text in `data` | 1 to 400 characters |
+| One list in `data` | At most 12 items |
+
+The same limits for `html` slides, and what the sanitizer removes, are in [trust levels](trust-levels.md#known-limits-of-html-slides).
+
 ## Can I replace a built-in slide type?
 
 Yes. A layout named `title`, `quote` or any other built-in type replaces it, and it gets the fields of that slide type as data. The order is project, then theme pack, then built-in. Replace one layout, keep the rest.

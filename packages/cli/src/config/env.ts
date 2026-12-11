@@ -5,8 +5,9 @@ import { cliFailWith } from '../problems';
 import type { Res } from '@pnyx/app';
 import { ok } from '@pnyx/core';
 import type { Config } from './schema';
+import { isTrustLevel } from './trust';
 
-type Kind = 'string' | 'boolean' | 'port' | 'list';
+type Kind = 'string' | 'boolean' | 'port' | 'list' | 'trust';
 
 /** Every `PNYX_*` variable. The CLI reference is generated from this list. */
 export const ENV_VARS: readonly { name: string; kind: Kind; sets: string; summary: string }[] = [
@@ -33,6 +34,12 @@ export const ENV_VARS: readonly { name: string; kind: Kind; sets: string; summar
     sets: 'network.accept',
     summary: 'Hosts a deck may load content from, separated by commas.',
   },
+  {
+    name: 'PNYX_TRUST',
+    kind: 'trust',
+    sets: 'trust.default',
+    summary: 'Free mode: the trust level decks build at, and the most a deck may ask for.',
+  },
   { name: 'PNYX_LAN', kind: 'boolean', sets: 'serve.lan', summary: 'Listen on the network.' },
 ];
 
@@ -49,6 +56,7 @@ const FALSE = new Set(['0', 'false', 'no', 'off']);
 function parse(kind: Kind, raw: string): string | boolean | number | string[] | undefined {
   if (kind === 'string') return raw;
   if (kind === 'list') return splitList(raw);
+  if (kind === 'trust') return isTrustLevel(raw) ? raw : undefined;
   if (kind === 'boolean') return TRUE.has(raw) ? true : FALSE.has(raw) ? false : undefined;
   const n = Number(raw);
   return Number.isInteger(n) && n >= 1 && n <= 65_535 ? n : undefined;
@@ -59,6 +67,7 @@ const EXPECTED: Record<Kind, string> = {
   list: 'Use names separated by commas.',
   boolean: 'Use true or false.',
   port: 'Use a port number from 1 to 65535.',
+  trust: 'Use strict, extended or custom.',
 };
 
 /** Environment values as a partial config. They sit between the config file and the flags. */

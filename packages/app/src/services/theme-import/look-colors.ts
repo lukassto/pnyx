@@ -48,10 +48,11 @@ const ALIASES: Readonly<Record<ColorToken, readonly string[]>> = {
     'text-2',
     'fg-muted',
     'secondary-text',
+    'mute',
   ],
   dim: ['dim', 'faint', 'text-dim', 'text-faint', 'tertiary', 'text-3', 'disabled'],
-  accent: ['accent', 'primary', 'brand', 'highlight', 'accent-1', 'main'],
-  accentAlt: ['accent-alt', 'accent-2', 'accent2', 'secondary', 'accent-secondary', 'brand-2'],
+  accent: ['accent', 'a', 'primary', 'brand', 'highlight', 'accent-1', 'main'],
+  accentAlt: ['accent-alt', 'b', 'accent-2', 'accent2', 'secondary', 'accent-secondary', 'brand-2'],
   good: ['good', 'success', 'positive', 'green', 'ok'],
   bad: ['bad', 'danger', 'error', 'negative', 'red'],
   line: ['line', 'border', 'divider', 'stroke', 'rule', 'hairline', 'outline'],
@@ -67,15 +68,21 @@ const normalise = (name: string): string =>
 /** Colours of custom properties whose name says what they are for. */
 export function colorsByVariable(sheet: Sheet): Hits {
   const hits: Partial<Record<ColorToken, ColorHit>> = {};
-  const tokens = Object.keys(ALIASES) as ColorToken[];
-  for (const [name, raw] of sheet.vars) {
-    const key = normalise(name);
-    const token = tokens.find((t) => ALIASES[t].includes(key));
-    if (token === undefined || hits[token] !== undefined) continue;
-    const value = resolveVars(raw, sheet.vars);
-    const color = value === undefined ? undefined : firstColor(plainPart(value));
-    if (color !== undefined) hits[token] = { color, from: name };
-  }
+  const byKey = new Map<string, string>();
+  for (const name of sheet.vars.keys())
+    if (!byKey.has(normalise(name))) byKey.set(normalise(name), name);
+  for (const token of Object.keys(ALIASES) as ColorToken[])
+    // The aliases are listed best first, so `--accent` wins over `--main`.
+    for (const alias of ALIASES[token]) {
+      const name = byKey.get(alias);
+      const raw = name === undefined ? undefined : sheet.vars.get(name);
+      const value = raw === undefined ? undefined : resolveVars(raw, sheet.vars);
+      const color = value === undefined ? undefined : firstColor(plainPart(value));
+      if (name !== undefined && color !== undefined) {
+        hits[token] = { color, from: name };
+        break;
+      }
+    }
   return hits;
 }
 
@@ -127,7 +134,9 @@ const colorOf = (found: Picked<string> | undefined): ColorHit | undefined => {
 
 const ACCENT_PROPS = ['color', 'background', 'background-color'];
 /** Elements that carry the accent, most telling first: the first group with a colour wins. */
-const ACCENT_GROUPS = [['.accent', '.highlight'], ['a'], ['strong', 'em'], ['.btn', 'button']];
+const ACCENT_GROUPS = [['.accent', '.highlight'], ['a'], ['.btn', 'button']];
+/** Inline emphasis says little about the brand colour, so it only counts when nothing else does. */
+const WEAK_ACCENT = ['strong', 'em'];
 
 function accentOf(sheet: Sheet): ColorHit | undefined {
   for (const group of ACCENT_GROUPS) {
@@ -136,6 +145,21 @@ function accentOf(sheet: Sheet): ColorHit | undefined {
   }
   return undefined;
 }
+
+/** The colour of a bare `small` rule. One inside a legend or a badge is a label colour, not the muted text. */
+const plainSmall = (sheet: Sheet): ColorHit | undefined =>
+  colorOf(
+    pick(sheet, hasToken('small'), ['color']).findLast(
+      (p) => p.from.trim().toLowerCase() === 'small',
+    ),
+  );
+
+/** The colour of `strong` or `em`, the last resort for an accent. */
+export const weakAccentOf = (sheet: Sheet): ColorHit | undefined =>
+  colorOf(pickLast(sheet, hasToken(...WEAK_ACCENT), ACCENT_PROPS));
+
+/** Matches a class or id that has the word as a whole part of its name: `.bad` and `.is-bad`, not `.badge`. */
+const named = (words: string): RegExp => new RegExp(`(?:^|[-_.#])(?:${words})(?:$|[-_])`);
 
 /** Colours from the rules of typical elements: the stage, headings, cards, links and captions. */
 export function colorsBySelector(sheet: Sheet): Hits {
@@ -148,18 +172,16 @@ export function colorsBySelector(sheet: Sheet): Hits {
     [
       'muted',
       colorOf(
-        pickLast(
-          sheet,
-          hasToken('.muted', '.sub', '.subtitle', '.caption', '.lead', 'small', '.meta'),
-          ['color'],
-        ),
-      ),
+        pickLast(sheet, hasToken('.muted', '.sub', '.subtitle', '.caption', '.lead', '.meta'), [
+          'color',
+        ]),
+      ) ?? plainSmall(sheet),
     ],
     ['accent', accentOf(sheet)],
     [
       'good',
       colorOf(
-        pickLast(sheet, hasName(/good|success|positive/), [
+        pickLast(sheet, hasName(named('good|success|positive')), [
           'color',
           'background',
           'background-color',
@@ -169,7 +191,7 @@ export function colorsBySelector(sheet: Sheet): Hits {
     [
       'bad',
       colorOf(
-        pickLast(sheet, hasName(/bad|error|danger|negative/), [
+        pickLast(sheet, hasName(named('bad|error|danger|negative')), [
           'color',
           'background',
           'background-color',
@@ -194,6 +216,19 @@ export function hueSat({ r, g, b }: Rgba): { h: number; s: number } {
 const COLOR_PROPS =
   /^(?:color|background(?:-color|-image)?|border(?:-color)?|fill|stroke|--[\w-]+)$/;
 
+const LARGE_TEXT =
+  /(?:^|[\s,>])(?:h[1-3]|[.#][\w-]*(?:title|hero|big|stat|num|value|kpi|headline)[\w-]*)/i;
+const SMALL_PART =
+  /(?:^|[\s,>])(?:strong|em|small|[.#][\w-]*(?:badge|legend|tag|chip|pill)[\w-]*)/i;
+const AREA_PROPS = /^(?:background(?:-color)?|fill)$/;
+
+/** How much a declaration says about the brand: large text and large areas count most, labels least. */
+function weightOf(selector: string, prop: string): number {
+  if (SMALL_PART.test(selector)) return 0.2;
+  if (LARGE_TEXT.test(selector) && prop === 'color') return 3;
+  return AREA_PROPS.test(prop) ? 2 : 1;
+}
+
 /** Saturated colours of the whole page, strongest first: the pool for `accent` and `accentAlt`. */
 export function salientColors(sheet: Sheet): ColorHit[] {
   const tally = new Map<string, { color: Rgba; weight: number }>();
@@ -207,7 +242,10 @@ export function salientColors(sheet: Sheet): ColorHit[] {
         if (s < 0.35 || color.a < 0.5) continue;
         const key = [color.r, color.g, color.b].map(Math.round).join(',');
         const seen = tally.get(key);
-        tally.set(key, { color, weight: (seen?.weight ?? 0) + s });
+        tally.set(key, {
+          color,
+          weight: (seen?.weight ?? 0) + s * weightOf(rule.selector, decl.prop),
+        });
       }
     }
   return [...tally.values()]

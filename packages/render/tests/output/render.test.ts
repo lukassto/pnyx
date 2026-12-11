@@ -228,6 +228,15 @@ describe('pnx-data', () => {
     expect(Math.abs(total - data.durationSec)).toBeLessThan(data.slides.length);
   });
 
+  it('carries the presenter block of the deck, and nothing when the deck has none', () => {
+    expect(data).not.toHaveProperty('presenter');
+    const page = fileOf(
+      mustRender(deckWith([slideOf('title')], { presenter: { layout: 'notes', notesSize: 2 } })),
+      'notes.html',
+    );
+    expect(dataOf(page).presenter).toEqual({ layout: 'notes', notesSize: 2 });
+  });
+
   it('picks the ui catalog by language and falls back to English', () => {
     const de = dataOf(
       fileOf(mustRender(deckWith([slideOf('title')], { lang: 'de' })), 'index.html'),
@@ -399,9 +408,9 @@ describe('size report', () => {
     });
     console.table(rows);
     for (const row of rows) {
-      expect(row.singleKB).toBeLessThan(402);
+      expect(row.singleKB).toBeLessThan(440);
       expect(row.fontsKB).toBeLessThan(160);
-      expect(row.cssKB).toBeLessThan(89);
+      expect(row.cssKB).toBeLessThan(117);
     }
   });
 

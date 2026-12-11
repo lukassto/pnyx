@@ -117,7 +117,7 @@ The number uses the mono font and the `muted` colour, the bar runs from `accent`
 
 | Field | Rule |
 | --- | --- |
-| `transition` | `fade`, `slide`, `rise`, `zoom` or `none`: the transition between slides where a slide names none. `slide` and `rise` run the other way when going back. |
+| `transition` | `fade`, `slide`, `rise`, `zoom`, `wipe`, `iris`, `diag`, `scan`, `flip`, `glitch`, `morph` or `none`: the transition between slides where a slide names none, see [add animations](../how-to/add-animations.md). Going back runs it the other way. |
 | `enter` | The entrance preset of layout elements where a slide sets no `anim`, such as `fade-up` or `blur-in`. |
 | `stagger` | Milliseconds between elements, 0 to 300. Default 70. |
 | `duration` | Milliseconds of each entrance, 150 to 1200. |

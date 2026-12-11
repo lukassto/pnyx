@@ -212,7 +212,7 @@ export function renderDeck(input: RenderInput): Result<RenderOutput, Issue[]> {
     fonts: single ? 'inline' : 'files',
     aspect: aspectName,
     layouts: registry,
-    extra: extraCss(sections, rendered.backgrounds, ext.css),
+    extra: extraCss(sections, rendered.backgrounds, ext.css, rendered.css),
   })}\n${CHROME_CSS}`;
   const pages = buildPages({
     lang: deck.meta.lang,
@@ -248,7 +248,7 @@ export function renderDeck(input: RenderInput): Result<RenderOutput, Issue[]> {
     warnings: [
       ...preRenderWarnings(input, prepared, requests),
       ...rendered.warnings,
-      ...unknownPresets(sections, ext),
+      ...unknownPresets(sections, css),
       ...noticed.filter((issue) => issue.severity !== 'error'),
     ],
     network: {

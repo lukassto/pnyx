@@ -52,6 +52,8 @@ The `pnyx` command from `@pnyx/cli`. This page is generated from the command tab
 - [`migrate`](#migrate)
 - [`completion`](#completion)
 - [`diff`](#diff)
+- [`recipes`](#recipes)
+- [`scene check`](#scene-check)
 
 ### new
 
@@ -75,7 +77,7 @@ pnyx new [name] [options]
 | `--agent <name>` | Start this agent in the new folder with the prompt: claude, codex, gemini, hermes or opencode. Default: no agent is started. |
 | `-y`, `--yes` | Accept every default and ask nothing. |
 | `--no-launch` | With --agent: do not start the agent, only print the command. |
-| `--template <name>` | Template to start from. Default: blank (a title and a closing slide). empty is one title slide and nothing else, talk is a short sample talk. |
+| `--template <name>` | Template to start from. Default: blank (a title and a closing slide). empty is one title slide and nothing else, talk is a short sample talk, world-journey is a flight through a 3D city with a script (trust custom). |
 | `--theme <name>` | Built-in theme for the deck, like --look <theme>. |
 | `--eject` | Copy the theme to theme.pnyx so you can edit it. |
 | `--force` | Replace existing files. |
@@ -190,6 +192,7 @@ pnyx build [deck] [options]
 | `--no-lint` | Skip the lint gate: the browser lint and the check for sample text. Env: PNYX_LINT=false. Config: lint. |
 | `--no-watermark` | Leave the pnyx mark out. Env: PNYX_WATERMARK=false. Config: watermark. |
 | `--accept-network <hosts>` | Hosts the deck may load content from: youtube, vimeo or exact origins such as https://example.org, separated by commas (plain http only for this computer). No wildcards. Default: none. Env: PNYX_ACCEPT_NETWORK. Config: network.accept (presets only, a project file may not name origins). |
+| `--trust <level>` | Free mode: build at this trust level, strict, extended or custom, without a grant in the deck, and cap a deck that asks for more. Fit, density and word limits become warnings above strict. Refused in an agent session. Env: PNYX_TRUST. Config: trust.default (strict or extended in a project file). |
 
 With `--json`, `data` is `{ output, files: [{ path, bytes }], lint, slideCount, network: { accepted, unused, blocked } }`.
 
@@ -222,6 +225,7 @@ pnyx dev [deck] [options]
 | `--theme <name\|file>` | Built-in theme name or theme file path. Overrides the deck. Env: `PNYX_THEME`. |
 | `--no-watermark` | Leave the pnyx mark out. Env: PNYX_WATERMARK=false. Config: watermark. |
 | `--accept-network <hosts>` | Hosts the deck may load content from: youtube, vimeo or exact origins such as https://example.org, separated by commas (plain http only for this computer). No wildcards. Default: none. Env: PNYX_ACCEPT_NETWORK. Config: network.accept (presets only, a project file may not name origins). |
+| `--trust <level>` | Free mode: build at this trust level, strict, extended or custom, without a grant in the deck, and cap a deck that asks for more. Fit, density and word limits become warnings above strict. Refused in an agent session. Env: PNYX_TRUST. Config: trust.default (strict or extended in a project file). |
 
 With `--json`, `data` is `{ deckUrl, presenterUrl, port }`.
 
@@ -253,17 +257,20 @@ pnyx present [deck] [options]
 | `--fullscreen` | Open the deck window fullscreen. Firefox uses its kiosk mode. |
 | `--position <x,y>` | Screen position of the window in pixels, for example 1920,0 for a second screen to the right. Chrome, Edge and Brave only. |
 | `--size <w,h>` | Window size in pixels. Default 1280,720. Chrome, Edge and Brave only. |
+| `--layout <name>` | Arrangement of the speaker page for this run: balanced, stage, notes, preview, next or notes-only. It goes into the speaker page address as ?layout= and is not stored. |
 | `--no-speaker` | Do not open the speaker page. Its URL is still printed. |
 | `--no-lint` | Skip the browser lint on each rebuild. The deck checks still run. Env: PNYX_LINT=false. Config: lint. |
 | `-o`, `--output <dir>` | Folder for the build output. Default dist. Env: `PNYX_OUTPUT`. |
 | `--theme <name\|file>` | Built-in theme name or theme file path. Overrides the deck. Env: `PNYX_THEME`. |
 | `--no-watermark` | Leave the pnyx mark out. Env: PNYX_WATERMARK=false. Config: watermark. |
 | `--accept-network <hosts>` | Hosts the deck may load content from: youtube, vimeo or exact origins such as https://example.org, separated by commas (plain http only for this computer). No wildcards. Default: none. Env: PNYX_ACCEPT_NETWORK. Config: network.accept (presets only, a project file may not name origins). |
+| `--trust <level>` | Free mode: build at this trust level, strict, extended or custom, without a grant in the deck, and cap a deck that asks for more. Fit, density and word limits become warnings above strict. Refused in an agent session. Env: PNYX_TRUST. Config: trust.default (strict or extended in a project file). |
 
 With `--json`, `data` is `{ deckUrl, presenterUrl, port }`.
 
 ```sh
 pnyx present
+pnyx present --layout notes
 pnyx present --fullscreen --position 1920,0
 pnyx present --browser firefox --no-speaker
 ```
@@ -287,6 +294,7 @@ pnyx serve [dir] [options]
 | `--port <number>` | Port to listen on. Default 4173. Env: `PNYX_PORT`. |
 | `--lan` | Listen on the network. Anyone on it can load the deck. Env: `PNYX_LAN`. |
 | `--accept-network <hosts>` | Hosts the deck may load content from: youtube, vimeo or exact origins such as https://example.org, separated by commas (plain http only for this computer). No wildcards. Default: none. Env: PNYX_ACCEPT_NETWORK. Config: network.accept (presets only, a project file may not name origins). |
+| `--trust <level>` | Free mode: build at this trust level, strict, extended or custom, without a grant in the deck, and cap a deck that asks for more. Fit, density and word limits become warnings above strict. Refused in an agent session. Env: PNYX_TRUST. Config: trust.default (strict or extended in a project file). |
 
 With `--json`, `data` is `{ deckUrl, presenterUrl, clickerUrl, port, lan }`.
 
@@ -313,6 +321,7 @@ pnyx lint [deck] [options]
 | `--theme <name\|file>` | Built-in theme name or theme file path. Overrides the deck. Env: `PNYX_THEME`. |
 | `--no-watermark` | Leave the pnyx mark out. Env: PNYX_WATERMARK=false. Config: watermark. |
 | `--accept-network <hosts>` | Hosts the deck may load content from: youtube, vimeo or exact origins such as https://example.org, separated by commas (plain http only for this computer). No wildcards. Default: none. Env: PNYX_ACCEPT_NETWORK. Config: network.accept (presets only, a project file may not name origins). |
+| `--trust <level>` | Free mode: build at this trust level, strict, extended or custom, without a grant in the deck, and cap a deck that asks for more. Fit, density and word limits become warnings above strict. Refused in an agent session. Env: PNYX_TRUST. Config: trust.default (strict or extended in a project file). |
 
 With `--json`, `data` is `{ problems, browserLint }`.
 
@@ -336,7 +345,8 @@ pnyx render [deck] [options]
 | --- | --- |
 | `--slide <id>` | Render one slide by id. |
 | `--contact-sheet` | Also write contact-sheet.png. |
-| `-o`, `--output <dir>` | Folder for the images. Default shots. |
+| `--step <n\|last>` | Show this build step on every slide, or the last one. Default: step 0, before any build step. |
+| `-o`, `--output <dir>` | Folder for the images, inside the project folder. Default shots. |
 | `--theme <name\|file>` | Built-in theme name or theme file path. Overrides the deck. Env: `PNYX_THEME`. |
 | `--no-watermark` | Leave the pnyx mark out. Env: PNYX_WATERMARK=false. Config: watermark. |
 
@@ -1020,6 +1030,52 @@ pnyx diff HEAD:deck.md deck.md
 pnyx diff old/deck.md deck.md --visual --json
 ```
 
+### recipes
+
+List small ready slides or print one to copy into deck.md.
+
+Without a name it lists the recipes: a cycle, a branch with packets, a layered flow, a pipeline, a compare slider, a checklist, a typing terminal, counters and a glow background. With a name it prints the slide block, ready to paste and adapt. Every recipe builds without a geometry warning.
+
+```text
+pnyx recipes [name]
+```
+
+| Argument | Meaning |
+| --- | --- |
+| `[name]` | The recipe to print. |
+
+With `--json`, `data` is `{ recipes: [{ name, type, summary, source }] }`.
+
+```sh
+pnyx recipes
+pnyx recipes branch >> deck.md
+```
+
+### scene check
+
+Check the geometry of the scenes of a deck, without a browser.
+
+Reads the deck with the schema, then lays out every scene and reports nodes outside the canvas, nodes on top of each other, edges that pass through a node, labels wider than their node and too much motion at once. The findings are warnings and the exit code is 0, so it fits into a quick loop: change the scene, check, render.
+
+```text
+pnyx scene check [deck] [options]
+```
+
+| Argument | Meaning |
+| --- | --- |
+| `[deck]` | A deck.md file or a folder with deck.md. Default deck.md. |
+
+| Option | Meaning |
+| --- | --- |
+| `--slide <id>` | Check one slide by id. |
+
+With `--json`, `data` is `{ scenes: [{ id, slide, findings }] }`.
+
+```sh
+pnyx scene check --json
+pnyx scene check --slide one-round
+```
+
 ## Options for every command
 
 | Option | Meaning |
@@ -1053,6 +1109,7 @@ pnyx diff old/deck.md deck.md --visual --json
 | `watermark` | boolean | Draw the pnyx mark on every slide. Default true. |
 | `lint` | boolean | Run the lint on build and dev. Default true. False is the same as --no-lint. |
 | `network.accept` | array | Hosts a deck may load content from: youtube, vimeo or exact origins such as https://example.org. A project config file may name the presets only. No wildcards. Default: none. |
+| `trust.default` | string | Free mode: the trust level every deck builds at without its own grant, and the highest one a deck may ask for. A project config file may set strict or extended only. Default: none, each deck uses its own trust field. |
 | `serve.port` | integer | Port of dev and serve. |
 | `serve.lan` | boolean | Listen on the network. Needs care. |
 | `export.withSteps` | boolean | One PDF page per build step. |
@@ -1071,6 +1128,7 @@ pnyx diff old/deck.md deck.md --visual --json
 | `PNYX_PORT` | `serve.port` | Port of dev and serve. |
 | `PNYX_WATERMARK` | `watermark` | Draw the pnyx mark. Set false to leave it out. |
 | `PNYX_ACCEPT_NETWORK` | `network.accept` | Hosts a deck may load content from, separated by commas. |
+| `PNYX_TRUST` | `trust.default` | Free mode: the trust level decks build at, and the most a deck may ask for. |
 | `PNYX_LAN` | `serve.lan` | Listen on the network. |
 
 ## Error codes of the CLI
@@ -1093,6 +1151,7 @@ Usage, config, missing tools and command failures.
 | `E_CLI_THEME_NOT_FOUND` | 2 | There is no theme "{name}". | Run `pnyx theme list` to see the themes. |
 | `E_CLI_NAME_INVALID` | 2 | The name "{name}" is not valid. | Use lowercase letters, digits and hyphens, starting with a letter, 48 characters at most. |
 | `E_CLI_RANGE_INVALID` | 2 | The range "{value}" is not valid. | Use slide numbers such as 3, 2-5 or 1,4-6. |
+| `E_CLI_RECIPE_NOT_FOUND` | 2 | There is no recipe named "{name}". | Use one of: {known}. Run `pnyx recipes` to list them. |
 | `E_CLI_SLIDE_NOT_FOUND` | 2 | There is no slide with the id "{id}". | Run `pnyx validate --json` to list the slide ids. |
 | `E_CLI_SERVE_PORT_IN_USE` | 1 | The port {port} is already in use. | Pass --port with another number. |
 | `E_CLI_SERVE_NO_BUILD` | 1 | There is nothing to serve in "{path}". | Run `pnyx build` first. |
@@ -1143,7 +1202,7 @@ File access, always confined to the project folder.
 | Code | Exit | Message | Fix |
 | --- | --- | --- | --- |
 | `E_FS_NOT_FOUND` | 1 | The file or folder "{path}" does not exist. | Check the path. Paths are relative to the project folder. |
-| `E_FS_OUTSIDE_ROOT` | 5 | The path "{path}" is outside the project folder. | Use a path inside {root}. |
+| `E_FS_OUTSIDE_ROOT` | 5 | The path "{path}" is outside the project folder. | Output and input stay inside the project folder {root}. Use a path below it, such as a folder next to deck.md. |
 | `E_FS_SYMLINK_ESCAPE` | 5 | The path "{path}" leads through a link to a place outside the project folder. | Replace the link with a real file inside {root}. |
 | `E_FS_EXISTS` | 1 | "{path}" already exists. | Choose another name or pass --force to replace it. |
 | `E_FS_NOT_EMPTY` | 1 | The folder "{path}" is not empty. | Choose an empty folder or pass --force. |

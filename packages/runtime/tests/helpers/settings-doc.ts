@@ -1,4 +1,6 @@
 import type { Field } from '../../src/logic/fields';
+import { LAYOUT_IDS, MEMBERS, PRESETS, PRESET_NAMES, SPLIT } from '../../src/logic/layout';
+import { PRESET_TREES } from '../../src/logic/layout-tree';
 import { LOOK_FIELDS, PROFILES } from '../../src/logic/look';
 import { LOCAL_FIELDS } from '../../src/logic/presenter';
 import { SETTINGS } from '../../src/logic/settings';
@@ -17,6 +19,14 @@ const rows = (fields: readonly Field[]): string[] =>
     const where = f.more === true ? `${f.group}, More` : f.group;
     return `| ${label(f.id)} | \`${f.id}\` | \`${prefix(d.scope, d.key)}\` | ${values}${typed} | \`${f.fallback}\` | ${where} |`;
   });
+
+const presetRows = (): string[] =>
+  PRESET_NAMES.map(
+    (name) => `| \`${name}\` | ${MEMBERS.map((id) => `\`${PRESETS[name][id]}\``).join(' | ')} |`,
+  );
+
+const treeRows = (): string[] =>
+  PRESET_NAMES.map((name) => `- \`${name}\`: \`${JSON.stringify(PRESET_TREES[name])}\``);
 
 const profile = (name: 'projector'): string =>
   Object.entries(PROFILES[name] as Record<string, string>)
@@ -57,6 +67,34 @@ export function settingsDoc(): string {
     ...head,
     ...rows(LOCAL_FIELDS),
     '',
+    '## Layout',
+    '',
+    `The ${LAYOUT_IDS.length} settings of the layout group arrange the speaker page. \`layout\` names an arrangement, and choosing one writes the five values of its row, which you can also change one by one:`,
+    '',
+    `| \`layout\` | ${MEMBERS.map((id) => `\`${id}\``).join(' | ')} |`,
+    `| --- | ${MEMBERS.map(() => '---').join(' | ')} |`,
+    ...presetRows(),
+    '',
+    `\`splitX\` is the width of the preview column in percent of the page, from ${SPLIT.xMin} to ${SPLIT.xMax} in steps of ${SPLIT.step}. The default keeps the columns at two to one, and the preview keeps at least ${SPLIT.previewMinPx} px while the side column keeps ${SPLIT.sideMinPx} px. A window too narrow for the stored split shows the nearest one that fits and keeps the stored value, so a wider window gives the arrangement back. \`splitY\` is the height of the next slide in percent of the side column, from ${SPLIT.yMin} to ${SPLIT.yMax}. At its default the next slide takes the width of its column. \`previewSide\` puts the preview on the left or the right. \`stage\` is the arrangement for a talk read from notes: the notes get about two thirds of the width, the preview and the next slide are small, and the clock in the bar grows to 40 px so it reads from arm's length. The side, the timer and the slide list are not part of any preset, so a lectern setup survives switching presets.`,
+    '',
+    'Changing any of the five values by hand sets `layout` to `custom`, or to the preset whose values it now matches. At least one of `showCurrent`, `nextPreview` and `showNotes` stays on, and turning off the last one is refused with a message. A panel that is off is hidden, not removed: the notes scroll position, notes being edited, drawings and marks stay as they were. `showTimer` hides the timer and the pacing chip in the bar but never stops the timer. `showSlides` hides the Slides tab. With `showCurrent` off the drawing tools other than the pointer are disabled, because they draw on the current slide.',
+    '',
+    'A window of 1000 px or less shows one column and no handles. The preview then comes before the notes with `previewSide` `left` and after them with `right`, and the `notes` preset shows the preview at 60 percent of the width so the notes stay in reach.',
+    '',
+    'Which value applies, from the strongest: `?layout=<preset>` in the address of the speaker page (this page load only, nothing is stored, and the first change of a value replaces that value), then the value stored in the browser, then the `presenter` block of the deck (see [deck settings](format.md#deck-settings-frontmatter)), then the default of the table. A deck never overrides a stored choice. `pnyx present --layout <preset>` opens the speaker page with `?layout=`.',
+    '',
+    'Besides the Layout section of the settings, the preview and the next slide have handles: drag one, or focus it and press the arrow keys (one step of 5, with Shift two steps), Home or End for the limits, Enter or a double click for the default. The more menu has Next layout, Swap the sides and Reset layout, and [keys](keyboard.md#notes-tabs-and-editing) cover the rest. Every change shows a message with Undo. Reset layout puts all of the layout settings back to their defaults and leaves the notes text size and the density alone.',
+    '',
+    '## Layout tree',
+    '',
+    'The page is drawn from a small tree built from the layout settings, so an arrangement is data and not a set of special cases. A node is an area `{ "area": [panel, ...] }`, whose panels share one place as tabs, or a split `{ "dir": "row" | "column", "parts": [{ "ratio": percent, "node": node }, ...] }`. The tree is `{ "v": 1, "root": node }`. The panels are `current`, `next`, `notes`, `slides` and `tools`. A tree is valid when its version is 1, it has at most four levels, a split has two to four parts whose ratios are above 0 and below 100 and add up to 100 (within 1), every area holds at least one panel, a panel is placed once, and at least one of `current`, `next` and `notes` is placed. The splitters change the ratio of the part that holds the preview or the next slide, and the preset values above are the presets as trees (preview on the left):',
+    '',
+    ...treeRows(),
+    '',
+    '## Long notes',
+    '',
+    'When the notes run past the pane, the bottom edge fades and a "More below" button appears. Clicking it scrolls one page. With `notesScroll` set to `page` (the default) the Page Down and Page Up keys, which most clickers send, scroll the notes a page at a time while there is more to show in that direction, and move to the next or previous slide when there is not. With `shift` they always change slides, and Shift+Page Down and Shift+Page Up scroll the notes. Shift+Page Down and Shift+Page Up work with either value, and say so when the notes are at that end.',
+    '',
     '## Other settings',
     '',
     '| Id | Storage key | Scope | Default |',
@@ -65,7 +103,7 @@ export function settingsDoc(): string {
     '',
     '## Notes text size',
     '',
-    'The `font` setting is the notes text size in rem (16 px each) from 0.9 to 3.5, so 14 px to 56 px, and 24 px by default. A+ and A- in the notes panel, the keys `+` and `-` and the slider in the settings all change it, and it is remembered per browser. For notes read at a lectern the settings and the help suggest 40 px or more.',
+    'The `font` setting is the notes text size in rem (16 px each) from 0.9 to 3.5, so 14 px to 56 px, and 24 px by default. A+ and A- in the notes panel, the keys `+` and `-` and the slider in the settings all change it, and it is remembered per browser. For notes read at a lectern the settings and the help suggest 40 px or more. A deck can suggest a size with `presenter.notesSize`, and a size you set yourself wins.',
     '',
     '## Timer and pacing',
     '',

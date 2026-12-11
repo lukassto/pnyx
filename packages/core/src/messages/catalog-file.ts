@@ -35,7 +35,7 @@ export const FILE_MESSAGES: Record<FileCode, MessageEntry> = {
     fix: 'Update pnyx, or restore an older copy of the file.',
   },
   E_FILE_PAYLOAD_INVALID: {
-    message: 'The {kind} file is not valid at "{field}": {detail}.',
+    message: 'The {kind} file "{file}" is not valid at "{field}": {detail}.',
     fix: 'Fix the value. `pnyx schema {kind}` prints the JSON Schema of the kind.',
   },
 };

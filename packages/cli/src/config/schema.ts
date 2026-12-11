@@ -50,6 +50,16 @@ export const ConfigSchema = z.strictObject({
         .optional(),
     })
     .optional(),
+  trust: z
+    .strictObject({
+      default: z
+        .enum(['strict', 'extended', 'custom'])
+        .describe(
+          'Free mode: the trust level every deck builds at without its own grant, and the highest one a deck may ask for. A project config file may set strict or extended only. Default: none, each deck uses its own trust field.',
+        )
+        .optional(),
+    })
+    .optional(),
   serve: z
     .strictObject({
       port: port.describe('Port of dev and serve.').optional(),
@@ -83,6 +93,9 @@ export interface Settings {
   readonly acceptProject: readonly string[];
   /** The project config file that was found, relative to the project root. */
   readonly acceptFile: string | undefined;
+  /** The owner's trust level of the environment and of the project config file, kept apart because only the first may grant `custom`. */
+  readonly trustEnv: 'strict' | 'extended' | 'custom' | undefined;
+  readonly trustProject: 'strict' | 'extended' | 'custom' | undefined;
   readonly port: number;
   readonly lan: boolean;
   readonly withSteps: boolean;
@@ -108,6 +121,8 @@ export const DEFAULT_SETTINGS: Settings = {
   acceptEnv: [],
   acceptProject: [],
   acceptFile: undefined,
+  trustEnv: undefined,
+  trustProject: undefined,
   port: APP_DEFAULTS.server.port,
   lan: false,
   withSteps: false,

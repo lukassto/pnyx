@@ -6,7 +6,8 @@ import type { Issue } from '../issues/types';
 import { fail, ok } from '../result';
 import type { Result } from '../result';
 import type { SlideInput } from '../schema/slide';
-import { validateSlide } from '../validate/slide';
+import { validateSlide, validateSlideRelaxed } from '../validate/slide';
+import { isFreeMode } from '../validate/trust';
 import { mapStrings } from './map-text';
 import { expandSpotFields } from './spot';
 import type { ParseOptions } from './map-text';
@@ -72,11 +73,32 @@ function findBlock(chunk: Chunk, slide: number): Result<BlockBounds> {
   return ok({ type, open, close, openLine });
 }
 
-/** Parses one slide chunk (block, YAML fields, notes) and validates it against the schema. */
+type LineOf = (path: readonly PropertyKey[]) => number | undefined;
+
+/** Schema check of one slide. In free mode word limits land in `warnings` instead of failing. */
+function check(
+  fields: unknown,
+  slide: number,
+  lineOf: LineOf,
+  free: boolean,
+  warnings: Issue[] | undefined,
+): Result<SlideInput> {
+  if (!free) return validateSlide(fields, slide, lineOf);
+  const relaxed = validateSlideRelaxed(fields, slide, lineOf);
+  if (!relaxed.ok) return relaxed;
+  warnings?.push(...relaxed.value.warnings);
+  return ok(relaxed.value.slide);
+}
+
+/**
+ * Parses one slide chunk (block, YAML fields, notes) and validates it against the schema.
+ * `warnings` collects what free mode turned from an error into a warning.
+ */
 export function parseSlideChunk(
   chunk: Chunk,
   slide: number,
   options: ParseOptions = {},
+  warnings?: Issue[],
 ): Result<SlideInput> {
   const { lines, startLine } = chunk;
   const block = findBlock(chunk, slide);
@@ -108,9 +130,14 @@ export function parseSlideChunk(
       );
     else Object.assign(fields, { notes: mapText?.(notes.value) ?? notes.value });
   }
-  const checked = validateSlide(fields, slide, (path) =>
-    // The type and whole-slide errors have no YAML line of their own, so they point at the opening fence.
-    path[0] === 'type' || path.length === 0 ? openLine : lineOf(path),
+  const checked = check(
+    fields,
+    slide,
+    (path) =>
+      // The type and whole-slide errors have no YAML line of their own, so they point at the opening fence.
+      path[0] === 'type' || path.length === 0 ? openLine : lineOf(path),
+    isFreeMode(options.owner),
+    warnings,
   );
   if (!checked.ok) issues.push(...checked.error);
   return issues.length > 0 ? fail(issues) : ok(checked.ok ? checked.value : (fields as SlideInput));

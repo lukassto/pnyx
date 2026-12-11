@@ -15,6 +15,9 @@ export type { FileKind } from './kinds';
 
 type Payload = Record<string, unknown>;
 
+/** What a payload error calls a file that has no name yet. */
+const UNSAVED = '(unsaved)';
+
 /** A `.pnyx` file after reading: its kind and a payload at the current version. */
 export interface PnyxFile {
   readonly kind: FileKind;
@@ -48,12 +51,12 @@ function readHeader(raw: unknown): Header | undefined {
 }
 
 /** The first schema failure as an `E_FILE_PAYLOAD_INVALID` error. */
-function payloadInvalid(kind: string, error: ZodError, withPath: boolean) {
+function payloadInvalid(kind: string, error: ZodError, withPath: boolean, file: string) {
   const first = error.issues[0];
   const field = first?.path.join('.') ?? '';
   return bad(
     'E_FILE_PAYLOAD_INVALID',
-    { kind, field, detail: first?.message ?? '' },
+    { kind, file, field, detail: first?.message ?? '' },
     withPath ? field : '',
   );
 }
@@ -70,9 +73,14 @@ function refuseKind(kind: FileKind, version: number, expected: FileKind | undefi
 
 /**
  * Reads the text of a `.pnyx` file. Older versions are upgraded in memory, newer ones refused.
- * With `expected`, a missing header and a header of another kind get a specific error.
+ * With `expected`, a missing header and a header of another kind get a specific error. `file` is the
+ * name the payload error shows, so a failure points at the file and not only at a field.
  */
-export function parsePnyxFile(text: string, expected?: FileKind): Result<PnyxFile, Issue[]> {
+export function parsePnyxFile(
+  text: string,
+  expected?: FileKind,
+  file = UNSAVED,
+): Result<PnyxFile, Issue[]> {
   const body = parseBody(text);
   if (!body.ok)
     return bad(body.json ? 'E_FILE_NOT_JSON' : 'E_FILE_NOT_YAML', { detail: body.detail });
@@ -90,7 +98,7 @@ export function parsePnyxFile(text: string, expected?: FileKind): Result<PnyxFil
   let payload: Payload = header.rest;
   for (let step = v; step < def.current; step += 1) payload = def.steps[step]?.(payload) ?? payload;
   const checked = def.schema.safeParse(payload);
-  if (!checked.success) return payloadInvalid(kind, checked.error, true);
+  if (!checked.success) return payloadInvalid(kind, checked.error, true, file);
   return ok({ kind, payload: checked.data as Payload, from: v, migrated: v < def.current });
 }
 
@@ -98,7 +106,7 @@ export function parsePnyxFile(text: string, expected?: FileKind): Result<PnyxFil
 export function serializePnyxFile(kind: FileKind, payload: Payload): Result<string, Issue[]> {
   const def = KINDS[kind];
   const checked = def.schema.safeParse(payload);
-  if (!checked.success) return payloadInvalid(kind, checked.error, false);
+  if (!checked.success) return payloadInvalid(kind, checked.error, false, UNSAVED);
   const data = checked.data as Payload;
   const known = def.order.filter((k) => k in data);
   const rest = Object.keys(data)

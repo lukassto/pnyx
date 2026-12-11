@@ -76,6 +76,21 @@
       },
       "additionalProperties": false
     },
+    "trust": {
+      "type": "object",
+      "properties": {
+        "default": {
+          "type": "string",
+          "enum": [
+            "strict",
+            "extended",
+            "custom"
+          ],
+          "description": "Free mode: the trust level every deck builds at without its own grant, and the highest one a deck may ask for. A project config file may set strict or extended only. Default: none, each deck uses its own trust field."
+        }
+      },
+      "additionalProperties": false
+    },
     "serve": {
       "type": "object",
       "properties": {

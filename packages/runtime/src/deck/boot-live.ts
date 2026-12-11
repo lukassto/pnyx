@@ -25,6 +25,7 @@ import { createChrome } from './chrome';
 import type { DeckCtx } from './ctx';
 import { createDraftView } from './draft';
 import { deckFlows } from './flow-drive';
+import { bindSliders } from './slider';
 import { bindCorner } from './corner';
 import { createIdleWatcher } from './idle';
 import { bindInput } from './input';
@@ -174,7 +175,7 @@ export function bootLive(
     activity: createIdleWatcher(env, chrome, input),
   });
   bindChromeButtons(c, actions, help, toView);
-  const stopCorner = bindCorner(env, chrome.root);
+  const stops = [bindCorner(env, chrome.root), bindSliders(env, stage)];
 
   const start = openAt(env, { data, session, settings: prefs.settings, toast, t }, lastKey);
   render();
@@ -183,6 +184,6 @@ export function bootLive(
   followHash(c);
   return {
     session,
-    stopInput: () => [stopInput, stopCorner, media.stop, flows.stop].forEach((stop) => stop()),
+    stopInput: () => [stopInput, ...stops, media.stop, flows.stop].forEach((stop) => stop()),
   };
 }

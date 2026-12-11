@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 import { flowCss } from '../layouts/steps-css';
+import { SCENE_CSS } from '../scene/static-css';
 
 /**
  * Layers sit between the slide background (z-index 0) and the frame (z-index 1). Positions and
@@ -48,6 +49,7 @@ export function designCss(sections: readonly string[]): string {
     all.includes('class="pnx-slide-num"') ? NUMBER_CSS : '',
     all.includes('class="pnx-slide-progress"') ? PROGRESS_CSS : '',
     flowCss(all),
+    all.includes('class="pnx-sc ') ? SCENE_CSS : '',
   ]
     .filter((part) => part !== '')
     .join('\n');

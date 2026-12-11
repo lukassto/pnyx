@@ -3,7 +3,8 @@
 
 import { SETTINGS, type SettingId, type Settings } from '../logic/settings';
 
-type Saved = Partial<Record<SettingId, string>>;
+/** Stored texts by id. `null` stands for a setting that had no stored value. */
+export type Saved = Partial<Record<SettingId, string | null>>;
 
 /** Reset and undo of settings. Only the speaker page offers them, so the deck page carries none of it. */
 export function resetOps(s: Settings): {
@@ -31,7 +32,7 @@ export function resetOps(s: Settings): {
       return before;
     },
     restore: (saved) => {
-      for (const [id, raw] of Object.entries(saved)) s.write(id as SettingId, raw, true);
+      for (const [id, raw] of Object.entries(saved)) s.write(id as SettingId, raw ?? null, true);
       s.refresh(null);
     },
   };

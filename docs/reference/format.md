@@ -59,7 +59,10 @@ title: Why text decks
 | `brand.progress` | `bar` or `none` | A thin bar on every slide that grows with the slide number. It is part of the slide, so PDF and PNG exports show it, and the deck page then hides its own bar. Off by default. |
 | `timing.defaultSeconds` | integer | Seconds assumed for slides without `timing`, 5 to 3600. |
 | `timing.tolerance` | number | Share of `duration` the timings may differ by before a warning. Default 0.15. |
-| `trust` | `strict`, `extended` or `custom` | What the deck may use. Missing means `strict`. See [trust levels](../how-to/trust-levels.md). |
+| `presenter.layout` | `balanced`, `stage`, `notes`, `preview`, `next` or `notes-only` | How the speaker page is arranged when the person who presents has not chosen an arrangement of their own, see [layout](presenter-settings.md#layout). Optional. |
+| `presenter.side` | `left` or `right` | The side of the preview. Optional. |
+| `presenter.notesSize` | number | Notes text size in rem, 0.9 to 3.5. Optional. |
+| `trust` | `strict`, `extended` or `custom` | What the deck may use. Missing means `strict`, or the owner's free mode level. The owner's level is also the ceiling. See [trust levels](../how-to/trust-levels.md#how-do-i-turn-on-free-mode). |
 | `brief` | mapping | Optional: `request` (what the deck is about, in the person's own words, several lines, 4000 characters), `look` (a free-text wish for the look, 400 characters), `thesis`, `audience`, `mustInclude`, `mustAvoid` (lists of up to 10). `pnyx new` writes `request` and `look` from the answers of the person. Used by the skill and lint, never required. |
 
 ## Fields every slide has
@@ -95,7 +98,7 @@ It takes four seconds.
 | `[do]` | none | required | An action: click, press a key, switch a window. |
 | `[demo]` | none | required | Switch to a live demo or another program. |
 | `[ask]` | none | required | A question for the audience. |
-| `[point N]` | item number 1 to 99 | required | Point at item N of the slide: an agenda item, card, step, event, link, image, table row or an item of a comparison. |
+| `[point N]` | item number 1 to 99 | required | Point at item N of the slide: an agenda item, card, step, event, link, image, table row or an item of a comparison. On an `html` or `custom` slide the number is not checked, because those slides have no countable items. |
 | `[pause]` | optional duration | optional | Stop talking. `[pause 5s]` gives the length. |
 | `[time D]` | duration | optional | A timing hint, for example `[time 2m] Halfway`. |
 
@@ -112,7 +115,7 @@ Any slide can restyle itself. These fields are typed and finite, and they work a
 | `class` | class list | Up to 4 lowercase names such as `lead dark`. `none` clears the running value. Names that start with `pnx-` or `s-` are reserved. |
 | `style` | mapping | Colour tokens `accent`, `bg`, `ink`, `muted`, `surface` (hex or `rgb()`/`hsl()`), `align` (`left`, `center`), `density` (`compact`, `normal`, `spacious`). |
 | `background` | text | A preset (`aurora`, `dusk`, `ocean`, `ember`, `mono`, `mesh`, `noise`, `grid`), a colour, `image:<path>`, `video:<path>` (mp4 or webm in the deck folder) or `none`. |
-| `transition` | name | `fade`, `slide`, `slide-left`, `slide-right`, `slide-up`, `slide-down`, `rise`, `zoom` or `none`. `slide` and `rise` follow the direction of the move: going back runs them the other way. |
+| `transition` | name | `fade`, `slide`, `slide-left`, `slide-right`, `slide-up`, `slide-down`, `rise`, `zoom`, `wipe`, `iris`, `diag`, `scan`, `flip`, `glitch`, `morph` or `none`, see [add animations](../how-to/add-animations.md). Going back runs a transition the other way. |
 | `anim` | slug | The entrance preset for the slide, replacing `fade-up`. `none` turns animation off. See [add animations](../how-to/add-animations.md). |
 | `build` | `none` or `items` | `items` reveals the animated elements after the first one step by step. |
 | `applies` | `this` or `following` | Default `following`. |
@@ -365,6 +368,87 @@ A player of YouTube or Vimeo loads only after the owner accepted its host, see [
 | `app` | Optional plain text, 40 characters: the program to switch to. It is a cue and pnyx never starts it. |
 | `text` | Optional, 18 words. |
 | `qr` | Optional boolean. Needs an https `url` (`E_SCHEMA_DEMO_QR`). |
+
+### `scene`
+
+A free canvas at the trust level `strict`: nodes, edges, groups and lanes, packets that travel along edges and light the nodes they pass, and a timeline of steps. The renderer computes every position, path and keyframe at build time from these fields, so a scene is data and needs no grant. All motion is CSS, paused by the motion pause and off under reduced motion. How to use it is in [build a free, creative deck](../how-to/build-a-free-deck.md).
+
+| Field | Rule |
+| --- | --- |
+| `title` | Optional, 10 words. |
+| `caption` | Optional, 24 words: the line under the canvas until a step sets its own. |
+| `canvas` | Optional `{ w, h }` in canvas units: `w` 400 to 2000, `h` 200 to 1200. Default `{ w: 1600, h: 720 }`. The canvas keeps its aspect and fits the slide, and text sizes scale with it, never below 22 px. |
+| `layout` | Optional: `free` (default) and `row` put nodes without `at` in one row through the middle, `ring` on an ellipse, `grid` in rows, `lanes` in the bands of `lanes`. A node with `at` sits there in every layout. |
+| `lanes` | Optional, 1 to 5 `{ id, label, tone }`: horizontal bands with a label on the left, for `layout: lanes`. `E_SCHEMA_SCENE_LAYOUT` when `layout: lanes` has none. |
+| `nodes` | 1 to 24 nodes, see below. |
+| `edges` | Optional, up to 32 edges, see below. Cycles are allowed. |
+| `groups` | Optional, up to 6 `{ id, label, nodes, tone }`: a dashed frame around the member nodes. |
+| `packets` | Optional, up to 4 packets, see below. |
+| `steps` | Optional, up to 12 steps, see below. With `drive: click` each step is a build step of the slide. |
+| `drive` | Optional: `click` (default) moves the steps with the keys and the speaker page, `auto` moves them by a timer, which the motion pause holds. |
+| `interval` | Optional, 800 to 8000 ms per step with `drive: auto`. Default 2400. |
+| `repeat` | Optional: `once` (default) or `loop` with `drive: auto`. |
+| `summary` | Optional, 30 words: the one line that reduced motion shows in place of the step captions. |
+| `export` | Optional: `final` (default) or a step number from 0. Print, PDF and PNG show that state. `--with-steps` and `?step=` capture each step. |
+
+Ids of nodes, edges, groups, lanes and packets are slugs of up to 32 characters and share one name space (`E_SCHEMA_SCENE_DUPLICATE_ID`). Every reference must resolve (`E_SCHEMA_SCENE_REF`). A scene with its own steps cannot also use `build: items`, and `drive: auto` cannot either (`E_SCHEMA_SCENE_DRIVE`).
+
+A node:
+
+| Field | Rule |
+| --- | --- |
+| `id` | Required slug. |
+| `shape` | Optional: `rect` (default), `pill`, `circle`, `diamond`, `label` (text without a box), `image` or `slider`. |
+| `label`, `sub` | Optional, 6 and 12 words, inline Markdown. |
+| `number` | Optional badge, 4 characters, such as `1` or `A`. |
+| `image`, `alt` | A picture from the deck folder for `shape: image`, and its description. |
+| `at` | Optional `[x, y]`: the centre in canvas units, from -200 to 2200, so a node may sit partly outside on purpose. |
+| `size` | Optional `[w, h]`, 16 to 1400 each. Defaults depend on the shape. |
+| `lane` | Optional lane id. Without one a node sits in the first lane. |
+| `tone` | Optional: `accent`, `accent-alt`, `good`, `bad`, `muted` or `ink`. |
+| `style` | Optional: `solid`, `outline`, `dashed` or `ghost`. |
+| `enter` | Optional: `fade` (default), `pop`, `rise`, `draw` or `none`. It plays when the node comes on, at the slide entry or at the step that shows it. |
+| `idle` | Optional loop while on show: `pulse`, `halo` or `breathe`. |
+| `morph` | Optional slug. With `transition: morph` on the next slide, a node with the same `morph` id there flies from this place to that one. |
+| `effect` | Optional `{ kind, ms }`: `type` writes the label behind a caret, `scramble` settles it from random glyphs, `count` counts up to the number in it. `ms` is 200 to 4000. The real text is always the last frame. |
+| `before`, `after`, `value` | For `shape: slider`: the two panes `{ label, image }` and where the divider starts, 0 to 100. The presenter can drag the divider on the deck page, and a step can move it with `slider`. |
+
+An edge:
+
+| Field | Rule |
+| --- | --- |
+| `id` | Optional slug, needed only to show, hide or light the edge in a step. |
+| `from`, `to` | Required node ids. |
+| `route` | Optional: `line` (default), `orthogonal` (one bend, a diamond branches through its top and bottom), `curve`, `arc-over` or `arc-under` (a loop back over or under the nodes). |
+| `via` | Optional, up to 4 `[x, y]` points: the edge runs through them as straight lines. |
+| `arrow` | Optional: `end` (default), `start`, `both` or `none`. |
+| `tone`, `label` | Optional tone and a label of 3 words at the middle of the route. |
+| `dashed`, `flow`, `draw` | Optional booleans: a dashed line, a dash that keeps moving, a line that draws itself when it comes on. |
+
+A packet runs along a path of nodes. Each two neighbours on the path need an edge between them, in either direction (`E_SCHEMA_SCENE_ROUTE`):
+
+| Field | Rule |
+| --- | --- |
+| `id`, `path` | Required: a slug and 2 to 12 node ids. |
+| `mode` | Optional: `loop` (default), `once`, or `alternate`, which plays `path` and `alt` on every other lap. |
+| `alt` | The second path of `alternate`, 2 to 12 node ids. |
+| `speed` | Optional, 40 to 1200 canvas units per second. Default 220. |
+| `dwell` | Optional, 0 to 3000 ms of waiting inside every node it passes. |
+| `count`, `trail` | Optional: 1 to 4 copies spread over the lap, and 0 to 6 trail dots behind each. |
+| `tone` | Optional tone. |
+| `lights` | Optional boolean, default true: each node lights while the packet is inside it. |
+
+A step changes the scene. Step 1 is the first press of the arrow key, and the scene before it is the entry:
+
+| Field | Rule |
+| --- | --- |
+| `show`, `hide` | Ids of nodes, named edges or groups. A part that some step shows waits for it, every other part is there from the start. |
+| `highlight` | Ids that light up at this step only. |
+| `play` | Packet ids that start at this step. A packet no step plays runs from the entry. |
+| `caption` | 24 words, the line under the canvas from this step on. |
+| `slider` | 0 to 100: moves the divider of the slider node (`E_SCHEMA_SCENE_STEP` without one). |
+
+The build checks the geometry without a browser and warns, it never stops: `E_LINT_SCENE_OUTSIDE_CANVAS`, `E_LINT_SCENE_NODE_OVERLAP`, `E_LINT_SCENE_EDGE_CROSSES`, `E_LINT_SCENE_LABEL_FIT` and `E_LINT_SCENE_MOTION_DENSITY` (more than 16 moving things at once). The browser lint measures the text like on every other slide.
 
 ### `closing`
 

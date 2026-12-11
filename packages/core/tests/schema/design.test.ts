@@ -233,7 +233,7 @@ describe('theme design fields', () => {
   it('refuses values outside the ranges and names outside the lists', () => {
     expect(ok({ motion: { stagger: 1000 } })).toBe(false);
     expect(ok({ motion: { duration: 10 } })).toBe(false);
-    expect(ok({ motion: { transition: 'morph' } })).toBe(false);
+    expect(ok({ motion: { transition: 'melt' } })).toBe(false);
     expect(ok({ motion: { enter: 'Fade Up' } })).toBe(false);
     expect(ok({ brand: { progressSize: 400 } })).toBe(false);
     expect(ok({ brand: { slideNumberPosition: 'top-right' } })).toBe(false);

@@ -7,6 +7,7 @@ import { BatchSchema } from '../ops/schema';
 import { LayoutDefSchema } from '../schema/layout-def';
 import { TemplateSchema } from '../schema/template';
 import { ThemeSchema } from '../schema/theme';
+import { SETTING_VALUES } from './settings-values';
 
 const MAX_MARKS = 500;
 const id = z.string().min(1).max(DEFAULTS.slide.maxIdLength);
@@ -43,22 +44,20 @@ export const SessionPayload = z.strictObject({
 
 const hexColour = z.string().regex(/^#[0-9a-fA-F]{6}$/);
 
-/** The look settings of the speaker page, see docs/reference/presenter-settings.md. Unknown keys and values are refused. */
-const LookValues = z.strictObject({
-  markColor: z
-    .union([z.enum(['magenta', 'red', 'orange', 'green', 'blue', 'white']), hexColour])
-    .optional(),
-  boxWidth: z.enum(['thin', 'normal', 'bold']).optional(),
-  pointerStyle: z.enum(['arrow', 'dot', 'ring', 'cross']).optional(),
-  pointerTone: z.enum(['black', 'white', 'magenta', 'accent']).optional(),
-  pointerSize: z.enum(['small', 'medium', 'large', 'xl']).optional(),
-  pointerFade: z.enum(['1', '2', '5', 'never']).optional(),
-});
+/** The settings of the speaker page, see docs/reference/presenter-settings.md. Unknown keys and values are refused. */
+const SettingValues = z.strictObject(
+  Object.fromEntries(
+    Object.entries(SETTING_VALUES).map(([name, values]) => [
+      name,
+      (name === 'markColor' ? z.union([z.enum(values), hexColour]) : z.enum(values)).optional(),
+    ]),
+  ),
+);
 
 /** Presenter settings exported from the browser. */
 export const SettingsPayload = z.strictObject({
   profile: z.enum(['laptop', 'projector', 'custom']).optional(),
-  values: LookValues,
+  values: SettingValues,
 });
 
 /** An operations batch for `pnyx apply`. */

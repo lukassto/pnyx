@@ -2,11 +2,14 @@
 // SPDX-License-Identifier: MIT
 
 import { THRESHOLDS } from '../config/thresholds';
-import type { Rule } from '../types';
+import type { Rule, TextBlock } from '../types';
 import { contentTexts, finding, perSlide } from './finding';
 import { round } from './geometry';
 
 const T = THRESHOLDS;
+
+/** A label, tag or header cell: too few words for shortening to help. */
+const isShort = (t: TextBlock): boolean => t.role !== 'body' || t.words < T.font.bodyMinWords;
 
 export const minFont: Rule = {
   id: 'min-font-size',
@@ -17,11 +20,21 @@ export const minFont: Rule = {
   rationale:
     'The stage is 1920 px wide and is shown from a distance. Below 22 px nothing is legible, body text needs 32 px.',
   fix: 'Shorten the text instead of shrinking it, or split the slide.',
+  variants: {
+    label:
+      'Set the label to at least 22 px, or remove it. A label that is only decoration can carry aria-hidden="true", which the lint skips.',
+  },
   check: (m) =>
     perSlide(m, (slide) =>
       contentTexts(slide).flatMap((t) => {
         if (t.fontSize < T.font.min - 0.01)
-          return [finding(slide, t.sel, { measured: round(t.fontSize), limit: T.font.min })];
+          return [
+            finding(slide, t.sel, {
+              measured: round(t.fontSize),
+              limit: T.font.min,
+              ...(isShort(t) ? { variant: 'label' } : {}),
+            }),
+          ];
         if (
           t.role === 'body' &&
           !t.code &&

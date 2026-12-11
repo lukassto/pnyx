@@ -25,6 +25,8 @@ export interface RenderedSlides {
   readonly sections: readonly Html[];
   readonly steps: readonly number[];
   readonly backgrounds: ReadonlySet<string>;
+  /** Stylesheet rules that single slides added, such as the timing of a scene. */
+  readonly css: readonly string[];
   readonly errors: readonly Issue[];
   readonly warnings: readonly Issue[];
 }
@@ -48,6 +50,7 @@ interface Collected {
   readonly warnings: Issue[];
   readonly steps: number[];
   readonly backgrounds: Set<string>;
+  readonly css: string[];
 }
 
 /** The markup of one layout with its inline icons resolved, and the issues it reported. */
@@ -60,6 +63,8 @@ function drawLayout(
 ): string {
   const checked = layout.renderChecked?.(slide, ctx);
   const drawn = resolveInlineIcons(String(checked?.html ?? layout.render(slide, ctx)), ctx.icons);
+  if (checked?.css !== undefined && checked.css !== '' && !out.css.includes(checked.css))
+    out.css.push(checked.css);
   for (const issue of checked?.issues ?? [])
     (issue.severity === 'error' ? out.errors : out.warnings).push({ ...issue, slide: number });
   out.errors.push(...unknownIconProblems(drawn.unknown, ctx.icons, number));
@@ -69,7 +74,7 @@ function drawLayout(
 /** Renders every slide with its layout, look and motion. Problems are collected, not thrown. */
 export function renderSlides(input: SlidesInput): RenderedSlides {
   const { deck, ctx, registry, looks } = input;
-  const out: Collected = { errors: [], warnings: [], steps: [], backgrounds: new Set() };
+  const out: Collected = { errors: [], warnings: [], steps: [], backgrounds: new Set(), css: [] };
   const numbering = numberingOf(deck, input.theme, input.mark !== undefined);
   const sections = deck.slides.map((slide, index) => {
     const number = index + 1;
@@ -113,6 +118,7 @@ export function renderSlides(input: SlidesInput): RenderedSlides {
     sections,
     steps: out.steps,
     backgrounds: out.backgrounds,
+    css: out.css,
     errors: out.errors,
     warnings: out.warnings,
   };

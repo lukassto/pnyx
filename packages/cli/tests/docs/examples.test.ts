@@ -23,6 +23,13 @@ const names = readdirSync(examplesDir, { withFileTypes: true })
   .map((e) => e.name)
   .sort();
 const hasBrowser = existsSync(chromium.executablePath());
+// The 3D journey draws a city behind the slides, so the browser lint cannot judge its text on the
+// real pixels. It also wants 22 px type, an 80 px safe area and a different layout every two slides,
+// and this design uses smaller type, scene labels and one stop layout. The project sets `lint: false`.
+// Rules that fight it: E_LINT_FONT_TOO_SMALL, E_LINT_LOW_CONTRAST, E_LINT_OFF_TOKEN_COLOR,
+// E_LINT_ORPHAN_WORD, E_LINT_OUTSIDE_SAFE_AREA, E_LINT_REPEATED_LAYOUT, E_LINT_TITLE_MISALIGNED and
+// E_LINT_TOO_MANY_SIZES.
+const lintExempt = new Set(['space-journey']);
 let work = '';
 
 beforeAll(() => {
@@ -53,10 +60,27 @@ describe('examples', () => {
         'media',
         'showcase',
         'starter',
+        'space-journey',
         'talk-30min',
       ]),
     );
     for (const name of names) expect(readme, name).toContain(`\`${name}\``);
+  });
+
+  it('keeps the engine and the theme pack of space-journey equal to the world-journey template', () => {
+    const pack = path.join(root, 'packages/app/builtin-templates/world-journey');
+    const sample = path.join(examplesDir, 'space-journey');
+    for (const file of [
+      'scripts/engine.js',
+      'themes/journey/theme.pnyx',
+      'themes/journey/custom.css',
+      ...readdirSync(path.join(pack, 'themes/journey/layouts'), { recursive: true, encoding: 'utf8' })
+        .filter((f) => f.includes('.'))
+        .map((f) => `themes/journey/layouts/${f}`),
+    ])
+      expect(readFileSync(path.join(sample, file), 'utf8'), file).toBe(
+        readFileSync(path.join(pack, file), 'utf8'),
+      );
   });
 
   describe.each(names)('%s', (name) => {
@@ -92,7 +116,7 @@ describe('examples', () => {
       expect(build.status, build.stdout + build.stderr).toBe(0);
       expect(existsSync(path.join(work, name, 'dist/index.html'))).toBe(true);
       expect(existsSync(path.join(work, name, 'dist/notes.html'))).toBe(true);
-      if (hasBrowser) {
+      if (hasBrowser && !lintExempt.has(name)) {
         const lint = run(name, 'lint');
         expect(lint.status, lint.stdout.slice(0, 2000)).toBe(0);
       }

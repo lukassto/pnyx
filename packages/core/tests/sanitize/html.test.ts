@@ -133,3 +133,29 @@ describe('sanitizeHtml properties', () => {
     );
   });
 });
+
+describe('refused style declarations', () => {
+  it('drops only the refused declaration and names it', () => {
+    // A number in an author custom property is kept since the Level 3 opening, a url never.
+    const r = sanitizeHtml('<div style="color:#fff;--d:url(x);--i:3;margin:4px">x</div>');
+    expect(r.html).toBe('<div style="color:#fff;--i:3;margin:4px">x</div>');
+    expect(r.problems).toEqual([
+      {
+        code: 'E_TRUST_HTML_STYLE',
+        params: {
+          tag: 'div',
+          reason: '--d: a custom property takes a number, a length or a colour',
+        },
+      },
+    ]);
+  });
+});
+
+describe('count-up attributes', () => {
+  it('keeps a numeric start value and a known easing and refuses anything else', () => {
+    expect(clean('<p data-anim="count-up" data-from="10.5" data-ease="linear">1</p>')).toBe(
+      '<p data-anim="count-up" data-from="10.5" data-ease="linear">1</p>',
+    );
+    expect(clean('<p data-from="1e9" data-ease="bounce">1</p>')).toBe('<p>1</p>');
+  });
+});

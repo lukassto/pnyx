@@ -7,7 +7,7 @@
   width: 30px;
   height: 28px;
 }
-.pnx-step {
+.pnx-stepno {
   min-width: 56px;
   text-align: center;
   color: var(--pnx-chrome-muted);

@@ -24,6 +24,7 @@ Holding a navigation key repeats slowly at first (one step per second) and speed
 | S | Open the speaker window | deck |
 | U | Open or close the demo of the slide on show: a window, or the page inside the deck, see [demo slides](../how-to/embed-video-and-demos.md) | both |
 | K | Play or pause the video of the slide on show, or load a player of YouTube or Vimeo (on the speaker page it only reminds you to press K on the deck page) | both |
+| Shift+P, Pause | Pause or resume the motion of the slides: loops, travelling packets and timed steps hold still on every page and go on from where they stopped. Pausing the talk timer pauses the motion too | both |
 | ?, F1 | Keyboard help | both |
 | Esc | Close the topmost layer: menu or settings, help, overview, then back from a drawing or mark tool to the pointer, then a blank screen | both |
 
@@ -69,8 +70,13 @@ A click on a pin or a box selects it (an outline and a round x appear), Del or B
 | R | Reset the timer | speaker |
 | Alt+1, Alt+2, Alt+3 | Notes, marks or slides tab | speaker |
 | Shift+E | Edit the notes of this slide (only with `pnyx dev`) | speaker |
+| A | Next layout: balanced, stage, notes, preview, next slide, notes only | speaker |
+| Shift+A | Swap the preview to the other side | speaker |
+| [ and ] | Preview one step narrower or wider (`<` and `>` do the same, for keyboards where a bracket needs Alt) | speaker |
+| N | Show or hide the next slide | speaker |
+| Shift+Page Down, Shift+Page Up | Scroll the notes by a page. Plain Page Down and Page Up do it too while the notes run on, see [long notes](presenter-settings.md#long-notes) | speaker |
 
-The tab list also takes Left and Right arrows when focused.
+The tab list also takes Left and Right arrows when focused. The layout keys change the same settings as the Layout section of the settings, see [layout](presenter-settings.md#layout). A resize handle that has focus takes the arrow keys for itself, so they move the handle and not the slide.
 
 ## Touch
 

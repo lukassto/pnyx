@@ -23,6 +23,7 @@ export const KEY_SPEC: Record<string, { docs: string; action: KeyAction['t']; sa
   'key.speaker': { docs: 'S', action: 'speaker', sample: { key: 's' } },
   'key.demo': { docs: 'U', action: 'demo', sample: { key: 'u' } },
   'key.media': { docs: 'K', action: 'media', sample: { key: 'k' } },
+  'key.motion': { docs: 'Shift+P, Pause', action: 'motion', sample: { key: 'P', shiftKey: true } },
   'key.help': { docs: '?, F1', action: 'help', sample: { key: '?' } },
   'key.escape': { docs: 'Esc', action: 'escape', sample: { key: 'Escape' } },
   'key.pointer': { docs: 'P', action: 'tool', sample: { key: 'p' } },
@@ -45,4 +46,13 @@ export const KEY_SPEC: Record<string, { docs: string; action: KeyAction['t']; sa
     sample: { key: '1', altKey: true, code: 'Digit1' },
   },
   'key.edit': { docs: 'Shift+E', action: 'edit', sample: { key: 'E', shiftKey: true } },
+  'key.layout': { docs: 'A', action: 'layout', sample: { key: 'a' } },
+  'key.side': { docs: 'Shift+A', action: 'layout', sample: { key: 'A', shiftKey: true } },
+  'key.split': { docs: '[ and ]', action: 'layout', sample: { key: ']' } },
+  'key.notesScroll': {
+    docs: 'Shift+Page Down, Shift+Page Up',
+    action: 'notesScroll',
+    sample: { key: 'PageDown', shiftKey: true },
+  },
+  'key.nextPreview': { docs: 'N', action: 'layout', sample: { key: 'n' } },
 };

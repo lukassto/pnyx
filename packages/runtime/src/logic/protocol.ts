@@ -13,6 +13,7 @@ type Kind =
   | 'blackout'
   | 'timer'
   | 'demo'
+  | 'motion'
   | 'stroke'
   | 'mark'
   | 'del'
@@ -42,6 +43,8 @@ export type Message = Envelope &
     | { k: 'blackout'; mode: Blackout }
     | { k: 'timer'; timer: TimerState }
     | { k: 'demo'; open: boolean }
+    /** Pauses or resumes the motion of the slides. Pages that predate it drop the unknown kind. */
+    | { k: 'motion'; paused: boolean }
     | { k: 'stroke'; stroke: Stroke }
     | { k: 'mark'; mark: Mark }
     | { k: 'del'; of: 'stroke' | 'mark'; target: string }

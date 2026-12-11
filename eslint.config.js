@@ -74,6 +74,10 @@ export default tseslint.config(
       'site/public/live',
       'site/public/demos',
       'examples/*/dist',
+      // Browser scripts of the 3D journey template: not package source, no tsconfig.
+      'examples/*/custom.js',
+      'examples/*/scripts',
+      'packages/app/builtin-templates',
       'test-results',
       'playwright-report',
       '.github',

@@ -7,7 +7,7 @@ import { LOOK_FIELDS, type LookId } from '../logic/look';
 import { LOCAL_FIELDS } from '../logic/presenter';
 import type { Settings } from '../logic/settings';
 import type { Ctx } from './ctx';
-import { type Control, palette, segmented } from './settings-controls';
+import { type Control, palette, segmented, slider } from './settings-controls';
 import type { Rows } from './settings-rows';
 
 /** Marker colour: preset dots and a typed `#rrggbb`, both checked by the look table. */
@@ -70,6 +70,23 @@ export function valueLabel(t: Ctx['t'], id: string, v: string): string {
   return /^\d+$/.test(v) ? t('set.sec', { n: v }) : t(`set.${id}.${v}`);
 }
 
+/** A table row of whole numbers in steps, shown as a slider with the value in percent. */
+function sliderControl(ctx: Ctx, f: Field): Control {
+  const { t, settings } = ctx;
+  const id = f.id as Parameters<Settings['get']>[0];
+  const nums = f.values.map(Number);
+  return slider(
+    ctx.env,
+    t(`set.${f.id}`),
+    Math.min(...nums),
+    Math.max(...nums),
+    nums[1]! - nums[0]!,
+    () => Number(settings.get(id)),
+    (v) => settings.set(id, String(v)),
+    (v) => t('set.pct', { n: v }),
+  );
+}
+
 const ALL: readonly Field[] = [...LOOK_FIELDS, ...LOCAL_FIELDS];
 
 /** The rows of one group, built from the look and presenter tables, split into common and More. */
@@ -81,24 +98,27 @@ export function fieldRows(
   const { t, settings } = ctx;
   const build = (f: Field): HTMLElement => {
     const id = f.id as Parameters<Settings['get']>[0];
-    const ctl: Control = f.palette
-      ? palette(
-          ctx.env,
-          t(`set.${f.id}`),
-          () => settings.get(id) as string,
-          (v) => settings.set(id, v),
-        )
-      : f.custom === true
-        ? colourControl(ctx, f)
-        : segmented(
+    const ctl: Control = f.slider
+      ? sliderControl(ctx, f)
+      : f.palette
+        ? palette(
             ctx.env,
-            f.values.map((v) => ({ value: v, label: valueLabel(t, f.id, v) })),
+            t(`set.${f.id}`),
             () => settings.get(id) as string,
-            (v) => settings.set(id, v as never),
-          );
+            (v) => settings.set(id, v),
+          )
+        : f.custom === true
+          ? colourControl(ctx, f)
+          : segmented(
+              ctx.env,
+              f.values.map((v) => ({ value: v, label: valueLabel(t, f.id, v) })),
+              () => settings.get(id) as string,
+              (v) => settings.set(id, v as never),
+            );
     return rows.row(t(`set.${f.id}`), ctl, id);
   };
-  const mine = ALL.filter((f) => f.group === group);
+  // The preset row has its own control, see settings-layout.ts.
+  const mine = ALL.filter((f) => f.group === group && f.id !== 'layout');
   return {
     main: mine.filter((f) => f.more !== true).map(build),
     more: mine.filter((f) => f.more === true).map(build),

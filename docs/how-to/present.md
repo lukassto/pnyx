@@ -42,9 +42,17 @@ A presentation clicker sends keys, so it works without setup. Next and previous 
 
 Open the deck on the external display and press `F`. Keep the speaker page on your laptop. If the operating system mirrors the screens, switch to extended mode first.
 
+## Arrange the speaker page
+
+The speaker page can be arranged for the room you stand in. Press `A` to step through the layouts: balanced (the default), stage (wide notes, small previews and a large clock, the one for a talk read from notes), notes (a narrow preview and wide notes), preview (a wide preview), next slide (no current slide, for a laptop whose screen the audience sees) and notes only. `Shift+A` puts the preview on the other side, `[` and `]` make it narrower or wider, and `N` shows or hides the next slide. The same choices are in the Layout section of the settings and in the more menu, together with switches for the current slide, next slide, notes, timer and slide list. At least one of the current slide, the next slide and the notes always stays on.
+
+Drag the thin handle between the columns, or the one under the next slide, to resize them. Focus a handle and press the arrow keys for one step (Shift for two), Enter or a double click for the default. Every change says what it did and offers Undo, and Reset layout in the settings or the more menu puts all of it back. Hidden panels keep their state: nothing typed, drawn or scrolled is lost.
+
+A deck can suggest its own arrangement with a `presenter` block in the frontmatter, see [deck settings](../reference/format.md#deck-settings-frontmatter). A choice you made yourself always wins over the deck. `pnyx present --layout notes` opens the speaker page in an arrangement for that run only, and so does `?layout=notes` in the address. The rules of the sizes, the one-column windows and the order of these sources are in [presenter settings](../reference/presenter-settings.md#layout).
+
 ## Settings
 
-The gear in the top bar opens the settings. Everything applies at once, and every row has a reset arrow that shows when the value is not the default. The groups are profile (Projector or Laptop, one click each), marks, pointer, laser, pen and highlighter, presenter, deck, sync, and export and import. Every setting, with its values and default, is listed in [presenter settings](../reference/presenter-settings.md).
+The gear in the top bar opens the settings. Everything applies at once, and every row has a reset arrow that shows when the value is not the default. The groups are profile (Projector or Laptop, one click each), marks, pointer, laser, pen and highlighter, presenter, layout, deck, sync, and export and import. Every setting, with its values and default, is listed in [presenter settings](../reference/presenter-settings.md).
 
 What the audience sees (marks, pointer, laser, pen, highlighter, progress bar, counter) comes from your settings and travels to the deck page with the sync, so the deck page needs no settings. Export settings saves `pnyx-settings.pnyx`, see [pnyx files](../reference/pnyx-files.md). Import takes that file by the file picker, by dropping it on the panel, or as pasted text. A file with a value that is not allowed is refused and the value is named, and nothing changes.
 

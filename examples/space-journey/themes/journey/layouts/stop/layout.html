@@ -1,0 +1,6 @@
+<div class="ov side-{{side}}">
+  <div class="head rv"><div class="kick">{{kicker}}</div><h2>{{{md title}}}</h2>{{#if badge}}<span class="badge">{{badge}}</span>{{/if}}</div>
+  <div class="blocks">{{#each blocks}}<p class="blk rv d{{@number}}" data-build="{{step}}">{{{md text}}}</p>{{/each}}</div>
+  {{#if num}}<div class="num rv d5" data-build="{{numStep}}"><b>{{num}}<span class="u">{{unit}}</span></b><span class="c">{{caption}}</span></div>{{/if}}
+  {{#if facts}}<div class="facts">{{#each facts}}<div class="fact rv d{{@number}}" data-build="{{step}}"><b>{{value}}<span class="u">{{unit}}</span></b><span class="l">{{label}}</span></div>{{/each}}</div>{{/if}}
+</div>
