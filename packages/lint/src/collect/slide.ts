@@ -10,7 +10,7 @@ interface NotesData {
   readonly slides?: readonly {
     readonly id: string;
     readonly timingSec?: number;
-    readonly notesText?: string;
+    readonly spokenWords?: number;
   }[];
 }
 
@@ -51,7 +51,7 @@ export function measureSlide(
     visuals: slide.querySelectorAll(sel.visuals).length,
     presenter: Array.from(slide.querySelectorAll(sel.presenter)).map((el) => h.selOf(el, slide)),
     custom: h.customParts(slide, sel.custom, h),
-    notesWords: (record?.notesText ?? '').split(/\s+/).filter(Boolean).length,
+    notesWords: record?.spokenWords ?? 0,
     timingSec: record?.timingSec ?? 0,
   };
 }

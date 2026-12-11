@@ -1,0 +1,31 @@
+// SPDX-FileCopyrightText: 2026 Lukas Stoll
+// SPDX-License-Identifier: MIT
+
+import type { Slide } from '../schema/slide';
+
+/**
+ * How many items a slide lists, the numbers a `[point N]` cue can name: agenda items, cards, steps,
+ * events, links, images, table rows and the longer side of a comparison. Other types have none.
+ */
+export function slideItemCount(slide: Slide): number {
+  switch (slide.type) {
+    case 'agenda':
+      return slide.items.length;
+    case 'cards':
+      return slide.cards.length;
+    case 'steps':
+      return slide.steps.length;
+    case 'timeline':
+      return slide.events.length;
+    case 'links':
+      return slide.links.length;
+    case 'image':
+      return slide.images.length;
+    case 'table':
+      return slide.rows.length;
+    case 'compare':
+      return Math.max(slide.left.items.length, slide.right.items.length);
+    default:
+      return 0;
+  }
+}

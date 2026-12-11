@@ -62,7 +62,7 @@ css:
       accent-alt: --pnx-accent-alt
     # The deck owns its accent, so these follow the deck even when the appearance is forced.
     followAlways: [accent, accent-alt]
-    # One value per scheme and token. To add a scheme, add a block here with all thirteen tokens and a
+    # One value per scheme and token. To add a scheme, add a block here with all eighteen tokens and a
     # selector in scripts/chrome-tokens.mjs. No stylesheet changes.
     schemes:
       # `auto` without deck colours, in a dark setting: the default of a page that has no theme.
@@ -80,6 +80,11 @@ css:
         accent-alt: var(--pnx-chrome-tone-mint-alt)
         shadow: '#000'
         overlay: rgb(0 0 0 / 0.5)
+        cue-do: '#60a5fa'
+        cue-ask: '#c084fc'
+        cue-point: '#fb923c'
+        cue-pause: '#fbbf24'
+        cue-demo: '#f472b6'
       light:
         bg: '#f5f6f8'
         bg-alt: '#eceef2'
@@ -94,6 +99,11 @@ css:
         accent-alt: var(--pnx-chrome-tone-mint-alt)
         shadow: '#000'
         overlay: rgb(0 0 0 / 0.5)
+        cue-do: '#1d4ed8'
+        cue-ask: '#7e22ce'
+        cue-point: '#c2410c'
+        cue-pause: '#a16207'
+        cue-demo: '#be185d'
       dark:
         bg: '#0f1114'
         bg-alt: '#16191e'
@@ -108,6 +118,11 @@ css:
         accent-alt: var(--pnx-chrome-tone-mint-alt)
         shadow: '#000'
         overlay: rgb(0 0 0 / 0.5)
+        cue-do: '#60a5fa'
+        cue-ask: '#c084fc'
+        cue-point: '#fb923c'
+        cue-pause: '#fbbf24'
+        cue-demo: '#f472b6'
 
 shared:
   # The stage at 1920 px wide. Render lays out on it and lint judges against it.

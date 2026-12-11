@@ -14,7 +14,7 @@ export async function collect(opts: CollectOptions, h: Helpers): Promise<RawMeas
   const dataEl = document.getElementById('pnx-data');
   const data = JSON.parse(dataEl?.textContent ?? '{}') as {
     aspect?: { w: number; h: number };
-    slides?: { id: string; timingSec?: number; notesText?: string }[];
+    slides?: { id: string; timingSec?: number; spokenWords?: number }[];
     watermark?: boolean;
   };
   const root = getComputedStyle(document.documentElement);

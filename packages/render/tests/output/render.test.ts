@@ -194,6 +194,7 @@ describe('pnx-data', () => {
       timingSec: number;
       notesHtml: string;
       notesText: string;
+      spokenWords: number;
     }[];
     ui: Record<string, string>;
   };
@@ -217,6 +218,7 @@ describe('pnx-data', () => {
     });
     expect(data.slides[0]?.notesHtml).toBe(`<p>${STARTER.slides[0]?.notes ?? ''}</p>`);
     expect(data.slides[0]?.notesText).toContain('Welcome everyone');
+    expect(data.slides[0]?.spokenWords).toBeGreaterThan(0);
     expect(data.ui).toEqual(uiMessages('en'));
   });
 
@@ -397,9 +399,9 @@ describe('size report', () => {
     });
     console.table(rows);
     for (const row of rows) {
-      expect(row.singleKB).toBeLessThan(400);
+      expect(row.singleKB).toBeLessThan(402);
       expect(row.fontsKB).toBeLessThan(160);
-      expect(row.cssKB).toBeLessThan(88);
+      expect(row.cssKB).toBeLessThan(89);
     }
   });
 

@@ -51,6 +51,24 @@ export const OTHER_MESSAGES: Record<
     message: 'The text in "{field}" is still a placeholder: "{phrase}".',
     fix: 'Replace it with the real text, or remove the slide.',
   },
+  E_LINT_NOTES_CUE_UNKNOWN: {
+    message:
+      'Line {line} of the notes of slide {slide} starts with "[{word}]", which is not a cue. It stays plain text.',
+    fix: 'Use one of {allowed}, with the argument that cue takes, or start the line with other text.',
+  },
+  E_LINT_NOTES_CUE_EMPTY: {
+    message: 'The "[{word}]" cue in line {line} of the notes of slide {slide} has no text.',
+    fix: 'Write what to do, ask or point at after the cue.',
+  },
+  E_LINT_NOTES_CUE_POINT_RANGE: {
+    message:
+      'The "[point {item}]" cue in the notes of slide {slide} names an item the slide does not have. It lists {count}.',
+    fix: 'Use an item number from 1 to {count}, or remove the cue.',
+  },
+  E_LINT_NOTES_TOO_MANY_CUES: {
+    message: 'The notes of slide {slide} hold {count} cues, more than {max}.',
+    fix: 'Keep the cues that matter and write the rest as plain notes.',
+  },
   E_OP_TOO_MANY: {
     message: 'The batch has {count} operations, the limit is {max}.',
     fix: 'Send several smaller batches.',

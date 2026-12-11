@@ -18,6 +18,8 @@ export const DEFAULTS = {
   slide: {
     maxIdLength: 48,
     maxNotesLength: 4000,
+    /** Cue lines in the notes of one slide before a warning. */
+    maxNoteCues: 12,
     minTimingSeconds: 5,
     maxTimingSeconds: 3600,
     maxMarks: 6,

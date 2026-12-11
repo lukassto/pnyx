@@ -33,6 +33,8 @@ Text has a character limit and a word limit, and both apply. A statement of 30 w
 
 A trailing `?` marks an optional field. Every example is a valid slide. Put `notes` inside the slide object.
 
+Notes may hold cue lines for what the speaker does, one line each after the sentence it belongs to: `[do]`, `[demo]`, `[ask]`, `[point]`, `[pause]`, `[time]`. `[point N]` takes the number of an item of the slide, `[pause]` and `[time]` take a duration such as `5s` or `2m`.
+
 ### `title`
 
 - `title`: string (max 80 chars, max 10 words)

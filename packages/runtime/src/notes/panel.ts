@@ -5,6 +5,7 @@ import { h } from '../dom/h';
 import { icon } from '../dom/icons';
 import { setSafeHtml } from '../dom/safe-html';
 import type { Ctx } from './ctx';
+import { labelCues } from './cue-labels';
 import { createBlankToggles } from './panel-blank';
 import { createNotesFont } from './panel-font';
 
@@ -77,7 +78,9 @@ export function createPanel(ctx: Ctx, steps: readonly number[], onOverview: () =
 /** Show the notes of a slide. Kept out of `show` so editing can take over the same element. */
 export function renderNotes(ctx: Ctx, el: HTMLElement, slide: number): void {
   const html = ctx.data.slides[slide]?.notesHtml ?? '';
-  if (html) setSafeHtml(ctx.env.doc, el, html);
-  else el.replaceChildren(h(ctx.env.doc, 'p', { class: 'pnx-empty' }, ctx.t('notes.noNotes')));
+  if (html) {
+    setSafeHtml(ctx.env.doc, el, html);
+    labelCues(ctx, el);
+  } else el.replaceChildren(h(ctx.env.doc, 'p', { class: 'pnx-empty' }, ctx.t('notes.noNotes')));
   el.scrollTop = 0;
 }

@@ -77,6 +77,23 @@ pnyx validate
 
 The command lists every problem with the slide number, the field path and a fix. Fix them top to bottom, run it again, and look at the result with `pnyx render --contact-sheet`.
 
+## Write speaker notes with cues
+
+Say and do are different jobs, so the notes keep them apart. Write the text you say as usual. Put what you do on a line of its own, right after the sentence it belongs to, and start the line with a cue word in square brackets:
+
+```markdown
+Notes:
+This is where the numbers come from.
+[do] Open the report in the other window.
+[ask] What would you expect the total to be?
+[pause 5s]
+Now the three parts, one by one.
+[point 1] Start with the first item.
+[point 2] Then the second.
+```
+
+The cue words are `[do]`, `[demo]`, `[ask]`, `[point N]`, `[pause]` and `[time 2m]`. `[point N]` names the Nth item of the slide, and `pnyx lint` warns when the slide has fewer. Keep cues short and few, up to 12 per slide. The [format reference](../reference/format.md#cues-in-notes) lists every cue and its argument. Your agent can write them too: ask for "notes with cues for what to say, do, ask and point at".
+
 ## Change the look
 
 ### Pick or edit a theme

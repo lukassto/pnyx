@@ -199,6 +199,36 @@
                       "minLength": 1,
                       "maxLength": 160,
                       "pattern": "^[^;{}<>@]+$"
+                    },
+                    "cue-do": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160,
+                      "pattern": "^[^;{}<>@]+$"
+                    },
+                    "cue-ask": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160,
+                      "pattern": "^[^;{}<>@]+$"
+                    },
+                    "cue-point": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160,
+                      "pattern": "^[^;{}<>@]+$"
+                    },
+                    "cue-pause": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160,
+                      "pattern": "^[^;{}<>@]+$"
+                    },
+                    "cue-demo": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160,
+                      "pattern": "^[^;{}<>@]+$"
                     }
                   },
                   "required": [
@@ -214,7 +244,12 @@
                     "accent",
                     "accent-alt",
                     "shadow",
-                    "overlay"
+                    "overlay",
+                    "cue-do",
+                    "cue-ask",
+                    "cue-point",
+                    "cue-pause",
+                    "cue-demo"
                   ],
                   "additionalProperties": false
                 },
@@ -298,6 +333,36 @@
                       "minLength": 1,
                       "maxLength": 160,
                       "pattern": "^[^;{}<>@]+$"
+                    },
+                    "cue-do": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160,
+                      "pattern": "^[^;{}<>@]+$"
+                    },
+                    "cue-ask": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160,
+                      "pattern": "^[^;{}<>@]+$"
+                    },
+                    "cue-point": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160,
+                      "pattern": "^[^;{}<>@]+$"
+                    },
+                    "cue-pause": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160,
+                      "pattern": "^[^;{}<>@]+$"
+                    },
+                    "cue-demo": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160,
+                      "pattern": "^[^;{}<>@]+$"
                     }
                   },
                   "required": [
@@ -313,7 +378,12 @@
                     "accent",
                     "accent-alt",
                     "shadow",
-                    "overlay"
+                    "overlay",
+                    "cue-do",
+                    "cue-ask",
+                    "cue-point",
+                    "cue-pause",
+                    "cue-demo"
                   ],
                   "additionalProperties": false
                 },
@@ -397,6 +467,36 @@
                       "minLength": 1,
                       "maxLength": 160,
                       "pattern": "^[^;{}<>@]+$"
+                    },
+                    "cue-do": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160,
+                      "pattern": "^[^;{}<>@]+$"
+                    },
+                    "cue-ask": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160,
+                      "pattern": "^[^;{}<>@]+$"
+                    },
+                    "cue-point": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160,
+                      "pattern": "^[^;{}<>@]+$"
+                    },
+                    "cue-pause": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160,
+                      "pattern": "^[^;{}<>@]+$"
+                    },
+                    "cue-demo": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160,
+                      "pattern": "^[^;{}<>@]+$"
                     }
                   },
                   "required": [
@@ -412,7 +512,12 @@
                     "accent",
                     "accent-alt",
                     "shadow",
-                    "overlay"
+                    "overlay",
+                    "cue-do",
+                    "cue-ask",
+                    "cue-point",
+                    "cue-pause",
+                    "cue-demo"
                   ],
                   "additionalProperties": false
                 }
