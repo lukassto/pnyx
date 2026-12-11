@@ -74,7 +74,7 @@ describe('layers', () => {
     const one = { image: 'a.png' };
     expect(codes(statement({ layers: [one, one, one] }))).toEqual([]);
     expect(codes(statement({ layers: [one, one, one, one] }))).toEqual(['E_SCHEMA_TOO_MANY_ITEMS']);
-    expect(codes(statement({ layers: [{ image: 'a.png', on: ['titel'] }] }))).toEqual([
+    expect(codes(statement({ layers: [{ image: 'a.png', on: ['no-such-type'] }] }))).toEqual([
       'E_SCHEMA_LAYER_TYPE',
     ]);
   });
