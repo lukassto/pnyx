@@ -34,10 +34,6 @@ npx @pnyx/cli dev
 
 `new` asks three short questions and writes the deck folder. `dev` builds the deck, serves it and reloads on every save: open the Deck address for the slides and the Presenter address for notes, next slide and a timer. The [first deck tutorial](docs/tutorials/first-deck.md) walks through every step.
 
-<p align="center">
-  <picture><img src="assets/deck-and-speaker.webp" alt="The deck page on the left shows a section slide titled Why we review. The speaker page on the right shows the same slide, the next slide, the speaker notes, a timer and drawing tools." width="960"></picture>
-</p>
-
 ### Install globally
 
 ```sh
