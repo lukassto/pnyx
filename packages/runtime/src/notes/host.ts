@@ -30,7 +30,6 @@ export interface DevApi {
   toggleEdit(): void;
   editing(): boolean;
   slideChanged(): void;
-  stopTextEdit(): void;
 }
 
 /** The `<script>` of the live reload that `pnyx dev` injects. Static builds have none. */

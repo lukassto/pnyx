@@ -9,7 +9,7 @@ import { bootSpeaker as bootNotes } from '../../src/speaker/boot';
 import { loadEditBundle } from '../../src/notes/host';
 import type { Env } from '../../src/dom/env';
 import { FakeChannel } from '../helpers/fakes';
-import { fixRect, key, makeEnv, notesMarkup } from '../helpers/page';
+import { key, makeEnv, notesMarkup } from '../helpers/page';
 
 // The type parameter only picks the element type the test expects.
 // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters
@@ -161,7 +161,6 @@ describe('loading the editing bundle', () => {
       toggleEdit: () => undefined,
       editing: () => false,
       slideChanged: () => undefined,
-      stopTextEdit: () => undefined,
     });
     expect(document.querySelector('[data-dev]')).not.toBeNull();
   });
@@ -317,7 +316,7 @@ describe('editing notes', () => {
   });
 });
 
-describe('editing slide text and adding slides', () => {
+describe('adding slides', () => {
   function textEditing(results: EditResult[] = []) {
     const env = makeEnv(notesMarkup());
     stop = bootNotes(env)!;
@@ -333,53 +332,13 @@ describe('editing slide text and adding slides', () => {
     };
     const host = (window as unknown as { pnyx: { host: Parameters<typeof createEditUi>[2] } }).pnyx
       .host;
-    fixRect($('.pnx-preview-current .pnx-stage'), { left: 0, top: 0, width: 1000, height: 562 });
-    const edit = createSlideEdit(host.ctx, dev, host.preview);
-    return { env, sent, edit };
+    createSlideEdit(host.ctx, dev);
+    return { env, sent };
   }
-  const toggle = (): HTMLButtonElement =>
-    document.querySelectorAll<HTMLButtonElement>('.pnx-editbar .pnx-btn')[0]!;
-  it('makes only plain text blocks editable and sends the old and new text', async () => {
-    const { env, sent, edit } = textEditing();
-    const slide = $('.pnx-preview-current .pnx-slide');
-    slide.append(Object.assign(document.createElement('p'), { innerHTML: 'with <b>bold</b>' }));
-    toggle().click();
-    const h2 = $('.pnx-preview-current h2');
-    expect(h2.getAttribute('contenteditable')).toBe('plaintext-only');
-    expect(slide.querySelector('p:last-child')?.hasAttribute('contenteditable')).toBe(false);
-    h2.textContent = 'One, edited';
-    h2.dispatchEvent(new Event('input'));
-    expect(edit.dirty()).toBe(true);
-    env.clock.advance(900);
-    await settle();
-    expect(sent[0]).toEqual({
-      slideId: 's0',
-      field: 'text',
-      patch: { before: 'One', after: 'One, edited' },
-    });
-    h2.textContent = 'One, edited again';
-    h2.dispatchEvent(new Event('input'));
-    h2.dispatchEvent(new Event('blur'));
-    await settle();
-    expect(sent[1]?.patch.before).toBe('One, edited');
-    toggle().click();
-    expect(h2.hasAttribute('contenteditable')).toBe(false);
-  });
-  it('puts the old text back when the server cannot place the change', async () => {
-    const { env } = textEditing([{ ok: false, kind: 'invalid' }]);
-    toggle().click();
-    const h2 = $('.pnx-preview-current h2');
-    h2.textContent = 'Changed';
-    h2.dispatchEvent(new Event('input'));
-    env.clock.advance(900);
-    await settle();
-    expect(h2.textContent).toBe('One');
-    expect($('.pnx-ui-toast:last-child > span').textContent).toContain('cannot be edited here');
-  });
   it('adds a slide after this one from a title and clears the field', async () => {
     const { sent } = textEditing();
     const title = $<HTMLInputElement>('.pnx-editbar input');
-    const add = document.querySelectorAll<HTMLButtonElement>('.pnx-editbar .pnx-btn')[1]!;
+    const add = document.querySelector<HTMLButtonElement>('.pnx-editbar .pnx-btn')!;
     add.click();
     expect(sent).toHaveLength(0);
     title.value = 'A new idea';
