@@ -53,7 +53,7 @@ pnyx init --write   # edits the MCP config files directly, after showing a diff
 
 See [use pnyx with an AI agent](docs/how-to/use-with-agents.md).
 
-### Or just ask your agent
+### Ask your agent
 
 Once your agent is connected, one sentence is enough:
 
