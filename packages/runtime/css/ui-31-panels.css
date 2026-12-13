@@ -1,0 +1,248 @@
+/* Panels styles, continued. */
+.pnx-ui-area[data-min] .pnx-ui-panel > :not(.ph) {
+  display: none;
+}
+.pnx-ui-area[data-min] {
+  flex: none !important;
+  height: auto !important;
+}
+.pnx-ui-area[data-min] > .pnx-ui-panel {
+  flex: none;
+}
+.pnx-ui-panel.max {
+  position: absolute !important;
+  inset: var(--pnx-ui-gap);
+  z-index: 9;
+}
+/* Rails: a collapsed area keeps a handle with its icon and name. */
+.pnx-ui-part.railed {
+  flex: none !important;
+}
+.pnx-ui-tsplit[data-dir='row'] > .pnx-ui-part.railed {
+  width: calc(40px * var(--pnx-ui-scale));
+}
+.pnx-ui-tsplit[data-dir='column'] > .pnx-ui-part.railed {
+  height: calc(40px * var(--pnx-ui-scale));
+}
+.pnx-ui-rail {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--pnx-ui-line-1);
+  background: var(--pnx-ui-bg-1);
+  border-radius: var(--pnx-ui-radius);
+  color: var(--pnx-ui-text-2);
+  cursor: pointer;
+  overflow: hidden;
+  transition:
+    background var(--pnx-ui-fast),
+    border-color var(--pnx-ui-fast),
+    color var(--pnx-ui-fast);
+}
+.pnx-ui-rail:hover {
+  background: var(--pnx-ui-bg-2);
+  border-color: var(--pnx-ui-accent-line);
+  color: var(--pnx-ui-text-1);
+}
+.pnx-ui-tsplit[data-dir='row'] > .pnx-ui-part > .pnx-ui-rail {
+  flex-direction: column;
+  justify-content: flex-start;
+  padding: 10px 0;
+}
+.pnx-ui-tsplit[data-dir='column'] > .pnx-ui-part > .pnx-ui-rail {
+  flex-direction: row;
+  justify-content: flex-start;
+  padding: 0 12px;
+}
+.pnx-ui-rail .rt {
+  font-weight: 600;
+  font-size: var(--pnx-ui-text-sm);
+  white-space: nowrap;
+}
+.pnx-ui-tsplit[data-dir='row'] > .pnx-ui-part > .pnx-ui-rail .rt {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+.pnx-ui-rail .ri {
+  display: grid;
+  place-items: center;
+  color: var(--pnx-ui-text-3);
+}
+.pnx-ui-rail:hover .ri {
+  color: var(--pnx-ui-accent);
+}
+.pnx-ui-rail[data-auto] .rt::after {
+  content: ' ' attr(data-noroom);
+  font-weight: 400;
+  color: var(--pnx-ui-text-3);
+}
+.pnx-ui-part.snapping::after {
+  content: attr(data-snap);
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: 12px;
+  border-radius: var(--pnx-ui-radius);
+  background: color-mix(in oklch, var(--pnx-ui-bg-0) 72%, transparent);
+  backdrop-filter: blur(3px);
+  border: 2px dashed var(--pnx-ui-accent);
+  color: var(--pnx-ui-text-1);
+  font-weight: 600;
+  font-size: var(--pnx-ui-text-sm);
+  z-index: 6;
+  pointer-events: none;
+}
+/* Docking: a tinted rectangle shows where the panel lands, a ghost follows the pointer. */
+.pnx-ui-dz {
+  position: absolute;
+  z-index: 40;
+  border-radius: var(--pnx-ui-radius);
+  background: var(--pnx-ui-accent-soft);
+  border: 2px solid var(--pnx-ui-accent);
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+  font-size: var(--pnx-ui-text-sm);
+  font-weight: 600;
+  color: var(--pnx-ui-accent);
+  text-align: center;
+  transition:
+    left 90ms var(--pnx-ui-ease),
+    top 90ms var(--pnx-ui-ease),
+    width 90ms var(--pnx-ui-ease),
+    height 90ms var(--pnx-ui-ease);
+}
+.pnx-ui-dz[data-z='tabs'] {
+  border-radius: 3px;
+}
+.pnx-ui-dghost {
+  position: absolute;
+  z-index: 45;
+  pointer-events: none;
+  padding: 6px 12px;
+  border-radius: 9px;
+  background: var(--pnx-ui-bg-3);
+  box-shadow: var(--pnx-ui-pop);
+  font-weight: 600;
+  font-size: var(--pnx-ui-text-sm);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+/* Below 1000 px the page uses fixed arrangements instead of the tree. */
+.pnx-ui-work.flat {
+  display: grid;
+  gap: var(--pnx-ui-gap);
+}
+.pnx-ui-app[data-fit='narrow'] .pnx-ui-work.flat {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1.3fr) minmax(0, 0.8fr) minmax(0, 0.9fr);
+  grid-template-areas: 'cur cur' 'notes next' 'notes slides';
+}
+.pnx-ui-work.flat > .pnx-ui-panel {
+  grid-area: var(--ga);
+}
+.pnx-ui-work.flat > .pnx-ui-panel.hidden {
+  display: none;
+}
+.pnx-ui-app[data-fit='phone'] .pnx-ui-work.flat {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-areas: 'one';
+}
+.pnx-ui-app[data-fit='phone'] .pnx-ui-work.flat > .pnx-ui-panel {
+  grid-area: one;
+  display: none;
+}
+.pnx-ui-app[data-fit='phone'] .pnx-ui-work.flat[data-tab='cur'] > .pnx-ui-panel.cur,
+.pnx-ui-app[data-fit='phone'] .pnx-ui-work.flat[data-tab='notes'] > .pnx-ui-panel.notes,
+.pnx-ui-app[data-fit='phone'] .pnx-ui-work.flat[data-tab='next'] > .pnx-ui-panel.next,
+.pnx-ui-app[data-fit='phone'] .pnx-ui-work.flat[data-tab='slides'] > .pnx-ui-panel.slides {
+  display: flex;
+}
+.pnx-ui-app[data-fit='phone'] .cgrip,
+.pnx-ui-app[data-fit='narrow'] .cgrip {
+  display: none;
+}
+.pnx-ui-pnav {
+  display: none;
+}
+.pnx-ui-app[data-fit='phone'] .pnx-ui-pnav {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr) 56px 56px;
+  gap: 6px;
+  padding: 8px 10px max(10px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--pnx-ui-line-1);
+  background: var(--pnx-ui-bg-1);
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 6;
+}
+.pnx-ui-app[data-fit='phone'] .pnx-ui-work {
+  padding-bottom: 84px;
+}
+.pnx-ui-pnav button {
+  height: 48px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  color: var(--pnx-ui-text-2);
+  font-size: 11px;
+  gap: 2px;
+  align-content: center;
+}
+.pnx-ui-pnav button[aria-pressed='true'] {
+  background: var(--pnx-ui-accent-soft);
+  color: var(--pnx-ui-accent);
+}
+.pnx-ui-pnav .go {
+  background: var(--pnx-ui-accent);
+  color: var(--pnx-ui-accent-ink);
+}
+.pnx-ui-pnav .go.ghost {
+  background: var(--pnx-ui-bg-3);
+  color: var(--pnx-ui-text-1);
+}
+.pnx-ui-app[data-fit='phone'] .hide-narrow,
+.pnx-ui-app[data-fit='narrow'] .hide-narrow {
+  display: none !important;
+}
+.pnx-ui-app[data-fit='phone'] .pnx-ui-bar {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  padding: 0 8px;
+  gap: 4px;
+}
+.pnx-ui-app[data-fit='phone'] .pnx-ui-timer {
+  min-width: 0;
+  padding: 0 10px;
+}
+.pnx-ui-app[data-fit='phone'] .pnx-ui-status {
+  min-width: 0;
+  padding: 0 9px;
+}
+.pnx-ui-app[data-fit='phone'] .pnx-ui-status span {
+  display: none;
+}
+.pnx-ui-app[data-fit='phone'] .pnx-ui-timer .treset,
+.pnx-ui-app[data-fit='phone'] .pnx-ui-timer .tf small {
+  display: none;
+}
+.pnx-ui-app[data-fit='phone'] .pnx-ui-timer .tbody {
+  min-width: 0;
+  padding: 0 6px;
+}
+.pnx-ui-app[data-fit='phone'] .pnx-ui-laychip .ln {
+  display: none;
+}
+.pnx-ui-app[data-fit='phone'] .pnx-ui-laychip {
+  padding: 0 9px;
+}
+.pnx-ui-app[data-fit='phone'] .pnx-ui-dock {
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: calc(100% - 16px);
+}

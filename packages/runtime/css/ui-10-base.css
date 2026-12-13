@@ -1,0 +1,220 @@
+/* Speaker page interface: motion, type, derived tokens, the shell and the shared controls.
+   Colours come from ui-tokens.css; every other colour here is derived from them. */
+:root {
+  --pnx-ui-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --pnx-ui-ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --pnx-ui-fast: 120ms;
+  --pnx-ui-base: 180ms;
+  --pnx-ui-slow: 260ms;
+  --pnx-ui-spring: linear(
+    0,
+    0.009,
+    0.035 2.1%,
+    0.141 4.4%,
+    0.723 12.9%,
+    0.938 16.7%,
+    1.017 19.1%,
+    1.077 22%,
+    1.121 25%,
+    1.149 28.3%,
+    1.159 32%,
+    1.154 36.3%,
+    1.103 45%,
+    1.044 55%,
+    1.011 65%,
+    1,
+    1
+  );
+  --pnx-ui-font: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --pnx-ui-mono: 'JetBrains Mono', 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.pnx-ui-app {
+  --pnx-ui-accent: oklch(
+    var(--pnx-ui-al, var(--pnx-ui-accent-l)) var(--pnx-ui-ac, 0.17) var(--pnx-ui-ah, 275)
+  );
+  --pnx-ui-accent-soft: color-mix(in oklch, var(--pnx-ui-accent) 16%, transparent);
+  --pnx-ui-accent-line: color-mix(in oklch, var(--pnx-ui-accent) 45%, transparent);
+  --pnx-ui-accent-ink: oklch(
+    from var(--pnx-ui-accent) calc(0.98 - 0.8 * clamp(0, (l - 0.62) * 1000, 1)) 0.02 h
+  );
+  --pnx-ui-scale: 1;
+  --pnx-ui-hit: calc(32px * var(--pnx-ui-scale));
+  --pnx-ui-bar-h: calc(52px * var(--pnx-ui-scale));
+  --pnx-ui-text-sm: calc(12px * var(--pnx-ui-scale));
+  --pnx-ui-text: calc(13px * var(--pnx-ui-scale));
+  --pnx-ui-text-lg: calc(15px * var(--pnx-ui-scale));
+  --pnx-ui-radius-sm: 6px;
+  --pnx-ui-radius: 10px;
+  --pnx-ui-radius-pop: 14px;
+  --pnx-ui-gap: 10px;
+  --pnx-ui-blur: 18px;
+  --pnx-ui-icon: calc(16px * var(--pnx-ui-scale));
+  --pnx-ui-glass: color-mix(in oklch, var(--pnx-ui-bg-1) 88%, transparent);
+  --pnx-ui-pop:
+    0 0 0 1px var(--pnx-ui-line-1),
+    0 1px 2px color-mix(in oklch, var(--pnx-ui-shadow) 60%, transparent),
+    0 8px 24px color-mix(in oklch, var(--pnx-ui-shadow) 70%, transparent),
+    0 24px 64px color-mix(in oklch, var(--pnx-ui-shadow) 70%, transparent);
+  --pnx-ui-notes: 22px;
+}
+html:has(.pnx-ui-app),
+html:has(.pnx-ui-app) body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: var(--pnx-ui-bg-0);
+  font-family: var(--pnx-ui-font);
+}
+.pnx-ui-app *,
+.pnx-ui-app *::before,
+.pnx-ui-app *::after {
+  box-sizing: border-box;
+  margin: 0;
+}
+.pnx-ui-app button,
+.pnx-ui-app input,
+.pnx-ui-app select,
+.pnx-ui-app textarea {
+  font: inherit;
+  color: inherit;
+}
+.pnx-ui-app button {
+  background: none;
+  border: 0;
+  cursor: pointer;
+  padding: 0;
+}
+.pnx-ui-app kbd {
+  font: 500 11px/1 var(--pnx-ui-mono);
+  padding: 3px 6px;
+  border-radius: 5px;
+  background: var(--pnx-ui-bg-3);
+  border: 1px solid var(--pnx-ui-line-2);
+  border-bottom-width: 2px;
+  color: var(--pnx-ui-text-2);
+}
+.pnx-ui-i {
+  width: var(--pnx-ui-icon);
+  height: var(--pnx-ui-icon);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+  display: block;
+}
+.pnx-ui-i.fill {
+  fill: currentColor;
+  stroke: none;
+}
+.pnx-ui-app {
+  position: fixed;
+  inset: 0;
+  container: app / inline-size;
+  background: var(--pnx-ui-bg-0);
+  color: var(--pnx-ui-text-1);
+  font: 400 var(--pnx-ui-text) / 1.4 var(--pnx-ui-font);
+  letter-spacing: -0.006em;
+  display: grid;
+  grid-template-rows: var(--pnx-ui-bar-h) minmax(0, 1fr);
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+  transition:
+    background var(--pnx-ui-slow) var(--pnx-ui-ease),
+    color var(--pnx-ui-slow) var(--pnx-ui-ease);
+}
+.pnx-ui-app[data-density='compact'] {
+  --pnx-ui-bar-h: calc(44px * var(--pnx-ui-scale));
+  --pnx-ui-hit: calc(28px * var(--pnx-ui-scale));
+  --pnx-ui-gap: 6px;
+}
+.pnx-ui-app[data-motion='off'] *,
+.pnx-ui-app[data-motion='off'] *::before,
+.pnx-ui-app[data-motion='off'] *::after {
+  transition-duration: 0s !important;
+  animation-duration: 0s !important;
+}
+/* Buttons: one system of primary, secondary, ghost and icon. */
+.pnx-ui-ibtn {
+  width: var(--pnx-ui-hit);
+  height: var(--pnx-ui-hit);
+  display: grid;
+  place-items: center;
+  border-radius: var(--pnx-ui-radius-sm);
+  color: var(--pnx-ui-text-2);
+  flex: none;
+  position: relative;
+  transition:
+    background var(--pnx-ui-fast) var(--pnx-ui-ease),
+    color var(--pnx-ui-fast) var(--pnx-ui-ease),
+    transform 80ms var(--pnx-ui-ease);
+}
+.pnx-ui-ibtn:hover {
+  background: var(--pnx-ui-bg-3);
+  color: var(--pnx-ui-text-1);
+}
+.pnx-ui-ibtn:active,
+.pnx-ui-btn:active,
+.pnx-ui-tool:active {
+  transform: scale(0.96);
+}
+.pnx-ui-ibtn[aria-pressed='true'],
+.pnx-ui-ibtn.on {
+  background: var(--pnx-ui-accent-soft);
+  color: var(--pnx-ui-accent);
+}
+.pnx-ui-ibtn.q {
+  width: calc(26px * var(--pnx-ui-scale));
+  height: calc(26px * var(--pnx-ui-scale));
+}
+.pnx-ui-ibtn.q[aria-pressed='true'] {
+  color: var(--pnx-ui-accent);
+  background: none;
+}
+.pnx-ui-ibtn.q[aria-pressed='true'] svg {
+  fill: currentColor;
+}
+.pnx-ui-btn {
+  height: calc(30px * var(--pnx-ui-scale));
+  padding: 0 12px;
+  border-radius: 8px;
+  background: var(--pnx-ui-bg-3);
+  border: 1px solid var(--pnx-ui-line-1);
+  font-weight: 500;
+  font-size: var(--pnx-ui-text-sm);
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  transition:
+    background var(--pnx-ui-fast) var(--pnx-ui-ease),
+    transform 80ms var(--pnx-ui-ease);
+}
+.pnx-ui-btn:hover {
+  background: color-mix(in oklch, var(--pnx-ui-bg-3) 80%, var(--pnx-ui-text-1));
+}
+.pnx-ui-btn.pri {
+  background: var(--pnx-ui-accent);
+  color: var(--pnx-ui-accent-ink);
+  border-color: transparent;
+}
+.pnx-ui-btn.pri:hover {
+  background: color-mix(in oklch, var(--pnx-ui-accent) 88%, var(--pnx-ui-lift));
+}
+.pnx-ui-btn.ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--pnx-ui-text-2);
+}
+.pnx-ui-btn.ghost:hover {
+  background: var(--pnx-ui-bg-3);
+  color: var(--pnx-ui-text-1);
+}
+.pnx-ui-btn.sm {
+  height: calc(26px * var(--pnx-ui-scale));
+  padding: 0 8px;
+  gap: 6px;
+  font-size: var(--pnx-ui-text-sm);
+}

@@ -669,9 +669,375 @@
           },
           "required": ["tones", "fixed", "follow", "followAlways", "schemes", "skins"],
           "additionalProperties": false
+        },
+        "ui": {
+          "type": "object",
+          "properties": {
+            "fixed": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$"
+              },
+              "additionalProperties": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160,
+                "pattern": "^[^;{}<>@]+$"
+              }
+            },
+            "themes": {
+              "type": "object",
+              "properties": {
+                "graphite": {
+                  "type": "object",
+                  "properties": {
+                    "bg-0": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160,
+                      "pattern": "^[^;{}<>@]+$"
+                    },
+                    "bg-1": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160,
+                      "pattern": "^[^;{}<>@]+$"
+                    },
+                    "bg-2": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160,
+                      "pattern": "^[^;{}<>@]+$"
+                    },
+                    "bg-3": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160,
+                      "pattern": "^[^;{}<>@]+$"
+                    },
+                    "line-1": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160,
+                      "pattern": "^[^;{}<>@]+$"
+                    },
+                    "line-2": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160,
+                      "pattern": "^[^;{}<>@]+$"
+                    },
+                    "text-1": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160,
+                      "pattern": "^[^;{}<>@]+$"
+                    },
+                    "text-2": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160,
+                      "pattern": "^[^;{}<>@]+$"
+                    },
+                    "text-3": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160,
+                      "pattern": "^[^;{}<>@]+$"
+                    },
+                    "shadow": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160,
+                      "pattern": "^[^;{}<>@]+$"
+                    },
+                    "hi": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160,
+                      "pattern": "^[^;{}<>@]+$"
+                    },
+                    "slide-bg": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160,
+                      "pattern": "^[^;{}<>@]+$"
+                    },
+                    "accent-l": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160,
+                      "pattern": "^[^;{}<>@]+$"
+                    },
+                    "cue-l": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160,
+                      "pattern": "^[^;{}<>@]+$"
+                    },
+                    "scheme": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160,
+                      "pattern": "^[^;{}<>@]+$"
+                    }
+                  },
+                  "required": [
+                    "bg-0",
+                    "bg-1",
+                    "bg-2",
+                    "bg-3",
+                    "line-1",
+                    "line-2",
+                    "text-1",
+                    "text-2",
+                    "text-3",
+                    "shadow",
+                    "hi",
+                    "slide-bg",
+                    "accent-l",
+                    "cue-l",
+                    "scheme"
+                  ],
+                  "additionalProperties": false
+                },
+                "midnight": {
+                  "type": "object",
+                  "properties": {
+                    "bg-0": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160,
+                      "pattern": "^[^;{}<>@]+$"
+                    },
+                    "bg-1": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160,
+                      "pattern": "^[^;{}<>@]+$"
+                    },
+                    "bg-2": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160,
+                      "pattern": "^[^;{}<>@]+$"
+                    },
+                    "bg-3": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160,
+                      "pattern": "^[^;{}<>@]+$"
+                    },
+                    "line-1": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160,
+                      "pattern": "^[^;{}<>@]+$"
+                    },
+                    "line-2": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160,
+                      "pattern": "^[^;{}<>@]+$"
+                    },
+                    "text-1": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160,
+                      "pattern": "^[^;{}<>@]+$"
+                    },
+                    "text-2": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160,
+                      "pattern": "^[^;{}<>@]+$"
+                    },
+                    "text-3": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160,
+                      "pattern": "^[^;{}<>@]+$"
+                    },
+                    "shadow": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160,
+                      "pattern": "^[^;{}<>@]+$"
+                    },
+                    "hi": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160,
+                      "pattern": "^[^;{}<>@]+$"
+                    },
+                    "slide-bg": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160,
+                      "pattern": "^[^;{}<>@]+$"
+                    },
+                    "accent-l": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160,
+                      "pattern": "^[^;{}<>@]+$"
+                    },
+                    "cue-l": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160,
+                      "pattern": "^[^;{}<>@]+$"
+                    },
+                    "scheme": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160,
+                      "pattern": "^[^;{}<>@]+$"
+                    }
+                  },
+                  "required": [
+                    "bg-0",
+                    "bg-1",
+                    "bg-2",
+                    "bg-3",
+                    "line-1",
+                    "line-2",
+                    "text-1",
+                    "text-2",
+                    "text-3",
+                    "shadow",
+                    "hi",
+                    "slide-bg",
+                    "accent-l",
+                    "cue-l",
+                    "scheme"
+                  ],
+                  "additionalProperties": false
+                },
+                "paper": {
+                  "type": "object",
+                  "properties": {
+                    "bg-0": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160,
+                      "pattern": "^[^;{}<>@]+$"
+                    },
+                    "bg-1": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160,
+                      "pattern": "^[^;{}<>@]+$"
+                    },
+                    "bg-2": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160,
+                      "pattern": "^[^;{}<>@]+$"
+                    },
+                    "bg-3": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160,
+                      "pattern": "^[^;{}<>@]+$"
+                    },
+                    "line-1": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160,
+                      "pattern": "^[^;{}<>@]+$"
+                    },
+                    "line-2": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160,
+                      "pattern": "^[^;{}<>@]+$"
+                    },
+                    "text-1": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160,
+                      "pattern": "^[^;{}<>@]+$"
+                    },
+                    "text-2": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160,
+                      "pattern": "^[^;{}<>@]+$"
+                    },
+                    "text-3": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160,
+                      "pattern": "^[^;{}<>@]+$"
+                    },
+                    "shadow": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160,
+                      "pattern": "^[^;{}<>@]+$"
+                    },
+                    "hi": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160,
+                      "pattern": "^[^;{}<>@]+$"
+                    },
+                    "slide-bg": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160,
+                      "pattern": "^[^;{}<>@]+$"
+                    },
+                    "accent-l": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160,
+                      "pattern": "^[^;{}<>@]+$"
+                    },
+                    "cue-l": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160,
+                      "pattern": "^[^;{}<>@]+$"
+                    },
+                    "scheme": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160,
+                      "pattern": "^[^;{}<>@]+$"
+                    }
+                  },
+                  "required": [
+                    "bg-0",
+                    "bg-1",
+                    "bg-2",
+                    "bg-3",
+                    "line-1",
+                    "line-2",
+                    "text-1",
+                    "text-2",
+                    "text-3",
+                    "shadow",
+                    "hi",
+                    "slide-bg",
+                    "accent-l",
+                    "cue-l",
+                    "scheme"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": ["graphite", "midnight", "paper"],
+              "additionalProperties": false
+            }
+          },
+          "required": ["fixed", "themes"],
+          "additionalProperties": false
         }
       },
-      "required": ["chrome"],
+      "required": ["chrome", "ui"],
       "additionalProperties": false
     },
     "shared": {
@@ -2055,9 +2421,101 @@
           },
           "required": ["dark", "light"],
           "additionalProperties": false
+        },
+        "ui": {
+          "type": "object",
+          "properties": {
+            "ink": {
+              "minItems": 10,
+              "maxItems": 10,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^#(?:[0-9A-Fa-f]{3}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$"
+              }
+            },
+            "favicon": {
+              "type": "object",
+              "properties": {
+                "tile": {
+                  "type": "string",
+                  "pattern": "^#(?:[0-9A-Fa-f]{3}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$"
+                },
+                "mark": {
+                  "type": "string",
+                  "pattern": "^#(?:[0-9A-Fa-f]{3}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$"
+                },
+                "idle": {
+                  "type": "string",
+                  "pattern": "^#(?:[0-9A-Fa-f]{3}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$"
+                },
+                "warn": {
+                  "type": "string",
+                  "pattern": "^#(?:[0-9A-Fa-f]{3}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$"
+                },
+                "danger": {
+                  "type": "string",
+                  "pattern": "^#(?:[0-9A-Fa-f]{3}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$"
+                }
+              },
+              "required": ["tile", "mark", "idle", "warn", "danger"],
+              "additionalProperties": false
+            },
+            "themePreview": {
+              "type": "object",
+              "properties": {
+                "graphite": {
+                  "minItems": 3,
+                  "maxItems": 3,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^#(?:[0-9A-Fa-f]{3}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$"
+                  }
+                },
+                "midnight": {
+                  "minItems": 3,
+                  "maxItems": 3,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^#(?:[0-9A-Fa-f]{3}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$"
+                  }
+                },
+                "paper": {
+                  "minItems": 3,
+                  "maxItems": 3,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^#(?:[0-9A-Fa-f]{3}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$"
+                  }
+                }
+              },
+              "required": ["graphite", "midnight", "paper"],
+              "additionalProperties": false
+            },
+            "preview": {
+              "type": "object",
+              "properties": {
+                "outline": {
+                  "type": "string",
+                  "pattern": "^#(?:[0-9A-Fa-f]{3}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$"
+                },
+                "track": {
+                  "type": "string",
+                  "pattern": "^#(?:[0-9A-Fa-f]{3}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$"
+                }
+              },
+              "required": ["outline", "track"],
+              "additionalProperties": false
+            }
+          },
+          "required": ["ink", "favicon", "themePreview", "preview"],
+          "additionalProperties": false
         }
       },
-      "required": ["palette", "onColour"],
+      "required": ["palette", "onColour", "ui"],
       "additionalProperties": false
     },
     "app": {

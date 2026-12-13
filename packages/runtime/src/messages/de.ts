@@ -7,6 +7,7 @@ import type { UiKey } from './en';
 import { deFields } from './de-fields';
 import { deLayout } from './de-layout';
 import { deSpeaker } from './de-speaker';
+import { deUiKit } from './de-ui-kit';
 import { dePresenter } from './de-presenter';
 
 export const de: Record<UiKey, string> = {
@@ -127,4 +128,5 @@ export const de: Record<UiKey, string> = {
   ...deFields,
   ...deLayout,
   ...deSpeaker,
+  ...deUiKit,
 };

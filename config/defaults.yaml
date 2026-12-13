@@ -89,6 +89,60 @@ runtime:
     restoreToastDelayMs: 400
     restoreToastMs: 6000
     longPressMs: 600
+  # The interface of the speaker page.
+  speaker:
+    # The first tooltip waits, a neighbour opened within `tipNeighbourMs` of the last opens at once.
+    tipDelayMs: 450
+    tipNeighbourMs: 300
+    # A toast stays this long, and this long again after the pointer leaves it.
+    toastLifeMs: 4000
+    toastHoverMs: 1500
+    # The first-use hint under the timer appears this long after the page opens.
+    hintDelayMs: 900
+    # The default accent: a violet blue, as a hue and a chroma. The lightness comes from the theme.
+    accent: { hue: 275, chroma: 0.17 }
+    # The default colour of each note cue as a hue and a chroma. The lightness comes from the theme.
+    cues:
+      do: { hue: 250, chroma: 0.15 }
+      ask: { hue: 305, chroma: 0.16 }
+      point: { hue: 50, chroma: 0.15 }
+      pause: { hue: 88, chroma: 0.13 }
+      time: { hue: 8, chroma: 0.16 }
+      demo: { hue: 195, chroma: 0.09 }
+    # Where layouts are saved, as shown to the presenter, and the command that starts the server.
+    folders: { user: '~/.config/pnyx/presenter-layouts/', project: './presenter-layouts/' }
+    serverCommand: pnyx dev deck.md
+    # Defaults of the speaker page preferences. The presenter changes them in Settings.
+    prefs:
+      theme: graphite
+      density: comfortable
+      displaySize: auto
+      timerMode: both
+      toleranceSec: 15
+      timerStart: manual
+      clock: '24'
+      warnAtMin: '5'
+      nextMode: single
+      nextCount: 3
+      slideDefaultSec: 120
+      budgetMode: spread
+      # A slide budget is at least this long and rounded to this step when the talk is spread.
+      budgetMinSec: 15
+      budgetStepSec: 5
+      cueStyle: card
+      statusLabel: auto
+      dock: bottom
+      layoutId: notes-first
+      layoutScope: user
+      # The items of the top bar by zone, and the layouts pinned to the switcher.
+      bar:
+        start: [title, status, layout]
+        center: [timer, pace, budget]
+        end: [counter, next, palette, settings]
+      pins: ['p:notes-first']
+      # How many colours each picker remembers, and how many layouts the switcher lists as recent.
+      recentColours: 6
+      recentLayouts: 5
 
 render:
   # Names of the files in the multi-file output, inside the assets folder.

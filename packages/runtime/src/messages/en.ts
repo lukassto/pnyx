@@ -6,6 +6,7 @@ import { enMedia } from './en-media';
 import { enFields } from './en-fields';
 import { enLayout } from './en-layout';
 import { enSpeaker } from './en-speaker';
+import { enUiKit } from './en-ui-kit';
 import { enPresenter } from './en-presenter';
 
 /** English catalog. Keys are the contract with the render package; de and ru must define the same keys. */
@@ -126,6 +127,7 @@ export const en = {
   ...enFields,
   ...enLayout,
   ...enSpeaker,
+  ...enUiKit,
 } as const;
 
 export type UiKey = keyof typeof en;

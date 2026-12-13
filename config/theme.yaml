@@ -173,6 +173,79 @@ css:
         cue-point: '#ffa64d'
         cue-pause: '#ffe14d'
         cue-demo: '#ff8fd0'
+  # The speaker page interface. The generator writes these into packages/runtime/css/ui-tokens.css
+  # as `--pnx-ui-*` custom properties. A theme is a neutral ramp, two line strengths, three text
+  # levels, a shadow, a highlight and the lightness of the accent and the cues; every other colour
+  # of the interface is derived from these in the stylesheets. The deck page never reads them.
+  ui:
+    # Colours that look the same in every theme.
+    fixed:
+      danger: oklch(66% 0.2 25)
+      warn: oklch(78% 0.15 80)
+      idle: oklch(62% 0.01 265)
+      # The round thumb of a switch and a slider: white in both states and every theme.
+      knob: '#fff'
+      knob-ring: oklch(0% 0 0 / 0.18)
+      knob-shadow: oklch(0% 0 0 / 0.4)
+      knob-shadow-soft: oklch(0% 0 0 / 0.18)
+      track-on-ring: oklch(0% 0 0 / 0.12)
+      # Small labels drawn over slide thumbnails.
+      badge-bg: oklch(0% 0 0 / 0.55)
+      badge-ink: '#fff'
+      # The colour mixed into a primary button on hover.
+      lift: '#fff'
+      # The ring around marks and pins on a preview.
+      mark-ring: '#fff'
+      mark-shadow: oklch(0% 0 0 / 0.53)
+    themes:
+      graphite:
+        bg-0: oklch(15.5% 0.006 265)
+        bg-1: oklch(18.5% 0.007 265)
+        bg-2: oklch(22% 0.008 265)
+        bg-3: oklch(27% 0.009 265)
+        line-1: oklch(100% 0 0 / 0.07)
+        line-2: oklch(100% 0 0 / 0.13)
+        text-1: oklch(96% 0.004 265)
+        text-2: oklch(77% 0.008 265)
+        text-3: oklch(58% 0.01 265)
+        shadow: oklch(0% 0 0 / 0.5)
+        hi: oklch(100% 0 0 / 0.06)
+        slide-bg: oklch(12% 0.004 265)
+        accent-l: '0.7'
+        cue-l: '0.76'
+        scheme: dark
+      midnight:
+        bg-0: oklch(13.5% 0.03 262)
+        bg-1: oklch(17% 0.035 262)
+        bg-2: oklch(21% 0.04 262)
+        bg-3: oklch(26% 0.042 262)
+        line-1: oklch(85% 0.05 262 / 0.1)
+        line-2: oklch(85% 0.05 262 / 0.18)
+        text-1: oklch(96% 0.01 262)
+        text-2: oklch(77% 0.025 262)
+        text-3: oklch(60% 0.03 262)
+        shadow: oklch(5% 0.05 262 / 0.65)
+        hi: oklch(100% 0.02 262 / 0.07)
+        slide-bg: oklch(11% 0.03 262)
+        accent-l: '0.72'
+        cue-l: '0.78'
+        scheme: dark
+      paper:
+        bg-0: oklch(96.8% 0.003 250)
+        bg-1: oklch(100% 0 0)
+        bg-2: oklch(94.5% 0.004 250)
+        bg-3: oklch(91% 0.006 250)
+        line-1: oklch(0% 0 0 / 0.08)
+        line-2: oklch(0% 0 0 / 0.15)
+        text-1: oklch(21% 0.01 250)
+        text-2: oklch(42% 0.012 250)
+        text-3: oklch(58% 0.012 250)
+        shadow: oklch(30% 0.03 250 / 0.28)
+        hi: oklch(100% 0 0 / 0.8)
+        slide-bg: oklch(22% 0.01 250)
+        accent-l: '0.55'
+        cue-l: '0.5'
+        scheme: light
 
 shared:
   # Fixed frames for older projectors and fixed-format exports: 1920 design units wide, with the
@@ -343,6 +416,31 @@ runtime:
     fixed: { yellow: '#facc15', blue: '#3b82f6', magenta: '#d4249c' }
   # Text colour on a typed marker colour: dark on light colours, light on dark ones.
   onColour: { dark: '#000', light: '#fff' }
+  # Colours the speaker page writes from code: the ink palette of the colour picker (the first four
+  # are the keys 1 to 4), the tab icon and the small previews of the themes in the settings.
+  ui:
+    ink:
+      [
+        '#ff4d4f',
+        '#ff8a3d',
+        '#ffc53d',
+        '#ff4fa3',
+        '#9b6bff',
+        '#4d8bff',
+        '#38c9e8',
+        '#ffffff',
+        '#111111',
+        '#8b8f9a',
+      ]
+    favicon:
+      { tile: '#1a1b21', mark: '#f4f4f6', idle: '#8b8f9a', warn: '#f0a73a', danger: '#ff5a4f' }
+    # Per theme: page, panel and line colour of the little preview card.
+    themePreview:
+      graphite: ['#1d1e24', '#2a2c34', '#ffffff30']
+      midnight: ['#10172b', '#1c2745', '#8fa6ff40']
+      paper: ['#f4f5f7', '#ffffff', '#00000020']
+    # Shapes drawn on colour previews: the outline of a pointer and the faint track of a bar.
+    preview: { outline: '#fff', track: '#ffffff22' }
 
 app:
   # Colours of the toast that the dev pages show after a rebuild.

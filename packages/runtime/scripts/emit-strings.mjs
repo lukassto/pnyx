@@ -21,14 +21,15 @@ export function minifyCss(css) {
 }
 
 /**
- * The chrome stylesheet: the generated colour tokens first, then the files of css/ in name order.
+ * The chrome stylesheet: the generated colour tokens of the chrome and the speaker interface first, then the files of css/ in name order.
  * The numbers keep the cascade of the original single file, so the split does not change a rule.
  */
 const chromeCss = () =>
   [
     'tokens.css',
+    'ui-tokens.css',
     ...readdirSync(join(root, 'css'))
-      .filter((n) => n.endsWith('.css') && n !== 'tokens.css')
+      .filter((n) => n.endsWith('.css') && n !== 'tokens.css' && n !== 'ui-tokens.css')
       .sort(),
   ]
     .map((n) => read(`css/${n}`))
