@@ -22,38 +22,38 @@ pnyx (p-niks) lets an agent or a person write a presentation as structured data 
 
 <p align="center"><sub>An illustration of the workflow, not a recording.</sub></p>
 
+## Install
+
+Needs Node 22.14 or newer.
+
+```sh
+npm install --global @pnyx/cli   # installs the pnyx command
+pnyx --version                   # checks that it runs
+```
+
+No install needed to try it: `npx @pnyx/cli init` runs any command, so `npx @pnyx/cli <command>` works wherever `pnyx <command>` does. More in [install pnyx](docs/how-to/install.md).
+
 ## Get started
 
-Needs Node 22.14 or newer. `npx` runs pnyx without an install:
-
 ```sh
-npx @pnyx/cli new my-talk
+pnyx new my-talk    # asks three short questions and writes the deck folder
 cd my-talk
-npx @pnyx/cli dev
+pnyx dev            # builds the deck, serves it and reloads on every save
 ```
 
-`new` asks three short questions and writes the deck folder. `dev` builds the deck, serves it and reloads on every save: open the Deck address for the slides and the Presenter address for notes, next slide and a timer. The [first deck tutorial](docs/tutorials/first-deck.md) walks through every step.
-
-### Install globally
-
-```sh
-npm install --global @pnyx/cli
-pnyx --version
-```
-
-Then type `pnyx <command>` instead of `npx @pnyx/cli <command>`. More in [install pnyx](docs/how-to/install.md).
+`dev` prints two addresses: Deck for the slides, Presenter for notes, next slide and a timer. The [first deck tutorial](docs/tutorials/first-deck.md) walks through it.
 
 ### Connect your agent
 
 ```sh
-npx @pnyx/cli init
+pnyx init           # finds your coding agents and adds the pnyx MCP server to each, after asking once
+pnyx init --skill   # also installs the agent skill
+pnyx init --write   # edits the MCP config files directly, after showing a diff
 ```
 
-`init` finds the coding agents on your machine, adds the pnyx MCP server to each one after asking once, and checks that it answers. `--skill` also installs the agent skill, and `--write` edits the MCP config files directly after showing a diff. See [use pnyx with an AI agent](docs/how-to/use-with-agents.md).
+See [use pnyx with an AI agent](docs/how-to/use-with-agents.md).
 
-### Optional: render and lint need a browser
-
-PNG and PDF export, `render` and `lint` use Chromium through Playwright. Run `npx @pnyx/cli doctor`, which prints the install line, or `pnyx init --with-browser` after a global install. Everything else works without it, see [install pnyx](docs/how-to/install.md#what-is-optional).
+PNG and PDF export, `render` and `lint` need a browser: `pnyx doctor` checks your setup and `pnyx init --with-browser` installs Chromium. Everything else works without it, see [install pnyx](docs/how-to/install.md#what-is-optional).
 
 ## What you get
 
