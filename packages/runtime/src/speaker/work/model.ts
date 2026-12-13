@@ -3,6 +3,7 @@
 
 import { presetTree } from '../logic/presets';
 import { type Node, type Panel, prune } from '../logic/tree';
+import { animatesNow } from '../logic/motion';
 import type { Ui } from '../ui';
 
 /** The arrangement on the page: the tree, which panels show, and changes with Undo. */
@@ -36,7 +37,7 @@ export function createLayoutModel(ui: Ui): LayoutModel {
   };
   const run = (f: () => void): void => {
     const doc = ui.doc as Document & { startViewTransition?: (cb: () => void) => unknown };
-    if (ui.settings.get('motion') !== 'off' && typeof doc.startViewTransition === 'function')
+    if (animatesNow(ui) && typeof doc.startViewTransition === 'function')
       doc.startViewTransition(f);
     else f();
   };

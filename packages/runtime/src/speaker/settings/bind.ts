@@ -3,6 +3,7 @@
 
 import type { SettingId } from '../../logic/settings';
 import { DEFAULT_PREFS, type PrefId, samePref } from '../logic/prefs';
+import { animatesNow, motionFor } from '../logic/motion';
 import type { Ui } from '../ui';
 import type { Row, Source } from './rows';
 
@@ -85,13 +86,6 @@ export function durationMin(ui: Ui): number {
   return ui.settings.get('duration') || Math.round(ui.data.durationSec / 60);
 }
 
-/** Whether layout changes animate: the setting, or the system preference while it is automatic. */
-function motionOn(ui: Ui): boolean {
-  const m = ui.settings.get('motion');
-  if (m !== 'auto') return m === 'on';
-  return !ui.env.win.matchMedia('(prefers-reduced-motion: reduce)').matches;
-}
-
 const NOTHING: Binding = {
   get: () => undefined,
   set: () => undefined,
@@ -120,8 +114,8 @@ export function bind(ui: Ui, src: Source): Binding {
       return settingBinding(
         ui,
         'motion',
-        () => motionOn(ui),
-        (v) => ui.settings.set('motion', v ? 'on' : 'off'),
+        () => animatesNow(ui),
+        (v) => ui.settings.set('motion', motionFor(Boolean(v))),
       );
     default:
       return NOTHING;
