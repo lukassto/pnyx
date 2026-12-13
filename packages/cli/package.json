@@ -1,6 +1,6 @@
 {
   "name": "@pnyx/cli",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "The pnyx command line: create, validate, build, present, lint and export agent-made HTML slide decks with speaker notes.",
   "type": "module",
   "license": "MIT",
