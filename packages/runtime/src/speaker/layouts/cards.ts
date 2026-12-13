@@ -49,6 +49,8 @@ function layDetails(x: Lx, h: CardHost, e: Entry, anchor: Element): void {
       .map((id) => t(`ui.panel.${id}`))
       .join(', '),
   );
+  if (e.miss.length)
+    row(t('ui.lw.det.missing'), t('ui.lw.det.missingVal', { list: e.miss.join(', ') }));
   const acts = el(doc, 'div', { class: 'acts' });
   const A = (label: string, i: IconName, f: () => void, cls = ''): HTMLButtonElement =>
     btn(doc, `sm ${cls}`.trim(), [icon(doc, i), label], () => {
@@ -134,6 +136,22 @@ function footText(x: Lx, e: Entry): string {
   return scopeUsed(x, e);
 }
 
+/** The warning in a card that names the panels this version lacks. */
+function missBadge(x: Lx, e: Entry): HTMLElement {
+  const { doc, t } = x.ui;
+  return el(
+    doc,
+    'span',
+    {
+      class: 'warnb',
+      'data-tip': t('ui.lw.missTip', { list: e.miss.join(', ') }),
+      'data-sub': t('ui.lw.missSub'),
+    },
+    icon(doc, 'warn'),
+    t('ui.lw.missBadge'),
+  );
+}
+
 /** One layout card: thumbnail, name with its badges, description or tags, scope, pin and more. */
 export function card(x: Lx, h: CardHost, e: Entry): HTMLElement {
   const { ui, core, edits } = x;
@@ -162,7 +180,8 @@ export function card(x: Lx, h: CardHost, e: Entry): HTMLElement {
   const meta = el(doc, 'div', { class: 'meta' });
   if (e.kind === 'preset') meta.append(core.descOf(e));
   else if (e.tags.length) meta.append(...e.tags.map((g) => el(doc, 'span', { class: 'tag' }, g)));
-  else meta.append(el(doc, 'span', { class: 'notags' }, t('ui.lw.noTags')));
+  else if (!e.miss.length) meta.append(el(doc, 'span', { class: 'notags' }, t('ui.lw.noTags')));
+  if (e.miss.length) meta.append(missBadge(x, e));
   const foot = el(
     doc,
     'div',

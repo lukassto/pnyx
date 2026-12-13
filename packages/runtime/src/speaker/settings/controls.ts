@@ -175,7 +175,7 @@ export function inkCtl({ ui, b }: CtlInput): Ctl {
   const sync = (): void => {
     const v = String(b.get());
     btn.sw.style.setProperty('--pnx-ui-sw', HEX.test(v) ? v : `var(${named(v)})`);
-    btn.code.textContent = v.toUpperCase();
+    btn.code.textContent = hexOf(v).toUpperCase();
   };
   sync();
   return { el: btn.b, sync };

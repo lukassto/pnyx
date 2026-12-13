@@ -65,6 +65,20 @@ function toOld(n: Node): LayoutNode {
  */
 export const toSaved = (n: Node): LayoutTree | null => parseTree({ v: 1, root: toOld(n) });
 
+/** Panel ids of the saved format that this page can draw (the tools panel becomes the marks panel). */
+const DRAWN = new Set(['current', 'next', 'notes', 'slides', 'tools']);
+
+/** The panels a saved tree names that this page cannot draw, each once, in reading order. */
+export function missingPanels(t: LayoutTree): string[] {
+  const out = new Set<string>();
+  const walk = (n: LayoutNode): void => {
+    if ('parts' in n) for (const p of n.parts) walk(p.node);
+    else for (const id of (n as OldArea).area) if (!DRAWN.has(id)) out.add(id);
+  };
+  walk(t.root);
+  return [...out];
+}
+
 interface OldArea {
   readonly area: readonly string[];
   readonly tabs?: true;

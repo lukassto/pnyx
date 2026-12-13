@@ -18,7 +18,7 @@ import type { Ui } from '../ui';
 import { pickerDeps, themeVar } from './controls';
 import type { Ctl, CtlInput } from './types';
 
-const THEMES = ['graphite', 'midnight', 'paper', 'auto'] as const;
+const THEMES = ['graphite', 'paper', 'midnight', 'auto'] as const;
 const PREVIEW: Readonly<Record<string, readonly string[]>> = {
   graphite: LOOK_UI_THEME_PREVIEW_GRAPHITE,
   midnight: LOOK_UI_THEME_PREVIEW_MIDNIGHT,

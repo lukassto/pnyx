@@ -100,6 +100,9 @@ export function laySwitcher(x: Lx, anchor: Element): void {
       },
       el(doc, 'div', { class: 'pnx-ui-mini' }, thumbTree(doc, e.tree)),
       el(doc, 'span', { class: 'nm' }, core.nameOf(e)),
+      e.miss.length
+        ? el(doc, 'span', { class: 'sc warn', 'data-tip': t('ui.lw.missShort') }, icon(doc, 'warn'))
+        : null,
       scopeIcon(x, e.scope, 'sc'),
       k ? el(doc, 'span', { class: 'k' }, `Alt+${k}`) : null,
     );
