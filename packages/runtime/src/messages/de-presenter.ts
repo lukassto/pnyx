@@ -48,7 +48,8 @@ export const dePresenter: Record<keyof typeof enPresenter, string> = {
   'mark.area': 'Bereich',
   'mark.pin': 'Nadel',
   'marks.tab': 'Markierungen',
-  'marks.empty': 'Keine Markierungen auf dieser Folie. Drücke M und klicke auf die Folie.',
+  'marks.empty':
+    'Keine Markierungen auf dieser Folie. Drücke M, klicke für eine Nadel, ziehe für einen Rahmen.',
   'marks.emptyAll': 'Noch keine Markierungen. Drücke M und klicke auf eine Folie.',
   'marks.thisSlide': 'Diese Folie',
   'marks.allSlides': 'Alle Folien',

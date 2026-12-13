@@ -23,8 +23,15 @@
     width: calc(32px * var(--pnx-ui-scale));
     height: calc(32px * var(--pnx-ui-scale));
   }
+  .pnx-ui-dock .pnx-ui-tool.grip {
+    width: calc(24px * var(--pnx-ui-scale));
+  }
   .pnx-ui-dock .pnx-ui-split button {
     height: calc(32px * var(--pnx-ui-scale));
+  }
+  .pnx-ui-dock .pnx-ui-dg + .pnx-ui-dg {
+    padding-left: 4px;
+    margin-left: 2px;
   }
 }
 .pnx-ui-edge {

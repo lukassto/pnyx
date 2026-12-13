@@ -209,7 +209,7 @@ body.pnx-ui-grabbing * {
   pointer-events: none;
   box-shadow: 0 0 0 3px var(--pnx-ui-accent-soft);
 }
-.pnx-ui-dghost2 {
+.pnx-ui-layer .pnx-ui-dghost2 {
   position: absolute;
   z-index: 85;
   pointer-events: none;

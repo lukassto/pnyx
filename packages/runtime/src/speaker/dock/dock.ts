@@ -4,6 +4,7 @@
 import type { Ctx } from '../../notes/ctx';
 import type { DrawState, Tool } from '../../notes/draw';
 import { el, ibtn, icon } from '../kit/dom';
+import { sortable } from '../kit/sortable';
 import type { IconName } from '../kit/icon-data';
 import type { Ui } from '../ui';
 import { clearMenu, clearOps, moreMenu, SCREEN } from './menus';
@@ -21,6 +22,8 @@ export interface Dock {
   readonly undo: () => void;
   readonly redo: () => void;
   readonly clear: () => void;
+  /** Remove the listeners of the toolbar. */
+  readonly stop: () => void;
 }
 
 /** The tools in their default order, with icon and key. */
@@ -66,6 +69,8 @@ export function createDock(
     const dot = sw.firstElementChild as HTMLElement | null;
     if (c && dot) dot.style.background = c;
   };
+  // A colour changed in the settings dialog shows on the swatch at once.
+  const stopSettings = ui.settings.subscribe(paint);
   const setTool: Dock['setTool'] = (tool, quiet = false) => {
     draw.tool = draw.tool !== tool ? tool : tool === 'pointer' ? 'none' : 'pointer';
     const slide = session.nav().slide;
@@ -81,7 +86,7 @@ export function createDock(
     );
   };
   const tool = (id: Exclude<Tool, 'none'>, name: IconName, key: string): HTMLElement =>
-    ibtn(doc, name, t(`tool.${id}`), () => setTool(id), {
+    ibtn(doc, name, t(`tool.${id}`), () => setTool(id, true), {
       class: 'pnx-ui-tool',
       'data-t': id,
       'data-tool': id,
@@ -179,8 +184,29 @@ export function createDock(
     dockEl.replaceChildren(tools, hist, el(doc, 'div', { class: 'pnx-ui-dg' }, split), screen);
     paint();
   };
+  // Arrange mode: the tools of the first group can be dragged into a new order.
+  const stopSort = sortable(ui.kit, dockEl, {
+    zone: '.pnx-ui-dg:first-child',
+    item: '.pnx-ui-tool[data-t]',
+    axis: 'grid',
+    nearest: true,
+    pad: 40,
+    enabled: () => ui.kit.app.classList.contains('arranging'),
+    onDrop: ({ item, to }) => {
+      const id = item.dataset.t ?? '';
+      const order: string[] = orderedTools(prefs.get('toolOrder'))
+        .map((x) => x[0])
+        .filter((x) => x !== id);
+      order.splice(to.index, 0, id);
+      ui.set('toolOrder', order);
+    },
+  });
   return {
     build,
+    stop: () => {
+      stopSettings();
+      stopSort();
+    },
     setTool,
     leave: () => {
       if (draw.tool !== 'pointer' && draw.tool !== 'none') setTool(draw.tool, true);

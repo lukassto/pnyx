@@ -86,6 +86,7 @@ export function createNotesView(ui: Ui, panels: Panels, edit: () => void): Notes
   const fv = el(doc, 'button', {
     type: 'button',
     class: 'fv',
+    'data-act': 'fontreset',
     'data-tip': t('ui.notes.resetText'),
     'data-kbd': '0',
     onclick: () => font(0),
@@ -100,6 +101,7 @@ export function createNotesView(ui: Ui, panels: Panels, edit: () => void): Notes
       {
         type: 'button',
         class: 'pnx-ui-ibtn',
+        'data-act': 'fontdown',
         'data-tip': t('ui.notes.smaller'),
         'data-kbd': '-',
         onclick: () => font(-1),
@@ -113,6 +115,7 @@ export function createNotesView(ui: Ui, panels: Panels, edit: () => void): Notes
       {
         type: 'button',
         class: 'pnx-ui-ibtn up',
+        'data-act': 'fontup',
         'data-tip': t('ui.notes.larger'),
         'data-kbd': '+',
         onclick: () => font(1),
