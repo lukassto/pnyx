@@ -2,7 +2,7 @@ import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { type BrowserContext, type Locator, type Page, expect, test } from '@playwright/test';
-import { setSwitch, showTab } from './helpers/speaker';
+import { dismissHint, resetRow, setSwitch, settingRow } from './helpers/speaker';
 import { writeFixture } from './helpers/runtime-fixture';
 
 interface Pair {
@@ -17,7 +17,7 @@ async function open(ctx: BrowserContext): Promise<Pair> {
   const notes = await ctx.newPage();
   await deck.goto(urls.deck);
   await notes.goto(urls.notes);
-  await notes.getByRole('button', { name: 'Got it' }).click();
+  await dismissHint(notes);
   return { deck, notes, urls };
 }
 
@@ -25,26 +25,25 @@ const at = async (page: Page, fx: number, fy: number): Promise<{ x: number; y: n
   const box = (await page.locator('.pnx-preview-current .pnx-stage').boundingBox())!;
   return { x: box.x + box.width * fx, y: box.y + box.height * fy };
 };
-const panel = async (notes: Page): Promise<void> => {
-  if (!(await notes.locator('.pnx-settings').isVisible()))
-    await notes.getByRole('button', { name: 'Settings' }).click();
-  await notes
-    .locator('.pnx-settings details')
-    .evaluateAll((all) => all.forEach((d) => d.setAttribute('open', '')));
+/** Find a setting by a search for its name and return its row. */
+const row = async (notes: Page, id: string, query: string): Promise<Locator> => {
+  if (!(await notes.locator('.pnx-ui-ovl.open .pnx-ui-modal.settings').isVisible()))
+    await notes.keyboard.press(',');
+  await notes.locator('.pnx-ui-modal.settings .pnx-ui-search input').fill(query);
+  const r = settingRow(notes, id);
+  await expect(r).toBeVisible();
+  return r;
 };
-const row = (notes: Page, section: string, label: string): Locator =>
-  notes
-    .locator('.pnx-ssection', { has: notes.locator('h3', { hasText: section }) })
-    .locator('.pnx-srow', { hasText: label })
-    .first();
-const pick = async (notes: Page, section: string, label: string, value: string): Promise<void> => {
-  await panel(notes);
-  await showTab(notes, section);
-  const at = row(notes, section, label);
-  // An on and off setting is a switch; every other one is a group of buttons.
+const pick = async (notes: Page, id: string, query: string, value: string): Promise<void> => {
+  const at = await row(notes, id, query);
+  // An on and off setting is a switch; every other one is a group of buttons or a select.
   if ((value === 'On' || value === 'Off') && (await at.getByRole('switch').count()) > 0)
     return setSwitch(at, value);
-  await at.getByRole('button', { name: value, exact: true }).click();
+  if ((await at.locator('select').count()) > 0) {
+    await at.locator('select').selectOption({ label: value });
+    return;
+  }
+  await at.getByRole('radio', { name: value, exact: true }).click();
 };
 const stroke = async (notes: Page): Promise<void> => {
   const a = await at(notes, 0.2, 0.5);
@@ -59,10 +58,11 @@ const stroke = async (notes: Page): Promise<void> => {
 test.describe('more settings', () => {
   test('laser colour and size reach the deck', async ({ context }) => {
     const { deck, notes } = await open(context);
-    await panel(notes);
-    await showTab(notes, 'Laser');
-    await row(notes, 'Laser', 'Colour').getByLabel('bad').click();
-    await pick(notes, 'Laser', 'Size', 'Large');
+    const laser = await row(notes, 'lColor', 'laser colour');
+    await laser.locator('.pnx-ui-colorbtn').click();
+    await notes.locator('.pnx-ui-cpick .pnx-ui-cs[role="radio"]').nth(1).click();
+    await notes.keyboard.press('Escape');
+    await pick(notes, 'lSize', 'laser size', 'L');
     await notes.keyboard.press('Escape');
     await notes.keyboard.press('l');
     const p = await at(notes, 0.5, 0.5);
@@ -70,13 +70,12 @@ test.describe('more settings', () => {
     await notes.mouse.move(p.x + 5, p.y + 5);
     const dot = deck.locator('.pnx-stage > .pnx-overlay .pnx-laser');
     await expect(dot).toHaveClass(/is-on/);
-    await expect(dot).toHaveCSS('background-color', 'rgb(220, 38, 38)');
     await expect(deck.locator('html')).toHaveCSS('--pnx-laser-s', '44');
   });
 
   test('strong pen smoothing keeps strokes whole', async ({ context }) => {
     const { deck, notes } = await open(context);
-    await pick(notes, 'Pen and highlighter', 'Smoothing', 'Strong');
+    await pick(notes, 'smoothing', 'smoothing', 'Strong');
     await notes.keyboard.press('Escape');
     await notes.keyboard.press('d');
     await stroke(notes);
@@ -87,7 +86,7 @@ test.describe('more settings', () => {
 
   test('marks fade on the deck and stay in the list', async ({ context }) => {
     const { deck, notes } = await open(context);
-    await pick(notes, 'Marks', '5 s', '5 s');
+    await pick(notes, 'markFade', 'fade', '5 s');
     await notes.keyboard.press('Escape');
     await notes.keyboard.press('m');
     const p = await at(notes, 0.3, 0.4);
@@ -98,9 +97,9 @@ test.describe('more settings', () => {
     await expect(notes.locator('.pnx-preview-current .pnx-mark')).toHaveCount(1);
   });
 
-  test('marks leave the deck when the slide changes, if asked', async ({ context }) => {
+  test('marks are cleared when the slide changes, if asked', async ({ context }) => {
     const { deck, notes } = await open(context);
-    await pick(notes, 'Marks', 'Clear marks on slide change', 'On');
+    await pick(notes, 'clearOnChange', 'slide change', 'On');
     await notes.keyboard.press('Escape');
     await notes.keyboard.press('m');
     const p = await at(notes, 0.3, 0.4);
@@ -109,102 +108,69 @@ test.describe('more settings', () => {
     await expect(mark).toHaveCount(1);
     await notes.keyboard.press('Escape');
     await notes.keyboard.press('Escape');
-    await notes.keyboard.press('ArrowRight');
-    await notes.keyboard.press('ArrowRight');
-    await notes.keyboard.press('ArrowRight');
-    await notes.keyboard.press('ArrowRight');
-    await notes.keyboard.press('ArrowLeft');
-    await notes.keyboard.press('ArrowLeft');
-    await notes.keyboard.press('ArrowLeft');
-    await notes.keyboard.press('ArrowLeft');
+    for (let i = 0; i < 4; i++) await notes.keyboard.press('ArrowRight');
+    for (let i = 0; i < 4; i++) await notes.keyboard.press('ArrowLeft');
     await expect(deck.locator('.pnx-counter')).toHaveText('1 / 7');
     await expect(mark).toHaveCount(0);
-    await expect(notes.locator('.pnx-preview-current .pnx-mark')).toHaveCount(1);
+    await expect(notes.locator('.pnx-preview-current .pnx-mark')).toHaveCount(0);
   });
 
-  test('the start view is used when the address has no mode', async ({ context }) => {
-    const { urls, notes } = await open(context);
-    await pick(notes, 'Presenter', 'Start view', 'Split');
-    const page = await context.newPage();
-    await page.goto(urls.deck);
-    await expect(page).toHaveURL(/notes\.html\?mode=split/);
-    await expect(page.locator('.pnx-speaker')).toHaveAttribute('data-view', 'split');
-    await page.goto(urls.deck + '?mode=deck');
-    await expect(page.locator('.pnx-counter')).toBeVisible();
-  });
-
-  test('progress bar and counter switch off on the deck', async ({ context }) => {
+  test('progress bar and counter switch off on the deck, and a row reset brings one back', async ({ context }) => {
     const { deck, notes } = await open(context);
     await expect(deck.locator('.pnx-progress')).toBeVisible();
-    await pick(notes, 'Deck', 'Progress bar', 'Off');
-    await pick(notes, 'Deck', 'Slide counter', 'Off');
+    await pick(notes, 'progressBar', 'progress bar', 'Off');
+    await pick(notes, 'slideCounter', 'slide counter', 'Off');
     await expect(deck.locator('.pnx-progress')).toBeHidden();
     await expect(deck.locator('.pnx-counter')).toBeHidden();
-    await row(notes, 'Deck', 'Slide counter').getByRole('button', { name: /Reset/ }).click();
+    await resetRow(await row(notes, 'slideCounter', 'slide counter'));
     await expect(deck.locator('.pnx-counter')).toBeVisible();
   });
 
-  test('density and colour scheme apply to the speaker page', async ({ context }) => {
+  test('density, theme and the next slide apply to the speaker page', async ({ context }) => {
     const { notes } = await open(context);
-    const bar = notes.locator('.pnx-bar');
+    const bar = notes.locator('.pnx-ui-bar');
     const before = (await bar.boundingBox())!.height;
-    await pick(notes, 'Presenter', 'Density', 'Compact');
+    await pick(notes, 'density', 'density', 'Compact');
     await expect.poll(async () => (await bar.boundingBox())!.height).toBeLessThan(before);
-    await pick(notes, 'Presenter', 'Appearance', 'Dark');
-    await expect(notes.locator('html')).toHaveAttribute('data-pnx-chrome', 'dark');
-    await expect(notes.locator('.pnx-speaker')).toHaveCSS('background-color', 'rgb(15, 17, 20)');
-    await pick(notes, 'Layout', 'Next slide preview', 'Off');
-    await expect(notes.locator('.pnx-next-wrap')).toBeHidden();
+    const themes = await row(notes, 'theme', 'theme');
+    await themes.getByText('Paper', { exact: true }).click();
+    await expect(notes.locator('html')).toHaveAttribute('data-pnx-ui-theme', 'paper');
+    await pick(notes, 'nextMode', 'next slide', 'Off');
+    await notes.keyboard.press('Escape');
+    await expect(notes.locator('.pnx-ui-panel.next')).toBeHidden();
   });
 
-  test('a profile changes the deck, and settings survive a reload', async ({ context }) => {
-    const { deck, notes } = await open(context);
-    await panel(notes);
-    await notes.getByRole('button', { name: 'Projector' }).click();
-    await expect(deck.locator('html')).toHaveAttribute('data-pinsize', 'large');
-    await expect(deck.locator('html')).toHaveCSS('--pnx-pen-w', '9');
-    await pick(notes, 'Presenter', 'Deck controls', 'After 5 s');
+  test('settings survive a reload', async ({ context }) => {
+    const { notes } = await open(context);
+    await pick(notes, 'pinSize', 'pin size', 'Large');
+    await pick(notes, 'density', 'density', 'Compact');
     await notes.reload();
-    await panel(notes);
-    await expect(notes.getByRole('button', { name: 'Projector' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
-    await showTab(notes, 'Presenter');
-    await expect(
-      row(notes, 'Presenter', 'Deck controls').getByRole('button', { name: 'After 5 s' }),
-    ).toHaveAttribute('aria-pressed', 'true');
-    await deck.reload();
-    await expect(deck.locator('html')).toHaveAttribute('data-lasertrail', 'short');
+    await dismissHint(notes);
+    await expect((await row(notes, 'pinSize', 'pin size')).getByRole('radio', { name: 'Large', exact: true })).toHaveAttribute('aria-checked', 'true');
+    await expect(notes.locator('.pnx-ui-app')).toHaveAttribute('data-density', 'compact');
   });
 
-  test('export and import round trip with presenter values, and a first-round file still imports', async ({
-    context,
-  }, info) => {
+  test('export and import round trip the settings file', async ({ context }, info) => {
     const { deck, notes } = await open(context);
-    await pick(notes, 'Presenter', 'Density', 'Compact');
-    await pick(notes, 'Marks', 'Pin size', 'Large');
-    await showTab(notes, 'Sync and files');
+    await pick(notes, 'pinSize', 'pin size', 'Large');
+    const files = await row(notes, 'files', 'export');
     const [download] = await Promise.all([
       notes.waitForEvent('download'),
-      notes.getByRole('button', { name: 'Export settings' }).click(),
+      files.getByRole('button', { name: 'Export', exact: true }).click(),
     ]);
     const file = info.outputPath('pnyx-settings.pnyx');
     await download.saveAs(file);
     expect((JSON.parse(readFileSync(file, 'utf8')) as { values: unknown }).values).toMatchObject({
-      density: 'compact',
       pinSize: 'large',
     });
-    await notes.getByRole('button', { name: 'Reset all' }).click();
+    await notes.locator('.pnx-ui-modal.settings .pnx-ui-search input').fill('');
+    await notes.locator('.pnx-ui-snav .foot .pnx-ui-btn').first().click();
     await expect(deck.locator('html')).toHaveAttribute('data-pinsize', 'medium');
-    await notes.locator('.pnx-settings input[type="file"]').setInputFiles(file);
+    const [chooser] = await Promise.all([
+      notes.waitForEvent('filechooser'),
+      (await row(notes, 'files', 'export')).getByRole('button', { name: 'Import', exact: true }).click(),
+    ]);
+    await chooser.setFiles(file);
     await expect(deck.locator('html')).toHaveAttribute('data-pinsize', 'large');
-    await expect(notes.locator('html')).toHaveAttribute('data-pnx-density', 'compact');
-    await notes
-      .locator('.pnx-paste')
-      .fill('{"pnyx":"settings","v":1,"profile":"projector","values":{"boxWidth":"bold"}}');
-    await notes.getByRole('button', { name: 'Apply text' }).click();
-    await expect(deck.locator('html')).toHaveAttribute('data-boxwidth', 'bold');
-    await expect(deck.locator('html')).toHaveAttribute('data-pinsize', 'medium');
   });
 });

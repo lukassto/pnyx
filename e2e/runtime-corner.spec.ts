@@ -47,7 +47,8 @@ test.describe('quiet deck controls', () => {
     expect(await opacity(page, '.pnx-handle')).toBe(0);
     expect(await seen(page, 'Presenter')).toBe(false);
     expect(await seen(page, '1 / 7')).toBe(false);
-    expect(await seen(page, 'Introduction to pnyx')).toBe(true);
+    // The first slide fades in, so its title is checked once the fade has ended.
+    await expect.poll(() => seen(page, 'Introduction to pnyx')).toBe(true);
     await page.mouse.move(640, 360);
     await page.waitForTimeout(100);
     expect(await seen(page, 'Presenter')).toBe(false);

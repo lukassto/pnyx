@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
 import { writeFixture } from './helpers/runtime-fixture';
+import { dismissHint } from './helpers/speaker';
 
 const CUES = [
   '<p>Say the first point.</p>',
@@ -18,14 +19,15 @@ test('the speaker page shows each cue kind in its own colour with a label', asyn
   });
   const page = await (await browser.newContext({ viewport: { width: 1280, height: 800 } })).newPage();
   await page.goto(urls.notes);
-  await page.getByRole('button', { name: 'Got it' }).click();
-  const colour = (kind: string) =>
-    page.locator(`.pnx-cue-${kind} .pnx-cue-text, .pnx-cue-${kind} .pnx-cue-label`).first().evaluate((el) => getComputedStyle(el).color);
-  await expect(page.locator('.pnx-cue-do .pnx-cue-label')).toHaveText('Do');
-  await expect(page.locator('.pnx-cue-point .pnx-cue-label')).toHaveText('Point 2');
-  await expect(page.locator('.pnx-cue-pause .pnx-cue-label')).toHaveText('Pause 5s');
+  await dismissHint(page);
+  const card = (kind: string) => page.locator(`.pnx-ui-cue-card[data-cue="${kind}"]`);
+  const colour = (kind: string) => card(kind).locator('.lab').evaluate((el) => getComputedStyle(el).color);
+  await expect(card('do').locator('.lab')).toHaveText('Do');
+  await expect(card('do').locator('.tx')).toHaveText('Switch to the demo.');
+  await expect(card('point').locator('.lab b')).toHaveText('2');
+  await expect(card('pause').locator('.lab b')).toHaveText('5s');
   const colours = [await colour('do'), await colour('ask'), await colour('point'), await colour('pause')];
   expect(new Set(colours).size).toBe(4);
-  const plain = await page.locator('.pnx-notes-body p:not(.pnx-cue)').first().evaluate((el) => getComputedStyle(el).color);
+  const plain = await page.locator('.pnx-ui-notes-body p').first().evaluate((el) => getComputedStyle(el).color);
   expect(colours).not.toContain(plain);
 });

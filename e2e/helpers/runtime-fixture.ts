@@ -4,6 +4,7 @@ import {
   CHROME_CSS,
   DECK_RUNTIME_JS,
   NOTES_RUNTIME_JS,
+  SPEAKER_CSS,
   uiMessages,
 } from '../../packages/runtime/src/index';
 
@@ -84,7 +85,7 @@ export function buildPages(opts: FixtureOptions = {}): { deck: string; notes: st
   const dataEl = `<script type="application/json" id="pnx-data">${data}</script>`;
   return {
     deck: `<!doctype html><html ${attrs}><head>${head}</head><body><main class="pnx-viewport"><div class="pnx-stage" style="--pnx-w:${aspect.w};--pnx-h:${aspect.h}">${slideMarkup}</div></main>${dataEl}<script>${DECK_RUNTIME_JS}</script></body></html>`,
-    notes: `<!doctype html><html ${attrs}><head>${head}</head><body><main id="pnx-notes-root"></main><template id="pnx-slides">${slideMarkup}</template>${dataEl}<script>${NOTES_RUNTIME_JS}</script></body></html>`,
+    notes: `<!doctype html><html ${attrs}><head>${head}<style>${SPEAKER_CSS}</style></head><body><main id="pnx-notes-root"></main><template id="pnx-slides">${slideMarkup}</template>${dataEl}<script>${NOTES_RUNTIME_JS}</script></body></html>`,
   };
 }
 
