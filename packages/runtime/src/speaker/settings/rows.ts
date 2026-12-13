@@ -104,8 +104,8 @@ const r = (id: string, tab: TabId, type: RowType, src: Source, extra: Partial<Ro
   desc: true,
   ...extra,
 });
-const nd = { desc: false } as const;
-const cue = (k: CueKind): Row => r(`cue_${k}`, 'cues', 'cuecolor', { s: 'cue', k }, nd);
+const noDesc = { desc: false } as const;
+const cue = (k: CueKind): Row => r(`cue_${k}`, 'cues', 'cuecolor', { s: 'cue', k }, noDesc);
 
 /** Pointer, laser, pen and highlighter rows: the product's look and drawing settings. */
 const POINTER_ROWS: readonly Row[] = [
@@ -208,7 +208,7 @@ export const ROWS: readonly Row[] = [
   r('tips', 'appearance', 'toggle', pref('tips')),
   r('motion', 'appearance', 'toggle', { s: 'motion' }),
   ...TIMER_ROWS,
-  r('bar', 'bar', 'bar', pref('bar'), nd),
+  r('bar', 'bar', 'bar', pref('bar'), noDesc),
   ...POINTER_ROWS,
   r('cuepreview', 'cues', 'cuepreview', NONE, { noreset: true }),
   ...(['do', 'ask', 'point', 'pause', 'time', 'demo'] as const).map(cue),
@@ -224,18 +224,18 @@ export const ROWS: readonly Row[] = [
   r('notesScroll', 'presenter', 'seg', set('notesScroll'), {
     opts: [o('page', 'page'), o('shift', 'shift')],
   }),
-  r('keyAccel', 'presenter', 'toggle', set('keyAccel'), nd),
-  r('touchNav', 'presenter', 'toggle', set('touchNav'), nd),
+  r('keyAccel', 'presenter', 'toggle', set('keyAccel'), noDesc),
+  r('touchNav', 'presenter', 'toggle', set('touchNav'), noDesc),
   r('blackout', 'presenter', 'seg', set('blackout'), {
     opts: [o('black', 'black'), o('white', 'white')],
   }),
-  r('rememberSlide', 'presenter', 'toggle', set('rememberSlide'), nd),
+  r('rememberSlide', 'presenter', 'toggle', set('rememberSlide'), noDesc),
   r('clickAdvance', 'presenter', 'seg', set('clickAdvance'), {
     desc: false,
     opts: [o('off', 'off'), o('deck', 'deck'), o('both', 'both')],
   }),
-  r('progressBar', 'presenter', 'toggle', set('progressBar'), nd),
-  r('slideCounter', 'presenter', 'toggle', set('slideCounter'), nd),
+  r('progressBar', 'presenter', 'toggle', set('progressBar'), noDesc),
+  r('slideCounter', 'presenter', 'toggle', set('slideCounter'), noDesc),
   r('markColor', 'marks', 'ink', set('markColor')),
   r('boxWidth', 'marks', 'seg', set('boxWidth'), {
     desc: false,
@@ -263,10 +263,10 @@ export const ROWS: readonly Row[] = [
     desc: false,
     opts: [2, 3, 4].map((n) => o(n, 'num', n)),
   }),
-  r('mirrorDraw', 'sync', 'toggle', set('mirrorDraw'), nd),
-  r('mirrorMarks', 'sync', 'toggle', set('mirrorMarks'), nd),
-  r('mirrorLive', 'sync', 'toggle', set('mirrorLive'), nd),
-  r('mirrorPointer', 'sync', 'toggle', set('mirrorPointer'), nd),
+  r('mirrorDraw', 'sync', 'toggle', set('mirrorDraw'), noDesc),
+  r('mirrorMarks', 'sync', 'toggle', set('mirrorMarks'), noDesc),
+  r('mirrorLive', 'sync', 'toggle', set('mirrorLive'), noDesc),
+  r('mirrorPointer', 'sync', 'toggle', set('mirrorPointer'), noDesc),
   r('layoutScope', 'sync', 'seg', pref('layoutScope'), {
     opts: [o('user', 'user'), o('project', 'project')],
   }),
