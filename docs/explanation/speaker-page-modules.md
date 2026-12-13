@@ -27,6 +27,7 @@ Only these seven files know all the parts: `boot.ts`, `mount.ts`, `page.ts`, `wi
 | Settings | `settings/` | The settings dialog, its rows and its search |
 | Palette | `palette/` | The command palette and its command list |
 | Toolbar | `dock/` | The floating tool bar, its menus, swatch and drag to the edges |
+| Phone | `phone/` | The bottom bar of the phone layout: the panel tabs and Previous and Next |
 | Views | `views.ts` | The views and windows of the page |
 | Theme | `theme.ts` | The theme, the accent, the density and the display size classes |
 

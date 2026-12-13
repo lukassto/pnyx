@@ -27,7 +27,7 @@ The deck page carries no chrome text except what the deck itself shows, the wate
 
 ## The speaker page layout
 
-Presenter is for two screens: the current slide with the navigation and the drawing tools on the left, the next slide (full column width) and the notes (full height) on the right. Split is for one screen: the drawing tools on top, a big current slide with the notes underneath, and on the right the next slide with the slide list. A blank deck shows as a chip "Audience: black" or "Audience: white" in the top bar (click to resume), the B and W buttons are pressed toggles, and the preview is dimmed with a label. Below 700 px the header has two rows.
+The speaker page draws the panels of the chosen layout (current slide with the toolbar, notes, next slide, slide list, marks) as a tree of splits and tabs under a bar with the timer and the connection chip, see [speaker page design](../explanation/speaker-page-design.md). From 700 px to 1000 px it uses a fixed arrangement of the current slide across the top and the other panels below, and under 700 px it shows one panel at a time with a bottom bar. A blank deck is announced in a toast, and the toolbar menu and `B` or `W` bring the slides back. `?mode=split` on the speaker page shows the presenter view.
 
 ## Content safety
 
@@ -183,6 +183,10 @@ A pin has equal `x`/`x2` and `y`/`y2`. The renderer's mark (`.pnx-watermark[data
 | `pnyx:motion` | `auto`, `on`, `off` | `auto` |
 | `pnyx:view` | Last speaker view, `presenter` or `split` | none |
 | `pnyx:hints` | Dismissed hints, comma list (`intro`, `mark`) | none |
+| `pnyx:speaker-prefs-v<version>`, `pnyx:speaker-prefs-version` | The preferences of the speaker page interface: theme, accent, density, display size, bar, timer mode, layout tree, toolbar place and the other keys of `speaker/logic/prefs.ts`. A lower version keeps the look and drops the arrangement | none |
+| `pnyx:speaker-last-dark` | The dark theme Auto uses on a dark system, `graphite` or `midnight` | none |
+| `pnyx:speaker-hint-timer` | The first-use timer hint was answered | none |
+| `pnyx:speaker-recent-<picker>` | The recent colours of a colour picker | none |
 | `pnyx:layout-files-v1` | With layout files: the default layout and the time each was last used, `{ "default": id, "used": { id: time } }` | none |
 
 Colour names are `accent`, `accent-alt`, `good`, `bad`, `ink`, `yellow`, `blue`, `magenta`. Invalid stored values fall back to the default. Settings apply at once, in every open window through the `storage` event. `data.variants` (optional, `[{ "id", "label" }]`) adds the theme switch to the settings and sets `html[data-theme]`.
