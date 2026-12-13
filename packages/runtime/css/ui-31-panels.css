@@ -183,7 +183,11 @@
   z-index: 6;
 }
 .pnx-ui-app[data-fit='phone'] .pnx-ui-work {
-  padding-bottom: 84px;
+  padding-bottom: calc(74px + max(10px, env(safe-area-inset-bottom)));
+}
+.pnx-ui-app[data-fit='phone'],
+.pnx-ui-app[data-fit='narrow'] {
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
 }
 .pnx-ui-pnav button {
   height: 48px;
@@ -227,6 +231,7 @@
 .pnx-ui-app[data-fit='phone'] .pnx-ui-status span {
   display: none;
 }
+.pnx-ui-app[data-fit='phone'] .pnx-ui-timer .tf.s,
 .pnx-ui-app[data-fit='phone'] .pnx-ui-timer .treset,
 .pnx-ui-app[data-fit='phone'] .pnx-ui-timer .tf small {
   display: none;
@@ -235,11 +240,9 @@
   min-width: 0;
   padding: 0 6px;
 }
-.pnx-ui-app[data-fit='phone'] .pnx-ui-laychip .ln {
-  display: none;
-}
+/* A phone shows one panel at a time, so the layout chip leaves the bar. */
 .pnx-ui-app[data-fit='phone'] .pnx-ui-laychip {
-  padding: 0 9px;
+  display: none;
 }
 .pnx-ui-app[data-fit='phone'] .pnx-ui-dock {
   flex-wrap: wrap;

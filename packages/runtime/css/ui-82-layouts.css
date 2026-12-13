@@ -181,3 +181,59 @@
   flex: none;
   color: var(--pnx-ui-text-3);
 }
+/* A phone keeps the tabs as icons and gives the cards the full width. */
+@container app (max-width: 760px) {
+  .pnx-ui-ltabs {
+    width: 60px;
+    padding: 12px 6px;
+  }
+  .pnx-ui-ltabs .ttl,
+  .pnx-ui-ltabs .note {
+    display: none;
+  }
+  .pnx-ui-ltabs .pnx-ui-navb {
+    font-size: 0;
+    gap: 0;
+    justify-content: center;
+    padding: 0;
+  }
+  .pnx-ui-lmain .pnx-ui-shead {
+    flex-wrap: wrap;
+    padding: 14px 12px 8px 16px;
+  }
+  .pnx-ui-lmain .pnx-ui-shead h2 {
+    min-width: 0;
+  }
+  .pnx-ui-lmain .pnx-ui-pchip {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .pnx-ui-lmain .pnx-ui-shead > .pnx-ui-seg {
+    order: 3;
+  }
+  .pnx-ui-lw-tool {
+    flex-wrap: wrap;
+    padding: 8px 12px 10px 16px;
+  }
+  .pnx-ui-lw-tool .pnx-ui-search {
+    width: 100%;
+  }
+  .pnx-ui-lw-now {
+    margin: 0 16px 12px;
+    gap: 12px;
+    padding: 10px 12px;
+  }
+  .pnx-ui-lw-now .mini {
+    width: 64px;
+    height: 40px;
+  }
+  .pnx-ui-lw-sec {
+    padding: 8px 16px 4px;
+  }
+  .pnx-ui-lw-grid {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 8px 16px 16px;
+  }
+}

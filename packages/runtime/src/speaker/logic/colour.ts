@@ -63,6 +63,18 @@ export function hexToOklch(hex: string): Oklch | null {
   return { l: L, c: Math.hypot(A, B), h: ((Math.atan2(B, A) * 180) / Math.PI + 360) % 360 };
 }
 
+/** The colour of a CSS text: `#rrggbb` or `oklch(L C H)` with L as a number or a percentage. */
+export function cssToOklch(text: string): Oklch | null {
+  const hex = hexToOklch(text);
+  if (hex) return hex;
+  const m = /^oklch\(\s*([\d.]+)(%?)\s+([\d.]+)\s+([\d.]+)(?:deg)?\s*(?:\/[^)]*)?\)$/i.exec(
+    text.trim(),
+  );
+  if (!m?.[1] || !m[3] || !m[4]) return null;
+  const l = Number(m[1]) / (m[2] ? 100 : 1);
+  return { l, c: Number(m[3]), h: Number(m[4]) };
+}
+
 /** CSS `oklch()` text of a colour. */
 export function oklchCss(c: Oklch): string {
   return `oklch(${(c.l * 100).toFixed(1)}% ${c.c.toFixed(3)} ${c.h.toFixed(1)})`;

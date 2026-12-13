@@ -21,6 +21,7 @@ import { bindDockDrag } from './dock/drag';
 import { layoutDirty, layoutName } from './layouts/names';
 import type { Mounted } from './mount';
 import { createNotesView } from './panels/notes';
+import { createPhoneNav } from './phone/nav';
 import { createSlideViews } from './panels/slides';
 import { bindDocking } from './work/docking';
 import { bindHeads } from './work/heads';
@@ -84,7 +85,9 @@ export function assemblePage(m: Mounted, edit: () => void) {
   stops.push(bindPreviewClick(ctx, current, draw));
   ui.act.arrange = createArrange(ui, bar.b, dock.build);
   const hint = createTimerHint(ui);
+  const phone = createPhoneNav(ui, work.el);
   kit.app.prepend(bar.b.el, work.el);
+  kit.app.append(phone.el);
   return {
     ...m,
     model,
@@ -97,6 +100,7 @@ export function assemblePage(m: Mounted, edit: () => void) {
     draw,
     dock,
     hint,
+    phone,
     marks: { actions, exporter, store, marksUi, markTool, marksel },
     stop: (): void => {
       for (const s of stops) s();

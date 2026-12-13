@@ -215,6 +215,10 @@
   font-size: var(--pnx-ui-text-sm);
   color: var(--pnx-ui-text-2);
 }
+/* A modal covers the hint; it shows again when the modal closes. */
+.pnx-ui-app:has(.pnx-ui-ovl.open) .pnx-ui-hintpop {
+  visibility: hidden;
+}
 .pnx-ui-hintpop::before {
   content: '';
   position: absolute;

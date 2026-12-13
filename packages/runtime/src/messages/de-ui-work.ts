@@ -77,4 +77,9 @@ export const deUiWork = {
   'ui.cue.time': 'Zeit',
   'ui.cue.demo': 'Demo',
   'ui.notes.needsDev': 'Notizen bearbeiten geht nur mit pnyx dev',
+  'ui.phone.cur': 'Folie',
+  'ui.phone.notes': 'Notizen',
+  'ui.phone.next': 'Nächste',
+  'ui.phone.slides': 'Liste',
+  'ui.phone.prev': 'Vorherige Folie',
 } as const;

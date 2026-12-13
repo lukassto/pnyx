@@ -77,4 +77,9 @@ export const ruUiWork = {
   'ui.cue.time': 'Время',
   'ui.cue.demo': 'Демо',
   'ui.notes.needsDev': 'Для правки заметок нужен pnyx dev',
+  'ui.phone.cur': 'Слайд',
+  'ui.phone.notes': 'Заметки',
+  'ui.phone.next': 'Далее',
+  'ui.phone.slides': 'Список',
+  'ui.phone.prev': 'Предыдущий слайд',
 } as const;

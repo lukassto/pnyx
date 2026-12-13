@@ -9,7 +9,7 @@ import type { SettingId } from '../../logic/settings';
 import type { DrawState } from '../../notes/draw';
 import { el } from '../kit/dom';
 import { openColourPicker } from '../kit/cpick';
-import { hexToOklch } from '../logic/colour';
+import { cssToOklch, toHex } from '../logic/colour';
 import { pickerDeps } from '../settings/controls';
 import type { Ui } from '../ui';
 
@@ -76,7 +76,8 @@ function markPicker(ui: Ui, anchor: Element, paint: () => void): void {
     .getComputedStyle(ui.kit.app)
     .getPropertyValue(`--pnx-chrome-mark-${cur}`)
     .trim();
-  const start = HEX.test(cur) ? cur : hexToOklch(css) ? css : LOOK_UI_INK[0];
+  const named = cssToOklch(css);
+  const start = HEX.test(cur) ? cur : named ? toHex(named) : LOOK_UI_INK[0];
   openColourPicker(pickerDeps(ui), anchor, {
     value: start,
     palette: LOOK_UI_INK.map((x, i) => [ui.t('ui.tools.ink', { n: i + 1 }), x] as const),

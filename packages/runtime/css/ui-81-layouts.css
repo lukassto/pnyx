@@ -139,6 +139,7 @@
 /* The switcher popover. */
 .pnx-ui-lsw {
   width: calc(372px * var(--pnx-ui-scale));
+  max-width: calc(100cqw - 28px);
   display: flex;
   flex-direction: column;
   gap: 8px;

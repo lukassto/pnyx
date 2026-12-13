@@ -250,7 +250,9 @@
   .pnx-ui-snav .foot kbd {
     display: none;
   }
-  .pnx-ui-snav .hd div:last-child,
+  .pnx-ui-snav .hd div:last-child {
+    display: none;
+  }
   .pnx-ui-snav .foot .pnx-ui-btn {
     font-size: 0;
     gap: 0;
@@ -261,7 +263,11 @@
   }
   .pnx-ui-snav .hd .pnx-ui-brand {
     width: 36px;
-    height: 36px;
+    height: 40px;
+  }
+  .pnx-ui-snav .hd .pnx-ui-brand svg {
+    width: 30px;
+    height: 37px;
   }
   .pnx-ui-srowset {
     grid-template-columns: minmax(0, 1fr) 28px !important;

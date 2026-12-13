@@ -77,4 +77,9 @@ export const enUiWork = {
   'ui.cue.time': 'Time',
   'ui.cue.demo': 'Demo',
   'ui.notes.needsDev': 'Editing notes needs pnyx dev',
+  'ui.phone.cur': 'Slide',
+  'ui.phone.notes': 'Notes',
+  'ui.phone.next': 'Next',
+  'ui.phone.slides': 'List',
+  'ui.phone.prev': 'Previous slide',
 } as const;

@@ -152,4 +152,6 @@
 }
 .pnx-ui-modal.help .pnx-ui-keys {
   padding: 4px 22px 22px;
+  min-height: 0;
+  overflow-y: auto;
 }

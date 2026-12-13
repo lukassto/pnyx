@@ -3,6 +3,7 @@ import {
   channelGradient,
   channelText,
   hexToOklch,
+  cssToOklch,
   oklchCss,
   oklchToRgb,
   pushRecent,
@@ -48,5 +49,12 @@ describe('OKLCH colour maths', () => {
     let many: ReturnType<typeof pushRecent> = [];
     for (let i = 0; i < 10; i++) many = pushRecent(many, { l: 0.5, c: 0.1, h: i * 30 }, 6);
     expect(many).toHaveLength(6);
+  });
+
+  it('reads hex and oklch text as a colour', () => {
+    expect(cssToOklch('#ff0000')).toEqual(hexToOklch('#ff0000'));
+    expect(cssToOklch('oklch(0.6 0.26 345)')).toEqual({ l: 0.6, c: 0.26, h: 345 });
+    expect(cssToOklch('oklch(60% 0.26 345deg / 0.5)')).toEqual({ l: 0.6, c: 0.26, h: 345 });
+    expect(cssToOklch('var(--x)')).toBeNull();
   });
 });

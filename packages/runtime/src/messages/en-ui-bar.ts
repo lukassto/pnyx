@@ -155,7 +155,7 @@ export const enUiBar = {
   'ui.tab.panel.slides': 'Slides',
   'ui.tab.panel.marks': 'Marks',
   'ui.bar.item.title': 'Deck title',
-  'ui.bar.item.status': 'Link status',
+  'ui.bar.item.status': 'Connection',
   'ui.bar.item.timer': 'Timer',
   'ui.bar.item.pace': 'Pace chip',
   'ui.bar.item.budget': 'Slide budget',

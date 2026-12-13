@@ -115,12 +115,15 @@ html:has(.pnx-ui-app) body {
 }
 .pnx-ui-app {
   position: fixed;
-  inset: 0;
+  inset: 0 0 auto;
+  height: 100dvh;
   container: app / inline-size;
   background: var(--pnx-ui-bg-0);
   color: var(--pnx-ui-text-1);
   font: 400 var(--pnx-ui-text) / 1.4 var(--pnx-ui-font);
   letter-spacing: -0.006em;
+  /* The deck page smooths text thinner; the interface keeps the platform weight. */
+  -webkit-font-smoothing: auto;
   display: grid;
   grid-template-rows: var(--pnx-ui-bar-h) minmax(0, 1fr);
   overflow: hidden;

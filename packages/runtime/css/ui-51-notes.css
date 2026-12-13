@@ -1,0 +1,42 @@
+/* The marks list controls take the page's theme, not the deck's chrome colours. */
+.pnx-ui-slist.marks .pnx-seg-group {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--pnx-ui-bg-2);
+}
+.pnx-ui-slist.marks .pnx-seg {
+  height: calc(26px * var(--pnx-ui-scale));
+  padding: 0 12px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--pnx-ui-text-2);
+  font: 500 var(--pnx-ui-text-sm) / 1 var(--pnx-ui-font);
+  cursor: pointer;
+}
+.pnx-ui-slist.marks .pnx-seg:hover {
+  color: var(--pnx-ui-text-1);
+}
+.pnx-ui-slist.marks .pnx-seg.is-on {
+  background: var(--pnx-ui-bg-3);
+  color: var(--pnx-ui-text-1);
+}
+.pnx-ui-slist.marks .pnx-btn {
+  height: calc(28px * var(--pnx-ui-scale));
+  padding: 0 10px;
+  border: 1px solid var(--pnx-ui-line-2);
+  border-radius: 8px;
+  background: var(--pnx-ui-bg-2);
+  color: var(--pnx-ui-text-1);
+  font: 500 var(--pnx-ui-text-sm) / 1 var(--pnx-ui-font);
+  cursor: pointer;
+}
+.pnx-ui-slist.marks .pnx-btn:hover {
+  background: var(--pnx-ui-bg-3);
+}
+.pnx-ui-slist.marks .pnx-btn.pnx-danger {
+  color: var(--pnx-ui-danger);
+}
