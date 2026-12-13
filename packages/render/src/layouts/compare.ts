@@ -35,16 +35,15 @@ export const compareLayout = defineLayout('compare', {
 .pnx-compare .pnx-side-title{font-family:var(--pnx-font-heading);font-size:var(--pnx-fs-title);line-height:1.1;font-weight:700;color:var(--pnx-tone);padding-bottom:28px;margin-bottom:12px;border-bottom:2px solid color-mix(in srgb,var(--pnx-tone) 40%,transparent)}
 .pnx-compare [data-tone="neutral"] .pnx-side-title{color:var(--pnx-ink)}
 .pnx-compare ul{list-style:none;padding:0;display:flex;flex-direction:column;flex:1;justify-content:space-evenly;gap:6px}
-.pnx-compare li{position:relative;padding:16px 0 16px 64px;font-size:var(--pnx-fs-body);line-height:1.28}
-.pnx-compare [data-size="dense"] li{font-size:calc(34px*var(--pnx-scale-body));padding:8px 0 8px 64px;line-height:1.22}
-.pnx-compare [data-size="dense"] li::before{top:12px}
+.pnx-compare li{--pnx-mk:calc(36px*var(--pnx-k,1));--pnx-pt:16px;--pnx-lh:1.28;--pnx-my:calc(var(--pnx-pt) + var(--pnx-lh)*.5em);position:relative;padding:var(--pnx-pt) 0 var(--pnx-pt) calc(var(--pnx-mk) + 28px);font-size:var(--pnx-fs-body);line-height:var(--pnx-lh)}
+.pnx-compare [data-size="dense"] li{--pnx-pt:8px;--pnx-lh:1.22;font-size:calc(34px*var(--pnx-scale-body))}
 .pnx-compare [data-size="dense"] .pnx-side-title{font-size:var(--pnx-fs-h2);padding-bottom:20px}
 .pnx-compare [data-size="dense"] .pnx-side{padding:32px 48px}
-.pnx-compare li::before{content:"";position:absolute;left:0;top:21px;width:36px;height:36px;border-radius:50%;background:color-mix(in srgb,var(--pnx-tone) 18%,transparent);box-shadow:inset 0 0 0 2px var(--pnx-tone)}
-.pnx-compare [data-tone="good"] li::after{content:"";position:absolute;left:12px;top:29px;width:12px;height:20px;border:solid var(--pnx-tone);border-width:0 4px 4px 0;transform:rotate(45deg) scale(.8);transform-origin:center}
-.pnx-compare [data-tone="bad"] li::after{content:"\\00d7";position:absolute;left:8px;top:13px;font-size:46px;line-height:46px;color:var(--pnx-tone);font-weight:700}
-.pnx-compare [data-tone="accent"] li::after,.pnx-compare [data-tone="neutral"] li::after{content:"";position:absolute;left:13px;top:34px;width:10px;height:10px;border-radius:50%;background:var(--pnx-tone)}
-.pnx-compare .pnx-vs{align-self:center;width:84px;height:84px;border-radius:50%;display:grid;place-items:center;font-family:var(--pnx-font-mono);font-size:28px;color:var(--pnx-muted);border:2px solid var(--pnx-line);background:var(--pnx-bg);text-transform:uppercase}`,
+.pnx-compare li::before{content:"";position:absolute;left:0;top:calc(var(--pnx-my) - var(--pnx-mk)/2);width:var(--pnx-mk);height:var(--pnx-mk);border-radius:50%;background:color-mix(in srgb,var(--pnx-tone) 18%,transparent);box-shadow:inset 0 0 0 2px var(--pnx-tone)}
+.pnx-compare [data-tone="good"] li::after{content:"";position:absolute;left:calc(var(--pnx-mk)/2 - 6px*var(--pnx-k,1));top:calc(var(--pnx-my) - 13.4px*var(--pnx-k,1));width:calc(12px*var(--pnx-k,1));height:calc(20px*var(--pnx-k,1));border:solid var(--pnx-tone);border-width:0 calc(4px*var(--pnx-k,1)) calc(4px*var(--pnx-k,1)) 0;transform:rotate(45deg) scale(.8);transform-origin:center}
+.pnx-compare [data-tone="bad"] li::after{content:"";position:absolute;left:calc(var(--pnx-mk)/2 - 10px*var(--pnx-k,1));top:calc(var(--pnx-my) - 10px*var(--pnx-k,1));width:calc(20px*var(--pnx-k,1));height:calc(20px*var(--pnx-k,1));background:linear-gradient(45deg,transparent calc(50% - 2px*var(--pnx-k,1)),var(--pnx-tone) calc(50% - 2px*var(--pnx-k,1)) calc(50% + 2px*var(--pnx-k,1)),transparent calc(50% + 2px*var(--pnx-k,1))),linear-gradient(-45deg,transparent calc(50% - 2px*var(--pnx-k,1)),var(--pnx-tone) calc(50% - 2px*var(--pnx-k,1)) calc(50% + 2px*var(--pnx-k,1)),transparent calc(50% + 2px*var(--pnx-k,1)))}
+.pnx-compare [data-tone="accent"] li::after,.pnx-compare [data-tone="neutral"] li::after{content:"";position:absolute;left:calc(var(--pnx-mk)/2 - 5px*var(--pnx-k,1));top:calc(var(--pnx-my) - 5px*var(--pnx-k,1));width:calc(10px*var(--pnx-k,1));height:calc(10px*var(--pnx-k,1));border-radius:50%;background:var(--pnx-tone)}
+.pnx-compare .pnx-vs{align-self:center;width:calc(84px*var(--pnx-k,1));height:calc(84px*var(--pnx-k,1));border-radius:50%;display:grid;place-items:center;font-family:var(--pnx-font-mono);font-size:calc(28px*var(--pnx-k,1));line-height:1;text-box:trim-both cap alphabetic;color:var(--pnx-muted);border:2px solid var(--pnx-line);background:var(--pnx-bg);text-transform:uppercase}`,
   render: (slide, ctx) =>
     html`${head(slide.title)}
       <div class="pnx-body">

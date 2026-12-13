@@ -167,7 +167,7 @@ describe('shared command panel and mark', () => {
     expect(COMMAND_CSS).toContain('user-select:none');
   });
 
-  it('draws the mark small, beside the word and in the muted colour', () => {
+  it('draws the mark beside the word, in the muted colour and no taller than a line of body text', () => {
     const html = fileOf(
       mustRender(deckWith([{ type: 'statement', id: 'a', notes: '', text: 'Hi' } as never])),
       'index.html',
@@ -175,6 +175,6 @@ describe('shared command panel and mark', () => {
     const mark = /<div class="pnx-watermark"[\s\S]*?<\/div>/.exec(html)?.[0] ?? '';
     expect(mark).toContain('flex-direction:row!important');
     expect(mark).toContain('color:var(--pnx-muted)!important');
-    expect(M.logoHeight).toBeLessThanOrEqual(24);
+    expect(M.logoHeight).toBeLessThanOrEqual(40);
   });
 });

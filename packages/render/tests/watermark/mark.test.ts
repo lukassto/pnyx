@@ -59,7 +59,8 @@ describe('the pnyx mark', () => {
 
   it('stays inside the safe margin in every corner, aspect and theme', () => {
     const { top, bottom, footer } = RENDER_DEFAULTS.stage.safe;
-    const height = M.logoHeight + M.gap + M.fontSize;
+    // The logo and the word sit side by side, so the taller of the two sets the height.
+    const height = Math.max(M.logoHeight, M.fontSize);
     expect(M.offset.top + height).toBeLessThanOrEqual(top);
     expect(M.offset.bottom + height).toBeLessThanOrEqual(bottom + footer / 2);
     for (const name of Object.keys(BUILTIN_THEMES) as BuiltinThemeName[])
@@ -83,6 +84,18 @@ describe('the pnyx mark', () => {
       'clip-path:none',
     ])
       expect(mark).toContain(`${rule}!important`);
+  });
+
+  it('grows with the canvas on a fill stage and stays unobtrusive', () => {
+    const mark =
+      /<div class="pnx-watermark"[\s\S]*?<\/div>/.exec(
+        fileOf(mustRender(STARTER), 'index.html'),
+      )?.[0] ?? '';
+    expect(mark).toContain(`height:calc(${M.logoHeight}px*var(--pnx-k,1))!important`);
+    expect(mark).toContain('currentColor');
+    expect(M.logoHeight).toBeGreaterThanOrEqual(32);
+    expect(M.opacity).toBeGreaterThanOrEqual(0.7);
+    expect(M.opacity).toBeLessThan(1);
   });
 
   it('records the mark state in the page data', () => {

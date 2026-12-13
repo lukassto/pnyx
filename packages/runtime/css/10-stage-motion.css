@@ -271,13 +271,14 @@ html:has(.pnx-stage .pnx-slide-progress) .pnx-progress {
 }
 .pnx-controls {
   position: fixed;
-  right: 20px;
-  bottom: 18px;
+  right: calc(20px * var(--pnx-ui, 1));
+  bottom: calc(18px * var(--pnx-ui, 1));
   z-index: 20;
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 8px 6px 16px;
+  gap: calc(6px * var(--pnx-ui, 1));
+  padding: calc(6px * var(--pnx-ui, 1)) calc(8px * var(--pnx-ui, 1)) calc(6px * var(--pnx-ui, 1))
+    calc(16px * var(--pnx-ui, 1));
   border-radius: 999px;
   background: var(--pnx-chrome-surface-glass);
   backdrop-filter: blur(14px);

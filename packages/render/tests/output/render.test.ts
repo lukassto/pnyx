@@ -410,7 +410,7 @@ describe('size report', () => {
     for (const row of rows) {
       expect(row.singleKB).toBeLessThan(490);
       expect(row.fontsKB).toBeLessThan(160);
-      expect(row.cssKB).toBeLessThan(150);
+      expect(row.cssKB).toBeLessThan(152);
     }
   });
 

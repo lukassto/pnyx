@@ -43,7 +43,7 @@ const CSS = `
 .pnx-demo .pnx-demo-text{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start}
 .pnx-demo .pnx-kicker{display:flex;align-items:center;gap:20px}
 .pnx-demo .pnx-kicker.pnx-demo-kicker::before{content:none}
-.pnx-demo .pnx-demo-dot{flex:none;width:16px;height:16px;border-radius:50%;background:var(--pnx-accent);box-shadow:0 0 0 6px color-mix(in srgb,var(--pnx-accent) 22%,transparent);animation:pnx-demo-live 2.4s ease-in-out infinite}
+.pnx-demo .pnx-demo-dot{flex:none;width:calc(16px*var(--pnx-k,1));height:calc(16px*var(--pnx-k,1));border-radius:50%;background:var(--pnx-accent);box-shadow:0 0 0 6px color-mix(in srgb,var(--pnx-accent) 22%,transparent);animation:pnx-demo-live 2.4s ease-in-out infinite}
 @keyframes pnx-demo-live{50%{box-shadow:0 0 0 12px color-mix(in srgb,var(--pnx-accent) 0%,transparent)}}
 @media (prefers-reduced-motion:reduce){.pnx-demo .pnx-demo-dot{animation:none}}
 .pnx-demo .pnx-hero{max-width:1500px}

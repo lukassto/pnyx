@@ -23,6 +23,8 @@ Layouts are sized in design units, which the runtime scales to the window with o
 
 Phones and tablets follow the same rules, without a layout of their own. A portrait screen is narrower than 4:3, so it shows the whole 4:3 slide at the full screen width, centred, with the theme background above and below. 4:3 stays the narrowest shape, rather than a portrait shape such as 3:4, because the layouts are designed for landscape slides. The speaker page keeps its desktop layout.
 
+The canvas keeps the window's shape to within the rounding of whole units. In that case the stage is scaled to cover the window, so no hairline of another colour shows at an edge, and at most 1 percent of the canvas is cropped, well inside the content inset. Where the window is beyond the range, the stage is centred and the window shows the background colour of the slide on show, so a slide with a background of its own has no band of the deck colour beside it.
+
 The canvas size is in whole units. The runtime computes it again whenever the window changes, so a deck reflows while the window is resized.
 
 ### Type and spacing
@@ -38,6 +40,10 @@ The content sits a small inset from every edge: 1.8 percent of the stage width, 
 | `roomy` | 1.25 | 5 percent of the width |
 
 `density` is a deck field. `typeScale` sets the size alone, from 0.75 to 1.333, and wins over the scale of a density: `--scale` on the CLI, then `typeScale` in `pnyx.config.yaml`, then the deck, then a deck `density`, then the theme. For a large room raise `typeScale` to 1.3. A higher `typeScale` makes the canvas smaller, so text, cards, gaps and corners grow together.
+
+Icons, dots, badges, arrows and the pnyx mark are drawn for a 1920 unit wide canvas. On a `fill` stage they grow with the canvas width, from 1.33 at the smallest canvas up to 1.8, so they keep their share of the slide next to the text. `--pnx-k` holds that factor (1 on a fixed frame), and the footer text uses it too. Glyphs such as the number in a step badge, the cross and the check of a comparison and the dots of a timeline are centred on their shape by construction.
+
+The page controls, the counter and the corner handle sit outside the stage. They follow the window height instead: 1 up to 900 px, growing to 1.6 at 1440 px and above, through `--pnx-ui` on the page.
 
 The numbers come from `stage.fill` in `config/theme.yaml`.
 
