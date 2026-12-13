@@ -173,3 +173,11 @@
   background: var(--pnx-ui-text-2);
   opacity: 0.6;
 }
+.pnx-ui-lw-files {
+  border-style: dashed;
+}
+.pnx-ui-lw-files .ic {
+  display: flex;
+  flex: none;
+  color: var(--pnx-ui-text-3);
+}

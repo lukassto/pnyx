@@ -1,17 +1,15 @@
 // SPDX-FileCopyrightText: 2026 Lukas Stoll
 // SPDX-License-Identifier: MIT
 
-import { readLayouts } from '../../logic/my-layouts';
 import { presetTree } from '../logic/presets';
 import type { Ui } from '../ui';
 import { type Entry, dirtyOf, entriesOf, keyOf } from './logic';
+import { storeOf } from './store';
 
 /** The layout the page names, or null when it was deleted or belongs to another project. */
 function baseOf(ui: Ui): Entry | null {
   const key = keyOf(ui.prefs.get('layoutId'));
-  const e = entriesOf(readLayouts(ui.settings.get('myLayouts')), ui.data.deckId).find(
-    (x) => x.key === key,
-  );
+  const e = entriesOf(storeOf(ui).list(), ui.data.deckId).find((x) => x.key === key);
   return e && e.scope !== 'other' ? e : null;
 }
 

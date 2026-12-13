@@ -183,6 +183,7 @@ A pin has equal `x`/`x2` and `y`/`y2`. The renderer's mark (`.pnx-watermark[data
 | `pnyx:motion` | `auto`, `on`, `off` | `auto` |
 | `pnyx:view` | Last speaker view, `presenter` or `split` | none |
 | `pnyx:hints` | Dismissed hints, comma list (`intro`, `mark`) | none |
+| `pnyx:layout-files-v1` | With layout files: the default layout and the time each was last used, `{ "default": id, "used": { id: time } }` | none |
 
 Colour names are `accent`, `accent-alt`, `good`, `bad`, `ink`, `yellow`, `blue`, `magenta`. Invalid stored values fall back to the default. Settings apply at once, in every open window through the `storage` event. `data.variants` (optional, `[{ "id", "label" }]`) adds the theme switch to the settings and sets `html[data-theme]`.
 
@@ -190,7 +191,7 @@ Colour names are `accent`, `accent-alt`, `good`, `bad`, `ink`, `yellow`, `blue`,
 
 The speaker page detects `pnyx dev` by the live-reload script that the dev server injects (`<script src=".../__pnyx/live.js">`). Only then it loads `edit.js` from the same folder, which the dev server serves with the content of `EDIT_RUNTIME_JS`. A static build has neither, so the page makes no request.
 
-`GET <base>/capabilities` (same origin) returns JSON: `{ "edit": "/__pnyx/edit", "marks": "/__pnyx/marks" | null }`. Paths must start with `/`. The answer never contains the token. The page reads the bearer token only from `#token=<token>` in its own address fragment, which the terminal printed with the link.
+`GET <base>/capabilities` (same origin) returns JSON: `{ "edit": "/__pnyx/edit", "marks": "/__pnyx/marks" | null, "layouts": "/__pnyx/layouts" | null }`. Paths must start with `/`. The answer never contains the token. The page reads the bearer token only from `#token=<token>` in its own address fragment, which the terminal printed with the link.
 
 All other calls carry `Authorization: Bearer <token>` and `Content-Type: application/json`.
 
@@ -201,5 +202,9 @@ All other calls carry `Authorization: Bearer <token>` and `Content-Type: applica
 | `POST <edit>` | `{ "slideId", "field": "text", "baseHash": null, "patch": { "before": "...", "after": "..." } }` | `200 { "baseHash" }`, or `422` when `before` is not found exactly once in the slide |
 | `POST <edit>` | `{ "slideId": "<id after which to insert>", "field": "new-slide", "baseHash": null, "patch": { "title": "..." } }` | `200 { "baseHash" }` |
 | `POST <marks>` | the marks file above | `200` |
+| `GET <layouts>` | none | `200 { "dirs": { "user": "<folder>" \| null, "project": "<folder>" }, "items": [{ "scope", "file", "layout" }], "invalid": [{ "scope", "file", "code" }] }` |
+| `POST <layouts>` | one change, see [presenter layouts](dev-server.md#presenter-layouts) | `200 { "scope", "file" }` |
 
 `baseHash` is the hash of the field the client last saw. A stale one gets `409` and the page shows "deck.md changed on disk. Reload to merge." and keeps the text. A missing or wrong token gets `401`, which the page reports as a refused edit. The page sets `data-pnx-dirty` on `<html>` while a field is focused or has unsaved text. The dev server's live script should wait with a reload while that attribute is present, and may show "Updated from disk" with a Reload button instead.
+
+With a `layouts` endpoint the Layout window keeps the saved layouts in files: it reads the list once, applies every change at once and writes it behind, one call after the other. A failed call shows a message and reads the list again, so the page never shows a layout that is not on disk. A layout keeps its `id` in the file, so pins and the recent list survive a rename. Without the endpoint (a static build, `pnyx serve`) the layouts stay in the browser storage under `pnyx:my-layouts-v1`. Layouts of that storage that belong to the user or to this deck are offered for saving as files; each one leaves the browser storage only after its file was written.

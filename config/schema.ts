@@ -189,6 +189,7 @@ export const DefaultsSchema = z.strictObject({
         'customScript',
         'scriptsDir',
         'diagramCache',
+        'presenterLayoutsDir',
       ).shape,
       skillDirs: z.array(name),
     }),
@@ -234,7 +235,7 @@ export const DefaultsSchema = z.strictObject({
     ),
     connectDocs: group(url, 'geminiRepo', 'vscodeCopilot', 'kimiReference'),
     links: group(url, 'opencodeSchema', 'vscodeRedirect', 'badge'),
-    devPaths: names('edit', 'marks', 'reload', 'sync', 'clicker', 'clickerData'),
+    devPaths: names('edit', 'marks', 'reload', 'sync', 'clicker', 'clickerData', 'layouts'),
     browser: times('settleMs', 'navigationTimeoutMs'),
     present: z.strictObject({
       window: z.strictObject({ width: px, height: px }),

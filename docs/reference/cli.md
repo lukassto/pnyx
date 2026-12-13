@@ -806,7 +806,7 @@ pnyx schema <name>
 
 | Argument | Meaning |
 | --- | --- |
-| `<name>` | One of config, deck, frontmatter, slide, theme, template, layout, marks, session, batch, settings. |
+| `<name>` | One of config, deck, frontmatter, slide, theme, template, layout, marks, session, batch, settings, presenter-layout. |
 
 With `--json`, `data` is `{ name, schema }`.
 

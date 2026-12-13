@@ -8,13 +8,18 @@ describe('user directories', () => {
       config: '/home/a/.config/pnyx',
       state: '/home/a/.local/state/pnyx',
       templates: '/home/a/.config/pnyx/templates',
+      presenterLayouts: '/home/a/.config/pnyx/presenter-layouts',
     });
     const xdg = userDirs({
       env: env({ XDG_CONFIG_HOME: '/x/cfg', XDG_STATE_HOME: '/x/st' }),
       platform: 'darwin',
       home: '/Users/a',
     });
-    expect(xdg).toMatchObject({ templates: '/x/cfg/pnyx/templates', state: '/x/st/pnyx' });
+    expect(xdg).toMatchObject({
+      templates: '/x/cfg/pnyx/templates',
+      presenterLayouts: '/x/cfg/pnyx/presenter-layouts',
+      state: '/x/st/pnyx',
+    });
   });
   it('ignores a relative XDG value, as the spec says', () => {
     expect(

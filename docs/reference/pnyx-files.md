@@ -1,6 +1,6 @@
 # Pnyx files
 
-pnyx keeps its own data and its design files in files with the extension `.pnyx`. A header at the top names the kind of the file and its version, so a tool knows what it holds without looking at the file name. Files that tools write (marks, session, batch, settings) are JSON. Files that people write (theme, template, layout) are YAML, so they take comments and need few quotes. The body of every `.pnyx` file is read as YAML 1.2, and JSON is valid YAML, so one parser reads all of them. This page owns the container format. The reasons for each kind are in the pages that use it.
+pnyx keeps its own data and its design files in files with the extension `.pnyx`. A header at the top names the kind of the file and its version, so a tool knows what it holds without looking at the file name. Files that tools write (marks, session, batch, settings, presenter-layout) are JSON. Files that people write (theme, template, layout) are YAML, so they take comments and need few quotes. The body of every `.pnyx` file is read as YAML 1.2, and JSON is valid YAML, so one parser reads all of them. This page owns the container format. The reasons for each kind are in the pages that use it.
 
 ## The container
 
@@ -31,6 +31,7 @@ pnyx keeps its own data and its design files in files with the extension `.pnyx`
 | `theme` | `theme.pnyx`, `<name>.pnyx` | you, or `pnyx theme new` | The [theme schema](theme-schema.md), without the header. |
 | `template` | `template.pnyx` in a template folder | you, or `pnyx template save` | `name`, `title`, `description?`, `version?`, `deck`, `theme?`, `variables`, see [templates](format.md#templates). |
 | `layout` | `layouts/<name>/layout.pnyx` | you, or `pnyx layout new` | `name`, `title?`, `description?`, `fields`, `anim?`, see [write a layout](../how-to/write-a-layout.md). |
+| `presenter-layout` | `presenter-layouts/<name>.pnyx` in the per-user config folder or next to `deck.md` | `pnyx dev`, from the Layout window of the speaker page | `name` (1 to 40 characters), `id?`, `tree`, `dock?` (`bottom`, `top`, `left`, `right`), `tags?`, `modified?`. `tree` is `{ "v": 1, "root": node }`, a node being `{ "area": [panel, ...], "tabs"?: true }` or `{ "dir": "row" \| "column", "parts": [{ "ratio", "node" }, ...] }` with 2 to 4 parts whose ratios add up to 100, at most 4 splits deep. Panels are `current`, `next`, `notes`, `slides`, `tools`, `timer`, each placed once, and one of the first three is placed. See [save presenter layouts as files](../how-to/save-presenter-layouts.md). |
 
 `pnyx apply` reads a `.pnyx` batch or a plain `.json` batch.
 
@@ -84,7 +85,7 @@ Associate the extension with YAML so that the editor colours and folds it. YAML 
 { "files.associations": { "*.pnyx": "yaml" } }
 ```
 
-The JSON Schema of each kind ships in the package (`@pnyx/cli/schemas/marks`, `session`, `batch`, `settings`, `theme`, `template`, `layout`) and `pnyx schema theme` prints it. With the YAML extension of Red Hat installed, `yaml.schemas` maps a schema to files:
+The JSON Schema of each kind ships in the package (`@pnyx/cli/schemas/marks`, `session`, `batch`, `settings`, `theme`, `template`, `layout`, `presenter-layout`) and `pnyx schema theme` prints it. With the YAML extension of Red Hat installed, `yaml.schemas` maps a schema to files:
 
 ```json
 {

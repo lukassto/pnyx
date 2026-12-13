@@ -5,6 +5,8 @@ export { fakeAgents } from './agents';
 export type { FakeAgentsOptions } from './agents';
 export { VALID_DECK, makeDeps } from './deps';
 export { fakeBrowser, fakePdf } from './fake-browser';
+export { memoryLayoutFiles } from './layout-files';
+export type { MemoryLayoutFilesInput } from './layout-files';
 export { finding, report } from './lint-report';
 export { memoryFs } from './memory-fs';
 export { syntheticFormats } from './synthetic-formats';

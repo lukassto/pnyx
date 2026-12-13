@@ -99,6 +99,7 @@ export function bootSpeaker(env: Env): (() => void) | null {
     attach: (api) => {
       live.dev = api;
       page.marks.store.setDev(api);
+      if (api.layouts) dialogs.layouts.useFiles(api.layouts);
       ui.kit.app.setAttribute('data-dev', '');
       wired.render(true);
     },

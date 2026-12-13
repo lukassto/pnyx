@@ -78,7 +78,11 @@ afterAll(async () => {
 describe('capabilities', () => {
   it('answers without a token and never returns the token', async () => {
     const r = await call(dev, { path: '/__pnyx/capabilities', token: null });
-    expect(JSON.parse(r.text)).toEqual({ edit: '/__pnyx/edit', marks: '/__pnyx/marks' });
+    expect(JSON.parse(r.text)).toEqual({
+      edit: '/__pnyx/edit',
+      marks: '/__pnyx/marks',
+      layouts: null,
+    });
     expect(r.text).not.toContain(dev.token);
   });
   it('tells the serve server has no editing', async () => {

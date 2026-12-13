@@ -83,7 +83,7 @@ export function createEdits(c: Core): Edits {
     const meta = { ...metaOf(scope), dock: prefs.get('dock'), used: now() };
     const was = { id: prefs.get('layoutId'), recent: prefs.get('recentLay') };
     const key = `my:${id}`;
-    change(addLayout(l, id, n, tree, meta), t('ui.lw.savedAs', { name: n }), () => {
+    change(addLayout(l, id, n, tree, meta, c.store.cap()), t('ui.lw.savedAs', { name: n }), () => {
       prefs.set('layoutId', was.id);
       prefs.set('recentLay', was.recent);
     });
@@ -118,7 +118,7 @@ export function createEdits(c: Core): Edits {
     const base = e.name ?? c.nameOf(e);
     const name = suffix || e.kind === 'preset' ? t('ui.lw.copyName', { name: base }) : base;
     const meta = { ...metaOf(scope, e.meta), dock: e.dock ?? prefs.get('dock'), used: null };
-    const next = addLayout(c.list(), newId(), name, tree, meta);
+    const next = addLayout(c.list(), newId(), name, tree, meta, c.store.cap());
     const made = next.items.at(-1)?.name ?? name;
     const msg =
       e.kind === 'preset'

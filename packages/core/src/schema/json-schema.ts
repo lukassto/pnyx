@@ -2,7 +2,12 @@
 // SPDX-License-Identifier: MIT
 
 import { z } from 'zod';
-import { BatchPayload, MarksPayload, SessionPayload } from '../files/schemas';
+import {
+  BatchPayload,
+  MarksPayload,
+  PresenterLayoutPayload,
+  SessionPayload,
+} from '../files/schemas';
 import { DeckSchema } from './deck';
 import { DeckMetaSchema } from './meta';
 import { SlideSchema } from './slide';
@@ -25,6 +30,7 @@ export interface JsonSchemas {
   session: JsonSchemaDocument;
   batch: JsonSchemaDocument;
   settings: JsonSchemaDocument;
+  'presenter-layout': JsonSchemaDocument;
 }
 
 const header = (kind: string) => ({ pnyx: z.literal(kind), v: z.literal(1) });
@@ -62,5 +68,9 @@ export function generateJsonSchemas(): JsonSchemas {
     session: convert(SessionPayload.extend(header('session')), 'pnyx session file'),
     batch: convert(BatchPayload.extend(header('batch')), 'pnyx batch file'),
     settings: convert(z.looseObject(header('settings')), 'pnyx settings file'),
+    'presenter-layout': convert(
+      PresenterLayoutPayload.extend(header('presenter-layout')),
+      'pnyx presenter layout file',
+    ),
   };
 }

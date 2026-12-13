@@ -4,6 +4,7 @@
 import { DEFAULTS } from '../config/defaults';
 import { NOTES } from '../config/notes';
 import type { Env } from '../dom/env';
+import type { LayoutFiles } from '../logic/layout-files';
 import type { MarksFile } from '../logic/marks-export';
 import type { Ctx } from './ctx';
 import type { Preview } from './preview';
@@ -23,6 +24,8 @@ export interface DevHost {
 /** What the editing bundle gives back to the speaker page once the dev server answered. */
 export interface DevApi {
   readonly hasMarks: boolean;
+  /** The presenter layout files of the dev server; absent or null when it has none. */
+  readonly layouts?: LayoutFiles | null;
   postMarks(file: MarksFile): Promise<boolean>;
   toggleEdit(): void;
   editing(): boolean;

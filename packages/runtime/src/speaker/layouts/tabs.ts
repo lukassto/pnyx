@@ -10,6 +10,7 @@ import { type Lx, actBtns } from './acts';
 import { type CardHost, card } from './cards';
 import { curState } from './edit';
 import { type Label, type WindowFilter, windowSections } from './lists';
+import { migrateBanner } from './migrate';
 import { thumbTree } from './thumb';
 
 /** Commands of the View tab. Rows whose command the page does not give are left out. */
@@ -150,7 +151,8 @@ export function layoutsTab(x: Lx, v: LayoutsView, host: Omit<CardHost, 'dirty'>)
     ),
     el(doc, 'div', { class: 'acts' }, actBtns(x)),
   );
-  const out: HTMLElement[] = [now];
+  const files = migrateBanner(x);
+  const out: HTMLElement[] = files ? [now, files] : [now];
   const label: Label = (e) => ({ name: core.nameOf(e), desc: core.descOf(e) });
   const secs = windowSections(
     {

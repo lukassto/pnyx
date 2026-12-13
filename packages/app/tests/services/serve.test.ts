@@ -93,9 +93,11 @@ describe('devService', () => {
   it('rebuilds on change, reloads on success and toasts on failure', async () => {
     const srv = fakeServer();
     let trigger: () => void = () => undefined;
+    let ignored: readonly string[] = [];
     const watcher = {
-      watch: (_r: string, _i: readonly string[], cb: () => void) => (
+      watch: (_r: string, i: readonly string[], cb: () => void) => (
         (trigger = cb),
+        (ignored = i),
         () => undefined
       ),
     };
@@ -112,10 +114,13 @@ describe('devService', () => {
     });
     await until(() => srv.started.length > 0 && srv.isStarted());
     expect(srv.started[0]?.live).toBe(true);
+    expect(srv.started[0]?.layouts).toBeDefined();
     expect(fs.files.has('dist/index.html')).toBe(true);
     trigger();
     await until(() => srv.events.length === 1);
     expect(srv.events.at(-1)?.name).toBe('reload');
+    // Saving a presenter layout in the project must not reload the speaker page.
+    expect(ignored).toContain('presenter-layouts');
     await fs.writeText('deck.md', 'broken');
     trigger();
     await until(() => srv.events.length === 2);

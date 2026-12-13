@@ -36,6 +36,15 @@ describe.each(PAGES)('design file snippets in %s', (page) => {
   });
 });
 
+describe('the presenter layout example', () => {
+  it('validates as a presenter-layout file', () => {
+    const page = readFileSync(path.join(root, 'docs/how-to/save-presenter-layouts.md'), 'utf8');
+    const text = /```json\n(\{\n {2}"pnyx": "presenter-layout"[\s\S]*?)```/.exec(page)?.[1] ?? '';
+    const parsed = parsePnyxFile(text, 'presenter-layout');
+    expect(parsed.ok, JSON.stringify(parsed.ok ? [] : parsed.error)).toBe(true);
+  });
+});
+
 describe('the hand-written theme example', () => {
   it('is complete and 25 lines long', () => {
     const [theme] = designSnippets('docs/reference/pnyx-files.md');

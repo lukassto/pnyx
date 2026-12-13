@@ -60,19 +60,20 @@ export function readLayouts(raw: string): MyLayouts {
 export const writeLayouts = (l: MyLayouts): string =>
   JSON.stringify({ v: 1, items: l.items, default: l.default });
 
-/** The list with a new layout at the end, under a name that is not taken yet. */
+/** The list with a new layout at the end, under a name that is not taken yet, at most `max` long. */
 export function addLayout(
   l: MyLayouts,
   id: string,
   name: string,
   tree: LayoutTree,
   meta?: Readonly<Record<string, unknown>>,
+  max = MAX_ITEMS,
 ): MyLayouts {
   const base = cleanName(name) ?? 'Layout';
   let unique = base;
   for (let n = 2; l.items.some((i) => i.name === unique); n++) unique = `${base} ${n}`;
   const item: SavedLayout = meta ? { id, name: unique, tree, meta } : { id, name: unique, tree };
-  return { ...l, items: [...l.items, item].slice(-MAX_ITEMS) };
+  return { ...l, items: [...l.items, item].slice(-max) };
 }
 
 export const renameLayout = (l: MyLayouts, id: string, name: string): MyLayouts => {

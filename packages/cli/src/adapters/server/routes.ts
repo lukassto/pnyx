@@ -18,6 +18,7 @@ import {
 import type { Policy } from './security';
 import { readBody, validCommand } from './command';
 import { editRoute } from './edit-routes';
+import { layoutRoute } from './layout-routes';
 import { clickerData } from './clicker-data';
 import { injectScripts, serveStatic } from './static';
 
@@ -106,7 +107,8 @@ const capabilitiesRoute: Family = ({ res, path, method, state }) => {
   // Capability booleans only. The token is never sent over HTTP: it reaches a page through the
   // URL fragment that the terminal printed, which a browser does not send to any server.
   const edit = state.options.edit !== undefined;
-  const body = { edit: edit ? P.edit : null, marks: edit ? P.marks : null };
+  const layouts = state.options.layouts !== undefined ? P.layouts : null;
+  const body = { edit: edit ? P.edit : null, marks: edit ? P.marks : null, layouts };
   send(res, 200, JSON_TYPE, JSON.stringify(body));
   return true;
 };
@@ -123,6 +125,20 @@ const editRoutes: Family = async ({ req, res, url, path, method, state }) => {
   });
   if (reply === undefined) return false;
   send(res, reply.status, JSON_TYPE, reply.body === null ? '' : JSON.stringify(reply.body));
+  return true;
+};
+
+const layoutRoutes: Family = async ({ req, res, path, method, state }) => {
+  if (state.options.layouts === undefined) return false;
+  const reply = await layoutRoute({
+    req,
+    path,
+    method,
+    token: state.token,
+    handlers: state.options.layouts,
+  });
+  if (reply === undefined) return false;
+  send(res, reply.status, JSON_TYPE, JSON.stringify(reply.body));
   return true;
 };
 
@@ -188,6 +204,7 @@ const FAMILIES: readonly Family[] = [
   commandRoute,
   capabilitiesRoute,
   editRoutes,
+  layoutRoutes,
   methodGate,
   streamRoutes,
   scriptRoute,

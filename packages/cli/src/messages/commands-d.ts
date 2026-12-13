@@ -80,7 +80,7 @@ export const COMMANDS_D: readonly CommandDef[] = [
         name: 'name',
         required: true,
         summary:
-          'One of config, deck, frontmatter, slide, theme, template, layout, marks, session, batch, settings.',
+          'One of config, deck, frontmatter, slide, theme, template, layout, marks, session, batch, settings, presenter-layout.',
       },
     ],
     options: [],

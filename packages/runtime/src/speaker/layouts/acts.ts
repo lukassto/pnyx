@@ -8,7 +8,7 @@ import type { Ui } from '../ui';
 import type { SavedScope } from './adapt';
 import type { Core } from './core';
 import type { Edits } from './edit';
-import { type Entry, type Scope, filePath, usedAgo } from './logic';
+import { type Entry, type Scope, usedAgo } from './logic';
 
 /** What the parts of the layouts interface share. */
 export interface Lx {
@@ -58,7 +58,7 @@ export function saveAsPop(x: Lx, anchor: Element): void {
   });
   const path = el(doc, 'div', { class: 'path' });
   const upd = (): void => {
-    path.textContent = filePath(scope, nameIn.value || 'layout');
+    path.textContent = core.pathFor(scope, nameIn.value || 'layout');
   };
   const go = (): void => {
     pop.close();

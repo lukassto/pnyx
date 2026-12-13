@@ -1,0 +1,378 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+    },
+    "id": {
+      "type": "string",
+      "maxLength": 64,
+      "pattern": "^[A-Za-z0-9_-]+$"
+    },
+    "tree": {
+      "type": "object",
+      "properties": {
+        "v": {
+          "type": "number",
+          "const": 1
+        },
+        "root": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "area": {
+                  "minItems": 1,
+                  "maxItems": 6,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "current",
+                      "next",
+                      "notes",
+                      "slides",
+                      "tools",
+                      "timer"
+                    ]
+                  }
+                },
+                "tabs": {
+                  "type": "boolean",
+                  "const": true
+                }
+              },
+              "required": [
+                "area"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "dir": {
+                  "type": "string",
+                  "enum": [
+                    "row",
+                    "column"
+                  ]
+                },
+                "parts": {
+                  "minItems": 2,
+                  "maxItems": 4,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "ratio": {
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "exclusiveMaximum": 100
+                      },
+                      "node": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "area": {
+                                "minItems": 1,
+                                "maxItems": 6,
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "enum": [
+                                    "current",
+                                    "next",
+                                    "notes",
+                                    "slides",
+                                    "tools",
+                                    "timer"
+                                  ]
+                                }
+                              },
+                              "tabs": {
+                                "type": "boolean",
+                                "const": true
+                              }
+                            },
+                            "required": [
+                              "area"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "dir": {
+                                "type": "string",
+                                "enum": [
+                                  "row",
+                                  "column"
+                                ]
+                              },
+                              "parts": {
+                                "minItems": 2,
+                                "maxItems": 4,
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "ratio": {
+                                      "type": "number",
+                                      "exclusiveMinimum": 0,
+                                      "exclusiveMaximum": 100
+                                    },
+                                    "node": {
+                                      "anyOf": [
+                                        {
+                                          "type": "object",
+                                          "properties": {
+                                            "area": {
+                                              "minItems": 1,
+                                              "maxItems": 6,
+                                              "type": "array",
+                                              "items": {
+                                                "type": "string",
+                                                "enum": [
+                                                  "current",
+                                                  "next",
+                                                  "notes",
+                                                  "slides",
+                                                  "tools",
+                                                  "timer"
+                                                ]
+                                              }
+                                            },
+                                            "tabs": {
+                                              "type": "boolean",
+                                              "const": true
+                                            }
+                                          },
+                                          "required": [
+                                            "area"
+                                          ],
+                                          "additionalProperties": false
+                                        },
+                                        {
+                                          "type": "object",
+                                          "properties": {
+                                            "dir": {
+                                              "type": "string",
+                                              "enum": [
+                                                "row",
+                                                "column"
+                                              ]
+                                            },
+                                            "parts": {
+                                              "minItems": 2,
+                                              "maxItems": 4,
+                                              "type": "array",
+                                              "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                  "ratio": {
+                                                    "type": "number",
+                                                    "exclusiveMinimum": 0,
+                                                    "exclusiveMaximum": 100
+                                                  },
+                                                  "node": {
+                                                    "anyOf": [
+                                                      {
+                                                        "type": "object",
+                                                        "properties": {
+                                                          "area": {
+                                                            "minItems": 1,
+                                                            "maxItems": 6,
+                                                            "type": "array",
+                                                            "items": {
+                                                              "type": "string",
+                                                              "enum": [
+                                                                "current",
+                                                                "next",
+                                                                "notes",
+                                                                "slides",
+                                                                "tools",
+                                                                "timer"
+                                                              ]
+                                                            }
+                                                          },
+                                                          "tabs": {
+                                                            "type": "boolean",
+                                                            "const": true
+                                                          }
+                                                        },
+                                                        "required": [
+                                                          "area"
+                                                        ],
+                                                        "additionalProperties": false
+                                                      },
+                                                      {
+                                                        "type": "object",
+                                                        "properties": {
+                                                          "dir": {
+                                                            "type": "string",
+                                                            "enum": [
+                                                              "row",
+                                                              "column"
+                                                            ]
+                                                          },
+                                                          "parts": {
+                                                            "minItems": 2,
+                                                            "maxItems": 4,
+                                                            "type": "array",
+                                                            "items": {
+                                                              "type": "object",
+                                                              "properties": {
+                                                                "ratio": {
+                                                                  "type": "number",
+                                                                  "exclusiveMinimum": 0,
+                                                                  "exclusiveMaximum": 100
+                                                                },
+                                                                "node": {
+                                                                  "type": "object",
+                                                                  "properties": {
+                                                                    "area": {
+                                                                      "minItems": 1,
+                                                                      "maxItems": 6,
+                                                                      "type": "array",
+                                                                      "items": {
+                                                                        "type": "string",
+                                                                        "enum": [
+                                                                          "current",
+                                                                          "next",
+                                                                          "notes",
+                                                                          "slides",
+                                                                          "tools",
+                                                                          "timer"
+                                                                        ]
+                                                                      }
+                                                                    },
+                                                                    "tabs": {
+                                                                      "type": "boolean",
+                                                                      "const": true
+                                                                    }
+                                                                  },
+                                                                  "required": [
+                                                                    "area"
+                                                                  ],
+                                                                  "additionalProperties": false
+                                                                }
+                                                              },
+                                                              "required": [
+                                                                "ratio",
+                                                                "node"
+                                                              ],
+                                                              "additionalProperties": false
+                                                            }
+                                                          }
+                                                        },
+                                                        "required": [
+                                                          "dir",
+                                                          "parts"
+                                                        ],
+                                                        "additionalProperties": false
+                                                      }
+                                                    ]
+                                                  }
+                                                },
+                                                "required": [
+                                                  "ratio",
+                                                  "node"
+                                                ],
+                                                "additionalProperties": false
+                                              }
+                                            }
+                                          },
+                                          "required": [
+                                            "dir",
+                                            "parts"
+                                          ],
+                                          "additionalProperties": false
+                                        }
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "ratio",
+                                    "node"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              }
+                            },
+                            "required": [
+                              "dir",
+                              "parts"
+                            ],
+                            "additionalProperties": false
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "ratio",
+                      "node"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "dir",
+                "parts"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "required": [
+        "v",
+        "root"
+      ],
+      "additionalProperties": false
+    },
+    "dock": {
+      "type": "string",
+      "enum": [
+        "bottom",
+        "top",
+        "left",
+        "right"
+      ]
+    },
+    "tags": {
+      "maxItems": 8,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 24
+      }
+    },
+    "modified": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "pnyx": {
+      "type": "string",
+      "const": "presenter-layout"
+    },
+    "v": {
+      "type": "number",
+      "const": 1
+    }
+  },
+  "required": [
+    "name",
+    "tree",
+    "pnyx",
+    "v"
+  ],
+  "additionalProperties": false,
+  "title": "pnyx presenter layout file"
+}

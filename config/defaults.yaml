@@ -192,6 +192,8 @@ app:
     session: session.pnyx
     customScript: custom.js
     scriptsDir: scripts
+    # Folder of the presenter layout files: below the per-user config folder and in a deck project.
+    presenterLayoutsDir: presenter-layouts
     # The doctor looks for an installed skill in these folders of a project.
     skillDirs: [.claude/skills/pnyx, .agents/skills/pnyx, .codex/skills/pnyx, skills/pnyx]
     # Folder of the cached diagram pictures, below the state folder.
@@ -262,6 +264,7 @@ app:
       sync: sync.js,
       clicker: clicker,
       clickerData: clicker-data,
+      layouts: layouts,
     }
   # Query that keeps the runtime control pill out of screenshots and PDFs.
   browser: { settleMs: 50, navigationTimeoutMs: 30000 }

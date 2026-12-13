@@ -45,6 +45,7 @@ export const DOC_PAGES: readonly DocPage[] = [
   doc('How-to', 'how-to', 'mark-up-slides'),
   doc('How-to', 'how-to', 'present'),
   doc('How-to', 'how-to', 'present-in-a-window'),
+  doc('How-to', 'how-to', 'save-presenter-layouts'),
   doc('How-to', 'how-to', 'export'),
   doc('How-to', 'how-to', 'charts-and-diagrams'),
   doc('How-to', 'how-to', 'embed-video-and-demos'),

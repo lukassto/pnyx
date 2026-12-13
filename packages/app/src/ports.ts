@@ -241,6 +241,8 @@ export interface ServiceDeps {
   readonly diagrams?: DiagramDrawPort | undefined;
   readonly lint: LintPort;
   readonly system: SystemPort;
+  /** Presenter layouts shared across projects, confined to their own folder. Absent when there is no home. */
+  readonly userLayouts?: FsPort | undefined;
   /** Templates shared across projects, confined to their own folder. Absent when there is no home. */
   readonly userTemplates?: FsPort | undefined;
   /** The template folders that ship with this installation (a template with theme, layouts and scripts), confined to them. Absent when the package carries none. */
@@ -290,5 +292,6 @@ export interface MarkingPort {
   resolve(): Marking;
 }
 
+export type * from './ports-layouts';
 export type * from './ports-serve';
 export type * from './ports-trust';
