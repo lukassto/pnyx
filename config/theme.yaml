@@ -234,13 +234,14 @@ render:
   # `shade` and `shadeCool` tint the drop shadows (black, and a blue-black for the light theme).
   colour: { paper: '#fff', ink: '#000', shade: '#000', shadeCool: '#0f172a' }
   # The pnyx mark in the corner of every slide, in px at 1920 wide: the logo and the word side by side,
-  # small and in the muted text colour of the theme, on the baseline of the slide number.
+  # in the muted text colour of the theme, on the baseline of the slide number. On a fill stage every
+  # size grows with the canvas width (see `--pnx-k`), so the mark keeps its share of the slide.
   mark:
     offset: { bottom: 26, top: 16 }
-    logoHeight: 22
-    gap: 8
-    fontSize: 16
-    opacity: 0.5
+    logoHeight: 34
+    gap: 12
+    fontSize: 24
+    opacity: 0.8
     # The highest z-index there is, so a slide stylesheet cannot cover the mark.
     zIndex: 2147483647
   themes:

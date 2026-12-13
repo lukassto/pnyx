@@ -67,7 +67,9 @@ describe('fill css', () => {
     expect(css).toContain(`max-width:min(100%,${RENDER_DEFAULTS.stage.fill.measure}em)`);
     expect(css).not.toMatch(/pnx-card-text|pnx-step-text/);
     expect(css).toContain('container:pnx-slide/size');
-    expect(css).toContain('.pnx-viewport{background:var(--pnx-bg)}');
+    expect(css).toContain('.pnx-viewport{background:var(--pnx-edge,var(--pnx-bg))}');
+    // Glyphs grow with the canvas width between 1 and a ceiling, and stay 1 without the variable.
+    expect(css).toMatch(/--pnx-k:clamp\(1,calc\(var\(--pnx-w\)\/2560\*4\/3\),1\.8\)/);
     expect(`${css}${STAGE_UNITS_CSS}`).not.toMatch(/1080|1920/);
     expect(STAGE_UNITS_CSS).toContain('--pnx-u:calc(var(--pnx-h)*1px/100)');
   });

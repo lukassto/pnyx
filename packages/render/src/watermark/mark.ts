@@ -5,6 +5,9 @@ import { MARK_DEFAULTS as M } from '../config/defaults';
 import { html, text } from '../html/safe';
 import type { Html } from '../html/safe';
 
+/** A size in px at 1920 wide, grown with the canvas on a fill stage (`--pnx-k`, 1 on a fixed frame). */
+const grown = (px: number): string => `calc(${px}px*var(--pnx-k,1))`;
+
 /** Every declaration is `!important` and inline: a slide stylesheet cannot change one of them. */
 const important = (pairs: Readonly<Record<string, string | number>>): string =>
   Object.entries(pairs)
@@ -18,8 +21,8 @@ const boxStyle = (): string => {
     display: 'flex',
     'flex-direction': 'row',
     'align-items': 'center',
-    gap: `${M.gap}px`,
-    [vertical]: `${vertical === 'top' ? M.offset.top : M.offset.bottom}px`,
+    gap: grown(M.gap),
+    [vertical]: grown(vertical === 'top' ? M.offset.top : M.offset.bottom),
     [side]: 'var(--pnx-pad,96px)',
     width: 'max-content',
     height: 'auto',
@@ -41,7 +44,7 @@ const boxStyle = (): string => {
 
 const wordStyle = important({
   display: 'block',
-  font: `700 ${M.fontSize}px/1 var(--pnx-font-heading)`,
+  font: `700 ${grown(M.fontSize)}/1 var(--pnx-font-heading)`,
   'letter-spacing': '.04em',
   color: 'inherit',
   opacity: 1,
@@ -50,7 +53,7 @@ const wordStyle = important({
 
 const logoStyle = important({
   display: 'block',
-  height: `${M.logoHeight}px`,
+  height: grown(M.logoHeight),
   width: 'auto',
   opacity: 1,
   visibility: 'visible',

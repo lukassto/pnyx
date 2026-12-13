@@ -30,6 +30,20 @@ function markActive(nodes: readonly HTMLElement[], slide: number, entering: bool
   });
 }
 
+/**
+ * The window shows the colour of the slide on show wherever the stage does not reach (a window
+ * beyond the fill range, a sub-pixel gap), so a slide that sets its own background has no band of the
+ * deck colour beside it. A transparent slide leaves the deck colour.
+ */
+function paintEdge(env: Env, stage: HTMLElement, node: HTMLElement): void {
+  const viewport = stage.parentElement;
+  if (!viewport) return;
+  const colour = env.win.getComputedStyle(node).backgroundColor;
+  if (colour === '' || colour === 'transparent' || /^rgba\(.*,\s*0\)$/.test(colour))
+    viewport.style.removeProperty('--pnx-edge');
+  else setVar(viewport, '--pnx-edge', colour);
+}
+
 type Run = (el: HTMLElement, index: number) => void;
 
 /** Shows the build steps up to `step`, and starts the animation of an element that just appeared. */
@@ -128,6 +142,7 @@ export function createSlides(
     markActive(nodes, slide, entering);
     const node = nodes[slide];
     if (!node) return;
+    paintEdge(env, stage, node);
     const forward = slide > current || (slide === current && step >= currentStep);
     const change: Change = {
       slide,

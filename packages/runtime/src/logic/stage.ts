@@ -7,11 +7,34 @@ export interface StageFit {
   readonly y: number;
 }
 
-/** Scale a w x h stage into a vw x vh viewport, centred, keeping the aspect ratio (letterbox). */
-export function fitStage(vw: number, vh: number, w: number, h: number): StageFit {
+/** The most a covering fit may crop of the canvas, as a share: the rounding of a whole-unit canvas. */
+const COVER_TOLERANCE = 0.01;
+
+/**
+ * Scale a w x h stage into a vw x vh viewport, centred, keeping the aspect ratio (letterbox).
+ * With `cover`, a canvas whose shape differs from the viewport by no more than the rounding of its
+ * whole-unit size is scaled to fill the viewport, so no hairline of another colour shows at an edge.
+ * A larger difference still letterboxes: the canvas is never cropped by more than that rounding.
+ */
+export function fitStage(vw: number, vh: number, w: number, h: number, cover = false): StageFit {
   if (vw <= 0 || vh <= 0 || w <= 0 || h <= 0) return { scale: 0, x: 0, y: 0 };
-  const scale = Math.min(vw / w, vh / h);
+  const contain = Math.min(vw / w, vh / h);
+  const fill = Math.max(vw / w, vh / h);
+  const scale = cover && fill / contain <= 1 + COVER_TOLERANCE ? fill : contain;
   return { scale, x: (vw - w * scale) / 2, y: (vh - h * scale) / 2 };
+}
+
+/** The window height the chrome is drawn for, and the largest factor it grows to on a taller window. */
+const CHROME_BASE_HEIGHT = 900;
+const CHROME_MAX_SCALE = 1.6;
+
+/**
+ * The factor the page chrome (controls, counter, handle) grows by in a window `vh` px high, so its
+ * icons keep their share of the screen on a large display. 1 up to 900 px, at most 1.6.
+ */
+export function chromeScale(vh: number): number {
+  if (!(vh > 0)) return 1;
+  return Math.min(CHROME_MAX_SCALE, Math.max(1, vh / CHROME_BASE_HEIGHT));
 }
 
 /** The slide aspect keywords of the theme schema. */
