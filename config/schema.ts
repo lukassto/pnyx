@@ -165,7 +165,10 @@ export const DefaultsSchema = z.strictObject({
       }),
     }),
   }),
-  render: z.strictObject({ names: names('css', 'deckJs', 'notesJs') }),
+  render: z.strictObject({
+    names: names('css', 'deckJs', 'notesJs'),
+    speakerFonts: z.array(z.string()).min(1),
+  }),
   app: z.strictObject({
     names: z.strictObject({
       ...names(

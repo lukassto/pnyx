@@ -869,9 +869,16 @@
           },
           "required": ["css", "deckJs", "notesJs"],
           "additionalProperties": false
+        },
+        "speakerFonts": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
         }
       },
-      "required": ["names"],
+      "required": ["names", "speakerFonts"],
       "additionalProperties": false
     },
     "app": {

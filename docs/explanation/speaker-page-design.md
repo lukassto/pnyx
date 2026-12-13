@@ -50,7 +50,7 @@ Depth comes from hairline borders and a one pixel top highlight. Floating layers
 
 ## Type, icons and the mark
 
-The interface font is a variable sans with tight tracking at larger sizes. The timer, the shortcuts and hex values use a monospace face, and every changing number uses tabular figures. Notes use 22 px at scale 1 with a line height of 1.55 and a column capped at 68 characters, so a very wide window gets more room for the previews and not longer lines.
+The interface font is Inter, a variable sans with tight tracking at larger sizes, and the monospace face is JetBrains Mono. The speaker page embeds both from the built-in font set whatever the deck theme uses, and skips a family the deck CSS already carries. The timer, the shortcuts and hex values use a monospace face, and every changing number uses tabular figures. Notes use 22 px at scale 1 with a line height of 1.55 and a column capped at 68 characters, so a very wide window gets more room for the previews and not longer lines.
 
 Icons are 16 px with a 1.6 px round stroke, drawn on a 24 unit grid and centred in a square hit area. Status dots are 8 px and centred in their own box.
 

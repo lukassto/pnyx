@@ -61,10 +61,14 @@ function fontVars(theme: Theme): string {
   ].join(';');
 }
 
-function fontFace(font: ResolvedFont, mode: 'inline' | 'files'): string {
-  const url = mode === 'inline' ? `data:font/woff2;base64,${font.data}` : font.file;
+/** One `@font-face` rule of a variable font, loaded from `url` (a data URI or a file path). */
+export function fontFaceRule(font: ResolvedFont, url: string): string {
   const [low, high] = font.weights;
   return `@font-face{font-family:'${font.family}';src:url(${url}) format('woff2');font-weight:${low} ${high};font-style:normal;font-display:block}`;
+}
+
+function fontFace(font: ResolvedFont, mode: 'inline' | 'files'): string {
+  return fontFaceRule(font, mode === 'inline' ? `data:font/woff2;base64,${font.data}` : font.file);
 }
 
 /** Custom properties (`--pnx-*`) and font faces of a theme. All values are validated again here. */

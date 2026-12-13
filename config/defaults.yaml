@@ -169,6 +169,9 @@ runtime:
 render:
   # Names of the files in the multi-file output, inside the assets folder.
   names: { css: deck.css, deckJs: deck.js, notesJs: notes.js }
+  # Families of the speaker page interface (--pnx-ui-font and --pnx-ui-mono). The page embeds them
+  # from the built-in font set whatever the deck theme uses.
+  speakerFonts: [Inter, JetBrains Mono]
 
 app:
   # Names that only the services use. The names that other packages share are in `shared.files`.
