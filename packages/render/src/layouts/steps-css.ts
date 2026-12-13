@@ -14,7 +14,7 @@ const CYCLE = `
 .pnx-steps .pnx-body:has(>.pnx-cycle){container-type:size;justify-content:center;align-items:center}
 ${W}.pnx-cycle{position:relative;width:min(100cqw,calc(100cqh*${(RING.w / RING.h).toFixed(4)}));height:auto;aspect-ratio:${RING.w}/${RING.h};margin:auto}
 .pnx-steps .pnx-cycle .pnx-flow{position:absolute;inset:0;display:block;min-height:0}
-${C} .pnx-step{position:absolute;left:var(--x);top:var(--y);width:var(--w);height:var(--h);min-height:0;padding:40px 32px 24px;display:flex;flex-direction:column;justify-content:flex-start;gap:10px}
+${C} .pnx-step{position:absolute;left:var(--x);top:var(--y);width:var(--w);height:var(--h);min-height:0;padding:calc(40px*var(--pnx-k,1)) calc(32px*var(--pnx-k,1)) calc(24px*var(--pnx-k,1));display:flex;flex-direction:column;justify-content:flex-start;gap:10px}
 ${C} .pnx-step::after{content:none}
 ${C} .pnx-step-badge{position:absolute;left:calc(-22px*var(--pnx-k,1));top:calc(-22px*var(--pnx-k,1));display:grid;place-items:center;width:calc(56px*var(--pnx-k,1));height:calc(56px*var(--pnx-k,1));border-radius:50%;font-family:var(--pnx-font-mono);font-size:calc(28px*var(--pnx-k,1));line-height:1;text-box:trim-both cap alphabetic;font-weight:700;color:var(--pnx-on-accent);background:var(--pnx-accent)}
 ${C} .pnx-step-title{font-size:calc(38px*var(--pnx-scale-title));margin:0}
