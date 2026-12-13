@@ -76,6 +76,7 @@ export function bindSplitters(ui: Ui, model: LayoutModel, work: Work): () => voi
     const minB = Number(B.dataset.min);
     const snapPx = SNAP_PX * scale();
     let snap: HTMLElement | null = null;
+    let moved = false;
     A.dataset.snap = ui.t('ui.gutter.snap');
     B.dataset.snap = A.dataset.snap;
     const railable = (p: HTMLElement): boolean => {
@@ -84,6 +85,7 @@ export function bindSplitters(ui: Ui, model: LayoutModel, work: Work): () => voi
     };
     const move = (ev: PointerEvent): void => {
       const want = pa + (row ? ev.clientX : ev.clientY) - x0;
+      moved ||= want !== pa;
       const hi = pa + pb - minB;
       const na = clamp(want, minA, hi);
       snap = want < minA - snapPx && railable(A) ? A : want > hi + snapPx && railable(B) ? B : null;
@@ -99,6 +101,8 @@ export function bindSplitters(ui: Ui, model: LayoutModel, work: Work): () => voi
       doc.body.classList.remove('pnx-ui-grabbing');
       A.classList.remove('snapping');
       B.classList.remove('snapping');
+      // A press without a move redraws nothing, so a double click still finds its gutter.
+      if (!moved) return;
       const grows = parts.map((p) => parseFloat(p.style.flexGrow) || 0);
       const sum = grows.reduce((a, b) => a + b, 0) || 1;
       prefs.set(

@@ -20,28 +20,45 @@ import { createDock } from './dock/dock';
 import { bindDockDrag } from './dock/drag';
 import { layoutDirty, layoutName } from './layouts/names';
 import type { Mounted } from './mount';
+import type { Ui } from './ui';
 import { createNotesView } from './panels/notes';
 import { createPhoneNav } from './phone/nav';
 import { createSlideViews } from './panels/slides';
 import { bindDocking } from './work/docking';
 import { bindHeads } from './work/heads';
 import { createWork } from './work/layout';
-import { createLayoutModel } from './work/model';
+import { type LayoutModel, createLayoutModel } from './work/model';
 import { bindSplitters } from './work/splitters';
 
 /** The parts of the speaker page after assembly, for the wiring and the boot. */
 export type Page = ReturnType<typeof assemblePage>;
 
+/**
+ * Follow the next slide setting: remember the last shown mode for the toggle, and draw the work
+ * area again when Off takes the panel out of the arrangement or brings it back.
+ */
+function trackNext(ui: Ui, model: LayoutModel): () => 'single' | 'strip' {
+  const { prefs } = ui;
+  let last: 'single' | 'strip' = prefs.get('nextMode') === 'strip' ? 'strip' : 'single';
+  let off = prefs.get('nextMode') === 'off';
+  prefs.subscribe((id) => {
+    if (id !== 'nextMode') return;
+    const v = prefs.get('nextMode');
+    if (v !== 'off') last = v;
+    if ((v === 'off') !== off) {
+      off = v === 'off';
+      model.changed();
+    }
+  });
+  return () => last;
+}
+
 /** Build the bar, the work area, the panels' views, the slide preview, the toolbar and the marks. */
 export function assemblePage(m: Mounted, edit: () => void) {
   const { ui, ctx, panels, slides } = m;
-  const { env, data, t, prefs, kit } = ui;
+  const { env, data, t, kit } = ui;
   const model = createLayoutModel(ui);
-  let lastNext: 'single' | 'strip' = prefs.get('nextMode') === 'strip' ? 'strip' : 'single';
-  prefs.subscribe((id) => {
-    const v = prefs.get('nextMode');
-    if (id === 'nextMode' && v !== 'off') lastNext = v;
-  });
+  const lastNext = trackNext(ui, model);
   // The bar is built after the status, which repaints it when the link changes.
   const bar: { b: Bar | null } = { b: null };
   const status = createStatus(ui, () => bar.b?.paint());
@@ -49,7 +66,7 @@ export function assemblePage(m: Mounted, edit: () => void) {
     status,
     layoutName: () => layoutName(ui),
     layoutDirty: () => layoutDirty(ui),
-    lastNext: () => lastNext,
+    lastNext,
   });
   const current = createPreview(env, data, slides, 'pnx-preview-current', {
     interactive: true,

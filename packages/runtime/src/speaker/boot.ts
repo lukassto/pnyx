@@ -31,6 +31,7 @@ function bindPageKeys(page: Page, dialogs: Dialogs, live: LiveState, wired: Wire
     env,
     createKeyActions(page, {
       goto,
+      layouts: dialogs.layouts,
       dev: () => live.dev,
       closeOverview: () => {
         if (!overview.isOpen()) return false;

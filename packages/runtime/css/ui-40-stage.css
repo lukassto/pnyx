@@ -79,6 +79,25 @@
   background: var(--pnx-chrome-whiteout);
   color: var(--pnx-chrome-blackout);
 }
+/* Demo open: a chip over the current slide while the audience sees a demo; a click closes it. */
+.pnx-ui-demo {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 4;
+  height: 28px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--pnx-ui-accent);
+  color: var(--pnx-ui-accent-ink);
+  font-weight: 600;
+  font-size: var(--pnx-ui-text-sm);
+  cursor: pointer;
+}
+.pnx-ui-demo[hidden] {
+  display: none;
+}
 /* The toolbar: one glass pill of tool groups that wraps instead of overflowing its panel. */
 .pnx-ui-dock {
   display: flex;

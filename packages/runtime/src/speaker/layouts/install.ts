@@ -9,6 +9,7 @@ import { type Lx, saveAsPop } from './acts';
 import { type Core, createCore } from './core';
 import { canSaveOver, createEdits } from './edit';
 import { laySwitcher } from './switcher';
+import { PRESETS } from '../logic/presets';
 import { type ViewId } from './tabs';
 import { createLayoutWindow } from './window';
 import { migrateNow } from './migrate';
@@ -33,6 +34,11 @@ export interface LayoutsApi {
   readonly revert: () => void;
   readonly restorePanels: () => void;
   readonly applyPreset: (id: string) => void;
+  /** Flip between the two talk layouts, Notes first and Mark (`S`). */
+  readonly flipMode: () => void;
+  /** Apply the next built-in layout after the one in use (`A`). */
+  readonly nextPreset: () => void;
+  readonly swapSides: () => void;
   /** Use the layout files of the dev server from now on, and offer to move browser layouts there. */
   readonly useFiles: (files: LayoutFiles) => void;
   readonly stop: () => void;
@@ -123,6 +129,13 @@ export function installLayouts(ui: Ui, deps: LayoutsDeps): LayoutsApi {
     revert: core.revert,
     restorePanels: core.restorePanels,
     applyPreset: core.applyPreset,
+    flipMode: () => core.applyPreset(ui.prefs.get('layoutId') === 'mark' ? 'notes-first' : 'mark'),
+    nextPreset: () => {
+      const ids = Object.keys(PRESETS);
+      const at = ids.indexOf(ui.prefs.get('layoutId'));
+      core.applyPreset(ids[(at + 1) % ids.length] ?? 'notes-first');
+    },
+    swapSides: core.swapSides,
     useFiles: (files) => {
       void core.store.attach(files).then((ok) => {
         const n = ok ? core.store.pending().length : 0;

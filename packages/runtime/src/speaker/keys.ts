@@ -2,7 +2,9 @@
 // SPDX-License-Identifier: MIT
 
 import type { Goto } from '../dom/goto';
+import type { LayoutsApi } from './layouts/install';
 import { h } from '../dom/h';
+import { goView } from '../dom/views';
 import { toggleFullscreen } from '../dom/wake';
 import type { KeyAction } from '../logic/keys';
 import { visibleMarks } from '../logic/state';
@@ -25,6 +27,7 @@ export interface KeyPorts {
   readonly togglePins: () => boolean;
   /** Close the overview grid; true when it was open. */
   readonly closeOverview: () => boolean;
+  readonly layouts: Pick<LayoutsApi, 'flipMode' | 'nextPreset' | 'swapSides'>;
 }
 
 /** Open the demo of the slide on show: inline on the deck, or in a window from this page. */
@@ -119,8 +122,13 @@ export function createKeyActions(p: Page, k: KeyPorts): (a: KeyAction) => void {
       session.motion(paused);
       ui.toast(t(paused ? 'toast.motionPaused' : 'toast.motionResumed'));
     },
+    mode: () => k.layouts.flipMode(),
+    // The speaker page has no split view, so V goes on to the deck.
+    view: () => goView(env, session, ui.data.deckId, 'notes', 'deck'),
     layout: (a) => {
-      if (a.op === 'nextPreview') {
+      if (a.op === 'cycle') k.layouts.nextPreset();
+      else if (a.op === 'swap') k.layouts.swapSides();
+      else if (a.op === 'nextPreview') {
         const off = ui.prefs.get('nextMode') === 'off';
         ui.set(
           'nextMode',

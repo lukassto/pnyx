@@ -176,3 +176,9 @@ html.pnx-audience[data-marknumbers='off'] .pnx-mark b {
   top: auto;
   min-width: 140px;
 }
+
+/* The pnyx mark is part of the slide. Runtime chrome keeps clear of its corner and never styles it. */
+html[data-pnx-mark='bottom-right'] :is(.pnx-controls, .pnx-handle) {
+  right: auto;
+  left: 20px;
+}

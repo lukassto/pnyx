@@ -59,6 +59,7 @@ export function laySwitcher(x: Lx, anchor: Element): void {
   ui.pops.closeAll();
   ui.tips.hide();
   const prev = previewer(x);
+  let open = true;
   let q = '';
   let sel = 0;
   const cs = curState(core);
@@ -95,7 +96,8 @@ export function laySwitcher(x: Lx, anchor: Element): void {
           core.use(e.key);
         },
         onmouseenter: () => {
-          prev.show(e, r, pop);
+          // A closing switcher still fades under the pointer; it shows no preview any more.
+          if (open) prev.show(e, r, pop);
         },
       },
       el(doc, 'div', { class: 'pnx-ui-mini' }, thumbTree(doc, e.tree)),
@@ -172,7 +174,13 @@ export function laySwitcher(x: Lx, anchor: Element): void {
     foot,
   );
   draw();
-  const pop = ui.pops.open(anchor, box, { align: 'start', onClose: prev.hide });
+  const pop = ui.pops.open(anchor, box, {
+    align: 'start',
+    onClose: () => {
+      open = false;
+      prev.hide();
+    },
+  });
   box.addEventListener('mouseleave', prev.hide);
   ui.env.win.requestAnimationFrame(() => {
     inp.focus();

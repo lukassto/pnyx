@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Lukas Stoll
 // SPDX-License-Identifier: MIT
 
-import { type Node, type Panel, isSplit, panelsIn } from './tree';
+import { type Prefs, validPref } from './prefs';
+import { type Node, type Panel, isSplit, mirror, panelsIn } from './tree';
 
 const A = (...area: Panel[]): Node => ({ area });
 const S = (dir: 'row' | 'column', ...parts: [number, Node][]): Node => ({
@@ -89,4 +90,42 @@ export function withMarks(n: Node): Node {
           }
         : x;
   return go(n);
+}
+
+/** `?layout=<preset>` in the address: that layout for this page load, never stored. */
+export function urlPrefs(search: string): { layoutId?: string; tree?: null } {
+  const id = new URLSearchParams(search).get('layout') ?? '';
+  return id in PRESETS ? { layoutId: id, tree: null } : {};
+}
+
+/** Pixels per rem: the deck gives the notes size in rem, the speaker page keeps pixels. */
+const REM_PX = 16;
+
+/** What the `presenter` block of a deck suggests: a layout, the side of the slide and a notes size. */
+export function deckPrefs(deck?: {
+  readonly layout?: string;
+  readonly side?: 'left' | 'right';
+  readonly notesSize?: number;
+}): Partial<Pick<Prefs, 'layoutId' | 'tree' | 'notesSize'>> {
+  const out: { layoutId?: string; tree?: Node | null; notesSize?: number } = {};
+  const known = deck?.layout !== undefined && deck.layout in PRESETS ? deck.layout : null;
+  if (known !== null) {
+    out.layoutId = known;
+    out.tree = null;
+  }
+  if (deck?.side !== undefined) {
+    const id = known ?? DEFAULT_PRESET;
+    const tree = presetTree(id);
+    const left = panelsIn(tree)[0] === 'current';
+    if (left !== (deck.side === 'left')) {
+      out.layoutId = id;
+      out.tree = mirror(tree);
+    }
+  }
+  const size =
+    deck?.notesSize === undefined
+      ? null
+      : validPref('notesSize', Math.round(deck.notesSize * REM_PX));
+  if (typeof size === 'number') out.notesSize = size;
+  return out;
 }

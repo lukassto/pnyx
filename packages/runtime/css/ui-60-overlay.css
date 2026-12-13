@@ -9,6 +9,8 @@
   backdrop-filter: blur(var(--pnx-ui-blur)) saturate(1.2);
   opacity: 0;
   visibility: hidden;
+  /* A closing dialog lets clicks through while it fades. */
+  pointer-events: none;
   transition:
     opacity var(--pnx-ui-base) var(--pnx-ui-ease),
     visibility 0s linear var(--pnx-ui-base);
@@ -16,6 +18,7 @@
 .pnx-ui-ovl.open {
   opacity: 1;
   visibility: visible;
+  pointer-events: auto;
   transition:
     opacity var(--pnx-ui-base) var(--pnx-ui-ease),
     visibility 0s;
@@ -133,6 +136,8 @@
   max-width: calc(100cqw - 16px);
   opacity: 0;
   transform: scale(0.96);
+  /* A closing popover lets the pointer through while it fades. */
+  pointer-events: none;
   transition:
     opacity 90ms var(--pnx-ui-ease),
     transform 90ms var(--pnx-ui-ease);
@@ -140,6 +145,7 @@
 .pnx-ui-pop.in {
   opacity: 1;
   transform: none;
+  pointer-events: auto;
   transition:
     opacity 140ms var(--pnx-ui-ease),
     transform 140ms var(--pnx-ui-ease);

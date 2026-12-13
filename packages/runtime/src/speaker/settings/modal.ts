@@ -124,6 +124,15 @@ export function createSettingsModal(ui: Ui, deps: SettingsDeps): SettingsModal {
     );
     modal.addEventListener('keydown', (e) => {
       const typing = (e.target as Element | null)?.closest('input,select,textarea');
+      if (e.key === 'Escape' && e.target === input) {
+        // Escape in the search clears it first, and closes the dialog when it is empty.
+        e.preventDefault();
+        e.stopPropagation();
+        if (!input.value) return ui.ovl.close();
+        input.value = '';
+        input.dispatchEvent(new Event('input'));
+        return;
+      }
       if (e.key !== '/' || typing) return;
       e.preventDefault();
       input.focus();

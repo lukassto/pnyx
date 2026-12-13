@@ -14,7 +14,7 @@ const TABS: readonly (readonly [tab: PhoneTab, icon: IconName])[] = [
 ];
 
 /** A tab of the phone remote: the current slide, the notes, the next slide or the slide list. */
-export type PhoneTab = 'cur' | 'notes' | 'next' | 'slides';
+type PhoneTab = 'cur' | 'notes' | 'next' | 'slides';
 
 /** The phone remote bar: four panel tabs plus previous and next slide. */
 export interface PhoneNav {

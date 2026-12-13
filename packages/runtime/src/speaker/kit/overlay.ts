@@ -36,6 +36,9 @@ export function createOverlays(kit: Kit, before: () => void): Overlays {
   const close = (): void => {
     for (const o of ovls.values()) o.classList.remove('open');
     cur = null;
+    // Keys go back to the page, not to a control of the closed dialog.
+    const focused = doc.activeElement as HTMLElement | null;
+    if (focused?.closest('.pnx-ui-ovl')) focused.blur();
   };
   for (const id of Object.keys(MODAL_CLASS) as OverlayId[]) {
     const modal = el(doc, 'div', { class: `pnx-ui-modal ${MODAL_CLASS[id]}`, role: 'dialog' });

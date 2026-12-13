@@ -12,7 +12,7 @@ import { HEX } from '../../logic/fields';
 import { seg, select, toggle } from '../kit/controls';
 import { type PickerDeps, openColourPicker } from '../kit/cpick';
 import { all, el, icon } from '../kit/dom';
-import { hexToOklch, toHex } from '../logic/colour';
+import { cssToOklch, toHex } from '../logic/colour';
 import type { HueChroma } from '../logic/prefs';
 import type { Ui } from '../ui';
 import type { Ctl, CtlInput } from './types';
@@ -158,7 +158,8 @@ export function inkCtl({ ui, b }: CtlInput): Ctl {
   const hexOf = (v: string): string => {
     if (HEX.test(v)) return v;
     const css = ui.env.win.getComputedStyle(ui.kit.app).getPropertyValue(named(v)).trim();
-    return hexToOklch(css) ? css : LOOK_UI_INK[0];
+    const parsed = cssToOklch(css);
+    return parsed ? toHex(parsed) : LOOK_UI_INK[0];
   };
   const btn = colourButton(ui, ui.t('ui.settings.choose'), (anchor) =>
     openColourPicker(pickerDeps(ui), anchor, {

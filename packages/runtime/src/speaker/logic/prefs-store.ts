@@ -111,10 +111,17 @@ export interface PrefStore {
   readonly subscribe: (fn: (id: PrefId) => void) => () => void;
 }
 
-/** Preferences over a key-value store. Failing storage keeps changes until the page closes. */
+/**
+ * Preferences over a key-value store. Failing storage keeps changes until the page closes. `once`
+ * holds values for this page load only, such as `?layout=`: they are read but never stored, and a
+ * change of such a value replaces it. `suggested` holds what the deck suggests, used the same way
+ * for the values the presenter has left at their defaults.
+ */
 export function createPrefStore(
   storage: KeyValueStore | null,
   dropLegacy: (ids: readonly string[]) => void,
+  once: Partial<Prefs> = {},
+  suggested: Partial<Prefs> = {},
 ): PrefStore {
   const read = (k: string): string | null => {
     try {
@@ -134,16 +141,29 @@ export function createPrefStore(
   const loaded = loadPrefs(read);
   for (const [k, v] of loaded.writes) write(k, v);
   if (loaded.dropLegacy) dropLegacy(LEGACY_DROPPED);
-  let cur: Prefs = loaded.prefs;
+  let stored: Prefs = loaded.prefs;
+  // A suggestion of the deck fills only what the presenter has not chosen, and is never stored.
+  const fill = Object.fromEntries(
+    Object.entries(suggested).filter(([k]) =>
+      samePref(stored[k as PrefId], DEFAULT_PREFS[k as PrefId]),
+    ),
+  ) as Partial<Prefs>;
+  const page: Partial<Prefs> = { ...fill, ...once };
+  let cur: Prefs = { ...stored, ...page };
+  let held = Object.keys(page).length > 0;
   const subs = new Set<(id: PrefId) => void>();
   return {
     get: (id) => cur[id],
     all: () => cur,
     set: (id, v) => {
       const old = cur[id];
-      if (samePref(old, v)) return undefined;
+      // The values of the address belong together: the first change to one of them keeps them all.
+      const release = held && id in page;
+      if (samePref(old, v) && !release) return undefined;
       cur = { ...cur, [id]: v };
-      write(prefsKey(PREFS_VERSION), JSON.stringify(diffPrefs(cur)));
+      stored = release ? cur : { ...stored, [id]: v };
+      if (release) held = false;
+      write(prefsKey(PREFS_VERSION), JSON.stringify(diffPrefs(stored)));
       subs.forEach((fn) => {
         fn(id);
       });

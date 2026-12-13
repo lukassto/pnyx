@@ -18,6 +18,7 @@ import { bindTips } from './kit/tip';
 import { createToasts } from './kit/toast';
 import type { RecentPort } from './kit/cpick';
 import { createPrefStore } from './logic/prefs-store';
+import { deckPrefs, urlPrefs } from './logic/presets';
 import { createTalk } from './talk';
 import { type Ui, emptyActions, prefSetter } from './ui';
 import { type Panels, createPanels } from './work/panels';
@@ -64,9 +65,14 @@ export function mountSpeaker(env: Env, input: BootInput, settings: Settings): Mo
   doc.documentElement.setAttribute('data-pnx-mark', markCorner(tpl.content));
   const { slides, builds, session } = createNotesSession(env, data, tpl);
   takeHandoff(env, session, data.deckId);
-  const prefs = createPrefStore(env.storage, (ids) => {
-    for (const id of ids) settings.write(id as SettingId, null, true);
-  });
+  const prefs = createPrefStore(
+    env.storage,
+    (ids) => {
+      for (const id of ids) settings.write(id as SettingId, null, true);
+    },
+    urlPrefs(env.win.location.search),
+    deckPrefs(data.presenter),
+  );
   const app = el(doc, 'div', { class: 'pnx-ui-app' });
   root.replaceChildren(app);
   const kit = createKit(env, t, app, () => prefs.get('tips'));
