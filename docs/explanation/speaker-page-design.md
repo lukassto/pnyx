@@ -313,7 +313,7 @@ Save as new opens a small form under the button: the name, Mine or This project,
 
 The chip, `Shift+L` and the palette open the switcher. It has the current layout with its state and actions, a search field, and lists: Pinned (with `Alt+1` to `Alt+9`), Recent, This project, Mine and Built in. Enter applies, the arrow keys move, and hovering a row shows a larger preview of its tree with its name and where it is saved. The footer has Save as new and Open layout window.
 
-### The Layout window
+### The layout window
 
 `Shift+Alt+L`, the switcher footer or the palette open the window. It has three views in a sidebar: Layouts, Panels and View. Layouts has:
 
