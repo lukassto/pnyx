@@ -7,6 +7,7 @@ import type { UiKey } from './en';
 import { deFields } from './de-fields';
 import { deLayout } from './de-layout';
 import { deSpeaker } from './de-speaker';
+import { deUiLayoutsWin3 } from './de-ui-layouts-win-3';
 import { deUiPalette } from './de-ui-palette';
 import { deUiSettings2 } from './de-ui-settings-2';
 import { deUiSettings } from './de-ui-settings';
@@ -137,6 +138,7 @@ export const de: Record<UiKey, string> = {
   ...deFields,
   ...deLayout,
   ...deSpeaker,
+  ...deUiLayoutsWin3,
   ...deUiPalette,
   ...deUiSettings2,
   ...deUiSettings,

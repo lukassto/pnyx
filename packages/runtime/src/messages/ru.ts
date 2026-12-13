@@ -7,6 +7,7 @@ import type { UiKey } from './en';
 import { ruFields } from './ru-fields';
 import { ruLayout } from './ru-layout';
 import { ruSpeaker } from './ru-speaker';
+import { ruUiLayoutsWin3 } from './ru-ui-layouts-win-3';
 import { ruUiPalette } from './ru-ui-palette';
 import { ruUiSettings2 } from './ru-ui-settings-2';
 import { ruUiSettings } from './ru-ui-settings';
@@ -136,6 +137,7 @@ export const ru: Record<UiKey, string> = {
   ...ruFields,
   ...ruLayout,
   ...ruSpeaker,
+  ...ruUiLayoutsWin3,
   ...ruUiPalette,
   ...ruUiSettings2,
   ...ruUiSettings,

@@ -62,3 +62,21 @@ describe('the saved layout format and the tree of the speaker page', () => {
     ).toMatchObject({ scope: 'project', project: 'd1', dock: 'left', used: 5, tags: ['a'] });
   });
 });
+
+describe('missingPanels', () => {
+  it('names the panels of a saved tree that this page cannot draw', async () => {
+    const { missingPanels } = await import('../../../src/speaker/layouts/adapt');
+    const { parseTree } = await import('../../../src/logic/layout-tree');
+    const tree = parseTree({
+      v: 1,
+      root: {
+        dir: 'row',
+        parts: [
+          { ratio: 60, node: { area: ['notes', 'tools'] } },
+          { ratio: 40, node: { area: ['slides', 'timer'] } },
+        ],
+      },
+    })!;
+    expect(missingPanels(tree)).toEqual(['timer']);
+  });
+});

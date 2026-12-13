@@ -5,7 +5,7 @@ import { ENV_SPEAKER_FOLDERS_PROJECT, ENV_SPEAKER_FOLDERS_USER } from '../../con
 import type { MyLayouts, SavedLayout } from '../../logic/my-layouts';
 import { PRESETS } from '../logic/presets';
 import { type Node, isSplit } from '../logic/tree';
-import { type Dock, type LayoutMeta, fromSaved, readMeta } from './adapt';
+import { type Dock, type LayoutMeta, fromSaved, missingPanels, readMeta } from './adapt';
 
 /** Where a layout lives, as the cards and the switcher show it. */
 export type Scope = 'preset' | 'user' | 'project' | 'other';
@@ -20,6 +20,8 @@ export interface Entry {
   readonly scope: Scope;
   readonly dock: Dock | null;
   readonly tags: readonly string[];
+  /** Panels the layout names that this page does not have; they are skipped when it is applied. */
+  readonly miss: readonly string[];
   /** The saved layout and its facts; absent for built-in ones. */
   readonly item?: SavedLayout;
   readonly meta?: LayoutMeta;
@@ -45,6 +47,7 @@ export function entriesOf(list: MyLayouts, project: string): Entry[] {
     scope: 'preset',
     dock: null,
     tags: [],
+    miss: [],
     def: false,
   }));
   const mine: Entry[] = [];
@@ -60,6 +63,7 @@ export function entriesOf(list: MyLayouts, project: string): Entry[] {
       scope: scopeIn(meta, project),
       dock: meta.dock ?? 'bottom',
       tags: meta.tags,
+      miss: missingPanels(item.tree),
       item,
       meta,
       name: item.name,
