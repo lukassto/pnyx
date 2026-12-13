@@ -58,8 +58,8 @@ See [use pnyx with an AI agent](docs/how-to/use-with-agents.md).
 Once your agent is connected, one sentence is enough:
 
 ```text
-Create a 10 minute presentation about how microchips are made, with pnyx.
-Use a calm, modern look and add speaker notes.
+Use pnyx to build a 10 minute talk that introduces pnyx to a team of developers:
+what it is, how it works and a live demo. Calm modern look, with speaker notes.
 ```
 
 The agent writes the deck, checks it and gives you the Deck and Presenter addresses.
