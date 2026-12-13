@@ -1,41 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { readLayouts } from '../../../src/logic/my-layouts';
-import { createSettings } from '../../../src/logic/settings';
-import { type Core, createCore } from '../../../src/speaker/layouts/core';
-import { canSaveOver, createEdits, curState } from '../../../src/speaker/layouts/edit';
+import { canSaveOver, curState } from '../../../src/speaker/layouts/edit';
 import { presetTree } from '../../../src/speaker/logic/presets';
-import { createPrefStore } from '../../../src/speaker/logic/prefs-store';
 import { mirror } from '../../../src/speaker/logic/tree';
-import { memoryStorage } from '../../helpers/fakes';
-
-function setup(project = 'deck-a') {
-  const storage = memoryStorage();
-  const prefs = createPrefStore(storage, () => undefined);
-  const settings = createSettings(storage, project);
-  const toasts: { msg: string; undo: (() => void) | undefined }[] = [];
-  let n = 0;
-  const core: Core = createCore({
-    prefs,
-    settings,
-    model: {
-      base: () => prefs.get('tree') ?? presetTree(prefs.get('layoutId')),
-      commit: (tree, id) => {
-        prefs.set('tree', tree);
-        if (id !== 'custom') prefs.set('layoutId', id);
-      },
-    },
-    toast: (msg, o) => {
-      toasts.push({ msg, undo: o?.undo });
-      return () => undefined;
-    },
-    t: (k, v) => (v ? `${k} ${JSON.stringify(v)}` : k),
-    now: () => 1000,
-    newId: () => `l${n++}`,
-    project: { id: project, name: 'Quarterly review' },
-  });
-  const undo = () => toasts.at(-1)?.undo?.();
-  return { core, edits: createEdits(core), prefs, settings, toasts, undo };
-}
+import { setup } from './core-rig';
 
 describe('saving layouts', () => {
   it('marks a moved preset as changed and saves it as a new layout of the scope, with Undo', () => {

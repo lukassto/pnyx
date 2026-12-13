@@ -8,6 +8,7 @@ import {
   loadPrefs,
   prefsKey,
 } from '../../src/speaker/logic/prefs-store';
+import { deckPrefs, urlPrefs } from '../../src/speaker/logic/presets';
 
 const memory = (init: Record<string, string> = {}) => {
   const m = new Map(Object.entries(init));
@@ -91,6 +92,56 @@ describe('versioned storage', () => {
     const again = createPrefStore(s, () => dropped.push('again'));
     expect(again.get('theme')).toBe('paper');
     expect(dropped).not.toContain('again');
+  });
+
+  it('reads values of the address without storing them until one of them changes', () => {
+    const s = memory();
+    const store = createPrefStore(s, () => undefined, { layoutId: 'mark', tree: null });
+    expect(store.get('layoutId')).toBe('mark');
+    store.set('theme', 'paper');
+    expect(JSON.parse(s.m.get(prefsKey(PREFS_VERSION))!)).toEqual({ theme: 'paper' });
+    expect(createPrefStore(s, () => undefined).get('layoutId')).not.toBe('mark');
+    expect(store.set('tree', null)).toBeNull();
+    expect(JSON.parse(s.m.get(prefsKey(PREFS_VERSION))!)).toMatchObject({ layoutId: 'mark' });
+    expect(store.set('tree', null)).toBeUndefined();
+  });
+
+  it('takes a built-in layout from ?layout= and ignores other names', () => {
+    expect(urlPrefs('?layout=notes-only')).toEqual({ layoutId: 'notes-only', tree: null });
+    expect(urlPrefs('?layout=nope')).toEqual({});
+    expect(urlPrefs('')).toEqual({});
+  });
+
+  it('turns the presenter block of a deck into a layout and a notes size in pixels', () => {
+    expect(deckPrefs({ layout: 'mark', notesSize: 1.5 })).toEqual({
+      layoutId: 'mark',
+      tree: null,
+      notesSize: 24,
+    });
+    expect(deckPrefs({ layout: 'nope' })).toEqual({});
+    expect(deckPrefs(undefined)).toEqual({});
+    expect(deckPrefs({ side: 'left' })).toEqual({});
+    const right = deckPrefs({ side: 'right' });
+    expect(right.layoutId).toBe('notes-first');
+    expect(right.tree).not.toBeNull();
+  });
+
+  it('uses a suggestion of the deck only where the presenter chose nothing, and stores none', () => {
+    const s = memory();
+    const first = createPrefStore(s, () => undefined, {}, { layoutId: 'mark', tree: null });
+    expect(first.get('layoutId')).toBe('mark');
+    first.set('theme', 'paper');
+    expect(JSON.parse(s.m.get(prefsKey(PREFS_VERSION))!)).toEqual({ theme: 'paper' });
+    first.set('layoutId', 'balanced');
+    const again = createPrefStore(s, () => undefined, {}, { layoutId: 'mark', tree: null });
+    expect(again.get('layoutId')).toBe('balanced');
+    const address = createPrefStore(
+      s,
+      () => undefined,
+      { layoutId: 'stage', tree: null },
+      { layoutId: 'mark' },
+    );
+    expect(address.get('layoutId')).toBe('stage');
   });
 
   it('survives storage that throws', () => {

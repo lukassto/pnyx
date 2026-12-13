@@ -119,6 +119,18 @@ describe('popovers, menus and dialogs', () => {
     o.close();
     expect(o.current()).toBeNull();
   });
+
+  it('gives the keys back to the page when a dialog closes', () => {
+    const { kit } = testKit();
+    const o = createOverlays(kit, () => undefined);
+    const b = document.createElement('button');
+    o.modal('settings').append(b);
+    o.open('settings');
+    b.focus();
+    expect(document.activeElement).toBe(b);
+    o.close();
+    expect(document.activeElement).not.toBe(b);
+  });
 });
 
 describe('controls', () => {

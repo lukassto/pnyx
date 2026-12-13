@@ -42,6 +42,14 @@ describe('the settings dialog', () => {
     expect(ui.settings.get('laserTrail')).toBe('long');
   });
 
+  it('shows the named marker colour of the product, also when it is an oklch token', () => {
+    const { ui } = withSettings();
+    ui.kit.app.style.setProperty('--pnx-chrome-mark-magenta', 'oklch(0.6 0.26 345)');
+    ui.act.openSettings('marks');
+    expect($('.pnx-ui-colorbtn code', row('markColor')).textContent).not.toBe('#FF4D4F');
+    expect($('.pnx-ui-colorbtn code', row('markColor')).textContent).toMatch(/^#[0-9A-F]{6}$/);
+  });
+
   it('resets one row with a toast that undoes it', () => {
     const { ui } = withSettings();
     ui.prefs.set('density', 'compact');
@@ -94,6 +102,21 @@ describe('the settings dialog', () => {
     input.value = 'zzz';
     input.dispatchEvent(new Event('input'));
     expect($('.pnx-ui-empty').textContent).toBe('No settings match');
+  });
+
+  it('clears the search with Escape, and closes when the search is empty', () => {
+    const { ui } = withSettings();
+    ui.act.openSettings();
+    const input = $('.pnx-ui-search input') as HTMLInputElement;
+    input.value = 'laser';
+    input.dispatchEvent(new Event('input'));
+    const esc = () =>
+      input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    esc();
+    expect(input.value).toBe('');
+    expect(ui.ovl.current()).toBe('settings');
+    esc();
+    expect(ui.ovl.current()).toBeNull();
   });
 
   it('calls the layout deps from the Layout tab', () => {
