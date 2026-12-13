@@ -53,6 +53,17 @@ pnyx init --write   # edits the MCP config files directly, after showing a diff
 
 See [use pnyx with an AI agent](docs/how-to/use-with-agents.md).
 
+### Or just ask your agent
+
+Once your agent is connected, one sentence is enough:
+
+```text
+Create a 10 minute presentation about the history of the bicycle with pnyx.
+Use a calm, modern look and add speaker notes.
+```
+
+The agent writes the deck, checks it and gives you the Deck and Presenter addresses.
+
 PNG and PDF export, `render` and `lint` need a browser: `pnyx doctor` checks your setup and `pnyx init --with-browser` installs Chromium. Everything else works without it, see [install pnyx](docs/how-to/install.md#what-is-optional).
 
 ## What you get
