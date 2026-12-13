@@ -93,7 +93,7 @@ export function createPanels(ui: Ui): Panels {
   });
   const notesText = el(doc, 'div', { class: 'w' });
   const notesBody = el(doc, 'div', { class: 'pnx-ui-notes-body' }, notesText);
-  const nextName = el(doc, 'span', { class: 'pnx-ui-hint hintc' });
+  const nextName = el(doc, 'span', { class: 'pnx-ui-hint hintc nextname' });
   const nextBody = el(doc, 'div', { class: 'pnx-ui-nextbody' });
   const slideCount = el(doc, 'span', { class: 'pnx-ui-hint hintc' });
   const slideList = el(doc, 'div', { class: 'pnx-ui-slist' });

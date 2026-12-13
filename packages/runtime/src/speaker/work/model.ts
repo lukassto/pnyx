@@ -3,7 +3,15 @@
 
 import { presetTree } from '../logic/presets';
 import { type Node, type Panel, prune } from '../logic/tree';
+import { animatesNow } from '../logic/motion';
 import type { Ui } from '../ui';
+
+/** The promises of a view transition. */
+interface ViewTransitionLike {
+  readonly ready: Promise<unknown>;
+  readonly finished: Promise<unknown>;
+  readonly updateCallbackDone: Promise<unknown>;
+}
 
 /** The arrangement on the page: the tree, which panels show, and changes with Undo. */
 export interface LayoutModel {
@@ -35,10 +43,15 @@ export function createLayoutModel(ui: Ui): LayoutModel {
     prefs.set('layoutId', id);
   };
   const run = (f: () => void): void => {
-    const doc = ui.doc as Document & { startViewTransition?: (cb: () => void) => unknown };
-    if (ui.settings.get('motion') !== 'off' && typeof doc.startViewTransition === 'function')
-      doc.startViewTransition(f);
-    else f();
+    const doc = ui.doc as Document & {
+      startViewTransition?: (cb: () => void) => ViewTransitionLike;
+    };
+    if (animatesNow(ui) && typeof doc.startViewTransition === 'function') {
+      // A transition the browser aborts (a hidden tab, a second change) rejects its promises; the
+      // change itself has already run, so the rejections carry no news.
+      const vt = doc.startViewTransition(f);
+      for (const pr of [vt.ready, vt.finished, vt.updateCallbackDone]) pr.catch(() => undefined);
+    } else f();
   };
   return {
     base,
