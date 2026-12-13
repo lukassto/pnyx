@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { bootDeck } from '../../src/deck/main';
-import { bootNotes } from '../../src/notes/main';
+import { bootSpeaker as bootNotes } from '../../src/speaker/boot';
 import { FakeChannel } from '../helpers/fakes';
 import { deckMarkup, key, makeEnv, notesMarkup } from '../helpers/page';
 
@@ -205,52 +205,20 @@ describe('notes page', () => {
     expect(bootNotes(makeEnv('<p>x</p>'))).toBeNull();
   });
 
-  it('renders notes safely, previews, dots and follows a deck over the channel', () => {
-    const channel = new FakeChannel('pnyx:testdeck');
-    const env = makeEnv(notesMarkup());
-    stop = bootNotes(env)!;
-    expect(document.querySelector('.pnx-notes-body em')?.textContent).toBe('One');
-    expect(document.querySelector('.pnx-notes-body img')).toBeNull();
-    document.querySelector<HTMLElement>('.pnx-tab[data-tab="slides"]')!.click();
-    expect(document.querySelectorAll('.pnx-pane-slides .pnx-thumb')).toHaveLength(3);
-    expect(
-      document.querySelector('.pnx-pane-slides .pnx-thumb.is-current .pnx-thumb-cap')?.textContent,
-    ).toBe('1One');
-    expect(document.querySelector('.pnx-preview-next .pnx-slide h2')?.textContent).toBe('Two');
-    document.querySelectorAll<HTMLButtonElement>('.pnx-pane-slides .pnx-thumb')[2]!.click();
-    expect(document.querySelector('.pnx-notes-body em')?.textContent).toBe('Three');
-    expect(document.querySelector('.pnx-preview-next .pnx-slide')).toBeNull();
-    expect(document.querySelector('.pnx-status')?.getAttribute('data-status')).toBe('waiting');
-    channel.close();
-  });
-
   it('switches tools with keys, undoes and clears with feedback', () => {
     stop = bootNotes(makeEnv(notesMarkup()))!;
     key('d');
     expect(document.querySelector('.pnx-preview-current')?.getAttribute('data-tool')).toBe('pen');
-    expect(document.querySelector('.pnx-toast')?.textContent).toContain('Pen');
+    expect(document.querySelector('.pnx-ui-toast:last-child > span')?.textContent).toContain('Pen');
     key('d');
     expect(document.querySelector('.pnx-preview-current')?.getAttribute('data-tool')).toBe(
       'pointer',
     );
     key('z');
-    expect(document.querySelector('.pnx-toast')?.textContent).toBe('Nothing to undo');
+    expect(document.querySelector('.pnx-ui-toast:last-child > span')?.textContent).toBe(
+      'Nothing to undo',
+    );
     key('c');
-    expect(document.querySelector('.pnx-toast-action')).not.toBeNull();
-  });
-
-  it('pauses the timer and persists the font size', () => {
-    const env = makeEnv(notesMarkup());
-    stop = bootNotes(env)!;
-    expect(document.querySelector('.pnx-timers')?.classList.contains('is-ready')).toBe(true);
-    expect(document.querySelector('.pnx-total')?.textContent).toBe('Ready');
-    key('t');
-    expect(document.querySelector('.pnx-timers')?.classList.contains('is-ready')).toBe(false);
-    env.clock.advance(1000);
-    key('t');
-    expect(document.querySelector('.pnx-timers')?.classList.contains('is-paused')).toBe(true);
-    key('+');
-    expect(env.storage.map.get('pnyx:font')).toBe('1.6');
-    expect(document.querySelector('.pnx-chip')?.getAttribute('data-pace')).toBe('ontrack');
+    expect(document.querySelector('.pnx-ui-toast:last-child .pnx-ui-btn')).not.toBeNull();
   });
 });

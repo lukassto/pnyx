@@ -38,6 +38,10 @@ export type KeyAction =
   | { t: 'tab'; index: number }
   /** The command palette, Ctrl or Cmd+K. */
   | { t: 'palette' }
+  /** The settings of the speaker page: comma, or Ctrl or Cmd+comma. */
+  | { t: 'settings' }
+  /** Cycle the themes of the speaker page, Shift+D. */
+  | { t: 'theme' }
   /** Flip between the Notes first and Mark modes. */
   | { t: 'mode' }
   /** Remove every mark of the slide on show, with undo. */
@@ -135,13 +139,19 @@ const NOTES: Readonly<Record<string, KeyAction>> = {
 const lookup = (table: Readonly<Record<string, KeyAction>>, key: string): KeyAction | null =>
   Object.hasOwn(table, key) ? (table[key] ?? null) : null;
 
+/** Keys of the speaker page that need Shift, by lower-cased key. L alone is the laser; with Shift it opens the layouts. */
+const SHIFTED: Readonly<Record<string, KeyAction>> = {
+  e: { t: 'edit' },
+  a: { t: 'layout', op: 'swap' },
+  t: { t: 'timer', op: 'reset' },
+  delete: { t: 'clearMarks' },
+  l: { t: 'layouts' },
+  d: { t: 'theme' },
+};
+
 function notesAction(k: string, low: string, shift: boolean): KeyAction | null {
-  if (low === 'e' && shift) return { t: 'edit' };
-  if (low === 'a' && shift) return { t: 'layout', op: 'swap' };
+  if (shift && Object.hasOwn(SHIFTED, low)) return SHIFTED[low] ?? null;
   if (low === 'z') return shift ? { t: 'redo' } : { t: 'undo' };
-  if (low === 'delete' && shift) return { t: 'clearMarks' };
-  // L alone is the laser; with Shift it opens the layouts.
-  if (low === 'l' && shift) return { t: 'layouts' };
   const tool = (TOOLS as Record<string, ToolName | undefined>)[low];
   if (tool !== undefined) return { t: 'tool', tool };
   if (/^[1-4]$/.test(k)) return { t: 'color', index: Number(k) - 1 };
@@ -158,6 +168,7 @@ function modAction(e: KeyInfo): KeyAction | null {
   if (e.altKey === true) return null;
   const low = e.key.toLowerCase();
   if (low === 'k') return { t: 'palette' };
+  if (low === ',') return { t: 'settings' };
   if (low === 'z') return e.shiftKey === true ? { t: 'redo' } : { t: 'undo' };
   return null;
 }
@@ -195,6 +206,8 @@ export function mapKey(e: KeyInfo, page: Page): KeyAction | null {
   if (e.altKey === true) return altAction(e);
   if (e.shiftKey === true && (e.key === 'PageDown' || e.key === 'PageUp'))
     return { t: 'notesScroll', dir: e.key === 'PageDown' ? 1 : -1 };
+  // The speaker page opens its settings on comma; W stays the white screen there.
+  if (e.key === ',') return { t: 'settings' };
   return mapWith(e, notesAction);
 }
 

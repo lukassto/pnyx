@@ -7,6 +7,18 @@ import type { UiKey } from './en';
 import { ruFields } from './ru-fields';
 import { ruLayout } from './ru-layout';
 import { ruSpeaker } from './ru-speaker';
+import { ruUiLayoutsWin3 } from './ru-ui-layouts-win-3';
+import { ruUiLayoutsFiles } from './ru-ui-layouts-files';
+import { ruUiPalette } from './ru-ui-palette';
+import { ruUiSettings2 } from './ru-ui-settings-2';
+import { ruUiSettings } from './ru-ui-settings';
+import { ruUiLayoutsWin2 } from './ru-ui-layouts-win-2';
+import { ruUiLayoutsWin } from './ru-ui-layouts-win';
+import { ruUiTools } from './ru-ui-tools';
+import { ruUiLayouts } from './ru-ui-layouts';
+import { ruUiWork } from './ru-ui-work';
+import { ruUiBar } from './ru-ui-bar';
+import { ruUiKit } from './ru-ui-kit';
 import { ruPresenter } from './ru-presenter';
 
 export const ru: Record<UiKey, string> = {
@@ -126,4 +138,16 @@ export const ru: Record<UiKey, string> = {
   ...ruFields,
   ...ruLayout,
   ...ruSpeaker,
+  ...ruUiLayoutsWin3,
+  ...ruUiLayoutsFiles,
+  ...ruUiPalette,
+  ...ruUiSettings2,
+  ...ruUiSettings,
+  ...ruUiLayoutsWin2,
+  ...ruUiLayoutsWin,
+  ...ruUiTools,
+  ...ruUiLayouts,
+  ...ruUiWork,
+  ...ruUiBar,
+  ...ruUiKit,
 };

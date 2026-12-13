@@ -11,6 +11,9 @@ import { refuseOwnOrigin } from './own-origin';
 import type { BuildRequest, BuiltDeck } from './build-core';
 import { failWith } from '../errors';
 import { createEditHandlers } from './edit';
+import { createLayoutFiles } from './layout-files';
+import { createLayoutHandlers } from './presenter-layouts';
+import { dirname } from '../paths';
 import { removeSession, writeSession } from './session-file';
 import { findingLine, uniqueFindings } from './dev-report';
 import { withLayout } from '../present/layouts';
@@ -78,6 +81,17 @@ async function openPresenter(deps: ServeDeps, input: DevInput, url: string): Pro
     input.report(opened.error.map((p) => `${p.message} ${p.fix ?? ''}`).join(' '), true);
 }
 
+/** The presenter layout files: the per-user folder and `presenter-layouts/` next to the deck. */
+const layoutHandlers = (deps: ServeDeps, deck: string) =>
+  createLayoutHandlers(
+    createLayoutFiles({
+      user: deps.userLayouts,
+      project: deps.fs,
+      deckDir: dirname(deck),
+      home: deps.userHome?.root,
+    }),
+  );
+
 /** Builds with live reload, serves, and rebuilds when a file changes. A failed rebuild keeps the last good build. */
 export async function devService(
   deps: ServeDeps,
@@ -102,6 +116,7 @@ export async function devService(
     live: true,
     scripts: { sync: SYNC_RUNTIME_JS, edit: EDIT_RUNTIME_JS },
     edit,
+    layouts: layoutHandlers(deps, first.value.loaded.file),
   });
   if (!started.ok) return started;
   const server = started.value;
@@ -146,10 +161,15 @@ export async function devService(
       await rebuild();
     }
   };
-  // The marks file is written by this server while the talk runs; a rebuild for it would reload
-  // the speaker page mid-talk and drop the token of its address, so it is no source to watch.
+  // The marks file and the presenter layouts are written by this server while the talk runs; a
+  // rebuild for them would reload the speaker page mid-talk and drop the token of its address, so
+  // they are no source to watch.
   const marksFile = `${first.value.loaded.file.split(/[\\/]/).pop()?.replace(/\.md$/, '') ?? ''}${APP_DEFAULTS.files.marksSuffix}`;
-  const stop = deps.watcher.watch(deps.fs.root, [input.output, marksFile], () => void rebuild());
+  const stop = deps.watcher.watch(
+    deps.fs.root,
+    [input.output, marksFile, APP_DEFAULTS.files.presenterLayoutsDir],
+    () => void rebuild(),
+  );
   await untilAborted(input.signal);
   stop();
   await removeSession(deps);

@@ -63,6 +63,127 @@ export const ENV_PRESENT_RESTORE_TOAST_MS = 6000 as const;
 
 export const ENV_PRESENT_LONG_PRESS_MS = 600 as const;
 
+export const ENV_SPEAKER_TIP_DELAY_MS = 450 as const;
+
+export const ENV_SPEAKER_TIP_NEIGHBOUR_MS = 300 as const;
+
+export const ENV_SPEAKER_TOAST_LIFE_MS = 4000 as const;
+
+export const ENV_SPEAKER_TOAST_HOVER_MS = 1500 as const;
+
+export const ENV_SPEAKER_HINT_DELAY_MS = 900 as const;
+
+export const ENV_SPEAKER_RUN_DELAY_MS = 60 as const;
+
+export const ENV_SPEAKER_ACCENT_HUE = 275 as const;
+
+export const ENV_SPEAKER_ACCENT_CHROMA = 0.17 as const;
+
+export const ENV_SPEAKER_ACCENTS = [
+  { hue: 275, chroma: 0.17, id: 'iris' },
+  { hue: 250, chroma: 0.16, id: 'azure' },
+  { hue: 228, chroma: 0.13, id: 'sky' },
+  { hue: 205, chroma: 0.12, id: 'cyan' },
+  { hue: 303, chroma: 0.18, id: 'violet' },
+  { hue: 330, chroma: 0.19, id: 'orchid' },
+  { hue: 358, chroma: 0.19, id: 'rose' },
+  { hue: 32, chroma: 0.17, id: 'coral' },
+  { hue: 75, chroma: 0.16, id: 'amber' },
+  { hue: 255, chroma: 0.035, id: 'slate' },
+  { hue: 85, chroma: 0.05, id: 'sand', cue: false },
+  { hue: 0, chroma: 0, id: 'mono', cue: false },
+] as const;
+
+export const ENV_SPEAKER_CUE_CHROMA_MAX = 0.15 as const;
+
+export const ENV_SPEAKER_CUES_DO_HUE = 250 as const;
+
+export const ENV_SPEAKER_CUES_DO_CHROMA = 0.15 as const;
+
+export const ENV_SPEAKER_CUES_ASK_HUE = 305 as const;
+
+export const ENV_SPEAKER_CUES_ASK_CHROMA = 0.16 as const;
+
+export const ENV_SPEAKER_CUES_POINT_HUE = 50 as const;
+
+export const ENV_SPEAKER_CUES_POINT_CHROMA = 0.15 as const;
+
+export const ENV_SPEAKER_CUES_PAUSE_HUE = 88 as const;
+
+export const ENV_SPEAKER_CUES_PAUSE_CHROMA = 0.13 as const;
+
+export const ENV_SPEAKER_CUES_TIME_HUE = 8 as const;
+
+export const ENV_SPEAKER_CUES_TIME_CHROMA = 0.16 as const;
+
+export const ENV_SPEAKER_CUES_DEMO_HUE = 195 as const;
+
+export const ENV_SPEAKER_CUES_DEMO_CHROMA = 0.09 as const;
+
+export const ENV_SPEAKER_FOLDERS_USER = '~/.config/pnyx/presenter-layouts/' as const;
+
+export const ENV_SPEAKER_FOLDERS_PROJECT = './presenter-layouts/' as const;
+
+export const ENV_SPEAKER_SERVER_COMMAND = 'pnyx dev deck.md' as const;
+
+export const ENV_SPEAKER_PREFS_THEME = 'graphite' as const;
+
+export const ENV_SPEAKER_PREFS_DENSITY = 'comfortable' as const;
+
+export const ENV_SPEAKER_PREFS_NOTES_SIZE_PX = 22 as const;
+
+export const ENV_SPEAKER_PREFS_NOTES_SIZE_MIN = 14 as const;
+
+export const ENV_SPEAKER_PREFS_NOTES_SIZE_MAX = 56 as const;
+
+export const ENV_SPEAKER_PREFS_DISPLAY_SIZE = 'auto' as const;
+
+export const ENV_SPEAKER_PREFS_TIMER_MODE = 'both' as const;
+
+export const ENV_SPEAKER_PREFS_TOLERANCE_SEC = 15 as const;
+
+export const ENV_SPEAKER_PREFS_TIMER_START = 'manual' as const;
+
+export const ENV_SPEAKER_PREFS_CLOCK = '24' as const;
+
+export const ENV_SPEAKER_PREFS_WARN_AT_MIN = '5' as const;
+
+export const ENV_SPEAKER_PREFS_NEXT_MODE = 'single' as const;
+
+export const ENV_SPEAKER_PREFS_NEXT_COUNT = 3 as const;
+
+export const ENV_SPEAKER_PREFS_SLIDE_DEFAULT_SEC = 120 as const;
+
+export const ENV_SPEAKER_PREFS_BUDGET_MODE = 'spread' as const;
+
+export const ENV_SPEAKER_PREFS_BUDGET_MIN_SEC = 15 as const;
+
+export const ENV_SPEAKER_PREFS_BUDGET_STEP_SEC = 5 as const;
+
+export const ENV_SPEAKER_PREFS_CUE_STYLE = 'card' as const;
+
+export const ENV_SPEAKER_PREFS_STATUS_LABEL = 'auto' as const;
+
+export const ENV_SPEAKER_PREFS_DOCK = 'bottom' as const;
+
+export const ENV_SPEAKER_PREFS_LAYOUT_ID = 'notes-first' as const;
+
+export const ENV_SPEAKER_PREFS_LAYOUT_SCOPE = 'user' as const;
+
+export const ENV_SPEAKER_PREFS_BAR_START = ['title', 'status', 'layout'] as const;
+
+export const ENV_SPEAKER_PREFS_BAR_CENTER = ['timer', 'pace', 'budget'] as const;
+
+export const ENV_SPEAKER_PREFS_BAR_END = ['counter', 'next', 'palette', 'settings'] as const;
+
+export const ENV_SPEAKER_PREFS_PINS = ['p:notes-first'] as const;
+
+export const ENV_SPEAKER_PREFS_RECENT_COLOURS = 6 as const;
+
+export const ENV_SPEAKER_PREFS_RECENT_LAYOUTS = 5 as const;
+
+export const ENV_SPEAKER_PREFS_RECENT_COMMANDS = 4 as const;
+
 export const ENV_PAGES_DECK = 'index.html' as const;
 
 export const ENV_PAGES_NOTES = 'notes.html' as const;
@@ -96,3 +217,36 @@ export const LOOK_PALETTE_FIXED_MAGENTA = '#d4249c' as const;
 export const LOOK_ON_COLOUR_DARK = '#000' as const;
 
 export const LOOK_ON_COLOUR_LIGHT = '#fff' as const;
+
+export const LOOK_UI_INK = [
+  '#ff4d4f',
+  '#ff8a3d',
+  '#ffc53d',
+  '#ff4fa3',
+  '#9b6bff',
+  '#4d8bff',
+  '#38c9e8',
+  '#ffffff',
+  '#111111',
+  '#8b8f9a',
+] as const;
+
+export const LOOK_UI_FAVICON_TILE = '#1a1b21' as const;
+
+export const LOOK_UI_FAVICON_MARK = '#f4f4f6' as const;
+
+export const LOOK_UI_FAVICON_IDLE = '#8b8f9a' as const;
+
+export const LOOK_UI_FAVICON_WARN = '#f0a73a' as const;
+
+export const LOOK_UI_FAVICON_DANGER = '#ff5a4f' as const;
+
+export const LOOK_UI_THEME_PREVIEW_GRAPHITE = ['#1d1e24', '#2a2c34', '#ffffff30'] as const;
+
+export const LOOK_UI_THEME_PREVIEW_MIDNIGHT = ['#10172b', '#1c2745', '#8fa6ff40'] as const;
+
+export const LOOK_UI_THEME_PREVIEW_PAPER = ['#f4f5f7', '#ffffff', '#00000020'] as const;
+
+export const LOOK_UI_PREVIEW_OUTLINE = '#fff' as const;
+
+export const LOOK_UI_PREVIEW_TRACK = '#ffffff22' as const;

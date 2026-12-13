@@ -47,7 +47,7 @@ export const ruPresenter: Record<keyof typeof enPresenter, string> = {
   'mark.area': 'Область',
   'mark.pin': 'Булавка',
   'marks.tab': 'Метки',
-  'marks.empty': 'На этом слайде нет меток. Нажмите M и щёлкните по слайду.',
+  'marks.empty': 'На этом слайде нет меток. Нажмите M, щёлкните для булавки, протяните для рамки.',
   'marks.emptyAll': 'Меток пока нет. Нажмите M и щёлкните по слайду.',
   'marks.thisSlide': 'Этот слайд',
   'marks.allSlides': 'Все слайды',

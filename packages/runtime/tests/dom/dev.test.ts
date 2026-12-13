@@ -5,7 +5,7 @@ import { createEditUi } from '../../src/edit/edit-ui';
 import { createSlideEdit } from '../../src/edit/edit-slide';
 import type { Dev } from '../../src/edit/dev';
 import type { EditJob, EditResult } from '../../src/logic/edit';
-import { bootNotes } from '../../src/notes/main';
+import { bootSpeaker as bootNotes } from '../../src/speaker/boot';
 import { loadEditBundle } from '../../src/notes/host';
 import type { Env } from '../../src/dom/env';
 import { FakeChannel } from '../helpers/fakes';
@@ -85,6 +85,17 @@ describe('detecting pnyx dev', () => {
       baseHash: 'h1',
     });
     expect(await dev.postMarks({ v: 1, deck: 'd', title: 't', marks: [] })).toBe(true);
+    expect(dev.layouts).toBeNull();
+  });
+  it('makes the layout files client when the server names a layout endpoint', async () => {
+    const h = http({
+      '/__pnyx/capabilities': () => json({ edit: '/__pnyx/edit', layouts: '/__pnyx/layouts' }),
+      '/__pnyx/layouts': () => json({ dirs: { user: null, project: './p/' }, items: [] }),
+    });
+    const dev = (await detectDev(withLive({ http: h.fn }), 'frag'))!;
+    expect((await dev.layouts?.list())?.dirs.project).toBe('./p/');
+    const get = h.calls.at(-1)!;
+    expect((get.init?.headers as Record<string, string>).Authorization).toBe('Bearer frag');
   });
   it('ignores a token in the answer: only the address fragment gives one', async () => {
     const h = http({
@@ -153,11 +164,6 @@ describe('loading the editing bundle', () => {
       stopTextEdit: () => undefined,
     });
     expect(document.querySelector('[data-dev]')).not.toBeNull();
-    expect(
-      Array.from(document.querySelectorAll('.pnx-layouts button'))
-        .find((b) => b.textContent === 'Send marks to agent')
-        ?.hasAttribute('hidden'),
-    ).toBe(false);
   });
 });
 
@@ -200,8 +206,8 @@ describe('editing notes', () => {
     expect(sent[0]?.base).toBe('h1');
     expect(sent[0]?.job.patch.text).toBe('Source **notes** more');
     expect($('.pnx-save').textContent).toMatch(/^Saved \d\d:\d\d$/);
-    expect($('.pnx-toast').textContent).toContain('Saved notes of slide 1');
-    $('.pnx-toast-action').click();
+    expect($('.pnx-ui-toast:last-child > span').textContent).toContain('Saved notes of slide 1');
+    $('.pnx-ui-toast:last-child .pnx-ui-btn').click();
     expect(area.value).toBe('Source **notes**');
     env.clock.advance(900);
     await settle();
@@ -219,8 +225,7 @@ describe('editing notes', () => {
     for (const k of ['m', 'd', 'ArrowRight', 'b'])
       area.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true }));
     expect($('.pnx-preview-current').getAttribute('data-tool')).toBe('pointer');
-    expect($('.pnx-caption-text').textContent).toContain('Now 1 /');
-    expect($('.pnx-screen')).toBeNull();
+    expect(document.querySelector('.pnx-ui-counter')?.textContent).toBe('1 / 3');
   });
   it('keeps a local draft until the server confirms, and offers it again after a reload', async () => {
     const { env, ui } = editing([{ ok: false, kind: 'network' }]);
@@ -234,7 +239,7 @@ describe('editing notes', () => {
     await settle();
     expect($('.pnx-save').getAttribute('data-state')).toBe('failed');
     expect(env.storage.map.get('pnyx:testdeck:draft:s0')).toBe('unsaved words');
-    $<HTMLButtonElement>('.pnx-fontbar .pnx-link').click();
+    $<HTMLButtonElement>('.pnx-ui-panel.notes .sp .pnx-link').click();
     await settle();
     expect($('.pnx-save').getAttribute('data-state')).toBe('saved');
     expect(env.storage.map.has('pnyx:testdeck:draft:s0')).toBe(false);
@@ -259,8 +264,8 @@ describe('editing notes', () => {
     await settle();
     const area = $<HTMLTextAreaElement>('.pnx-notes-edit');
     expect(area.value).toBe('left over');
-    expect($('.pnx-toast').textContent).toContain('Restored an unsaved edit');
-    $('.pnx-toast-action').click();
+    expect($('.pnx-ui-toast:last-child > span').textContent).toContain('Restored an unsaved edit');
+    $('.pnx-ui-toast:last-child .pnx-ui-btn').click();
     expect(area.value).toBe('server');
     expect(env.storage.map.has('pnyx:testdeck:draft:s0')).toBe(false);
   });
@@ -276,9 +281,9 @@ describe('editing notes', () => {
     env.clock.advance(900);
     await settle();
     expect($('.pnx-save').getAttribute('data-state')).toBe('conflict');
-    expect($('.pnx-toast').textContent).toContain('deck.md changed on disk');
+    expect($('.pnx-ui-toast:last-child > span').textContent).toContain('deck.md changed on disk');
     expect(area.value).toBe('mine');
-    $('.pnx-toast-action').click();
+    $('.pnx-ui-toast:last-child .pnx-ui-btn').click();
     expect(reload).toHaveBeenCalled();
   });
   it('tells about a refused token', async () => {
@@ -290,7 +295,7 @@ describe('editing notes', () => {
     area.dispatchEvent(new Event('input'));
     env.clock.advance(900);
     await settle();
-    expect($('.pnx-toast').textContent).toContain('refused the edit');
+    expect($('.pnx-ui-toast:last-child > span').textContent).toContain('refused the edit');
   });
   it('saves on blur, loads the next slide when it changes, and leaves edit mode with Escape', async () => {
     const { sent, ui } = editing();
@@ -308,7 +313,7 @@ describe('editing notes', () => {
     area.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     expect(ui.editing()).toBe(false);
     expect(document.querySelector('.pnx-notes-edit')).toBeNull();
-    expect($('.pnx-notes-body em').textContent).toBe('One');
+    expect($('.pnx-ui-notes-body em').textContent).toBe('One');
   });
 });
 
@@ -369,7 +374,7 @@ describe('editing slide text and adding slides', () => {
     env.clock.advance(900);
     await settle();
     expect(h2.textContent).toBe('One');
-    expect($('.pnx-toast').textContent).toContain('cannot be edited here');
+    expect($('.pnx-ui-toast:last-child > span').textContent).toContain('cannot be edited here');
   });
   it('adds a slide after this one from a title and clears the field', async () => {
     const { sent } = textEditing();
@@ -382,6 +387,6 @@ describe('editing slide text and adding slides', () => {
     await settle();
     expect(sent[0]).toEqual({ slideId: 's0', field: 'new-slide', patch: { title: 'A new idea' } });
     expect(title.value).toBe('');
-    expect($('.pnx-toast').textContent).toContain('Slide added');
+    expect($('.pnx-ui-toast:last-child > span').textContent).toContain('Slide added');
   });
 });

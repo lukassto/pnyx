@@ -48,6 +48,7 @@ Present:
 
 - [Present with the speaker page](how-to/present.md)
 - [Present in a window of its own](how-to/present-in-a-window.md)
+- [Save presenter layouts as files](how-to/save-presenter-layouts.md)
 - [Mark up slides](how-to/mark-up-slides.md)
 
 Export:
@@ -91,6 +92,8 @@ Maintain:
 - [Licensing](explanation/licensing.md)
 - [About the name](explanation/about-the-name.md)
 - [How speaker note cues work](explanation/notes-cues.md)
+- [How the speaker page is built](explanation/speaker-page-modules.md)
+- [Speaker page design](explanation/speaker-page-design.md)
 - [Glossary](glossary.md)
 
 ## For agents

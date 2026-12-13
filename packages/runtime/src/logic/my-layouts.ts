@@ -8,6 +8,8 @@ export interface SavedLayout {
   readonly id: string;
   readonly name: string;
   readonly tree: LayoutTree;
+  /** Facts the speaker page keeps with a layout (scope, project, toolbar, dates), checked where it reads them. */
+  readonly meta?: Readonly<Record<string, unknown>>;
 }
 
 /** The saved layouts, stored as `{ "v": 1, "items": [...], "default": id }` under `pnyx:my-layouts-v1`. */
@@ -29,6 +31,9 @@ const cleanName = (name: unknown): string | null => {
   return n === '' ? null : n;
 };
 
+const isRecord = (x: unknown): x is Record<string, unknown> =>
+  typeof x === 'object' && x !== null && !Array.isArray(x);
+
 /** The saved layouts from stored or imported JSON. Entries with a broken tree or name are left out, never the rest. */
 export function readLayouts(raw: string): MyLayouts {
   if (raw === '') return NO_LAYOUTS;
@@ -36,11 +41,12 @@ export function readLayouts(raw: string): MyLayouts {
     const v = JSON.parse(raw) as { v?: unknown; items?: unknown; default?: unknown };
     if (v.v !== 1 || !Array.isArray(v.items)) return NO_LAYOUTS;
     const items: SavedLayout[] = [];
-    for (const it of v.items as { id?: unknown; name?: unknown; tree?: unknown }[]) {
+    for (const it of v.items as SavedLayout[]) {
       const name = cleanName(it.name);
       const tree = parseTree(it.tree);
-      if (name !== null && tree !== null && typeof it.id === 'string')
-        items.push({ id: it.id, name, tree });
+      if (name === null || tree === null || typeof it.id !== 'string') continue;
+      const meta = isRecord(it.meta) ? { meta: it.meta } : {};
+      items.push({ id: it.id, name, tree, ...meta });
     }
     const def =
       typeof v.default === 'string' && items.some((i) => i.id === v.default) ? v.default : null;
@@ -54,12 +60,20 @@ export function readLayouts(raw: string): MyLayouts {
 export const writeLayouts = (l: MyLayouts): string =>
   JSON.stringify({ v: 1, items: l.items, default: l.default });
 
-/** The list with a new layout at the end, under a name that is not taken yet. */
-export function addLayout(l: MyLayouts, id: string, name: string, tree: LayoutTree): MyLayouts {
+/** The list with a new layout at the end, under a name that is not taken yet, at most `max` long. */
+export function addLayout(
+  l: MyLayouts,
+  id: string,
+  name: string,
+  tree: LayoutTree,
+  meta?: Readonly<Record<string, unknown>>,
+  max = MAX_ITEMS,
+): MyLayouts {
   const base = cleanName(name) ?? 'Layout';
   let unique = base;
   for (let n = 2; l.items.some((i) => i.name === unique); n++) unique = `${base} ${n}`;
-  return { ...l, items: [...l.items, { id, name: unique, tree }].slice(-MAX_ITEMS) };
+  const item: SavedLayout = meta ? { id, name: unique, tree, meta } : { id, name: unique, tree };
+  return { ...l, items: [...l.items, item].slice(-max) };
 }
 
 export const renameLayout = (l: MyLayouts, id: string, name: string): MyLayouts => {
@@ -87,6 +101,6 @@ export function importLayouts(
 ): { list: MyLayouts; added: number } {
   const incoming = readLayouts(raw).items;
   let list = l;
-  for (const it of incoming) list = addLayout(list, newId(), it.name, it.tree);
+  for (const it of incoming) list = addLayout(list, newId(), it.name, it.tree, it.meta);
   return { list, added: incoming.length };
 }

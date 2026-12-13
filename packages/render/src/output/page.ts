@@ -29,6 +29,8 @@ export interface PageInput {
   readonly print: boolean;
   readonly liveReload: boolean;
   readonly css: { readonly href: string } | { readonly inline: string };
+  /** A page-only stylesheet, inlined after the shared CSS. The speaker page carries its interface here. */
+  readonly pageCss?: string;
   readonly data: PageData;
   readonly body: Html;
   readonly script: Script;
@@ -72,10 +74,13 @@ export function buildPage(input: PageInput): { html: string; script: string | un
     media: input.media === true,
     frameSrc: input.frameSrc ?? [],
   });
+  const inline = (code: string): string =>
+    `<style>${code.replace(/<\/(style)/gi, '<\\/$1')}</style>`;
   const css =
     'href' in input.css
       ? `<link rel="stylesheet" href="${esc(input.css.href)}">`
-      : `<style>${input.css.inline.replace(/<\/(style)/gi, '<\\/$1')}</style>`;
+      : inline(input.css.inline);
+  const pageCss = input.pageCss === undefined ? [] : [inline(input.pageCss)];
   const script =
     inlineCode === undefined
       ? `<script src="${esc(input.script.src ?? '')}"></script>`
@@ -97,6 +102,7 @@ export function buildPage(input: PageInput): { html: string; script: string | un
     `<title>${esc(input.title)}</title>`,
     ...brandHead(input.brand),
     css,
+    ...pageCss,
     '</head>',
     '<body>',
     input.body,

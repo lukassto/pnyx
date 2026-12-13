@@ -1,5 +1,5 @@
 import { afterEach, beforeEach } from 'vitest';
-import { bootNotes } from '../../src/notes/main';
+import { bootSpeaker as bootNotes } from '../../src/speaker/boot';
 import { uiMessages } from '../../src/messages';
 import { FakeChannel } from './fakes';
 import { fixRect, makeEnv, notesMarkup, ptr } from './page';

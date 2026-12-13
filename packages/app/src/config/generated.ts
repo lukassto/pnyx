@@ -24,6 +24,7 @@ export const ENV_NAMES = {
   customScript: 'custom.js',
   scriptsDir: 'scripts',
   diagramCache: 'cache/diagrams',
+  presenterLayoutsDir: 'presenter-layouts',
   skillDirs: ['.claude/skills/pnyx', '.agents/skills/pnyx', '.codex/skills/pnyx', 'skills/pnyx'],
 } as const;
 
@@ -104,6 +105,7 @@ export const ENV_DEV_PATHS = {
   sync: 'sync.js',
   clicker: 'clicker',
   clickerData: 'clicker-data',
+  layouts: 'layouts',
 } as const;
 
 export const ENV_BROWSER = { settleMs: 50, navigationTimeoutMs: 30000 } as const;

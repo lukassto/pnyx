@@ -4,13 +4,13 @@ The contract between `@pnyx/render` and `@pnyx/runtime`: what the renderer write
 
 ## Packages
 
-- `@pnyx/runtime` is browser code only: vanilla TypeScript, no framework, no runtime dependencies. It is built into self-contained IIFE strings that the package exports as constants: `DECK_RUNTIME_JS`, `NOTES_RUNTIME_JS`, `EDIT_RUNTIME_JS` and `SYNC_RUNTIME_JS` (both for the dev server and `pnyx serve` only) and `CHROME_CSS`. It imports nothing of ours except types from `@pnyx/core`.
+- `@pnyx/runtime` is browser code only: vanilla TypeScript, no framework, no runtime dependencies. It is built into self-contained IIFE strings that the package exports as constants: `DECK_RUNTIME_JS`, `NOTES_RUNTIME_JS`, `EDIT_RUNTIME_JS` and `SYNC_RUNTIME_JS` (both for the dev server and `pnyx serve` only), `CHROME_CSS` and `SPEAKER_CSS`. It imports nothing of ours except types from `@pnyx/core`.
 - `@pnyx/render` imports the constants and nothing else of the runtime. It reads no file and no DOM global, so the same input gives the same bytes.
 - The layer rules are in [the architecture](../explanation/architecture.md#which-package-does-what) and enforced by `eslint.config.js`.
 
 ## The pages
 
-Both pages are static HTML. The head holds the charset, the viewport, the title, `<html lang data-theme data-aspect>`, the theme CSS (`--pnx-*` custom properties) and the chrome CSS. Both pages carry one data element, `<script type="application/json" id="pnx-data">`, with the fields listed in the [render API](render-api.md#output). The catalogs for English, German and Russian live in `packages/runtime/src/messages`, an unknown language falls back to English, and the runtime holds no visible text of its own.
+Both pages are static HTML. The head holds the charset, the viewport, the title, `<html lang data-theme data-aspect>`, the theme CSS (`--pnx-*` custom properties) and the chrome CSS. The speaker page also inlines the stylesheet of its interface, `SPEAKER_CSS`, so the deck page does not carry it. Both pages carry one data element, `<script type="application/json" id="pnx-data">`, with the fields listed in the [render API](render-api.md#output). The catalogs for English, German and Russian live in `packages/runtime/src/messages`, an unknown language falls back to English, and the runtime holds no visible text of its own.
 
 - **Deck page** (`index.html`): `<main class="pnx-viewport">` holds `<div class="pnx-stage">` with one `<section class="pnx-slide" id="s-<id>" data-index data-type>` per slide. The runtime scales the stage with a CSS variable and letterboxes it, shows the current slide and builds the chrome: progress bar, counter, toasts, help and overview grid.
 - **Speaker page** (`notes.html`): the same data element, a `<template id="pnx-slides">` with the same slide sections, so the runtime can clone the current and the next slide as previews, and `<main id="pnx-notes-root">`, where the runtime builds the speaker UI.
@@ -27,7 +27,7 @@ The deck page carries no chrome text except what the deck itself shows, the wate
 
 ## The speaker page layout
 
-Presenter is for two screens: the current slide with the navigation and the drawing tools on the left, the next slide (full column width) and the notes (full height) on the right. Split is for one screen: the drawing tools on top, a big current slide with the notes underneath, and on the right the next slide with the slide list. A blank deck shows as a chip "Audience: black" or "Audience: white" in the top bar (click to resume), the B and W buttons are pressed toggles, and the preview is dimmed with a label. Below 700 px the header has two rows.
+The speaker page draws the panels of the chosen layout (current slide with the toolbar, notes, next slide, slide list, marks) as a tree of splits and tabs under a bar with the timer and the connection chip, see [speaker page design](../explanation/speaker-page-design.md). From 700 px to 1000 px it uses a fixed arrangement of the current slide across the top and the other panels below, and under 700 px it shows one panel at a time with a bottom bar. A blank deck is announced in a toast, and the toolbar menu and `B` or `W` bring the slides back. `?mode=split` on the speaker page shows the presenter view.
 
 ## Content safety
 
@@ -35,7 +35,7 @@ All text is escaped by one function. Inline markup becomes HTML only through an 
 
 ## Package exports
 
-`@pnyx/runtime` exports `DECK_RUNTIME_JS`, `NOTES_RUNTIME_JS`, `EDIT_RUNTIME_JS`, `SYNC_RUNTIME_JS`, `CHROME_CSS` (strings), `uiMessages(lang)` (the full catalog for a language, English for unknown codes), `fill`, `DEFAULTS` and the pure helpers (`navReduce`, `decode`, `encode`, `validateMessage`, `mergeState`, `pacing`, `newLedger`, `ledgerMove`, `finishStroke`, `mapKey`, `fitStage`, `gridLayout`, `parseLocation`, `formatLocation` and their types).
+`@pnyx/runtime` exports `DECK_RUNTIME_JS`, `NOTES_RUNTIME_JS`, `EDIT_RUNTIME_JS`, `SYNC_RUNTIME_JS`, `CHROME_CSS`, `SPEAKER_CSS` (strings), `uiMessages(lang)` (the full catalog for a language, English for unknown codes), `fill`, `DEFAULTS` and the pure helpers (`navReduce`, `decode`, `encode`, `validateMessage`, `mergeState`, `pacing`, `newLedger`, `ledgerMove`, `finishStroke`, `mapKey`, `fitStage`, `gridLayout`, `parseLocation`, `formatLocation` and their types).
 
 The renderer fills `ui` in `pnx-data` with `uiMessages(deck.lang)`. A key missing from `ui` shows as the key itself, so a gap is visible.
 
@@ -110,7 +110,7 @@ The deck page also fires DOM events that a script at the trust level `custom` ca
 
 ## Policy notes
 
-The runtime never sets a `style` attribute and never builds markup from strings except the notes HTML, which goes through an element allowlist. It sets custom properties through the CSSOM, which `style-src` hashes permit. The theme CSS and `CHROME_CSS` sit in `<style>` elements that the renderer hashes. The chrome stylesheet holds no literal colour: it reads `--pnx-chrome-*` tokens, which follow the deck's colours in `auto` and have their own values for the presenter's `light` and `dark` appearance (`data-pnx-chrome` on `<html>`). The deck and speaker pages open no connection of their own, use no `eval`, and create one `BroadcastChannel`. The deck page creates a frame only after a click on a player or for an open demo, only for an origin listed in `network.hosts`, and removes it when the slide is left or the demo closes. The speaker page creates no frame. Size budgets (gzip): deck runtime 25.8 KB, notes runtime 60 KB, editing bundle 6 KB, server transport 2.1 KB (loaded by the servers only), chrome CSS 11.4 KB, checked by `.size-limit.json` and `packages/runtime/tests/size.test.ts`.
+The runtime never sets a `style` attribute and never builds markup from strings except the notes HTML, which goes through an element allowlist. It sets custom properties through the CSSOM, which `style-src` hashes permit. The theme CSS, `CHROME_CSS` and on the speaker page `SPEAKER_CSS` sit in `<style>` elements that the renderer hashes. The chrome stylesheet holds no literal colour: it reads `--pnx-chrome-*` tokens, which follow the deck's colours in `auto` and have their own values for the presenter's `light` and `dark` appearance (`data-pnx-chrome` on `<html>`). The deck and speaker pages open no connection of their own, use no `eval`, and create one `BroadcastChannel`. The deck page creates a frame only after a click on a player or for an open demo, only for an origin listed in `network.hosts`, and removes it when the slide is left or the demo closes. The speaker page creates no frame. Size budgets (gzip): deck runtime 25.8 KB, notes runtime 90 KB, editing bundle 6 KB, server transport 2.1 KB (loaded by the servers only), chrome CSS 11.4 KB, speaker interface CSS 16 KB, checked by `.size-limit.json` and `packages/runtime/tests/size.test.ts`.
 
 ## View transitions in frames
 
@@ -183,6 +183,11 @@ A pin has equal `x`/`x2` and `y`/`y2`. The renderer's mark (`.pnx-watermark[data
 | `pnyx:motion` | `auto`, `on`, `off` | `auto` |
 | `pnyx:view` | Last speaker view, `presenter` or `split` | none |
 | `pnyx:hints` | Dismissed hints, comma list (`intro`, `mark`) | none |
+| `pnyx:speaker-prefs-v<version>`, `pnyx:speaker-prefs-version` | The preferences of the speaker page interface: theme, accent, density, display size, bar, timer mode, layout tree, toolbar place and the other keys of `speaker/logic/prefs.ts`. A lower version keeps the look and drops the arrangement | none |
+| `pnyx:speaker-last-dark` | The dark theme Auto uses on a dark system, `graphite` or `midnight` | none |
+| `pnyx:speaker-hint-timer` | The first-use timer hint was answered | none |
+| `pnyx:speaker-recent-<picker>` | The recent colours of a colour picker | none |
+| `pnyx:layout-files-v1` | With layout files: the default layout and the time each was last used, `{ "default": id, "used": { id: time } }` | none |
 
 Colour names are `accent`, `accent-alt`, `good`, `bad`, `ink`, `yellow`, `blue`, `magenta`. Invalid stored values fall back to the default. Settings apply at once, in every open window through the `storage` event. `data.variants` (optional, `[{ "id", "label" }]`) adds the theme switch to the settings and sets `html[data-theme]`.
 
@@ -190,7 +195,7 @@ Colour names are `accent`, `accent-alt`, `good`, `bad`, `ink`, `yellow`, `blue`,
 
 The speaker page detects `pnyx dev` by the live-reload script that the dev server injects (`<script src=".../__pnyx/live.js">`). Only then it loads `edit.js` from the same folder, which the dev server serves with the content of `EDIT_RUNTIME_JS`. A static build has neither, so the page makes no request.
 
-`GET <base>/capabilities` (same origin) returns JSON: `{ "edit": "/__pnyx/edit", "marks": "/__pnyx/marks" | null }`. Paths must start with `/`. The answer never contains the token. The page reads the bearer token only from `#token=<token>` in its own address fragment, which the terminal printed with the link.
+`GET <base>/capabilities` (same origin) returns JSON: `{ "edit": "/__pnyx/edit", "marks": "/__pnyx/marks" | null, "layouts": "/__pnyx/layouts" | null }`. Paths must start with `/`. The answer never contains the token. The page reads the bearer token only from `#token=<token>` in its own address fragment, which the terminal printed with the link.
 
 All other calls carry `Authorization: Bearer <token>` and `Content-Type: application/json`.
 
@@ -201,5 +206,9 @@ All other calls carry `Authorization: Bearer <token>` and `Content-Type: applica
 | `POST <edit>` | `{ "slideId", "field": "text", "baseHash": null, "patch": { "before": "...", "after": "..." } }` | `200 { "baseHash" }`, or `422` when `before` is not found exactly once in the slide |
 | `POST <edit>` | `{ "slideId": "<id after which to insert>", "field": "new-slide", "baseHash": null, "patch": { "title": "..." } }` | `200 { "baseHash" }` |
 | `POST <marks>` | the marks file above | `200` |
+| `GET <layouts>` | none | `200 { "dirs": { "user": "<folder>" \| null, "project": "<folder>" }, "items": [{ "scope", "file", "layout" }], "invalid": [{ "scope", "file", "code" }] }` |
+| `POST <layouts>` | one change, see [presenter layouts](dev-server.md#presenter-layouts) | `200 { "scope", "file" }` |
 
 `baseHash` is the hash of the field the client last saw. A stale one gets `409` and the page shows "deck.md changed on disk. Reload to merge." and keeps the text. A missing or wrong token gets `401`, which the page reports as a refused edit. The page sets `data-pnx-dirty` on `<html>` while a field is focused or has unsaved text. The dev server's live script should wait with a reload while that attribute is present, and may show "Updated from disk" with a Reload button instead.
+
+With a `layouts` endpoint the Layout window keeps the saved layouts in files: it reads the list once, applies every change at once and writes it behind, one call after the other. A failed call shows a message and reads the list again, so the page never shows a layout that is not on disk. A layout keeps its `id` in the file, so pins and the recent list survive a rename. Without the endpoint (a static build, `pnyx serve`) the layouts stay in the browser storage under `pnyx:my-layouts-v1`. Layouts of that storage that belong to the user or to this deck are offered for saving as files; each one leaves the browser storage only after its file was written.

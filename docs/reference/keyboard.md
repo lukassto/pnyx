@@ -1,8 +1,8 @@
 # Keyboard
 
-Keys of the deck page and the speaker page. The tables say which page takes a key. The deck page shows this list with `?`, the speaker page with `?` or the question mark button in the top bar. Both lists are generated from one key map, and a test checks that every row below is in the help.
+Keys of the deck page and the speaker page. The tables say which page takes a key. The deck page shows this list with `?`, the speaker page with `?`. Both lists are generated from one key map, and a test checks that every row below is in the help.
 
-Modifier combinations (Ctrl, Cmd, Alt) are never taken, so browser shortcuts keep working. There are three exceptions on the speaker page: Alt with 1, 2 or 3 picks a tab, Ctrl+K or Cmd+K opens the command palette, and Ctrl+Z or Cmd+Z undoes the last stroke or mark (with Shift it redoes, like Z and Shift+Z). Keys are ignored while an input, a textarea or editable text has focus, while an input method editor is composing text, and while a settings or menu panel has focus (arrow keys work inside the panel). With a button or link focused, Enter and Space activate it, and every other key still works.
+Modifier combinations (Ctrl, Cmd, Alt) are never taken, so browser shortcuts keep working. The speaker page has these exceptions: Alt with 1 to 9 applies a pinned layout, Shift+Alt+L opens the Layout window, Ctrl+K or Cmd+K opens the command palette, Ctrl+comma or Cmd+comma opens the settings, and Ctrl+Z or Cmd+Z undoes the last stroke or mark (with Shift it redoes, like Z and Shift+Z). Keys are ignored while an input, a textarea or editable text has focus, while an input method editor is composing text, and while a settings or menu panel has focus (arrow keys work inside the panel). With a button or link focused, Enter and Space activate it, and every other key still works.
 
 ## Held keys
 
@@ -16,7 +16,7 @@ Holding a navigation key repeats slowly at first (one step per second) and speed
 | Left, Up, Page Up, Shift+Space, Backspace | Previous step or slide | both |
 | Home, End | First or last slide | both |
 | B, period | Black screen, press again or navigate to return | both |
-| W, comma | White screen | both |
+| W, comma | White screen. On the speaker page comma opens the settings and W alone is the white screen | both |
 | F, F5 | Fullscreen | both |
 | G, O | Overview grid: every slide with its number and title, the current one marked | both |
 | 0 to 9, then Enter | Go to the typed slide number (PowerPoint style) | both |
@@ -67,15 +67,15 @@ A click on a pin or a box selects it (an outline and a round x appear), Del or B
 | Key | Action | Pages |
 | --- | --- | --- |
 | + or =, - | Larger or smaller notes text | speaker |
-| T | Start, pause or resume the timer. The timer starts by itself with the first step forward | speaker |
-| R | Reset the timer | speaker |
-| Alt+1, Alt+2, Alt+3 | Notes, marks or slides tab | speaker |
+| T | Start, pause or resume the timer. Shift+T resets it, Shift+D cycles the themes of the speaker page | speaker |
+| R | Reset the timer, like Shift+T | speaker |
+| Alt+1, Alt+2, Alt+3 | Apply the first, second or third pinned layout; Alt+4 to Alt+9 apply the others | speaker |
 | Shift+E | Edit the notes of this slide (only with `pnyx dev`) | speaker |
-| S | Switch between the two modes of a talk, Notes first and Mark, see [switch between notes and marking](../how-to/present.md#switch-between-notes-and-marking) | speaker |
+| S | Switch between the two layouts of a talk, Notes first and Mark, see [choose a layout](../how-to/present.md#choose-a-layout) | speaker |
 | Ctrl+K, Cmd+K | Command palette: search and run any action or setting, with the key of each and the recent ones first | speaker |
-| Shift+L | Layouts: the built-in layouts, my layouts, the panels and the view, in one window (L alone is the laser) | speaker |
-| A | Next layout: notes first, mark, balanced, stage, notes, preview, next slide, notes only | speaker |
-| Shift+A | Swap the preview to the other side | speaker |
+| Shift+L | Layout switcher: pinned, recent, own and built-in layouts. Shift+Alt+L opens the Layout window (L alone is the laser) | speaker |
+| A | Next built-in layout: notes first, notes left, mark, balanced, stage, notes, preview, next slide, notes only, minimal, ultrawide | speaker |
+| Shift+A | Swap the sides of the layout | speaker |
 | [ and ] | Preview one step narrower or wider (`<` and `>` do the same, for keyboards where a bracket needs Alt) | speaker |
 | N | Show or hide the next slide | speaker |
 | Shift+Page Down, Shift+Page Up | Scroll the notes by a page. Plain Page Down and Page Up do it too while the notes run on, see [long notes](presenter-settings.md#long-notes) | speaker |

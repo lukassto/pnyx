@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 import type { Res } from './errors';
+import type { LayoutHandlers } from './ports-layouts';
 import type { ServiceDeps } from './ports';
 
 /** A reply of an editing endpoint: an HTTP status and a JSON body. */
@@ -45,6 +46,8 @@ export interface ServeOptions {
   readonly scripts: ServedScripts;
   /** Editing endpoints. Only the dev server passes them. */
   readonly edit?: EditHandlers;
+  /** The presenter layout files endpoint. Only the dev server passes it. */
+  readonly layouts?: LayoutHandlers;
 }
 
 /** A message that the server pushes to every open page. */

@@ -45,7 +45,7 @@ export const enPresenter = {
   'mark.area': 'Area',
   'mark.pin': 'Pin',
   'marks.tab': 'Marks',
-  'marks.empty': 'No marks on this slide. Press M, then click the slide.',
+  'marks.empty': 'No marks on this slide. Press M, click for a pin, drag for a box.',
   'marks.emptyAll': 'No marks yet. Press M, then click a slide.',
   'marks.thisSlide': 'This slide',
   'marks.allSlides': 'All slides',

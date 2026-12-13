@@ -6,6 +6,18 @@ import { enMedia } from './en-media';
 import { enFields } from './en-fields';
 import { enLayout } from './en-layout';
 import { enSpeaker } from './en-speaker';
+import { enUiLayoutsWin3 } from './en-ui-layouts-win-3';
+import { enUiLayoutsFiles } from './en-ui-layouts-files';
+import { enUiPalette } from './en-ui-palette';
+import { enUiSettings2 } from './en-ui-settings-2';
+import { enUiSettings } from './en-ui-settings';
+import { enUiLayoutsWin2 } from './en-ui-layouts-win-2';
+import { enUiLayoutsWin } from './en-ui-layouts-win';
+import { enUiTools } from './en-ui-tools';
+import { enUiLayouts } from './en-ui-layouts';
+import { enUiWork } from './en-ui-work';
+import { enUiBar } from './en-ui-bar';
+import { enUiKit } from './en-ui-kit';
 import { enPresenter } from './en-presenter';
 
 /** English catalog. Keys are the contract with the render package; de and ru must define the same keys. */
@@ -126,6 +138,18 @@ export const en = {
   ...enFields,
   ...enLayout,
   ...enSpeaker,
+  ...enUiLayoutsWin3,
+  ...enUiLayoutsFiles,
+  ...enUiPalette,
+  ...enUiSettings2,
+  ...enUiSettings,
+  ...enUiLayoutsWin2,
+  ...enUiLayoutsWin,
+  ...enUiTools,
+  ...enUiLayouts,
+  ...enUiWork,
+  ...enUiBar,
+  ...enUiKit,
 } as const;
 
 export type UiKey = keyof typeof en;

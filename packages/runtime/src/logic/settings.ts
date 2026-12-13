@@ -6,7 +6,7 @@ import type { KeyValueStore } from '../types';
 import { type Field, fieldValue, keyOfField } from './fields';
 import { type Look, LOOK_FIELDS, type LookId } from './look';
 import { oldKeyWrites } from './migrate';
-import { LOCAL_FIELDS, type Local, type LocalId } from './presenter';
+import { LOCAL_FIELDS, type LocalId } from './presenter';
 
 type Scope = 'global' | 'deck';
 
@@ -88,10 +88,6 @@ const fieldDefs = Object.fromEntries(
 ) as Record<LookId | LocalId, Def<string>>;
 
 /** The whole look as it stands in the settings, for the deck and the sync message. */
-/** The presenter settings of the table as they stand, for export. */
-export const localOf = (s: Pick<Settings, 'get'>): Local =>
-  Object.fromEntries(LOCAL_FIELDS.map((f) => [f.id, s.get(f.id)])) as Local;
-
 export const lookOf = (s: Pick<Settings, 'get'>): Look =>
   Object.fromEntries(LOOK_FIELDS.map((f) => [f.id, s.get(f.id)])) as Look;
 
@@ -119,6 +115,8 @@ export const SETTINGS = {
   modeNotesFirst: json('mode-notes-first-v1', TREE_CHARS),
   modeMark: json('mode-mark-v1', TREE_CHARS),
   myLayouts: json('my-layouts-v1', TREE_CHARS * 8),
+  /** With layout files: the default layout and when each was used, which stay in the browser. */
+  layoutFiles: json('layout-files-v1', TREE_CHARS),
   paletteRecent: json('palette-recent', TREE_CHARS),
   minimized: json('minimized-v1', TREE_CHARS),
 } as const;

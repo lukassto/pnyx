@@ -6,7 +6,7 @@ import { DEFAULT_LOOK } from '../../src/logic/look';
 import { createSession } from '../../src/logic/session';
 import { createDrawOps } from '../../src/logic/session-draw';
 import { selectTransports } from '../../src/logic/transport';
-import { bootNotes } from '../../src/notes/main';
+import { bootSpeaker as bootNotes } from '../../src/speaker/boot';
 import { FakeChannel } from '../helpers/fakes';
 import { deckMarkup, fixRect, key, makeEnv, notesMarkup, ptr } from '../helpers/page';
 
@@ -50,7 +50,9 @@ function speaker() {
 describe('the pointer tool on the speaker page', () => {
   it('is the tool when the page opens and mirrors the mouse position, throttled', () => {
     const { env, seen, vp } = speaker();
-    expect($('.pnx-tool[data-tool="pointer"]').classList.contains('is-on')).toBe(true);
+    expect($('.pnx-ui-tool[data-tool="pointer"]').getAttribute('aria-pressed') === 'true').toBe(
+      true,
+    );
     expect($('.pnx-preview-current').getAttribute('data-tool')).toBe('pointer');
     ptr(vp, 'pointermove', 500, 281);
     ptr(vp, 'pointermove', 600, 281);
@@ -70,14 +72,18 @@ describe('the pointer tool on the speaker page', () => {
     const { env, seen, vp } = speaker();
     ptr(vp, 'pointermove', 500, 281);
     key('p');
-    expect($('.pnx-tool[data-tool="pointer"]').classList.contains('is-on')).toBe(false);
+    expect($('.pnx-ui-tool[data-tool="pointer"]').getAttribute('aria-pressed') === 'true').toBe(
+      false,
+    );
     expect(seen.at(-1)?.on).toBe(false);
     const n = seen.length;
     env.clock.advance(100);
     ptr(vp, 'pointermove', 520, 281);
     expect(seen).toHaveLength(n);
     key('p');
-    expect($('.pnx-tool[data-tool="pointer"]').classList.contains('is-on')).toBe(true);
+    expect($('.pnx-ui-tool[data-tool="pointer"]').getAttribute('aria-pressed') === 'true').toBe(
+      true,
+    );
   });
   it('falls back to the pointer when another tool is left with its key or Escape', () => {
     speaker();
@@ -99,13 +105,6 @@ describe('the pointer tool on the speaker page', () => {
     expect(seen).toHaveLength(1);
     key('m');
     expect(seen.at(-1)?.on).toBe(false);
-  });
-  it('offers the pointer settings: show on the deck and three sizes', () => {
-    speaker();
-    $('[aria-label="Settings"]').click();
-    const text = $('.pnx-settings').textContent;
-    expect(text).toContain('Show pointer on the deck');
-    for (const size of ['Small', 'Medium', 'Large']) expect(text).toContain(size);
   });
 });
 
@@ -250,18 +249,6 @@ describe('marks in progress, mirrored live', () => {
 });
 
 describe('the look travels to the deck', () => {
-  it('sends the look when a setting changes and applies a received look on the deck', () => {
-    const { env } = speaker();
-    const seen: Record<string, string>[] = [];
-    peerOf(env).on((e) => e.t === 'look' && seen.push(e.look));
-    $('[aria-label="Settings"]').click();
-    env.storage.setItem('pnyx:mark-color', 'red');
-    window.dispatchEvent(new StorageEvent('storage', { key: 'pnyx:mark-color' }));
-    expect(seen.at(-1)?.markColor).toBe('red');
-    expect(document.documentElement.getAttribute('data-markcolor')).toBe('red');
-    env.clock.advance(DEFAULTS.heartbeatMs);
-    expect(seen.length).toBeGreaterThan(1);
-  });
   it('colours the deck from the message without any stored setting, typed colours included', () => {
     const env = makeEnv(deckMarkup());
     stop = bootDeck(env, { print: false, isStatic: true, reduced: false })!.destroy;

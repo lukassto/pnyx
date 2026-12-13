@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createSession } from '../../src/logic/session';
 import { visibleMarks } from '../../src/logic/state';
 import { selectTransports } from '../../src/logic/transport';
-import { bootNotes } from '../../src/notes/main';
+import { bootSpeaker as bootNotes } from '../../src/speaker/boot';
 import { uiMessages } from '../../src/messages';
 import { FakeChannel } from '../helpers/fakes';
 import { fixRect, key, makeEnv, notesMarkup, ptr } from '../helpers/page';
@@ -59,8 +59,8 @@ describe('removing a mark', () => {
     expect(x[1]?.getAttribute('aria-label')).toBe('Delete mark 2');
     x[1]?.click();
     expect(pins().map((p) => p.textContent)).toEqual(['1', '3']);
-    expect($('.pnx-toast').textContent).toContain('Mark 2 deleted');
-    $('.pnx-toast-action').click();
+    expect($('.pnx-ui-toast:last-child > span').textContent).toContain('Mark 2 deleted');
+    $('.pnx-ui-toast:last-child .pnx-ui-btn').click();
     expect(pins().map((p) => p.textContent)).toEqual(['1', '2', '3']);
   });
 
@@ -75,7 +75,7 @@ describe('removing a mark', () => {
     pressOn(pins()[0]!);
     key('Delete');
     expect(pins().map((p) => p.textContent)).toEqual(['2', '3']);
-    expect($('.pnx-toast-action').textContent).toBe('Undo');
+    expect($('.pnx-ui-toast:last-child .pnx-ui-btn').textContent).toBe('Undo');
     // Nothing is selected any more, so Backspace goes to the previous slide and not to a mark.
     key('Backspace');
     expect(pins()).toHaveLength(2);
@@ -88,7 +88,7 @@ describe('removing a mark', () => {
     boot();
     addThree();
     pressOn(pins()[0]!);
-    pressOn($('.pnx-notes-body'));
+    pressOn($('.pnx-ui-notes-body'));
     expect(pins()[0]?.classList.contains('is-selected')).toBe(false);
   });
 
@@ -118,7 +118,7 @@ describe('removing a mark', () => {
     expect($$('.pnx-mrow')).toHaveLength(2);
     rowButton(en['marks.clearAll']).click();
     expect(pins()).toHaveLength(0);
-    $('.pnx-toast-action').click();
+    $('.pnx-ui-toast:last-child .pnx-ui-btn').click();
     expect(pins()).toHaveLength(2);
     rowButton(en['marks.clearSlide']).click();
     expect(pins()).toHaveLength(0);

@@ -53,6 +53,31 @@ const follow = z.strictObject(
   >,
 );
 
+/** Every token a theme of the speaker page interface sets. A new theme needs exactly these. */
+export const UI_THEME_TOKENS = [
+  'bg-0',
+  'bg-1',
+  'bg-2',
+  'bg-3',
+  'line-1',
+  'line-2',
+  'text-1',
+  'text-2',
+  'text-3',
+  'shadow',
+  'hi',
+  'slide-bg',
+  'accent-l',
+  'cue-l',
+  'scheme',
+] as const;
+const uiTheme = z.strictObject(
+  Object.fromEntries(UI_THEME_TOKENS.map((key) => [key, cssValue])) as Record<
+    (typeof UI_THEME_TOKENS)[number],
+    typeof cssValue
+  >,
+);
+
 export const CssSchema = z.strictObject({
   chrome: z.strictObject({
     // Palette steps. Only the fixed and scheme tokens below refer to them.
@@ -71,5 +96,10 @@ export const CssSchema = z.strictObject({
     }),
     // Skins of the speaker page: every scheme token, set on top of any appearance.
     skins: z.record(tokenName, schemeValues),
+  }),
+  // The speaker page interface: fixed colours and one block per theme.
+  ui: z.strictObject({
+    fixed: z.record(tokenName, cssValue),
+    themes: z.strictObject({ graphite: uiTheme, midnight: uiTheme, paper: uiTheme }),
   }),
 });

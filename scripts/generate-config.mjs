@@ -3,7 +3,8 @@
 // Reads config/defaults.yaml and config/theme.yaml, validates them with config/schema.ts and writes
 //   packages/<name>/src/config/generated.ts   plain constants, one module per package
 //   config/defaults.schema.json, config/theme.schema.json   JSON Schemas for editors
-//   packages/runtime/css/tokens.css   the colour tokens of the speaker page and the deck chrome
+//   packages/runtime/css/tokens.css   the colour tokens of the deck chrome
+//   packages/runtime/css/ui-tokens.css   the colour tokens of the speaker page interface
 // With --check it writes nothing and fails when a file differs. Run it with
 // `node --experimental-strip-types`, because the schema is TypeScript.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -15,6 +16,7 @@ import { z } from 'zod';
 import { ConfigSchema, DefaultsSchema, ThemeSchema } from '../config/schema.ts';
 import { INLINE_PACKAGES, PACKAGE_DIRS, SHARED_TARGETS } from '../config/targets.ts';
 import { chromeTokensCss } from './chrome-tokens.mjs';
+import { uiTokensCss } from './ui-tokens.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const check = process.argv.includes('--check');
@@ -106,6 +108,8 @@ async function outputs() {
   }
   const tokens = 'packages/runtime/css/tokens.css';
   files.set(tokens, await format(tokens, chromeTokensCss(config)));
+  const uiTokens = 'packages/runtime/css/ui-tokens.css';
+  files.set(uiTokens, await format(uiTokens, uiTokensCss(config)));
   for (const [name, schema] of Object.entries(SCHEMAS)) {
     const json = `${JSON.stringify(z.toJSONSchema(schema), null, 2)}\n`;
     files.set(`config/${name}.schema.json`, await format(`config/${name}.schema.json`, json));

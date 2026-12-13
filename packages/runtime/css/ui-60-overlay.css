@@ -1,0 +1,291 @@
+/* One overlay for every modal and the palette, popovers and menus above it, tooltips and toasts. */
+.pnx-ui-ovl {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  background: color-mix(in oklch, var(--pnx-ui-bg-0) 52%, transparent);
+  backdrop-filter: blur(var(--pnx-ui-blur)) saturate(1.2);
+  opacity: 0;
+  visibility: hidden;
+  /* A closing dialog lets clicks through while it fades. */
+  pointer-events: none;
+  transition:
+    opacity var(--pnx-ui-base) var(--pnx-ui-ease),
+    visibility 0s linear var(--pnx-ui-base);
+}
+.pnx-ui-ovl.open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition:
+    opacity var(--pnx-ui-base) var(--pnx-ui-ease),
+    visibility 0s;
+}
+.pnx-ui-ovl.top {
+  place-items: start center;
+  padding-top: 12vh;
+}
+.pnx-ui-modal {
+  background: var(--pnx-ui-glass);
+  backdrop-filter: blur(calc(var(--pnx-ui-blur) * 1.4)) saturate(1.4);
+  border-radius: calc(var(--pnx-ui-radius-pop) + 2px);
+  box-shadow:
+    var(--pnx-ui-pop),
+    inset 0 1px 0 var(--pnx-ui-hi);
+  transform: scale(0.97) translateY(6px);
+  opacity: 0;
+  transition:
+    transform var(--pnx-ui-base) var(--pnx-ui-ease),
+    opacity var(--pnx-ui-base) var(--pnx-ui-ease);
+  overflow: hidden;
+  display: flex;
+  max-width: 96%;
+}
+.pnx-ui-ovl.open .pnx-ui-modal {
+  transform: none;
+  opacity: 1;
+}
+.pnx-ui-ovl.top .pnx-ui-modal {
+  transform: scale(0.98) translateY(-4px);
+}
+.pnx-ui-ovl.top.open .pnx-ui-modal {
+  transform: none;
+}
+.pnx-ui-modal.overview {
+  width: min(980px, 96%);
+  flex-direction: column;
+  max-height: 90%;
+}
+.pnx-ui-modal.help {
+  width: min(720px, 94%);
+  max-height: 92%;
+  flex-direction: column;
+}
+.pnx-ui-shead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 16px 8px 24px;
+  flex: none;
+}
+.pnx-ui-shead h2 {
+  font-size: 18px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  flex: 1;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.pnx-ui-ovg {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  padding: 6px 22px 22px;
+  overflow: auto;
+}
+.pnx-ui-ovg button {
+  text-align: left;
+  font-size: var(--pnx-ui-text-sm);
+  color: var(--pnx-ui-text-2);
+}
+.pnx-ui-ovg .th {
+  width: 100%;
+  aspect-ratio: var(--pnx-ratio, 16/9);
+  border-radius: var(--pnx-ui-radius);
+  overflow: hidden;
+  position: relative;
+  margin-bottom: 6px;
+  background: var(--pnx-ui-slide-bg);
+  box-shadow: 0 0 0 1px var(--pnx-ui-line-1);
+}
+.pnx-ui-ovg button[aria-current='true'] .th {
+  box-shadow: 0 0 0 2px var(--pnx-ui-accent);
+}
+.pnx-ui-keys {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px 28px;
+  padding: 6px 12px;
+}
+.pnx-ui-keys > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--pnx-ui-line-1);
+}
+.pnx-ui-keys > div > span:last-child {
+  display: flex;
+  gap: 4px;
+}
+.pnx-ui-pop {
+  position: absolute;
+  z-index: 60;
+  background: var(--pnx-ui-glass);
+  backdrop-filter: blur(var(--pnx-ui-blur)) saturate(1.4);
+  border-radius: var(--pnx-ui-radius-pop);
+  box-shadow:
+    var(--pnx-ui-pop),
+    inset 0 1px 0 var(--pnx-ui-hi);
+  padding: 6px;
+  min-width: 200px;
+  max-width: calc(100cqw - 16px);
+  opacity: 0;
+  transform: scale(0.96);
+  /* A closing popover lets the pointer through while it fades. */
+  pointer-events: none;
+  transition:
+    opacity 90ms var(--pnx-ui-ease),
+    transform 90ms var(--pnx-ui-ease);
+}
+.pnx-ui-pop.in {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+  transition:
+    opacity 140ms var(--pnx-ui-ease),
+    transform 140ms var(--pnx-ui-ease);
+}
+.pnx-ui-menu button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: calc(32px * var(--pnx-ui-scale));
+  padding: 0 10px;
+  border-radius: 7px;
+  text-align: left;
+  color: var(--pnx-ui-text-1);
+  transition: background var(--pnx-ui-fast);
+}
+.pnx-ui-menu button:hover,
+.pnx-ui-menu button.hl {
+  background: var(--pnx-ui-bg-3);
+}
+.pnx-ui-menu button .k {
+  margin-left: auto;
+  color: var(--pnx-ui-text-3);
+  font-size: 11px;
+}
+.pnx-ui-menu .check {
+  width: 16px;
+  display: grid;
+  place-items: center;
+  color: var(--pnx-ui-accent);
+}
+.pnx-ui-menu hr {
+  border: 0;
+  border-top: 1px solid var(--pnx-ui-line-1);
+  margin: 5px 4px;
+}
+.pnx-ui-menu .lbl {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--pnx-ui-text-3);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 6px 10px 4px;
+}
+.pnx-ui-tip {
+  position: absolute;
+  z-index: 90;
+  pointer-events: none;
+  background: var(--pnx-ui-text-1);
+  color: var(--pnx-ui-bg-0);
+  font-size: 12px;
+  font-weight: 500;
+  padding: 5px 8px;
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  opacity: 0;
+  transform: scale(0.97);
+  white-space: nowrap;
+  box-shadow: 0 4px 14px color-mix(in oklch, var(--pnx-ui-shadow) 60%, transparent);
+  transition:
+    opacity 125ms var(--pnx-ui-ease),
+    transform 125ms var(--pnx-ui-ease);
+}
+.pnx-ui-tip.show {
+  opacity: 1;
+  transform: none;
+}
+.pnx-ui-tip.instant {
+  transition: none;
+}
+.pnx-ui-app .pnx-ui-tip kbd {
+  background: color-mix(in oklch, var(--pnx-ui-bg-0) 18%, transparent);
+  border-color: color-mix(in oklch, var(--pnx-ui-bg-0) 30%, transparent);
+  color: inherit;
+  padding: 2px 5px;
+  font-size: 10.5px;
+}
+.pnx-ui-tip small {
+  opacity: 0.65;
+  font-weight: 400;
+}
+.pnx-ui-toasts {
+  position: absolute;
+  z-index: 95;
+  right: 16px;
+  bottom: 16px;
+  width: min(360px, calc(100% - 32px));
+  display: grid;
+  pointer-events: none;
+}
+.pnx-ui-toast {
+  grid-area: 1/1;
+  align-self: end;
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px 10px 14px;
+  border-radius: 12px;
+  background: var(--pnx-ui-bg-3);
+  box-shadow: var(--pnx-ui-pop);
+  border: 1px solid var(--pnx-ui-line-2);
+  transition:
+    transform 400ms var(--pnx-ui-ease),
+    opacity 300ms var(--pnx-ui-ease);
+  transform-origin: bottom center;
+}
+.pnx-ui-toast.enter {
+  transform: translateY(120%);
+  opacity: 0;
+}
+.pnx-ui-toast span {
+  flex: 1;
+}
+.pnx-ui-toast .pnx-ui-btn {
+  height: 26px;
+  background: transparent;
+  border-color: var(--pnx-ui-line-2);
+}
+/* Command palette. */
+.pnx-ui-modal.palette {
+  width: min(640px, 94%);
+  flex-direction: column;
+}
+.pnx-ui-modal.palette > input {
+  width: 100%;
+  height: 54px;
+  background: none;
+  border: 0;
+  outline: 0;
+  padding: 0 18px;
+  font-size: 16px;
+  border-bottom: 1px solid var(--pnx-ui-line-1);
+  letter-spacing: -0.011em;
+}
+.pnx-ui-plist {
+  max-height: min(380px, 50vh);
+  overflow: auto;
+  padding: 6px;
+  scrollbar-gutter: stable;
+}

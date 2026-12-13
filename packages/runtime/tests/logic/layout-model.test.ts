@@ -12,7 +12,6 @@ import { PRESET_TREES, panelsOf } from '../../src/logic/layout-tree';
 import { rankCommands, remember, type Command } from '../../src/logic/palette';
 import { rowMatches } from '../../src/logic/settings-filter';
 import type { SettingId } from '../../src/logic/settings';
-import { badgeIcon, talkState } from '../../src/notes/tab-identity';
 
 const values: Record<string, string> = {
   layout: 'notes-first',
@@ -100,21 +99,5 @@ describe('the settings search', () => {
     expect(rowMatches('Größe', 'grosse')).toBe(false);
     expect(rowMatches('Taille réglée', 'reglee')).toBe(true);
     expect(rowMatches('anything', '  ')).toBe(true);
-  });
-});
-
-describe('the tab of the speaker page', () => {
-  it('adds a dot to the icon and reads the talk from the timer classes', () => {
-    const svg = "<svg viewBox='0 0 100 100'><rect/></svg>";
-    const out = badgeIcon(svg, '#f00', '#fff');
-    expect(out).toContain("<circle cx='74' cy='74' r='24' fill='#f00' stroke='#fff'");
-    expect(out.endsWith('</svg>')).toBe(true);
-    expect(badgeIcon('no svg', '#f00', '#fff')).toBe('no svg');
-    const el = (...names: string[]) =>
-      ({ classList: { contains: (n: string) => names.includes(n) } }) as unknown as Element;
-    expect(talkState(el('is-ready'))).toBe('idle');
-    expect(talkState(el('is-paused'))).toBe('paused');
-    expect(talkState(el('is-over', 'is-paused'))).toBe('over');
-    expect(talkState(el())).toBe('running');
   });
 });

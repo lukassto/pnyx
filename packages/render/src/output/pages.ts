@@ -4,7 +4,7 @@
 import { RENDER_DEFAULTS } from '../config/defaults';
 import { html, join, text } from '../html/safe';
 import type { Html } from '../html/safe';
-import { DECK_RUNTIME_JS, NOTES_RUNTIME_JS } from '../runtime/bridge';
+import { DECK_RUNTIME_JS, NOTES_RUNTIME_JS, SPEAKER_CSS } from '../runtime/bridge';
 import type { BrandColors } from './brand-head';
 import type { PageData } from './data';
 import { buildPage } from './page';
@@ -40,7 +40,7 @@ export interface PagesInput {
   readonly transition?: string | undefined;
 }
 
-/** The deck page and the speaker page. Single-file output inlines the CSS and the runtime. */
+/** The deck page and the speaker page. Single-file output inlines the CSS and the runtime; the speaker page always inlines its interface CSS. */
 export function buildPages(input: PagesInput): { deckHtml: string; notesHtml: string } {
   const { data, singleFile, sections } = input;
   const base = input.assetBase ?? RENDER_DEFAULTS.files.assetDir;
@@ -80,6 +80,7 @@ export function buildPages(input: PagesInput): { deckHtml: string; notesHtml: st
     body: notesBody,
     // The speaker page frames nothing, so it does not carry the hosts of the deck page.
     data: { ...data, network: { hosts: [] } },
+    pageCss: SPEAKER_CSS,
     script: singleFile ? { code: NOTES_RUNTIME_JS } : { src: `${base}notes.js` },
   });
   return { deckHtml: deck.html, notesHtml: notes.html };

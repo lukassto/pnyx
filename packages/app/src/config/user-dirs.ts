@@ -17,6 +17,8 @@ export interface UserDirs {
   readonly state: string | undefined;
   /** Templates shared across projects, below `config`. */
   readonly templates: string | undefined;
+  /** Presenter layouts of every project, below `config`. */
+  readonly presenterLayouts: string | undefined;
 }
 
 const D = APP_DEFAULTS.userDirs;
@@ -41,5 +43,7 @@ export function userDirs(input: UserDirsInput): UserDirs {
     config,
     state: dir('XDG_STATE_HOME', 'LOCALAPPDATA', D.state),
     templates: config === undefined ? undefined : join(config, D.templates),
+    presenterLayouts:
+      config === undefined ? undefined : join(config, APP_DEFAULTS.files.presenterLayoutsDir),
   };
 }

@@ -27,6 +27,10 @@ const TOKEN_FILES = new Map([
     'packages/runtime/css/tokens.css',
     'generated from the `css.chrome` section of config/theme.yaml by scripts/generate-config.mjs',
   ],
+  [
+    'packages/runtime/css/ui-tokens.css',
+    'generated from the `css.ui` section of config/theme.yaml by scripts/generate-config.mjs',
+  ],
   ['site/src/styles/palette.css', 'the palette of the site, the one token file of its stylesheets'],
 ]);
 

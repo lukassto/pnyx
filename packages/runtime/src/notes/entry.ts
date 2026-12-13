@@ -2,6 +2,6 @@
 // SPDX-License-Identifier: MIT
 
 import { realEnv } from '../dom/env';
-import { bootNotes } from './main';
+import { bootSpeaker } from '../speaker/boot';
 
-bootNotes(realEnv(window));
+bootSpeaker(realEnv(window));

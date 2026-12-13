@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 /** The sections of the settings panel that list table rows. */
-export type FieldGroup = 'marks' | 'pointer' | 'laser' | 'pen' | 'layout' | 'presenter' | 'deck';
+type FieldGroup = 'marks' | 'pointer' | 'laser' | 'pen' | 'layout' | 'presenter' | 'deck';
 
 /**
  * One enumerated setting. The look table (what the audience sees) and the presenter table (what

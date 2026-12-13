@@ -5,7 +5,9 @@ import { NOTES } from '../config/notes';
 import type { Env } from '../dom/env';
 import type { EditJob, EditResult } from '../logic/edit';
 import type { MarksFile } from '../logic/marks-export';
+import type { LayoutFiles } from '../logic/layout-files';
 import { findDevScript } from '../notes/host';
+import { createLayoutFilesClient } from './layout-files';
 
 /** The `pnyx dev` server endpoints for reading and saving source text. */
 export interface Dev {
@@ -15,11 +17,14 @@ export interface Dev {
   /** Write `<deck>.pnyx-marks.json`. False when the server has no marks endpoint or refused. */
   postMarks(file: MarksFile): Promise<boolean>;
   readonly hasMarks: boolean;
+  /** The presenter layout files, or null when the server has no layout endpoint. */
+  readonly layouts?: LayoutFiles | null;
 }
 
 interface Capabilities {
   readonly edit?: unknown;
   readonly marks?: unknown;
+  readonly layouts?: unknown;
 }
 
 const asPath = (v: unknown): string | null =>
@@ -59,6 +64,7 @@ export async function detectDev(env: Env, hashToken: string | null): Promise<Dev
   const edit = asPath(caps?.edit);
   if (edit === null) return null;
   const marks = asPath(caps?.marks);
+  const layouts = asPath(caps?.layouts);
   // The server never sends the token over HTTP. It comes from the address fragment of the printed link.
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
@@ -73,6 +79,7 @@ export async function detectDev(env: Env, hashToken: string | null): Promise<Dev
   };
   return {
     hasMarks: marks !== null,
+    layouts: layouts === null ? null : createLayoutFilesClient(call, layouts),
     read: async (slideId, field) => {
       const res = await call(`${edit}?${new URLSearchParams({ slideId, field })}`, {
         method: 'GET',

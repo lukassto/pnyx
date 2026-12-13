@@ -42,7 +42,7 @@ export interface NodeDepsOptions {
 /**
  * The real ports for Node, wired the same way for every binary: the file system below `root`, the
  * renderer, the browser, PDF and lint loaders, the home folder (where agents keep their config
- * and skills) and the per-user template and state folders.
+ * and skills) and the per-user template, presenter layout and state folders.
  */
 export function createNodeDeps(options: NodeDepsOptions): ServiceDeps {
   const importer = options.importer ?? defaultImporter;
@@ -67,6 +67,9 @@ export function createNodeDeps(options: NodeDepsOptions): ServiceDeps {
     system: createSystem(options.env, options.process, importer),
     ...(home === '' ? {} : { userHome: createNodeFs(home) }),
     ...(dirs.templates === undefined ? {} : { userTemplates: createNodeFs(dirs.templates) }),
+    ...(dirs.presenterLayouts === undefined
+      ? {}
+      : { userLayouts: createNodeFs(dirs.presenterLayouts) }),
     ...(packs === undefined ? {} : { packageTemplates: createNodeFs(packs) }),
     ...(dirs.state === undefined ? {} : { userState: createNodeFs(dirs.state) }),
   };

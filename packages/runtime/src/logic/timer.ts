@@ -40,5 +40,3 @@ export function formatClock(ms: number): string {
   const two = (n: number): string => String(n).padStart(2, '0');
   return h > 0 ? `${h}:${two(m)}:${two(s)}` : `${two(m)}:${two(s)}`;
 }
-
-export const formatDelta = (sec: number): string => formatClock(sec * 1000);

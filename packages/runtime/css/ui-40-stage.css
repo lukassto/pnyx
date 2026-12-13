@@ -1,0 +1,234 @@
+/* The current slide, its toolbar, the next slides, the slide list and the marks list. */
+.pnx-ui-panel.cur {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  container: cu / inline-size;
+}
+.pnx-ui-panel.cur > .cgrip {
+  position: absolute;
+  left: 6px;
+  top: 6px;
+  z-index: 5;
+  opacity: 0;
+  transition: opacity var(--pnx-ui-fast);
+}
+.pnx-ui-panel.cur:hover > .cgrip {
+  opacity: 0.9;
+}
+.pnx-ui-panel.cur[data-dock='top'] > .pnx-ui-dock {
+  order: -1;
+}
+.pnx-ui-panel.cur[data-dock='left'],
+.pnx-ui-panel.cur[data-dock='right'] {
+  flex-direction: row;
+}
+.pnx-ui-panel.cur[data-dock='left'] > .pnx-ui-dock {
+  order: -1;
+}
+.pnx-ui-stagebox {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  display: grid;
+  place-items: center;
+  container: stagebox / size;
+}
+.pnx-ui-app .pnx-ui-stagebox > .pnx-preview,
+.pnx-ui-app .pnx-ui-nth > .pnx-preview {
+  width: min(100cqw, calc(100cqh * var(--pnx-ratio-n, 1.7778)));
+  aspect-ratio: var(--pnx-ratio, 16/9);
+  border-radius: var(--pnx-ui-radius);
+  overflow: hidden;
+  position: relative;
+  background: var(--pnx-ui-slide-bg);
+  box-shadow:
+    0 0 0 1px var(--pnx-ui-line-1),
+    0 18px 50px -18px var(--pnx-ui-shadow);
+  flex: none;
+}
+.pnx-ui-app .pnx-preview .pnx-viewport {
+  position: absolute;
+  inset: 0;
+  background: var(--pnx-ui-slide-bg);
+}
+.pnx-ui-app .pnx-preview .pnx-slide {
+  transition: none;
+}
+.pnx-ui-blank {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  border-radius: var(--pnx-ui-radius);
+  font-weight: 600;
+  font-size: var(--pnx-ui-text-lg);
+  pointer-events: none;
+}
+.pnx-ui-blank[data-mode='black'] {
+  background: var(--pnx-chrome-blackout);
+  color: var(--pnx-chrome-whiteout);
+}
+.pnx-ui-blank[data-mode='white'] {
+  background: var(--pnx-chrome-whiteout);
+  color: var(--pnx-chrome-blackout);
+}
+/* Demo open: a chip over the current slide while the audience sees a demo; a click closes it. */
+.pnx-ui-demo {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 4;
+  height: 28px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--pnx-ui-accent);
+  color: var(--pnx-ui-accent-ink);
+  font-weight: 600;
+  font-size: var(--pnx-ui-text-sm);
+  cursor: pointer;
+}
+.pnx-ui-demo[hidden] {
+  display: none;
+}
+/* The toolbar: one glass pill of tool groups that wraps instead of overflowing its panel. */
+.pnx-ui-dock {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 16px;
+  background: var(--pnx-ui-glass);
+  backdrop-filter: blur(var(--pnx-ui-blur)) saturate(1.4);
+  box-shadow:
+    var(--pnx-ui-pop),
+    inset 0 1px 0 var(--pnx-ui-hi);
+  z-index: 4;
+  position: relative !important;
+  align-self: center;
+  flex: none;
+  margin: calc(8px * var(--pnx-ui-scale));
+  width: max-content;
+  max-width: calc(100% - 16px);
+  flex-wrap: wrap;
+  justify-content: center;
+  row-gap: 4px;
+  column-gap: 2px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.pnx-ui-dock[data-pos='left'],
+.pnx-ui-dock[data-pos='right'] {
+  flex-direction: column;
+  flex-wrap: wrap;
+  max-height: calc(100% - 16px);
+  align-content: center;
+  justify-content: center;
+}
+.pnx-ui-dock.dragging {
+  position: absolute !important;
+  margin: 0;
+  z-index: 20;
+  box-shadow: var(--pnx-ui-pop);
+  transition: none !important;
+  cursor: grabbing;
+}
+.pnx-ui-dg {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+}
+.pnx-ui-dg + .pnx-ui-dg {
+  border: 0;
+  margin-left: 4px;
+  padding: 0 2px;
+  background: color-mix(in oklch, var(--pnx-ui-bg-2) 75%, transparent);
+  border-radius: 12px;
+}
+.pnx-ui-dock[data-pos='left'] .pnx-ui-dg,
+.pnx-ui-dock[data-pos='right'] .pnx-ui-dg {
+  flex-direction: column;
+}
+.pnx-ui-dock[data-pos='left'] .pnx-ui-dg + .pnx-ui-dg,
+.pnx-ui-dock[data-pos='right'] .pnx-ui-dg + .pnx-ui-dg {
+  margin: 4px 0 0;
+  padding: 2px 0;
+}
+.pnx-ui-tool {
+  width: calc(38px * var(--pnx-ui-scale));
+  height: calc(38px * var(--pnx-ui-scale));
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  color: var(--pnx-ui-text-2);
+  position: relative;
+  transition:
+    background var(--pnx-ui-fast),
+    color var(--pnx-ui-fast),
+    transform 80ms var(--pnx-ui-ease);
+}
+.pnx-ui-tool:hover {
+  background: var(--pnx-ui-bg-3);
+  color: var(--pnx-ui-text-1);
+}
+.pnx-ui-tool[aria-pressed='true'] {
+  background: var(--pnx-ui-accent);
+  color: var(--pnx-ui-accent-ink);
+  box-shadow: 0 4px 14px -5px var(--pnx-ui-accent);
+}
+.pnx-ui-tool.grip {
+  width: calc(24px * var(--pnx-ui-scale));
+  cursor: grab;
+}
+.pnx-ui-swatch {
+  width: calc(22px * var(--pnx-ui-scale));
+  height: calc(22px * var(--pnx-ui-scale));
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 2px var(--pnx-ui-bg-1),
+    0 0 0 3px var(--pnx-ui-line-2);
+  display: block;
+}
+.pnx-ui-split {
+  display: flex;
+  border-radius: 11px;
+  background: var(--pnx-ui-bg-2);
+  margin-left: 2px;
+}
+.pnx-ui-split button {
+  height: calc(38px * var(--pnx-ui-scale));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--pnx-ui-text-2);
+  transition:
+    background var(--pnx-ui-fast),
+    color var(--pnx-ui-fast);
+}
+.pnx-ui-split button:first-child {
+  padding: 0 10px 0 12px;
+  border-radius: 11px 0 0 11px;
+}
+.pnx-ui-split button:last-child {
+  width: calc(28px * var(--pnx-ui-scale));
+  border-radius: 0 11px 11px 0;
+  border-left: 1px solid var(--pnx-ui-line-1);
+}
+.pnx-ui-split button:hover {
+  background: var(--pnx-ui-bg-3);
+  color: var(--pnx-ui-text-1);
+}
+.pnx-ui-dock[data-pos='left'] .pnx-ui-split,
+.pnx-ui-dock[data-pos='right'] .pnx-ui-split {
+  flex-direction: column;
+  margin: 2px 0 0;
+}
