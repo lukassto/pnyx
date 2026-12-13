@@ -9,6 +9,12 @@ const S = RENDER_DEFAULTS.stage.safe;
 const GRID = RENDER_DEFAULTS.stage.spacing[0];
 // `:where` keeps the specificity of the plain class, so theme and author rules still win.
 const FILL = ':where(html[data-aspect="fill"])';
+/**
+ * Icons, dots and markers are drawn for a canvas three quarters as wide as the smallest fill canvas.
+ * A fill canvas is wider than that, so they grow with the canvas width, up to a ceiling, to stay in
+ * proportion to the text and the cards. `--pnx-k` is that factor, 1 on every fixed frame.
+ */
+const GLYPH_MAX = 1.8;
 
 /**
  * Sizes of the live stage as lengths for author CSS: `--pnx-stage-w`, `--pnx-stage-h` and
@@ -44,13 +50,13 @@ export function fillCss(): string {
   const share = `var(--pnx-stage-w)*var(--pnx-side-share)`;
   return [
     // Full specificity: the chrome stylesheet comes later and sets the viewport colour too.
-    `html[data-aspect="fill"] .pnx-viewport{background:var(--pnx-bg)}`,
+    `html[data-aspect="fill"] .pnx-viewport{background:var(--pnx-edge,var(--pnx-bg))}`,
     `html[data-aspect="fill"]{--pnx-fs-hero:${title(T.hero)};--pnx-fs-statement:${title(T.statement)};--pnx-fs-title:${title(T.title)}}`,
-    `${FILL} .pnx-slide{container:pnx-slide/size}`,
+    `${FILL} .pnx-slide{container:pnx-slide/size;--pnx-k:clamp(1,calc(var(--pnx-w)/${F.canvas[0]}*4/3),${GLYPH_MAX})}`,
     sideCss(),
     `${FILL} .pnx-slide{--pnx-side:calc(${share});--pnx-side:round(down,${share},${GRID}px);--pnx-pad:var(--pnx-side)}`,
     `${FILL} .pnx-frame{padding:var(--pnx-side) var(--pnx-side) calc(var(--pnx-side) + ${S.footer}px)}`,
-    `${FILL} .pnx-foot{bottom:var(--pnx-side)}`,
+    `${FILL} .pnx-foot{bottom:var(--pnx-side);font-size:calc(var(--pnx-fs-footer)*var(--pnx-k,1))}`,
     `${FILL} :is(.pnx-lead,.pnx-link-note,.pnx-quote-text,.pnx-statement-text){max-width:min(100%,${F.measure}em)}`,
   ].join('\n');
 }

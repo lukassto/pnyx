@@ -60,10 +60,10 @@ export const LOOK_COLOUR = {
 
 export const LOOK_MARK = {
   offset: { bottom: 26, top: 16 },
-  logoHeight: 22,
-  gap: 8,
-  fontSize: 16,
-  opacity: 0.5,
+  logoHeight: 34,
+  gap: 12,
+  fontSize: 24,
+  opacity: 0.8,
   zIndex: 2147483647,
 } as const;
 

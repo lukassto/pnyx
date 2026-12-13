@@ -1,7 +1,7 @@
 .pnx-counter {
-  font: 600 13px var(--c-mono);
+  font: 600 calc(13px * var(--pnx-ui, 1)) var(--c-mono);
   color: var(--pnx-chrome-muted);
-  margin-right: 6px;
+  margin-right: calc(6px * var(--pnx-ui, 1));
   font-variant-numeric: tabular-nums;
 }
 .pnx-icon,
@@ -20,8 +20,8 @@
     transform 0.15s;
 }
 .pnx-icon {
-  width: 34px;
-  height: 34px;
+  width: calc(34px * var(--pnx-ui, 1));
+  height: calc(34px * var(--pnx-ui, 1));
   padding: 0;
   border-radius: 50%;
   border-color: transparent;
@@ -29,8 +29,8 @@
   place-items: center;
 }
 .pnx-icon svg {
-  width: 18px;
-  height: 18px;
+  width: calc(18px * var(--pnx-ui, 1));
+  height: calc(18px * var(--pnx-ui, 1));
   fill: none;
   stroke: currentColor;
   stroke-width: 1.7;
@@ -55,9 +55,9 @@ html[data-pnx-controls='corner']:not([data-pnx-reveal='open']) .pnx-controls {
 }
 .pnx-handle {
   position: fixed;
-  right: 20px;
-  bottom: 23px;
-  padding: 16px 20px;
+  right: calc(20px * var(--pnx-ui, 1));
+  bottom: calc(23px * var(--pnx-ui, 1));
+  padding: calc(16px * var(--pnx-ui, 1)) calc(20px * var(--pnx-ui, 1));
   color: var(--pnx-chrome-muted);
   opacity: 0;
   pointer-events: none;
@@ -66,13 +66,13 @@ html[data-pnx-controls='corner']:not([data-pnx-reveal='open']) .pnx-controls {
 /* One dot and two shadows make the three dots. */
 .pnx-handle i {
   display: block;
-  width: 4px;
-  height: 4px;
+  width: calc(5px * var(--pnx-ui, 1));
+  height: calc(5px * var(--pnx-ui, 1));
   border-radius: 50%;
   background: currentColor;
   box-shadow:
-    -8px 0,
-    8px 0;
+    calc(calc(10px * var(--pnx-ui, 1)) * -1) 0,
+    calc(10px * var(--pnx-ui, 1)) 0;
 }
 html[data-pnx-controls='corner'][data-pnx-reveal='handle'] .pnx-handle {
   opacity: 0.5;

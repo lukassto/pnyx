@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Lukas Stoll
 // SPDX-License-Identifier: MIT
 
-import { canvasOf, fillCanvas, fitStage } from '../logic/stage';
+import { canvasOf, chromeScale, fillCanvas, fitStage } from '../logic/stage';
 import type { FillRange } from '../logic/stage';
 import type { Env } from './env';
 import { setVar } from './h';
@@ -53,8 +53,10 @@ export function mountStage(
         target.onCanvas?.(next.w, next.h);
       }
     }
-    const fit = fitStage(vw, vh, canvas.w, canvas.h);
+    const fit = fitStage(vw, vh, canvas.w, canvas.h, live);
     setVar(viewport, '--pnx-scale', fit.scale);
+    // The chrome sits outside the stage, so it follows the window instead of the canvas.
+    setVar(env.doc.documentElement, '--pnx-ui', chromeScale(env.win.innerHeight || vh));
     setVar(viewport, '--pnx-x', `${fit.x}px`);
     setVar(viewport, '--pnx-y', `${fit.y}px`);
   };
