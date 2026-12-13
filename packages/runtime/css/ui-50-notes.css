@@ -4,7 +4,7 @@
   overflow: auto;
   padding: 18px 22px 40px;
   scrollbar-gutter: stable;
-  font-size: calc(var(--pnx-ui-notes) * var(--pnx-ui-scale));
+  font-size: calc(var(--pnx-notes-size) * var(--pnx-ui-scale));
   line-height: 1.55;
   letter-spacing: -0.011em;
 }

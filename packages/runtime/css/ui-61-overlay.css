@@ -147,3 +147,9 @@
   letter-spacing: 0.08em;
   margin: 2px 0 6px;
 }
+.pnx-ui-pfoot .end {
+  margin-left: auto;
+}
+.pnx-ui-modal.help .pnx-ui-keys {
+  padding: 4px 22px 22px;
+}

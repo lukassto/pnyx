@@ -54,7 +54,7 @@ Every slide section ends with a `div.pnx-watermark[data-pnx-watermark]`: the log
 | File | Content |
 | --- | --- |
 | `index.html` | The deck page. |
-| `notes.html` | The speaker page with a `template` that holds every slide. |
+| `notes.html` | The speaker page with a `template` that holds every slide and its interface CSS inline. |
 | `assets/deck.css` | Theme, layouts, signature, print rules and the runtime chrome CSS. |
 | `assets/deck.js`, `assets/notes.js` | The runtime scripts. |
 | `assets/*.woff2` | The fonts of the theme. |

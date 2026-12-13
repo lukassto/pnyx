@@ -6,9 +6,11 @@ import { btn, el } from './dom';
 import type { Kit } from './host';
 
 /** Options of one toast. */
-export interface ToastOptions {
+interface ToastOptions {
   /** Shows an Undo button that runs this and closes the toast. */
   readonly undo?: () => void;
+  /** Another action button, such as Start over. */
+  readonly action?: { readonly label: string; readonly run: () => void };
 }
 
 /** Show a toast; returns a function that closes it. */
@@ -51,6 +53,14 @@ export function createToasts(kit: Kit): ShowToast {
       };
       node.append(btn(doc, 'sm', [t('ui.undo'), el(doc, 'kbd', {}, 'Z')], run));
     }
+    const { action } = o;
+    if (action)
+      node.append(
+        btn(doc, 'sm', action.label, () => {
+          action.run();
+          close();
+        }),
+      );
     toastsEl.append(node);
     live.unshift(node);
     place();

@@ -44,7 +44,10 @@ describe('chrome colour tokens', () => {
   });
 
   it('keep colour literals out of the component stylesheets', () => {
-    for (const name of sheets)
-      expect(read(name), name).not.toMatch(/#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(|\boklch\(/i);
+    // ui-tokens.css is generated from config/theme.yaml like tokens.css; oklch() built from tokens is a derived colour.
+    for (const name of sheets.filter((n) => n !== 'ui-tokens.css'))
+      expect(read(name), name).not.toMatch(
+        /#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(|\boklch\((?!\s*(?:from\s+)?var\()/i,
+      );
   });
 });

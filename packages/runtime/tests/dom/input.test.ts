@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it } from 'vitest';
 import { bindInput } from '../../src/deck/input';
-import { bootNotes } from '../../src/notes/main';
+import { bootSpeaker as bootNotes } from '../../src/speaker/boot';
 import { createPageOverlay } from '../../src/dom/ink';
 import {
   readStore,

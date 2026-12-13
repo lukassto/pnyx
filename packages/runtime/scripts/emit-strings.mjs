@@ -20,18 +20,21 @@ export function minifyCss(css) {
     .trim();
 }
 
+const sheets = () =>
+  readdirSync(join(root, 'css'))
+    .filter((n) => n.endsWith('.css'))
+    .sort();
+
 /**
- * The chrome stylesheet: the generated colour tokens of the chrome and the speaker interface first, then the files of css/ in name order.
+ * The chrome stylesheet of both pages: the generated chrome tokens first, then the numbered files of css/ in name order.
  * The numbers keep the cascade of the original single file, so the split does not change a rule.
  */
 const chromeCss = () =>
-  [
-    'tokens.css',
-    'ui-tokens.css',
-    ...readdirSync(join(root, 'css'))
-      .filter((n) => n.endsWith('.css') && n !== 'tokens.css' && n !== 'ui-tokens.css')
-      .sort(),
-  ]
+  ['tokens.css', ...sheets().filter((n) => /^\d/.test(n))].map((n) => read(`css/${n}`)).join('\n');
+
+/** The stylesheet of the speaker page interface: its generated tokens, then the ui-* files in name order. */
+const speakerCss = () =>
+  ['ui-tokens.css', ...sheets().filter((n) => /^ui-\d/.test(n))]
     .map((n) => read(`css/${n}`))
     .join('\n');
 
@@ -41,6 +44,7 @@ const out = {
   EDIT_RUNTIME_JS: read('build/edit.iife.js'),
   SYNC_RUNTIME_JS: read('build/sync.iife.js'),
   CHROME_CSS: minifyCss(chromeCss()),
+  SPEAKER_CSS: minifyCss(speakerCss()),
 };
 for (const [name, value] of Object.entries(out)) {
   if (/<\/script|<\/style|<!--/i.test(value))

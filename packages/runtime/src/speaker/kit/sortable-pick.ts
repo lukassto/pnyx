@@ -14,7 +14,7 @@ export interface SortTarget {
 }
 
 /** Distance from a point to a rectangle, 0 inside. */
-export function distance(r: DOMRect, x: number, y: number): number {
+function distance(r: DOMRect, x: number, y: number): number {
   const dx = Math.max(r.left - x, 0, x - r.right);
   const dy = Math.max(r.top - y, 0, y - r.bottom);
   return Math.hypot(dx, dy);

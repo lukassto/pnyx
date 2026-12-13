@@ -7,6 +7,15 @@ import type { UiKey } from './en';
 import { deFields } from './de-fields';
 import { deLayout } from './de-layout';
 import { deSpeaker } from './de-speaker';
+import { deUiPalette } from './de-ui-palette';
+import { deUiSettings2 } from './de-ui-settings-2';
+import { deUiSettings } from './de-ui-settings';
+import { deUiLayoutsWin2 } from './de-ui-layouts-win-2';
+import { deUiLayoutsWin } from './de-ui-layouts-win';
+import { deUiTools } from './de-ui-tools';
+import { deUiLayouts } from './de-ui-layouts';
+import { deUiWork } from './de-ui-work';
+import { deUiBar } from './de-ui-bar';
 import { deUiKit } from './de-ui-kit';
 import { dePresenter } from './de-presenter';
 
@@ -128,5 +137,14 @@ export const de: Record<UiKey, string> = {
   ...deFields,
   ...deLayout,
   ...deSpeaker,
+  ...deUiPalette,
+  ...deUiSettings2,
+  ...deUiSettings,
+  ...deUiLayoutsWin2,
+  ...deUiLayoutsWin,
+  ...deUiTools,
+  ...deUiLayouts,
+  ...deUiWork,
+  ...deUiBar,
   ...deUiKit,
 };

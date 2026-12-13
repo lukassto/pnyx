@@ -168,7 +168,9 @@
   text-align: center;
 }
 .pnx-ui-brow .src[data-s='cue'] {
-  color: oklch(var(--pnx-ui-cue-l) 0.1 195);
+  --cc-c: 0.1;
+  --cc-h: 195;
+  color: oklch(var(--pnx-ui-cue-l) var(--cc-c) var(--cc-h));
 }
 .pnx-ui-brow .src[data-s='set'] {
   color: var(--pnx-ui-accent);

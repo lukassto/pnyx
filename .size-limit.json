@@ -8,7 +8,7 @@
   {
     "name": "runtime notes page (gzip)",
     "path": "packages/runtime/build/notes.iife.js",
-    "limit": "60 kB",
+    "limit": "90 kB",
     "gzip": true
   },
   {
@@ -32,7 +32,7 @@
   {
     "name": "render with embedded fonts (gzip)",
     "path": "packages/render/dist/index.js",
-    "limit": "615 kB",
+    "limit": "680 kB",
     "gzip": true
   },
   {

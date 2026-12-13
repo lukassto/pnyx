@@ -4,8 +4,6 @@ import { fieldValue, keyOfField } from '../../src/logic/fields';
 import { LOOK_FIELDS, LOOK_NUMBERS, PEN_COLORS, TRAIL_DOTS } from '../../src/logic/look';
 import { DEFAULT_LOCAL, LOCAL_FIELDS, blankMode, delaySec } from '../../src/logic/presenter';
 import { SETTINGS } from '../../src/logic/settings';
-import { uiMessages } from '../../src/messages';
-import { valueLabel } from '../../src/notes/settings-look';
 
 const ALL = [...LOOK_FIELDS, ...LOCAL_FIELDS];
 
@@ -31,21 +29,6 @@ describe('the settings tables', () => {
     expect(Object.keys(DEFAULTS.smoothing)).toEqual([
       ...LOCAL_FIELDS.find((f) => f.id === 'smoothing')!.values,
     ]);
-  });
-  it('have a label for every row and every value in en, de and ru', () => {
-    for (const lang of ['en', 'de', 'ru']) {
-      const cat = uiMessages(lang);
-      const t = (k: string, v?: Record<string, string | number>): string => {
-        const text = (cat as Record<string, string | undefined>)[k];
-        expect(text, `${lang} ${k}`).toBeTypeOf('string');
-        return (text ?? '').replace(/\{(\w+)\}/g, (_, n: string) => String(v?.[n]));
-      };
-      for (const f of ALL) {
-        t(`set.${f.id}`);
-        for (const v of f.palette === true ? [] : f.values)
-          expect(valueLabel(t, f.id, v).trim(), `${f.id}.${v}`).not.toBe('');
-      }
-    }
   });
   it('keeps the presenter defaults and the helpers', () => {
     expect(DEFAULT_LOCAL.startView).toBe('auto');

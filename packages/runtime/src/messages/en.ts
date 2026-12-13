@@ -6,6 +6,15 @@ import { enMedia } from './en-media';
 import { enFields } from './en-fields';
 import { enLayout } from './en-layout';
 import { enSpeaker } from './en-speaker';
+import { enUiPalette } from './en-ui-palette';
+import { enUiSettings2 } from './en-ui-settings-2';
+import { enUiSettings } from './en-ui-settings';
+import { enUiLayoutsWin2 } from './en-ui-layouts-win-2';
+import { enUiLayoutsWin } from './en-ui-layouts-win';
+import { enUiTools } from './en-ui-tools';
+import { enUiLayouts } from './en-ui-layouts';
+import { enUiWork } from './en-ui-work';
+import { enUiBar } from './en-ui-bar';
 import { enUiKit } from './en-ui-kit';
 import { enPresenter } from './en-presenter';
 
@@ -127,6 +136,15 @@ export const en = {
   ...enFields,
   ...enLayout,
   ...enSpeaker,
+  ...enUiPalette,
+  ...enUiSettings2,
+  ...enUiSettings,
+  ...enUiLayoutsWin2,
+  ...enUiLayoutsWin,
+  ...enUiTools,
+  ...enUiLayouts,
+  ...enUiWork,
+  ...enUiBar,
   ...enUiKit,
 } as const;
 

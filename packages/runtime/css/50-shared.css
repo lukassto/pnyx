@@ -1,0 +1,180 @@
+/* Product parts the speaker page shares with the deck and the editing bundle: the typed slide number, mark delete buttons, mark menus and list, cue markup and the notes editor. */
+.pnx-chip {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font: 600 12px var(--c-font);
+  background: var(--pnx-chrome-sunk);
+  color: var(--pnx-chrome-muted);
+}
+.pnx-chip[data-pace='ontrack'],
+.pnx-chip[data-pace='ahead'] {
+  background: color-mix(in srgb, var(--pnx-chrome-success) 16%, transparent);
+  color: var(--pnx-chrome-success);
+}
+.pnx-chip[data-pace='behind'] {
+  background: color-mix(in srgb, var(--pnx-chrome-danger) 16%, transparent);
+  color: var(--pnx-chrome-danger);
+}
+.pnx-goto {
+  position: fixed;
+  z-index: 80;
+  left: 50%;
+  bottom: 90px;
+  transform: translateX(-50%);
+  padding: 8px 18px;
+  border-radius: 12px;
+  background: var(--pnx-chrome-text);
+  color: var(--pnx-chrome-bg);
+  font: 600 18px var(--c-mono);
+  box-shadow: var(--pnx-chrome-elevation-pop);
+}
+html.pnx-audience .pnx-goto {
+  z-index: 35;
+  left: 16px;
+  top: 14px;
+  bottom: auto;
+  transform: none;
+  padding: 2px 9px;
+  border-radius: 8px;
+  background: var(--pnx-chrome-surface-glass);
+  color: var(--pnx-chrome-text);
+  font-size: 12px;
+  opacity: 0.6;
+}
+.pnx-ic {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pnx-bar :is(.pnx-total, .pnx-plan, .pnx-slide-clock, .pnx-chip, .pnx-pace-why) {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.pnx-bar :is(.pnx-slide-clock, .pnx-chip, .pnx-pace-why)[hidden] {
+  display: block;
+  visibility: hidden;
+}
+.pnx-bar .pnx-chip[hidden],
+.pnx-bar .pnx-chip {
+  display: inline-block;
+  box-sizing: border-box;
+  min-width: 11ch;
+}
+.pnx-bar .pnx-ic {
+  width: 16px;
+  height: 16px;
+  stroke-width: 1.9;
+}
+.pnx-hint {
+  order: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 3px 4px 3px 12px;
+  border-radius: 999px;
+  background: var(--pnx-chrome-surface);
+  box-shadow: 0 0 0 1px var(--pnx-chrome-border);
+  font-size: 12.5px;
+  animation: pnx-toast 0.16s var(--c-ease);
+}
+.pnx-hint-state,
+.pnx-tool-state {
+  flex: none;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--pnx-anno);
+  color: var(--pnx-on-anno);
+  font: 700 11px/16px var(--c-font);
+}
+.pnx-hint-state[data-mirror='off'],
+.pnx-tool-state[data-mirror='off'] {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px currentColor;
+  color: var(--pnx-chrome-muted);
+}
+.pnx-tool-state {
+  display: none;
+  margin-left: 2px;
+  box-shadow: inset 0 0 0 1.5px var(--pnx-on-anno);
+  background: transparent;
+  color: var(--pnx-on-anno);
+}
+.pnx-tool.is-on .pnx-tool-state {
+  display: inline;
+}
+.pnx-idea,
+.pnx-num,
+.pnx-select {
+  width: 100%;
+  height: 32px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--pnx-chrome-surface);
+  color: var(--pnx-chrome-text);
+  box-shadow: inset 0 0 0 1px var(--pnx-chrome-border);
+  font: inherit;
+}
+.pnx-idea:focus,
+.pnx-num:focus,
+.pnx-select:focus,
+.pnx-notes-edit:focus {
+  outline: 0;
+  box-shadow: inset 0 0 0 1.5px var(--pnx-anno);
+}
+.pnx-btn.pnx-small {
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+}
+.pnx-btn.pnx-danger,
+.pnx-link.pnx-danger {
+  color: var(--pnx-chrome-danger);
+}
+[data-pnx-layout='stage'] .pnx-chip {
+  font-size: 15px;
+}
+.pnx-dframe-btn.is-restore .pnx-ic {
+  transform: rotate(180deg);
+}
+.pnx-grip .pnx-ic {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2.6;
+}
+.pnx-dframe-tab .pnx-ic {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2.6;
+  color: var(--pnx-chrome-dim);
+}
+[data-tab='marks'] .pnx-fontbar > :not(.pnx-save),
+[data-tab='slides'] .pnx-fontbar > * {
+  display: none;
+}
+.pnx-save {
+  color: var(--pnx-chrome-muted);
+  font-size: 12px;
+}
+.pnx-save[data-state='failed'],
+.pnx-save[data-state='conflict'] {
+  color: var(--pnx-chrome-danger);
+}
+.pnx-notes-body .pnx-cue {
+  --pnx-cue: var(--pnx-chrome-cue-do);
+  display: flex;
+  align-items: baseline;
+  gap: 0.6em;
+  padding: 0.25em 0.7em;
+  border-left: 4px solid var(--pnx-cue);
+  border-radius: 0 6px 6px 0;
+  background: color-mix(in srgb, var(--pnx-cue) 14%, transparent);
+}

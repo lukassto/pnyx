@@ -132,6 +132,9 @@
   gap: 8px;
   margin-top: 10px;
 }
+.pnx-ui-stpop p.body {
+  color: var(--pnx-ui-text-2);
+}
 .pnx-ui-budpop {
   width: 280px;
   padding: 10px;
@@ -143,4 +146,16 @@
   display: flex;
   align-items: center;
   gap: 8px;
+}
+.pnx-ui-budpop .hd {
+  margin-bottom: 6px;
+}
+.pnx-ui-budpop .row.src {
+  margin-top: 10px;
+}
+.pnx-ui-budpop .row.more {
+  margin-top: 6px;
+}
+.pnx-ui-budpop .end {
+  margin-left: auto;
 }

@@ -1,4 +1,4 @@
-import type { Env, Win } from '../../src/dom/env';
+import type { Env } from '../../src/dom/env';
 import { createKit, type Kit } from '../../src/speaker/kit/host';
 import { fakeClock, type FakeClock } from '../helpers/fakes';
 
@@ -7,7 +7,7 @@ export function testKit(tips = true): { kit: Kit; clock: FakeClock; env: Env } {
   document.body.replaceChildren();
   const clock = fakeClock();
   const env = {
-    win: window as unknown as Win,
+    win: window,
     doc: document,
     clock,
     storage: null,

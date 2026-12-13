@@ -74,7 +74,7 @@ describe('toasts', () => {
     clock.advance(1500 + 400);
     expect(kit.toastsEl.children).toHaveLength(0);
     toast('Again', { undo: () => undone++ });
-    (kit.toastsEl.querySelector('button') as HTMLButtonElement).click();
+    kit.toastsEl.querySelector('button')!.click();
     expect(undone).toBe(1);
     clock.advance(400);
     expect(kit.toastsEl.children).toHaveLength(0);
@@ -96,7 +96,7 @@ describe('popovers, menus and dialogs', () => {
       '-',
     ]);
     expect(pops.count()).toBe(2);
-    (m.el.querySelector('button') as HTMLButtonElement).click();
+    m.el.querySelector('button')!.click();
     expect(ran).toBe('run');
     expect(pops.count()).toBe(1);
     document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
@@ -133,7 +133,7 @@ describe('controls', () => {
       'a',
       (v) => seen.push(v),
     );
-    (s.el.querySelector('[data-v=b]') as HTMLButtonElement).click();
+    s.el.querySelector<HTMLElement>('[data-v=b]')!.click();
     expect(s.el.querySelector('[aria-checked=true]')?.textContent).toBe('B');
     s.set('a');
     const tg = toggle(document, false, (v) => seen.push(v));
@@ -186,14 +186,14 @@ describe('colour picker', () => {
         onChange: (v, commit) => changes.push([v, commit]),
       },
     );
-    const hex = p.el.querySelector('.hex') as HTMLInputElement;
+    const hex = p.el.querySelector<HTMLInputElement>('.hex')!;
     hex.value = '#00ff00';
     hex.dispatchEvent(new Event('input'));
     expect(changes.at(-1)).toEqual(['#00ff00', false]);
     hex.value = 'nope';
     hex.dispatchEvent(new Event('input'));
     expect(hex.classList.contains('bad')).toBe(true);
-    (p.el.querySelector('.pnx-ui-cs') as HTMLButtonElement).click();
+    p.el.querySelector<HTMLElement>('.pnx-ui-cs')!.click();
     expect(changes.at(-1)).toEqual(['#0000ff', true]);
     p.close();
     expect(store.get('pen')).toHaveLength(1);

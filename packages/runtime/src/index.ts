@@ -6,6 +6,7 @@ export {
   DECK_RUNTIME_JS,
   EDIT_RUNTIME_JS,
   NOTES_RUNTIME_JS,
+  SPEAKER_CSS,
   SYNC_RUNTIME_JS,
 } from './generated/bundles';
 export { DEFAULTS } from './config/defaults';

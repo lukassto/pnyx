@@ -1,0 +1,178 @@
+/* Shared parts, continued. */
+.pnx-notes-edit {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 160px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  resize: none;
+  box-shadow: none;
+  padding: 6px 8px;
+  margin: -6px -8px;
+  width: calc(100% + 16px);
+  height: calc(100% + 12px);
+  border-radius: 8px;
+}
+.pnx-empty {
+  color: var(--pnx-chrome-dim);
+  padding: 8px;
+  list-style: none;
+}
+.pnx-editbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px;
+  border-top: 1px solid var(--pnx-chrome-border);
+}
+.pnx-editbar .pnx-idea {
+  flex: 1;
+  min-width: 120px;
+}
+.pnx-editbar,
+.pnx-edit-toggle {
+  display: none;
+}
+[data-dev] .pnx-editbar,
+[data-dev] .pnx-edit-toggle {
+  display: flex;
+}
+.pnx-mhead {
+  display: flex;
+  margin-bottom: 8px;
+}
+.pnx-mlist {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pnx-mrow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 4px;
+  border-radius: 8px;
+}
+.pnx-mrow[data-hover],
+.pnx-mrow:hover {
+  background: var(--pnx-anno-soft);
+}
+.pnx-mrow.is-done .pnx-mtext {
+  text-decoration: line-through;
+  color: var(--pnx-chrome-dim);
+}
+.pnx-check {
+  flex: none;
+  accent-color: var(--pnx-anno);
+}
+.pnx-pin-n {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 11px 11px 11px 3px;
+  background: var(--pnx-anno);
+  color: var(--pnx-on-anno);
+  font: 700 11px var(--c-font);
+  font-variant-numeric: tabular-nums;
+}
+.pnx-mtext {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pnx-mtext.is-empty {
+  color: var(--pnx-chrome-dim);
+}
+.pnx-chip-slide {
+  flex: none;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--pnx-chrome-sunk);
+  color: var(--pnx-chrome-muted);
+  font-size: 11px;
+}
+.pnx-mdel .pnx-ic {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pnx-mtools {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--pnx-chrome-border);
+}
+.pnx-mtools[hidden] {
+  display: none;
+}
+@media (max-width: 700px) {
+  .pnx-goto {
+    bottom: 76px;
+  }
+}
+.pnx-hide-ui :is(.pnx-controls, .pnx-handle),
+.pnx-hide-ui .pnx-progress {
+  display: none;
+}
+.pnx-lsave .pnx-idea {
+  flex: 1 1 200px;
+  width: auto;
+}
+html[data-progressbar='off'] .pnx-progress,
+html[data-slidecounter='off'] .pnx-counter,
+html.pnx-audience[data-marknumbers='off'] .pnx-mark b {
+  display: none;
+}
+.pnx-click-advance .pnx-viewport {
+  user-select: none;
+}
+.pnx-mark-x {
+  position: absolute;
+  z-index: 3;
+  left: var(--x);
+  top: var(--y);
+  display: none;
+  place-items: center;
+  width: calc(18 * var(--u));
+  height: calc(18 * var(--u));
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--pnx-chrome-text);
+  box-shadow: 0 0 0 calc(1.5 * var(--u)) var(--pnx-chrome-bg);
+  color: var(--pnx-chrome-bg);
+  font: 700 calc(14 * var(--u)) / 1 var(--c-font);
+  cursor: pointer;
+  pointer-events: auto;
+}
+.pnx-mark:hover + .pnx-mark-x,
+.pnx-mark-x:hover,
+.pnx-mark.is-selected + .pnx-mark-x,
+.pnx-mark:focus-visible + .pnx-mark-x {
+  display: grid;
+}
+.pnx-mark-x:hover {
+  background: var(--pnx-chrome-danger);
+  color: var(--pnx-chrome-on-danger);
+}
+.pnx-ctx {
+  position: fixed;
+  right: auto;
+  top: auto;
+  min-width: 140px;
+}

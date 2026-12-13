@@ -6,7 +6,7 @@ import type { KeyValueStore } from '../types';
 import { type Field, fieldValue, keyOfField } from './fields';
 import { type Look, LOOK_FIELDS, type LookId } from './look';
 import { oldKeyWrites } from './migrate';
-import { LOCAL_FIELDS, type Local, type LocalId } from './presenter';
+import { LOCAL_FIELDS, type LocalId } from './presenter';
 
 type Scope = 'global' | 'deck';
 
@@ -88,10 +88,6 @@ const fieldDefs = Object.fromEntries(
 ) as Record<LookId | LocalId, Def<string>>;
 
 /** The whole look as it stands in the settings, for the deck and the sync message. */
-/** The presenter settings of the table as they stand, for export. */
-export const localOf = (s: Pick<Settings, 'get'>): Local =>
-  Object.fromEntries(LOCAL_FIELDS.map((f) => [f.id, s.get(f.id)])) as Local;
-
 export const lookOf = (s: Pick<Settings, 'get'>): Look =>
   Object.fromEntries(LOOK_FIELDS.map((f) => [f.id, s.get(f.id)])) as Look;
 

@@ -98,11 +98,6 @@ export const all = <T extends Element = HTMLElement>(root: ParentNode, sel: stri
 /** Clamp a number into a range. */
 export const clamp = (v: number, lo: number, hi: number): number => Math.min(hi, Math.max(lo, v));
 
-/** Tooltip attributes for `el`: the text, an optional shortcut and a second line. */
-export function tipAttrs(tip: string, kbd?: string, sub?: string): Attrs {
-  return { 'data-tip': tip, 'data-kbd': kbd ?? null, 'data-sub': sub ?? null };
-}
-
 /** An icon button with a tooltip. */
 export function ibtn(
   doc: Document,
@@ -115,7 +110,14 @@ export function ibtn(
   return el(
     doc,
     'button',
-    { type: 'button', 'data-tip': tip, ...extra, class: `pnx-ui-ibtn${cls}`, onclick },
+    {
+      type: 'button',
+      'data-tip': tip,
+      'data-icon': name,
+      ...extra,
+      class: `pnx-ui-ibtn${cls}`,
+      onclick,
+    },
     icon(doc, name),
   );
 }

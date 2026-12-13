@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 import * as C from '../../config/generated';
-import type { LayoutTree } from '../../logic/layout-tree';
+import { type Node, readNode } from './tree';
 
 /** A hue and chroma pair; lightness comes from the theme unless `l` is set. */
 export interface HueChroma {
@@ -33,21 +33,25 @@ export interface Prefs {
   readonly theme: 'graphite' | 'paper' | 'midnight' | 'auto';
   readonly accent: HueChroma;
   readonly density: 'comfortable' | 'compact';
+  readonly notesSize: number;
   readonly displaySize: 'auto' | '1280' | '1440' | '1728' | '2560' | '3440';
   readonly tips: boolean;
   readonly timerMode: 'both' | 'elapsed' | 'remaining' | 'plan' | 'clock' | 'slide' | 'none';
   readonly tolerance: number;
-  readonly timerStart: 'manual' | 'advance';
+  readonly timerStart: 'manual' | 'advance' | 'key';
   readonly clock24: '24' | '12';
   readonly tabTimer: boolean;
-  readonly warnAt: '0' | '2' | '5' | '10';
-  readonly statusLabel: 'auto' | 'always' | 'never';
+  readonly warnAt: 'off' | '2' | '5' | '10';
+  readonly statusLabel: 'auto' | 'always' | 'dot';
   readonly bar: BarZones;
   readonly pins: readonly string[];
   readonly rail: readonly string[];
   readonly toolOrder: readonly string[];
   readonly dockPins: readonly string[];
+  readonly clearOnChange: boolean;
   readonly recentLay: readonly string[];
+  /** Ids of the palette commands run last, newest first. */
+  readonly recentCmds: readonly string[];
   readonly nextMode: 'off' | 'single' | 'strip';
   readonly nextCount: number;
   readonly slideDefault: number;
@@ -60,7 +64,7 @@ export interface Prefs {
   readonly cueIcons: boolean;
   readonly cueStyle: 'card' | 'line';
   readonly layoutScope: 'user' | 'project';
-  readonly tree: LayoutTree | null;
+  readonly tree: Node | null;
   readonly panelsOff: readonly string[];
   readonly dock: 'bottom' | 'top' | 'left' | 'right';
   readonly layoutId: string;
@@ -80,6 +84,7 @@ export const DEFAULT_PREFS: Prefs = {
   theme: C.ENV_SPEAKER_PREFS_THEME,
   accent: { h: C.ENV_SPEAKER_ACCENT_HUE, c: C.ENV_SPEAKER_ACCENT_CHROMA, l: null },
   density: C.ENV_SPEAKER_PREFS_DENSITY,
+  notesSize: C.ENV_SPEAKER_PREFS_NOTES_SIZE_PX,
   displaySize: C.ENV_SPEAKER_PREFS_DISPLAY_SIZE,
   tips: true,
   timerMode: C.ENV_SPEAKER_PREFS_TIMER_MODE,
@@ -99,7 +104,9 @@ export const DEFAULT_PREFS: Prefs = {
   rail: [],
   toolOrder: [],
   dockPins: [],
+  clearOnChange: false,
   recentLay: [],
+  recentCmds: [],
   nextMode: C.ENV_SPEAKER_PREFS_NEXT_MODE,
   nextCount: C.ENV_SPEAKER_PREFS_NEXT_COUNT,
   slideDefault: C.ENV_SPEAKER_PREFS_SLIDE_DEFAULT_SEC,
@@ -131,10 +138,10 @@ const ENUMS: Partial<Record<PrefId, readonly string[]>> = {
   density: ['comfortable', 'compact'],
   displaySize: ['auto', '1280', '1440', '1728', '2560', '3440'],
   timerMode: ['both', 'elapsed', 'remaining', 'plan', 'clock', 'slide', 'none'],
-  timerStart: ['manual', 'advance'],
+  timerStart: ['manual', 'advance', 'key'],
   clock24: ['24', '12'],
-  warnAt: ['0', '2', '5', '10'],
-  statusLabel: ['auto', 'always', 'never'],
+  warnAt: ['off', '2', '5', '10'],
+  statusLabel: ['auto', 'always', 'dot'],
   nextMode: ['off', 'single', 'strip'],
   budgetMode: ['spread', 'fixed'],
   cueStyle: ['card', 'line'],
@@ -145,6 +152,7 @@ const ENUMS: Partial<Record<PrefId, readonly string[]>> = {
 const RANGES: Partial<Record<PrefId, readonly [number, number]>> = {
   tolerance: [0, 600],
   nextCount: [2, 6],
+  notesSize: [C.ENV_SPEAKER_PREFS_NOTES_SIZE_MIN, C.ENV_SPEAKER_PREFS_NOTES_SIZE_MAX],
   slideDefault: [10, 3600],
 };
 
@@ -190,7 +198,7 @@ const SPECIAL: Partial<Record<PrefId, (x: unknown) => unknown>> = {
   cues: validCues,
   overrides: validNumMap,
   areaTab: validStrMap,
-  tree: (x) => (x === null || isObj(x) ? x : null),
+  tree: (x) => (x === null ? x : readNode(x)),
 };
 
 /** The value if it fits the preference, else null. Trees are checked by the layout code. */

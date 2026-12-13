@@ -20,11 +20,12 @@ export const PREFS_VERSION_KEY = `${DEFAULTS.storagePrefix}:speaker-prefs-versio
  * Everything else (the bar, the timer mode, the layout, the toolbar) is dropped, because its
  * meaning may have changed.
  */
-export const KEPT_ON_MIGRATION: readonly PrefId[] = [
+const KEPT_ON_MIGRATION: readonly PrefId[] = [
   'theme',
   'accent',
   'density',
   'displaySize',
+  'notesSize',
   'tips',
   'cues',
   'cueIcons',
@@ -93,7 +94,7 @@ export function loadPrefs(read: (key: string) => string | null): Loaded {
 }
 
 /** Only the keys that differ from the defaults, so a later default change reaches the presenter. */
-export function diffPrefs(p: Prefs): Partial<Prefs> {
+function diffPrefs(p: Prefs): Partial<Prefs> {
   const out: Record<string, unknown> = {};
   for (const id of Object.keys(DEFAULT_PREFS) as PrefId[])
     if (!samePref(p[id], DEFAULT_PREFS[id])) out[id] = p[id];

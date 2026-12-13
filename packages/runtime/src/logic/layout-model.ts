@@ -45,7 +45,7 @@ export const isDocked = (get: Get): boolean =>
  * The arrangement before panels are switched off: a docked tree first, then the tree of a mode
  * (mirrored when the preview side is right), then the tree of the five values.
  */
-export function baseTree(get: Get): LayoutTree {
+function baseTree(get: Get): LayoutTree {
   const layout = get('layout');
   const mode = isMode(layout) ? PRESET_TREES[layout] : null;
   return (
@@ -59,7 +59,7 @@ export function baseTree(get: Get): LayoutTree {
  * by an older page) come back: the tools under the current slide, the others below the notes, or
  * at the right edge when there are no notes.
  */
-export function withMissing(tree: LayoutTree, get: Get): LayoutTree {
+function withMissing(tree: LayoutTree, get: Get): LayoutTree {
   const off = offPanels(get);
   let out = tree;
   for (const p of ['current', 'next', 'notes', 'slides', 'tools'] as const) {
@@ -85,12 +85,6 @@ export interface ModeMemory {
   readonly tree: LayoutTree;
   readonly font: number;
 }
-
-/** The setting that holds the memory of a mode. */
-export const MEMORY_ID: Readonly<Record<Mode, SettingId>> = {
-  'notes-first': 'modeNotesFirst',
-  mark: 'modeMark',
-};
 
 /** A stored mode memory, or null when there is none or it does not hold a valid tree and size. */
 export function readMemory(raw: string): ModeMemory | null {

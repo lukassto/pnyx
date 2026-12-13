@@ -55,7 +55,7 @@
     0 1px 2px color-mix(in oklch, var(--pnx-ui-shadow) 60%, transparent),
     0 8px 24px color-mix(in oklch, var(--pnx-ui-shadow) 70%, transparent),
     0 24px 64px color-mix(in oklch, var(--pnx-ui-shadow) 70%, transparent);
-  --pnx-ui-notes: 22px;
+  --pnx-notes-size: 22px;
 }
 html:has(.pnx-ui-app),
 html:has(.pnx-ui-app) body {
@@ -65,26 +65,26 @@ html:has(.pnx-ui-app) body {
   background: var(--pnx-ui-bg-0);
   font-family: var(--pnx-ui-font);
 }
-.pnx-ui-app *,
-.pnx-ui-app *::before,
-.pnx-ui-app *::after {
+:where(.pnx-ui-app) *,
+:where(.pnx-ui-app) *::before,
+:where(.pnx-ui-app) *::after {
   box-sizing: border-box;
   margin: 0;
 }
-.pnx-ui-app button,
-.pnx-ui-app input,
-.pnx-ui-app select,
-.pnx-ui-app textarea {
+:where(.pnx-ui-app) button,
+:where(.pnx-ui-app) input,
+:where(.pnx-ui-app) select,
+:where(.pnx-ui-app) textarea {
   font: inherit;
   color: inherit;
 }
-.pnx-ui-app button {
+:where(.pnx-ui-app) button {
   background: none;
   border: 0;
   cursor: pointer;
   padding: 0;
 }
-.pnx-ui-app kbd {
+:where(.pnx-ui-app) kbd {
   font: 500 11px/1 var(--pnx-ui-mono);
   padding: 3px 6px;
   border-radius: 5px;

@@ -425,6 +425,11 @@
               "exclusiveMinimum": 0,
               "maximum": 600000
             },
+            "runDelayMs": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 600000
+            },
             "accent": {
               "type": "object",
               "properties": {
@@ -441,6 +446,39 @@
               },
               "required": ["hue", "chroma"],
               "additionalProperties": false
+            },
+            "accents": {
+              "minItems": 1,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "hue": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 360
+                  },
+                  "chroma": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 0.4
+                  },
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[a-z]+$"
+                  },
+                  "cue": {
+                    "type": "boolean"
+                  }
+                },
+                "required": ["hue", "chroma", "id"],
+                "additionalProperties": false
+              }
+            },
+            "cueChromaMax": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 0.4
             },
             "cues": {
               "type": "object",
@@ -582,6 +620,28 @@
                   "type": "string",
                   "enum": ["comfortable", "compact"]
                 },
+                "notesSize": {
+                  "type": "object",
+                  "properties": {
+                    "px": {
+                      "type": "integer",
+                      "minimum": 8,
+                      "maximum": 96
+                    },
+                    "min": {
+                      "type": "integer",
+                      "minimum": 8,
+                      "maximum": 96
+                    },
+                    "max": {
+                      "type": "integer",
+                      "minimum": 8,
+                      "maximum": 96
+                    }
+                  },
+                  "required": ["px", "min", "max"],
+                  "additionalProperties": false
+                },
                 "displaySize": {
                   "type": "string",
                   "enum": ["1280", "1440", "1728", "2560", "3440", "auto"]
@@ -597,7 +657,7 @@
                 },
                 "timerStart": {
                   "type": "string",
-                  "enum": ["manual", "advance"]
+                  "enum": ["manual", "advance", "key"]
                 },
                 "clock": {
                   "type": "string",
@@ -605,7 +665,7 @@
                 },
                 "warnAtMin": {
                   "type": "string",
-                  "enum": ["0", "2", "5", "10"]
+                  "enum": ["2", "5", "10", "off"]
                 },
                 "nextMode": {
                   "type": "string",
@@ -641,7 +701,7 @@
                 },
                 "statusLabel": {
                   "type": "string",
-                  "enum": ["auto", "always", "never"]
+                  "enum": ["auto", "always", "dot"]
                 },
                 "dock": {
                   "type": "string",
@@ -708,11 +768,17 @@
                   "type": "integer",
                   "minimum": 1,
                   "maximum": 12
+                },
+                "recentCommands": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 12
                 }
               },
               "required": [
                 "theme",
                 "density",
+                "notesSize",
                 "displaySize",
                 "timerMode",
                 "toleranceSec",
@@ -733,7 +799,8 @@
                 "bar",
                 "pins",
                 "recentColours",
-                "recentLayouts"
+                "recentLayouts",
+                "recentCommands"
               ],
               "additionalProperties": false
             }
@@ -744,7 +811,10 @@
             "toastLifeMs",
             "toastHoverMs",
             "hintDelayMs",
+            "runDelayMs",
             "accent",
+            "accents",
+            "cueChromaMax",
             "cues",
             "folders",
             "serverCommand",

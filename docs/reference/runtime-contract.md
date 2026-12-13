@@ -4,13 +4,13 @@ The contract between `@pnyx/render` and `@pnyx/runtime`: what the renderer write
 
 ## Packages
 
-- `@pnyx/runtime` is browser code only: vanilla TypeScript, no framework, no runtime dependencies. It is built into self-contained IIFE strings that the package exports as constants: `DECK_RUNTIME_JS`, `NOTES_RUNTIME_JS`, `EDIT_RUNTIME_JS` and `SYNC_RUNTIME_JS` (both for the dev server and `pnyx serve` only) and `CHROME_CSS`. It imports nothing of ours except types from `@pnyx/core`.
+- `@pnyx/runtime` is browser code only: vanilla TypeScript, no framework, no runtime dependencies. It is built into self-contained IIFE strings that the package exports as constants: `DECK_RUNTIME_JS`, `NOTES_RUNTIME_JS`, `EDIT_RUNTIME_JS` and `SYNC_RUNTIME_JS` (both for the dev server and `pnyx serve` only), `CHROME_CSS` and `SPEAKER_CSS`. It imports nothing of ours except types from `@pnyx/core`.
 - `@pnyx/render` imports the constants and nothing else of the runtime. It reads no file and no DOM global, so the same input gives the same bytes.
 - The layer rules are in [the architecture](../explanation/architecture.md#which-package-does-what) and enforced by `eslint.config.js`.
 
 ## The pages
 
-Both pages are static HTML. The head holds the charset, the viewport, the title, `<html lang data-theme data-aspect>`, the theme CSS (`--pnx-*` custom properties) and the chrome CSS. Both pages carry one data element, `<script type="application/json" id="pnx-data">`, with the fields listed in the [render API](render-api.md#output). The catalogs for English, German and Russian live in `packages/runtime/src/messages`, an unknown language falls back to English, and the runtime holds no visible text of its own.
+Both pages are static HTML. The head holds the charset, the viewport, the title, `<html lang data-theme data-aspect>`, the theme CSS (`--pnx-*` custom properties) and the chrome CSS. The speaker page also inlines the stylesheet of its interface, `SPEAKER_CSS`, so the deck page does not carry it. Both pages carry one data element, `<script type="application/json" id="pnx-data">`, with the fields listed in the [render API](render-api.md#output). The catalogs for English, German and Russian live in `packages/runtime/src/messages`, an unknown language falls back to English, and the runtime holds no visible text of its own.
 
 - **Deck page** (`index.html`): `<main class="pnx-viewport">` holds `<div class="pnx-stage">` with one `<section class="pnx-slide" id="s-<id>" data-index data-type>` per slide. The runtime scales the stage with a CSS variable and letterboxes it, shows the current slide and builds the chrome: progress bar, counter, toasts, help and overview grid.
 - **Speaker page** (`notes.html`): the same data element, a `<template id="pnx-slides">` with the same slide sections, so the runtime can clone the current and the next slide as previews, and `<main id="pnx-notes-root">`, where the runtime builds the speaker UI.
@@ -35,7 +35,7 @@ All text is escaped by one function. Inline markup becomes HTML only through an 
 
 ## Package exports
 
-`@pnyx/runtime` exports `DECK_RUNTIME_JS`, `NOTES_RUNTIME_JS`, `EDIT_RUNTIME_JS`, `SYNC_RUNTIME_JS`, `CHROME_CSS` (strings), `uiMessages(lang)` (the full catalog for a language, English for unknown codes), `fill`, `DEFAULTS` and the pure helpers (`navReduce`, `decode`, `encode`, `validateMessage`, `mergeState`, `pacing`, `newLedger`, `ledgerMove`, `finishStroke`, `mapKey`, `fitStage`, `gridLayout`, `parseLocation`, `formatLocation` and their types).
+`@pnyx/runtime` exports `DECK_RUNTIME_JS`, `NOTES_RUNTIME_JS`, `EDIT_RUNTIME_JS`, `SYNC_RUNTIME_JS`, `CHROME_CSS`, `SPEAKER_CSS` (strings), `uiMessages(lang)` (the full catalog for a language, English for unknown codes), `fill`, `DEFAULTS` and the pure helpers (`navReduce`, `decode`, `encode`, `validateMessage`, `mergeState`, `pacing`, `newLedger`, `ledgerMove`, `finishStroke`, `mapKey`, `fitStage`, `gridLayout`, `parseLocation`, `formatLocation` and their types).
 
 The renderer fills `ui` in `pnx-data` with `uiMessages(deck.lang)`. A key missing from `ui` shows as the key itself, so a gap is visible.
 
@@ -110,7 +110,7 @@ The deck page also fires DOM events that a script at the trust level `custom` ca
 
 ## Policy notes
 
-The runtime never sets a `style` attribute and never builds markup from strings except the notes HTML, which goes through an element allowlist. It sets custom properties through the CSSOM, which `style-src` hashes permit. The theme CSS and `CHROME_CSS` sit in `<style>` elements that the renderer hashes. The chrome stylesheet holds no literal colour: it reads `--pnx-chrome-*` tokens, which follow the deck's colours in `auto` and have their own values for the presenter's `light` and `dark` appearance (`data-pnx-chrome` on `<html>`). The deck and speaker pages open no connection of their own, use no `eval`, and create one `BroadcastChannel`. The deck page creates a frame only after a click on a player or for an open demo, only for an origin listed in `network.hosts`, and removes it when the slide is left or the demo closes. The speaker page creates no frame. Size budgets (gzip): deck runtime 25.8 KB, notes runtime 60 KB, editing bundle 6 KB, server transport 2.1 KB (loaded by the servers only), chrome CSS 11.4 KB, checked by `.size-limit.json` and `packages/runtime/tests/size.test.ts`.
+The runtime never sets a `style` attribute and never builds markup from strings except the notes HTML, which goes through an element allowlist. It sets custom properties through the CSSOM, which `style-src` hashes permit. The theme CSS, `CHROME_CSS` and on the speaker page `SPEAKER_CSS` sit in `<style>` elements that the renderer hashes. The chrome stylesheet holds no literal colour: it reads `--pnx-chrome-*` tokens, which follow the deck's colours in `auto` and have their own values for the presenter's `light` and `dark` appearance (`data-pnx-chrome` on `<html>`). The deck and speaker pages open no connection of their own, use no `eval`, and create one `BroadcastChannel`. The deck page creates a frame only after a click on a player or for an open demo, only for an origin listed in `network.hosts`, and removes it when the slide is left or the demo closes. The speaker page creates no frame. Size budgets (gzip): deck runtime 25.8 KB, notes runtime 90 KB, editing bundle 6 KB, server transport 2.1 KB (loaded by the servers only), chrome CSS 11.4 KB, speaker interface CSS 16 KB, checked by `.size-limit.json` and `packages/runtime/tests/size.test.ts`.
 
 ## View transitions in frames
 

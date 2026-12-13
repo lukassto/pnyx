@@ -13,7 +13,7 @@ export interface Pop {
 }
 
 /** Where a popover opens relative to its anchor. */
-export interface PopOptions {
+interface PopOptions {
   readonly align?: 'start' | 'end' | 'center';
   readonly above?: boolean;
   readonly cls?: string;

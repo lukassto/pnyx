@@ -212,3 +212,44 @@
   font-size: 12px;
   padding: 18px 14px;
 }
+.pnx-ui-srow .th .pnx-stage {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(var(--pnx-w) * 1px);
+  height: calc(var(--pnx-h) * 1px);
+  transform-origin: 0 0;
+  transform: scale(var(--pnx-thumb-scale, 0.04));
+  translate: none;
+  view-transition-name: none;
+}
+.pnx-ui-srow .th .pnx-slide {
+  visibility: visible;
+  opacity: 1;
+}
+.pnx-ui-srow .th .pnx-stage * {
+  animation: none !important;
+  transition: none !important;
+}
+.pnx-ui-tool.redo svg {
+  transform: scaleX(-1);
+}
+.pnx-ui-swpop {
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+}
+.pnx-ui-swrow {
+  display: flex;
+  gap: 6px;
+}
+.pnx-ui-swrow .pnx-ui-swatch {
+  width: calc(20px * var(--pnx-ui-scale));
+  height: calc(20px * var(--pnx-ui-scale));
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px var(--pnx-ui-line-2);
+}
+.pnx-ui-swrow .pnx-ui-swatch.on {
+  outline: 2px solid var(--pnx-ui-accent);
+  outline-offset: 2px;
+}

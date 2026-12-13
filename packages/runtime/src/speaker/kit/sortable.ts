@@ -6,7 +6,7 @@ import type { Kit } from './host';
 import { type SortAxis, type SortTarget, lineBox, pickTarget } from './sortable-pick';
 
 /** A finished drag: the item, where it came from and where it goes. */
-export interface SortDrop {
+interface SortDrop {
   readonly item: HTMLElement;
   readonly from: { readonly zone: HTMLElement; readonly index: number };
   readonly to: { readonly zone: HTMLElement; readonly index: number };

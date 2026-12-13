@@ -172,7 +172,7 @@ export function mirror(tree: LayoutTree): LayoutTree {
 }
 
 /** The split at `path` (indexes of parts from the root), or null. */
-export function splitAt(tree: LayoutTree, path: readonly number[]): Split | null {
+function splitAt(tree: LayoutTree, path: readonly number[]): Split | null {
   let n: LayoutNode = tree.root;
   for (const i of path) {
     if (!isSplit(n)) return null;

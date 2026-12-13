@@ -5,7 +5,7 @@ import { el } from './dom';
 import type { Kit } from './host';
 
 /** Names of the full-screen dialogs. */
-export type OverlayId = 'settings' | 'layout' | 'overview' | 'help' | 'palette';
+type OverlayId = 'settings' | 'layout' | 'overview' | 'help' | 'palette';
 
 /** The dialogs: one open at a time, a click on the backdrop closes it. */
 export interface Overlays {

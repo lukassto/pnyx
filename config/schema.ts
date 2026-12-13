@@ -105,8 +105,19 @@ export const DefaultsSchema = z.strictObject({
     }),
     present: times('gotoTimeoutMs', 'restoreToastDelayMs', 'restoreToastMs', 'longPressMs'),
     speaker: z.strictObject({
-      ...times('tipDelayMs', 'tipNeighbourMs', 'toastLifeMs', 'toastHoverMs', 'hintDelayMs').shape,
+      ...times(
+        'tipDelayMs',
+        'tipNeighbourMs',
+        'toastLifeMs',
+        'toastHoverMs',
+        'hintDelayMs',
+        'runDelayMs',
+      ).shape,
       accent: hueChroma,
+      accents: z
+        .array(hueChroma.extend({ id: z.string().regex(/^[a-z]+$/), cue: z.boolean().optional() }))
+        .min(1),
+      cueChromaMax: z.number().min(0).max(0.4),
       cues: z.strictObject({
         do: hueChroma,
         ask: hueChroma,
@@ -120,12 +131,17 @@ export const DefaultsSchema = z.strictObject({
       prefs: z.strictObject({
         theme: z.enum(['graphite', 'paper', 'midnight', 'auto']),
         density: z.enum(['comfortable', 'compact']),
+        notesSize: z.strictObject({
+          px: z.number().int().min(8).max(96),
+          min: z.number().int().min(8).max(96),
+          max: z.number().int().min(8).max(96),
+        }),
         displaySize: z.enum(['auto', '1280', '1440', '1728', '2560', '3440']),
         timerMode: z.enum(['both', 'elapsed', 'remaining', 'plan', 'clock', 'slide', 'none']),
         toleranceSec: z.number().int().min(0).max(600),
-        timerStart: z.enum(['manual', 'advance']),
+        timerStart: z.enum(['manual', 'advance', 'key']),
         clock: z.enum(['24', '12']),
-        warnAtMin: z.enum(['0', '2', '5', '10']),
+        warnAtMin: z.enum(['off', '2', '5', '10']),
         nextMode: z.enum(['off', 'single', 'strip']),
         nextCount: z.number().int().min(2).max(6),
         slideDefaultSec: z.number().int().min(10).max(3600),
@@ -133,7 +149,7 @@ export const DefaultsSchema = z.strictObject({
         budgetMinSec: z.number().int().min(1).max(600),
         budgetStepSec: z.number().int().min(1).max(60),
         cueStyle: z.enum(['card', 'line']),
-        statusLabel: z.enum(['auto', 'always', 'never']),
+        statusLabel: z.enum(['auto', 'always', 'dot']),
         dock: z.enum(['bottom', 'top', 'left', 'right']),
         layoutId: z.string().min(1).max(40),
         layoutScope: z.enum(['user', 'project']),
@@ -145,6 +161,7 @@ export const DefaultsSchema = z.strictObject({
         pins: z.array(z.string().min(1).max(60)).max(12),
         recentColours: z.number().int().min(1).max(12),
         recentLayouts: z.number().int().min(1).max(12),
+        recentCommands: z.number().int().min(1).max(12),
       }),
     }),
   }),

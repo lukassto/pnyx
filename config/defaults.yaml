@@ -99,8 +99,26 @@ runtime:
     toastHoverMs: 1500
     # The first-use hint under the timer appears this long after the page opens.
     hintDelayMs: 900
+    # A palette command runs this long after the palette starts to close, so the two do not overlap.
+    runDelayMs: 60
     # The default accent: a violet blue, as a hue and a chroma. The lightness comes from the theme.
     accent: { hue: 275, chroma: 0.17 }
+    # The accent swatches of the colour picker. `cue: false` keeps a swatch out of the cue colours,
+    # which cap their chroma at `cueChromaMax`. Names come from the messages.
+    accents:
+      - { id: iris, hue: 275, chroma: 0.17 }
+      - { id: azure, hue: 250, chroma: 0.16 }
+      - { id: sky, hue: 228, chroma: 0.13 }
+      - { id: cyan, hue: 205, chroma: 0.12 }
+      - { id: violet, hue: 303, chroma: 0.18 }
+      - { id: orchid, hue: 330, chroma: 0.19 }
+      - { id: rose, hue: 358, chroma: 0.19 }
+      - { id: coral, hue: 32, chroma: 0.17 }
+      - { id: amber, hue: 75, chroma: 0.16 }
+      - { id: slate, hue: 255, chroma: 0.035 }
+      - { id: sand, hue: 85, chroma: 0.05, cue: false }
+      - { id: mono, hue: 0, chroma: 0, cue: false }
+    cueChromaMax: 0.15
     # The default colour of each note cue as a hue and a chroma. The lightness comes from the theme.
     cues:
       do: { hue: 250, chroma: 0.15 }
@@ -116,6 +134,8 @@ runtime:
     prefs:
       theme: graphite
       density: comfortable
+      # Notes text size in pixels, and its range on A- and A+.
+      notesSize: { px: 22, min: 14, max: 56 }
       displaySize: auto
       timerMode: both
       toleranceSec: 15
@@ -143,6 +163,8 @@ runtime:
       # How many colours each picker remembers, and how many layouts the switcher lists as recent.
       recentColours: 6
       recentLayouts: 5
+      # How many commands the palette lists as recent when nothing is typed.
+      recentCommands: 4
 
 render:
   # Names of the files in the multi-file output, inside the assets folder.
