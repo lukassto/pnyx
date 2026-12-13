@@ -58,7 +58,7 @@ See [use pnyx with an AI agent](docs/how-to/use-with-agents.md).
 Once your agent is connected, one sentence is enough:
 
 ```text
-Create a 10 minute presentation about the history of the bicycle with pnyx.
+Create a 10 minute presentation about how microchips are made, with pnyx.
 Use a calm, modern look and add speaker notes.
 ```
 
