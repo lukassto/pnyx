@@ -7,6 +7,9 @@ import { anim } from '../css/animations';
 import { html, NONE, staticHtml, text } from '../html/safe';
 import type { Html } from '../html/safe';
 import { inline } from '../html/inline';
+import { drawFlow } from '../diagram/flow/index';
+import { diagramArea } from '../diagram/request';
+import { FLOW_CSS } from './diagram-flow-css';
 import type { LayoutContext } from './context';
 import { defineLayout } from './define';
 import { head } from './parts';
@@ -28,8 +31,32 @@ interface Drawn {
   readonly issues: Issue[];
 }
 
+/** Wraps sanitized SVG in the slide's own root element. */
+function frame(clean: string, slide: string, fit: string): { svg: string; width?: number } {
+  const view = /viewBox="([\d.\s-]+)"/.exec(clean)?.[1] ?? '0 0 1728 600';
+  const inner = clean.slice(clean.indexOf('>') + 1);
+  const svg = `<svg class="pnx-diagram-svg" viewBox="${view}" preserveAspectRatio="${fit} meet">${inner}`;
+  const width = Number(view.trim().split(/\s+/)[2]);
+  return { svg: claim(svg, slide), ...(Number.isFinite(width) ? { width } : {}) };
+}
+
+/** A flowchart in the subset pnyx draws itself, sanitized like any other picture. */
+function native(slide: DiagramSlide, ctx: LayoutContext): Drawn | undefined {
+  const drawn = drawFlow(slide.source, diagramArea(slide, ctx.stage?.h ?? 1080));
+  if (drawn === undefined) return undefined;
+  const clean = sanitizeSvg(drawn.svg);
+  if (clean.error !== undefined)
+    return {
+      svg: undefined,
+      issues: [errorIssue('E_RENDER_DIAGRAM_UNSAFE', { detail: clean.error }, { path: 'source' })],
+    };
+  return { ...frame(clean.svg, slide.id, 'xMidYMid'), issues: [] };
+}
+
 /** The sanitized picture of a slide, or the reason there is none. */
 function draw(slide: DiagramSlide, ctx: LayoutContext): Drawn {
+  const own = native(slide, ctx);
+  if (own !== undefined) return own;
   const raw = ctx.diagram?.(slide.id);
   if (raw === undefined)
     return {
@@ -48,11 +75,7 @@ function draw(slide: DiagramSlide, ctx: LayoutContext): Drawn {
       svg: undefined,
       issues: [errorIssue('E_RENDER_DIAGRAM_UNSAFE', { detail: clean.error }, { path: 'source' })],
     };
-  const view = /viewBox="([\d.\s-]+)"/.exec(clean.svg)?.[1] ?? '0 0 1728 600';
-  const inner = clean.svg.slice(clean.svg.indexOf('>') + 1);
-  const svg = `<svg class="pnx-diagram-svg" viewBox="${view}" preserveAspectRatio="xMidYMin meet">${inner}`;
-  const width = Number(view.trim().split(/\s+/)[2]);
-  return { svg: claim(svg, slide.id), ...(Number.isFinite(width) ? { width } : {}), issues: [] };
+  return { ...frame(clean.svg, slide.id, 'xMidYMin'), issues: [] };
 }
 
 function markup(slide: DiagramSlide, ctx: LayoutContext, drawn: Drawn): Html {
@@ -77,7 +100,8 @@ const base = defineLayout('diagram', {
 .pnx-diagram .pnx-diagram-box{flex:1;min-height:0;width:100%;display:flex;justify-content:center;margin-inline:auto}
 .pnx-diagram .pnx-diagram-svg{width:100%;height:100%;display:block;overflow:visible;font-family:var(--pnx-font-body)}
 .pnx-diagram .pnx-diagram-missing{align-self:center;width:100%;padding:64px;text-align:center;border:2px dashed var(--pnx-line);border-radius:var(--pnx-radius-card);color:var(--pnx-muted)}
-.pnx-diagram .pnx-caption{font-size:26px;color:var(--pnx-muted)}`,
+.pnx-diagram .pnx-caption{font-size:26px;color:var(--pnx-muted)}
+${FLOW_CSS}`,
   render: (slide, ctx) => markup(slide, ctx, draw(slide, ctx)),
 });
 

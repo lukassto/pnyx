@@ -35,6 +35,11 @@ const browser = (kind: 'chromium' | 'firefox' | 'safari') =>
     linux: z.array(z.string().min(1)),
   });
 const colours = <K extends string>(...keys: K[]) => group(hex, ...keys);
+// A colour as a hue in degrees and an OKLCH chroma, for colours whose lightness the theme sets.
+const hueChroma = z.strictObject({
+  hue: z.number().min(0).max(360),
+  chroma: z.number().min(0).max(0.4),
+});
 
 const themeColours = colours(
   'bg',
@@ -50,6 +55,11 @@ const themeColours = colours(
   'line',
 );
 const themeSet = z.strictObject({ colors: themeColours, colorsAlt: themeColours.optional() });
+const pair = z.tuple([z.number().int().positive(), z.number().int().positive()]);
+const fillDensity = z.strictObject({
+  scale: z.number().positive(),
+  side: z.number().min(0).max(0.2),
+});
 const stageHeights = z.strictObject({ '16:9': px, '16:10': px, '4:3': px });
 
 export const DefaultsSchema = z.strictObject({
@@ -94,8 +104,71 @@ export const DefaultsSchema = z.strictObject({
       settingsFile: name,
     }),
     present: times('gotoTimeoutMs', 'restoreToastDelayMs', 'restoreToastMs', 'longPressMs'),
+    speaker: z.strictObject({
+      ...times(
+        'tipDelayMs',
+        'tipNeighbourMs',
+        'toastLifeMs',
+        'toastHoverMs',
+        'hintDelayMs',
+        'runDelayMs',
+      ).shape,
+      accent: hueChroma,
+      accents: z
+        .array(hueChroma.extend({ id: z.string().regex(/^[a-z]+$/), cue: z.boolean().optional() }))
+        .min(1),
+      cueChromaMax: z.number().min(0).max(0.4),
+      cues: z.strictObject({
+        do: hueChroma,
+        ask: hueChroma,
+        point: hueChroma,
+        pause: hueChroma,
+        time: hueChroma,
+        demo: hueChroma,
+      }),
+      folders: z.strictObject({ user: z.string().min(1), project: z.string().min(1) }),
+      serverCommand: z.string().min(1).max(80),
+      prefs: z.strictObject({
+        theme: z.enum(['graphite', 'paper', 'midnight', 'auto']),
+        density: z.enum(['comfortable', 'compact']),
+        notesSize: z.strictObject({
+          px: z.number().int().min(8).max(96),
+          min: z.number().int().min(8).max(96),
+          max: z.number().int().min(8).max(96),
+        }),
+        displaySize: z.enum(['auto', '1280', '1440', '1728', '2560', '3440']),
+        timerMode: z.enum(['both', 'elapsed', 'remaining', 'plan', 'clock', 'slide', 'none']),
+        toleranceSec: z.number().int().min(0).max(600),
+        timerStart: z.enum(['manual', 'advance', 'key']),
+        clock: z.enum(['24', '12']),
+        warnAtMin: z.enum(['off', '2', '5', '10']),
+        nextMode: z.enum(['off', 'single', 'strip']),
+        nextCount: z.number().int().min(2).max(6),
+        slideDefaultSec: z.number().int().min(10).max(3600),
+        budgetMode: z.enum(['spread', 'fixed']),
+        budgetMinSec: z.number().int().min(1).max(600),
+        budgetStepSec: z.number().int().min(1).max(60),
+        cueStyle: z.enum(['card', 'line']),
+        statusLabel: z.enum(['auto', 'always', 'dot']),
+        dock: z.enum(['bottom', 'top', 'left', 'right']),
+        layoutId: z.string().min(1).max(40),
+        layoutScope: z.enum(['user', 'project']),
+        bar: z.strictObject({
+          start: z.array(z.string().min(1).max(20)).max(12),
+          center: z.array(z.string().min(1).max(20)).max(12),
+          end: z.array(z.string().min(1).max(20)).max(12),
+        }),
+        pins: z.array(z.string().min(1).max(60)).max(12),
+        recentColours: z.number().int().min(1).max(12),
+        recentLayouts: z.number().int().min(1).max(12),
+        recentCommands: z.number().int().min(1).max(12),
+      }),
+    }),
   }),
-  render: z.strictObject({ names: names('css', 'deckJs', 'notesJs') }),
+  render: z.strictObject({
+    names: names('css', 'deckJs', 'notesJs'),
+    speakerFonts: z.array(z.string()).min(1),
+  }),
   app: z.strictObject({
     names: z.strictObject({
       ...names(
@@ -119,6 +192,7 @@ export const DefaultsSchema = z.strictObject({
         'customScript',
         'scriptsDir',
         'diagramCache',
+        'presenterLayoutsDir',
       ).shape,
       skillDirs: z.array(name),
     }),
@@ -164,7 +238,7 @@ export const DefaultsSchema = z.strictObject({
     ),
     connectDocs: group(url, 'geminiRepo', 'vscodeCopilot', 'kimiReference'),
     links: group(url, 'opencodeSchema', 'vscodeRedirect', 'badge'),
-    devPaths: names('edit', 'marks', 'reload', 'sync', 'clicker', 'clickerData'),
+    devPaths: names('edit', 'marks', 'reload', 'sync', 'clicker', 'clickerData', 'layouts'),
     browser: times('settleMs', 'navigationTimeoutMs'),
     present: z.strictObject({
       window: z.strictObject({ width: px, height: px }),
@@ -180,7 +254,16 @@ export const DefaultsSchema = z.strictObject({
       }),
     }),
     gitTimeoutMs: ms,
-    connect: times('addTimeoutMs', 'listTimeoutMs', 'removeTimeoutMs', 'handshakeTimeoutMs'),
+    connect: times(
+      'addTimeoutMs',
+      'listTimeoutMs',
+      'removeTimeoutMs',
+      'handshakeTimeoutMs',
+      'registeredTimeoutMs',
+      'browserInstallTimeoutMs',
+    ),
+    skill: names('dirName', 'markerFile', 'packageDir'),
+    browserInstall: names('package', 'binary'),
     clientTimeoutSec: z.number().int().positive().max(3600),
   }),
   cli: z.strictObject({
@@ -190,17 +273,11 @@ export const DefaultsSchema = z.strictObject({
     openGraceMs: ms,
     clicker: times('toastMs', 'baseBackoffMs', 'maxBackoffMs', 'reloadDelayMs', 'tickMs'),
     banner: z.strictObject({
-      ...times(
-        'stepMs',
-        'totalMs',
-        'markRowMs',
-        'nameStartMs',
-        'nameSweepMs',
-        'taglineStartMs',
-        'taglineTypeMs',
-      ).shape,
-      markerFile: name,
+      ...times('stepMs', 'revealMs').shape,
+      sessionFile: name,
+      sessionIdleMin: z.number().int().positive().max(1440),
     }),
+    term: times('spinnerMs', 'spinnerDelayMs'),
     wizard: z.strictObject({
       ...times('lineMs', 'spinMs', 'handoverMs').shape,
       defaultDir: name,
@@ -218,6 +295,27 @@ const ground = <T extends z.ZodType>(item: T) => z.strictObject({ dark: item, li
 const stand = z.strictObject({ dark: palette256, light: palette256 });
 const ansi = (i16Extra: z.ZodRawShape = {}) =>
   z.strictObject({ ...i16Extra, i256: stand, i16: palette256 });
+const glyph = z.string().min(1).max(12);
+/** The terminal glyphs, a Unicode set and its ASCII stand-ins with the same keys. */
+const glyphSet = () =>
+  group(
+    glyph,
+    'ok',
+    'fail',
+    'warn',
+    'info',
+    'step',
+    'done',
+    'arrow',
+    'pointer',
+    'dot',
+    'ellipsis',
+    'bar',
+    'rule',
+    'box',
+    'spinner',
+  );
+const glyphSets = () => z.strictObject({ unicode: glyphSet(), ascii: glyphSet() });
 
 export const ThemeSchema = z.strictObject({
   css: CssSchema,
@@ -225,6 +323,20 @@ export const ThemeSchema = z.strictObject({
     stage: z.strictObject({
       width: px,
       heights: stageHeights,
+      fill: z.strictObject({
+        canvas: pair,
+        narrowest: pair,
+        widest: pair,
+        density: z.strictObject({
+          compact: fillDensity,
+          comfortable: fillDensity,
+          roomy: fillDensity,
+        }),
+        measure: z.number().positive(),
+        type: group(px, 'hero', 'statement', 'title'),
+        export: pair,
+        lint: z.array(pair).min(1),
+      }),
       safe: group(px, 'x', 'top', 'bottom', 'footer'),
     }),
   }),
@@ -277,6 +389,16 @@ export const ThemeSchema = z.strictObject({
       fixed: colours('yellow', 'blue', 'magenta'),
     }),
     onColour: colours('dark', 'light'),
+    ui: z.strictObject({
+      ink: z.array(hex).length(10),
+      favicon: colours('tile', 'mark', 'idle', 'warn', 'danger'),
+      themePreview: z.strictObject({
+        graphite: z.array(hex).length(3),
+        midnight: z.array(hex).length(3),
+        paper: z.array(hex).length(3),
+      }),
+      preview: colours('outline', 'track'),
+    }),
   }),
   app: z.strictObject({
     toast: colours('ink', 'bad', 'good'),
@@ -297,7 +419,9 @@ export const ThemeSchema = z.strictObject({
     term: z.strictObject({
       mint: ansi({ dark: rgb, light: rgb }),
       warn: ansi({ dark: rgb, light: rgb }),
+      error: ansi({ dark: rgb, light: rgb }),
     }),
+    glyphs: glyphSets(),
   }),
   site: z.strictObject({
     brandBackground: hex,

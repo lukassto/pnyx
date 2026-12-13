@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Lukas Stoll
 // SPDX-License-Identifier: MIT
 
+import { VIEWPORT_LIMITS } from '@pnyx/app';
 import { z } from 'zod';
 import { MCP_DEFAULTS } from '../config/defaults';
 import { problem } from '../errors';
@@ -13,10 +14,14 @@ import type { Image } from './types';
 
 const L = MCP_DEFAULTS.limits;
 
+const side = z.number().int().min(VIEWPORT_LIMITS.min).max(VIEWPORT_LIMITS.max);
+
 const input = z.strictObject({
   deck: deckArg,
   slides: slideRefs(L.maxImages).optional().describe(FIELD_TEXT.slides),
   contactSheet: z.boolean().default(true).describe(FIELD_TEXT.contactSheet),
+  width: side.optional().describe(FIELD_TEXT.width),
+  height: side.optional().describe(FIELD_TEXT.height),
 });
 
 const output = z.object({
@@ -24,6 +29,12 @@ const output = z.object({
   hasContactSheet: z.boolean().describe('Whether the contact sheet is among the images'),
   skipped: z.array(z.object({ id: z.string(), reason: z.string() })),
   warnings: z.array(problemSchema),
+});
+
+/** The window size the caller asked for, with only the sides it named. */
+const viewportOf = (args: { width?: number | undefined; height?: number | undefined }) => ({
+  ...(args.width === undefined ? {} : { width: args.width }),
+  ...(args.height === undefined ? {} : { height: args.height }),
 });
 
 const NO_BROWSER = /^E_(CLI_DEP_(PLAYWRIGHT|BROWSER)|LINT_BROWSER_UNAVAILABLE)$/;
@@ -51,6 +62,9 @@ export const deckRender = defineTool({
     const shots = await services.shots({
       deck: args.deck,
       slide: wanted.length === 1 ? wanted[0] : undefined,
+      // Only the named slides are drawn, so a call for two slides does not shoot the whole deck.
+      ids: wanted.length > 1 ? wanted : undefined,
+      viewport: viewportOf(args),
       contactSheet: args.contactSheet && wanted.length === 0,
     });
     if (!shots.ok) {

@@ -48,7 +48,8 @@ export const dePresenter: Record<keyof typeof enPresenter, string> = {
   'mark.area': 'Bereich',
   'mark.pin': 'Nadel',
   'marks.tab': 'Markierungen',
-  'marks.empty': 'Keine Markierungen auf dieser Folie. Drücke M und klicke auf die Folie.',
+  'marks.empty':
+    'Keine Markierungen auf dieser Folie. Drücke M, klicke für eine Nadel, ziehe für einen Rahmen.',
   'marks.emptyAll': 'Noch keine Markierungen. Drücke M und klicke auf eine Folie.',
   'marks.thisSlide': 'Diese Folie',
   'marks.allSlides': 'Alle Folien',
@@ -125,9 +126,6 @@ export const dePresenter: Record<keyof typeof enPresenter, string> = {
   'edit.undone': 'Änderung rückgängig gemacht',
   'edit.restored': 'Eine ungespeicherte Änderung wurde wiederhergestellt',
   'edit.discard': 'Verwerfen',
-  'edit.textMode': 'Folientext bearbeiten',
-  'edit.textSaved': 'Folientext gespeichert',
-  'edit.textRejected': 'Dieser Text lässt sich hier nicht bearbeiten. Bearbeite deck.md.',
   'edit.newSlide': 'Neue Folie danach',
   'edit.newTitle': 'Titel der neuen Folie',
   'edit.create': 'Folie hinzufügen',
@@ -169,5 +167,5 @@ export const dePresenter: Record<keyof typeof enPresenter, string> = {
   'mark.hintDelete': 'Markierung anklicken, dann Entf zum Löschen',
   'marks.clearSlide': 'Alle Markierungen dieser Folie löschen',
   'marks.clearAll': 'Alle Markierungen löschen',
-  'key.unmark': 'Ausgewählte Markierung löschen',
+  'key.unmark': 'Ausgewählte Markierung löschen, sonst die letzte dieser Folie',
 };

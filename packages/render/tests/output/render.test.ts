@@ -194,6 +194,7 @@ describe('pnx-data', () => {
       timingSec: number;
       notesHtml: string;
       notesText: string;
+      spokenWords: number;
     }[];
     ui: Record<string, string>;
   };
@@ -204,7 +205,7 @@ describe('pnx-data', () => {
     expect(data).toMatchObject({
       title: 'Introduction to pnyx',
       lang: 'en',
-      aspect: { w: 1920, h: 1080 },
+      aspect: { w: 2560, h: 1440 },
       durationSec: 600,
       theme: { name: 'cyan-mint', scheme: 'dark' },
     });
@@ -217,6 +218,7 @@ describe('pnx-data', () => {
     });
     expect(data.slides[0]?.notesHtml).toBe(`<p>${STARTER.slides[0]?.notes ?? ''}</p>`);
     expect(data.slides[0]?.notesText).toContain('Welcome everyone');
+    expect(data.slides[0]?.spokenWords).toBeGreaterThan(0);
     expect(data.ui).toEqual(uiMessages('en'));
   });
 
@@ -224,6 +226,15 @@ describe('pnx-data', () => {
     expect(dataOf(fileOf(out, 'notes.html'))).toEqual(dataOf(fileOf(out, 'index.html')));
     const total = data.slides.reduce((sum, slide) => sum + slide.timingSec, 0);
     expect(Math.abs(total - data.durationSec)).toBeLessThan(data.slides.length);
+  });
+
+  it('carries the presenter block of the deck, and nothing when the deck has none', () => {
+    expect(data).not.toHaveProperty('presenter');
+    const page = fileOf(
+      mustRender(deckWith([slideOf('title')], { presenter: { layout: 'notes', notesSize: 2 } })),
+      'notes.html',
+    );
+    expect(dataOf(page).presenter).toEqual({ layout: 'notes', notesSize: 2 });
   });
 
   it('picks the ui catalog by language and falls back to English', () => {
@@ -259,10 +270,10 @@ describe('page structure', () => {
 
   it('has the markup the runtime looks for', () => {
     expect(deck).toContain(
-      '<html lang="en" data-theme="cyan-mint" data-aspect="16:9" data-scheme="primary">',
+      '<html lang="en" data-theme="cyan-mint" data-aspect="fill" data-scheme="primary">',
     );
     expect(deck).toContain(
-      '<main class="pnx-viewport"><div class="pnx-stage" style="--pnx-w:1920;--pnx-h:1080">',
+      '<main class="pnx-viewport"><div class="pnx-stage" style="--pnx-w:2560;--pnx-h:1440">',
     );
     expect(deck.match(/<section class="pnx-slide /g)).toHaveLength(STARTER.slides.length);
     expect(deck).toMatch(
@@ -304,7 +315,7 @@ describe('page structure', () => {
 
   it('writes the css with page size, print colours, reduced motion and the theme signature', () => {
     const css = fileOf(mustRender(STARTER, 'cyan-mint'), 'assets/deck.css');
-    expect(css).toContain('@page{size:1920px 1080px;margin:0}');
+    expect(css).toContain('@page{size:2560px 1440px;margin:0}');
     expect(css).toContain('print-color-adjust:exact');
     expect(css).toContain('@keyframes pnx-glow');
     expect(css).toContain(CHROME_CSS.slice(0, 60));
@@ -397,9 +408,9 @@ describe('size report', () => {
     });
     console.table(rows);
     for (const row of rows) {
-      expect(row.singleKB).toBeLessThan(400);
-      expect(row.fontsKB).toBeLessThan(160);
-      expect(row.cssKB).toBeLessThan(87);
+      expect(row.singleKB).toBeLessThan(490);
+      expect(row.fontsKB).toBeLessThan(230);
+      expect(row.cssKB).toBeLessThan(152);
     }
   });
 

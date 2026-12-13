@@ -6,6 +6,7 @@ import type { Deck, Issue, Look, TrustLevel } from '@pnyx/core';
 import { assembleExtensions } from '../extend/assemble';
 import type { Assembled } from '../extend/assemble';
 import { backgroundVideos, extensionImages, resolveVideo } from '../extend/assets';
+import { strongLayerIssues, unsafeLayerIssues } from '../extend/layers';
 import { prepareImages, referencedImages } from '../images/resolve';
 import type { ImageSet } from '../images/resolve';
 import type { RenderInput } from '../types';
@@ -47,16 +48,26 @@ export function prepare(input: RenderInput, single: boolean): Prepared {
   const ext = assembleExtensions(level, input.project, input.pack);
   const assets = { ...(input.pack?.assets ?? {}), ...(input.assets ?? {}) };
   const sources = [...(input.pack?.layouts ?? []), ...(input.project?.layouts ?? [])];
+  const themeLayers = (theme.theme.layers ?? []).map((layer) => layer.image);
   const paths = new Set([
-    ...referencedImages(deck, [theme.theme.brand?.logo]),
+    ...referencedImages(deck, [theme.theme.brand?.logo, ...themeLayers]),
     ...extensionImages(deck, looks, sources),
   ]);
+  const slideLayers = deck.slides.flatMap((slide) =>
+    Array.isArray(slide.layers) ? slide.layers.map((layer) => layer.image) : [],
+  );
   const images = prepareImages([...paths], assets, single);
   const slideVideos = prepareVideos(deck, assets, single);
   const videos = new Map(
     backgroundVideos(looks).map((src) => [src, resolveVideo(src, assets, single)] as const),
   );
-  const issues: Issue[] = [...ext.issues, ...videoIssues(videos), ...slideVideos.issues];
+  const issues: Issue[] = [
+    ...ext.issues,
+    ...videoIssues(videos),
+    ...slideVideos.issues,
+    ...unsafeLayerIssues([...themeLayers, ...slideLayers], assets),
+    ...strongLayerIssues(theme.theme.layers ?? [], {}),
+  ];
   const videoUrl = (src: string): string | undefined => {
     const found = videos.get(src);
     return found !== undefined && 'url' in found ? found.url : undefined;

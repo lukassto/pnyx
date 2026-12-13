@@ -33,11 +33,15 @@ export const translator =
     fill(data.ui[key] ?? key, values);
 
 /**
- * Where the pnyx mark sits (`bottom-right`, `top-left`, ...), read from the mark that the renderer
- * puts into the slides. The runtime only reads it, to keep its own controls clear of that corner.
+ * The corner the slides hold: where the pnyx mark sits (`bottom-right`, `top-left`, ...), or the
+ * slide number when the mark is off. Both are read from the markup the renderer wrote. The
+ * runtime only reads it, to keep its own controls clear of that corner.
  */
 export function markCorner(root: ParentNode): string {
-  const c = root.querySelector('[data-pnx-watermark]')?.getAttribute('data-corner') ?? '';
+  const c =
+    root.querySelector('[data-pnx-watermark]')?.getAttribute('data-corner') ??
+    root.querySelector('.pnx-slide-num')?.getAttribute('data-corner') ??
+    '';
   return /^(top|bottom)-(left|right)$/.test(c) ? c : '';
 }
 

@@ -1,0 +1,4 @@
+.srcs{columns:2;column-gap:70px;font:400 20px/1.4 var(--disp);color:#c3c7d2;margin:0;padding:0;list-style:none;counter-reset:s}
+.srcs li{break-inside:avoid;padding:13px 0 13px 52px;border-top:1px solid var(--line);position:relative;counter-increment:s}
+.srcs li::before{content:counter(s,decimal-leading-zero);position:absolute;left:0;top:15px;font:700 18px/1 var(--mono);color:var(--o2)}
+.srcs li span{display:block;font:400 15.5px/1.35 var(--mono);color:var(--dim);margin-top:4px;word-break:break-all}

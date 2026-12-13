@@ -52,7 +52,8 @@ export const TOOL_TEXT = {
 export const FIELD_TEXT = {
   deck: 'Deck file or folder with deck.md, relative to the workspace root. Default: deck.md.',
   dir: 'Folder for the new project, relative to the workspace root.',
-  template: 'Template name from deck_templates. Default: blank, a title and a closing slide.',
+  template:
+    'Template name from deck_templates. Default: blank, a title and a closing slide. empty is one title slide only.',
   theme: 'Built-in theme name from deck_catalog.',
   title: 'Deck title.',
   request:
@@ -76,6 +77,9 @@ export const FIELD_TEXT = {
   strict: 'Treat warnings as errors.',
   browser: 'Also run the browser lint. Needs Chromium.',
   contactSheet: 'Add a contact sheet of the whole deck. Used only when no slide ids are given.',
+  width:
+    'Browser window width in pixels. Alone, the height follows the deck aspect ratio. Default: the stage size.',
+  height: 'Browser window height in pixels. Alone, the width follows the deck aspect ratio.',
   output: 'Output folder. Default: dist next to the deck.',
   singleFile: 'One self-contained page. Default true.',
   noLint: 'Build without the lint gate, even with lint errors. Tell the person why.',

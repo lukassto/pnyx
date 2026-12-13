@@ -18,11 +18,30 @@ const reasonOf = (id: string, remove: boolean): string => {
   return conn(REASON[add !== undefined && typeof add !== 'function' ? add.print : 'undocumented']);
 };
 
+const planOf = (p: Outcome, width: number, remove: boolean): string[] => {
+  const label = p.label.padEnd(width);
+  if (p.file !== null)
+    return p.status === 'failed'
+      ? [conn('planWriteFailed', { label, detail: p.detail })]
+      : p.status === 'already'
+        ? [conn('planWriteCurrent', { label, file: p.file })]
+        : [
+            conn('planWrite', { label, file: p.file }),
+            ...p.diff.map((line) => conn('planDiff', { line })),
+          ];
+  return [
+    p.command === null
+      ? conn('planPrint', { label, id: p.id, reason: reasonOf(p.id, remove) })
+      : conn('planRun', { label, command: p.command }),
+  ];
+};
+
 /** What init found and what it would run, shown before the question. */
 export function planLines(
   plan: readonly Outcome[],
   missing: readonly string[],
   remove: boolean,
+  notes: readonly string[] = [],
 ): string[] {
   const width = Math.max(0, ...plan.map((p) => p.label.length));
   return [
@@ -33,15 +52,8 @@ export function planLines(
         : []
       : [
           conn('foundHead', { count: `${plan.length} agent${plan.length === 1 ? '' : 's'}` }),
-          ...plan.map((p) =>
-            p.command === null
-              ? conn('planPrint', {
-                  label: p.label.padEnd(width),
-                  id: p.id,
-                  reason: reasonOf(p.id, remove),
-                })
-              : conn('planRun', { label: p.label.padEnd(width), command: p.command }),
-          ),
+          ...plan.flatMap((p) => planOf(p, width, remove)),
+          ...notes,
         ]),
   ];
 }

@@ -5,13 +5,14 @@
 
 export const REPO = 'https://github.com/lukassto/pnyx';
 export const AUTHOR = 'Lukas Stoll';
+export const HOMEPAGE = 'https://lukassto.github.io/pnyx/';
 export const FUNDING = 'https://github.com/sponsors/lukassto';
 
 /** What `package.json` of `packages/<dir>` must hold, apart from keywords that differ per package. */
 export function expectedMeta(dir) {
   return {
     repository: { type: 'git', url: `git+${REPO}.git`, directory: `packages/${dir}` },
-    homepage: `${REPO}#readme`,
+    homepage: HOMEPAGE,
     bugs: { url: `${REPO}/issues` },
     author: AUTHOR,
     funding: FUNDING,

@@ -35,6 +35,19 @@ describe('shotsService', () => {
     expect(!bad.ok && bad.error[0]?.code).toBe('E_CLI_SLIDE_NOT_FOUND');
   });
 
+  it('shows step 0 by default and the asked build step otherwise', async () => {
+    const urls = async (step?: number | 'last'): Promise<string[]> => {
+      const { port, log } = fakeBrowser();
+      const { deps } = makeDeps(undefined, { browser: port });
+      await shotsService(deps, { ...base, contactSheet: false, dir: 's', step });
+      return log.urls;
+    };
+    expect((await urls())[0]).not.toContain('step=');
+    expect((await urls('last'))[0]).toContain('&step=');
+    // A step past the last one of a slide shows the last one.
+    expect((await urls(7))[0]).toContain('&step=0');
+  });
+
   it('explains a missing Playwright', async () => {
     const { deps } = makeDeps(undefined, { browser: noBrowser });
     const r = await shotsService(deps, { ...base, contactSheet: false, dir: 's' });

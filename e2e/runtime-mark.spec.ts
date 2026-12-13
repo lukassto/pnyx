@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import { writeFixture } from './helpers/runtime-fixture';
+import { dismissHint } from './helpers/speaker';
 import { settle } from './helpers/settle';
 import { stagePoint } from './helpers/stage';
 
@@ -39,13 +40,13 @@ test.describe('the pnyx mark', () => {
       await deck.keyboard.press('Tab');
       await deck.getByRole('button', { name: 'Split' }).click();
       await deck.waitForURL(/notes\.html\?mode=split/);
-      await deck.getByRole('button', { name: 'Got it' }).click();
+      await dismissHint(deck);
       await deck.keyboard.press('m');
       const p = await stagePoint(deck, 0.3, 0.4);
       await deck.mouse.click(p.x, p.y);
       const pm = (await rectOf(deck, '.pnx-preview-current .pnx-watermark'))!;
       expect(pm.width).toBeGreaterThan(0);
-      for (const sel of ['.pnx-preview-current .pnx-hint', '.pnx-toast']) {
+      for (const sel of ['.pnx-preview-current .pnx-hint', '.pnx-ui-toast']) {
         const r = await rectOf(deck, sel);
         if (r) expect(overlaps(pm, r), `${sel} covers the mark`).toBe(false);
       }
@@ -57,14 +58,14 @@ test.describe('the pnyx mark', () => {
     const urls = writeFixture(mkdtempSync(join(tmpdir(), 'pnx-mark-')));
     const notes = await context.newPage();
     await notes.goto(urls.notes);
-    await notes.getByRole('button', { name: 'Got it' }).click();
+    await dismissHint(notes);
     await notes.keyboard.press('m');
     const m = (await rectOf(notes, '.pnx-preview-current .pnx-watermark'))!;
     await notes.mouse.move(m.x + m.width / 2, m.y + m.height / 2, { steps: 3 });
     await settle(notes);
     await expect(notes.locator('.pnx-preview-current .pnx-region')).toBeHidden();
     await expect(notes.locator('.pnx-preview-current .pnx-mark')).toHaveCount(0);
-    await expect(notes.locator('.pnx-tab[data-tab="marks"] .pnx-count')).toHaveText('');
+    await expect(notes.locator('.pnx-mrow')).toHaveCount(0);
     const exported = await notes.evaluate(
       () => (window as unknown as { pnyx: { exportMarks(): { file: { marks: unknown[] } } } }).pnyx.exportMarks().file.marks,
     );

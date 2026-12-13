@@ -40,19 +40,20 @@ describe('word limits follow the design system', () => {
     expect(codes(cards('x', words(W.cardBody + 1)))).toEqual(['E_SCHEMA_TOO_MANY_WORDS']);
   });
 
-  it('allows four cards only with short bodies', () => {
-    const four = (text: string) => ({
+  it('allows four to six cards only with short bodies', () => {
+    const many = (count: number, text: string) => ({
       type: 'cards',
-      cards: Array.from({ length: 4 }, () => ({ title: 'T', text })),
+      cards: Array.from({ length: count }, () => ({ title: 'T', text })),
     });
-    expect(codes(four(words(W.cardBodyWithFour)))).toEqual([]);
-    const result = validateSlide(four(words(W.cardBodyWithFour + 1)), 1);
-    expect(result.ok ? [] : result.error.map((i) => i.code)).toEqual(
-      Array(4).fill('E_SCHEMA_CARDS_FOUR_WORDS'),
-    );
-    expect(
-      codes({ type: 'cards', cards: Array.from({ length: 5 }, () => ({ title: 'T', text: 'x' })) }),
-    ).toEqual(['E_SCHEMA_TOO_MANY_ITEMS']);
+    for (const count of [4, 5, 6]) {
+      expect(codes(many(count, words(W.cardBodyWithFour)))).toEqual([]);
+      const result = validateSlide(many(count, words(W.cardBodyWithFour + 1)), 1);
+      expect(result.ok ? [] : result.error.map((i) => i.code)).toEqual(
+        Array(count).fill('E_SCHEMA_CARDS_FOUR_WORDS'),
+      );
+    }
+    expect(codes(many(3, words(W.cardBodyWithFour + 1)))).toEqual([]);
+    expect(codes(many(7, 'x'))).toEqual(['E_SCHEMA_TOO_MANY_ITEMS']);
     expect(codes({ type: 'cards', cards: [{ title: 'T', text: 'x' }] })).toEqual([
       'E_SCHEMA_TOO_FEW_ITEMS',
     ]);

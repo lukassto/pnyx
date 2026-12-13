@@ -117,8 +117,9 @@ export function createFake(initial: Record<string, string> = { 'deck.md': DECK }
       const bytes = options.bigImages ? new Uint8Array(3_000_000) : PNG;
       const images = loaded.value.deck.slides
         .map((s, i) => ({ id: s.id, index: i + 1, bytes }))
-        .filter((image) => input.slide === undefined || image.id === input.slide);
-      calls.push(`shots:${input.slide ?? 'all'}`);
+        .filter((image) => input.slide === undefined || image.id === input.slide)
+        .filter((image) => input.ids === undefined || input.ids.includes(image.id));
+      calls.push(`shots:${input.slide ?? input.ids?.join('+') ?? 'all'}`);
       return ok({ images, contactSheet: input.contactSheet ? PNG : undefined, warnings: [] });
     },
     exists: (path) => Promise.resolve(files.has(path)),

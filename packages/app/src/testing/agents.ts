@@ -6,6 +6,8 @@ import type { AgentsPort, RunResult, ServerSession } from '../ports';
 export interface FakeAgents extends AgentsPort {
   /** Every command that was run, in order. */
   readonly calls: string[][];
+  /** The commands that were started as a server, `[]` for this package's own. */
+  readonly started: string[][];
   /** Messages sent to the fake server. */
   readonly sent: Record<string, unknown>[];
 }
@@ -25,17 +27,20 @@ export interface FakeAgentsOptions {
 export function fakeAgents(o: FakeAgentsOptions = {}): FakeAgents {
   const calls: string[][] = [];
   const sent: Record<string, unknown>[] = [];
+  const started: string[][] = [];
   const tools = o.tools === undefined ? 8 : o.tools;
   return {
     calls,
     sent,
+    started,
     has: (bin) => (o.installed ?? []).includes(bin),
     run(argv) {
       calls.push([...argv]);
       const r = o.reply?.(argv.join(' ')) ?? {};
       return Promise.resolve({ code: 0, stdout: '', stderr: '', timedOut: false, ...r });
     },
-    startServer() {
+    startServer(command) {
+      started.push([...(command ?? [])]);
       if (tools === null) return Promise.resolve(undefined);
       const session: ServerSession = {
         request(message) {

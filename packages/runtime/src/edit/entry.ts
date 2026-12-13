@@ -7,7 +7,7 @@ import { createSlideEdit } from './edit-slide';
 import type { DevHost } from '../notes/host';
 
 /**
- * The dev-only part of the speaker page: editing notes and slide text in place and writing the
+ * The dev-only part of the speaker page: editing notes in place and writing the
  * marks file. The dev server serves it next to its live-reload script, so a static build has none
  * of this code and no write path.
  */
@@ -17,14 +17,14 @@ function boot(): void {
   void detectDev(host.ctx.env, host.hashToken).then((dev) => {
     if (!dev) return;
     const edit = createEditUi(host.ctx, dev, host);
-    const text = createSlideEdit(host.ctx, dev, host.preview);
+    createSlideEdit(host.ctx, dev);
     host.attach({
       hasMarks: dev.hasMarks,
+      layouts: dev.layouts ?? null,
       postMarks: (file) => dev.postMarks(file),
       toggleEdit: edit.toggle,
       editing: edit.editing,
       slideChanged: edit.slideChanged,
-      stopTextEdit: text.stop,
     });
   });
 }

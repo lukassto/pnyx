@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { type BrowserContext, type Page, expect, test } from '@playwright/test';
 import { writeFixture } from './helpers/runtime-fixture';
+import { dismissHint, lastToast, toastButton } from './helpers/speaker';
 
 const SHOTS = process.env.PNYX_SHOTS;
 
@@ -14,8 +15,8 @@ async function open(ctx: BrowserContext): Promise<{ deck: Page; notes: Page; err
   for (const p of [deck, notes]) p.on('pageerror', (e) => errors.push(e.message));
   await deck.goto(urls.deck);
   await notes.goto(urls.notes);
-  await notes.getByRole('button', { name: 'Got it' }).click();
-  await expect(notes.locator('.pnx-status')).toHaveAttribute('data-status', 'synced');
+  await dismissHint(notes);
+  await expect(notes.locator('.pnx-ui-app')).toHaveAttribute('data-link', 'on');
   return { deck, notes, errors };
 }
 
@@ -50,8 +51,8 @@ test.describe('removing marks', () => {
     await x.click();
     await expect(pins(notes)).toHaveCount(2);
     await expect(deckMarks(deck)).toHaveCount(2, { timeout: 500 });
-    await expect(notes.locator('.pnx-toast')).toContainText('Mark 2 deleted');
-    await notes.locator('.pnx-toast-action').click();
+    await expect(lastToast(notes)).toContainText('Mark 2 deleted');
+    await toastButton(notes).click();
     await expect(pins(notes).nth(1)).toHaveText('2');
     await expect(deckMarks(deck)).toHaveCount(3);
     expect(errors).toEqual([]);
@@ -70,22 +71,22 @@ test.describe('removing marks', () => {
     await notes.keyboard.press('Delete');
     await expect(pins(notes)).toHaveCount(2);
     await expect(deckMarks(deck)).toHaveCount(2);
-    await notes.locator('.pnx-toast-action').click();
+    await toastButton(notes).click();
     await expect(pins(notes).first()).toHaveText('1');
   });
 
   test('the list has a visible trash button on every row, and clear all has undo', async ({ context }) => {
     const { deck, notes } = await open(context);
     await addPins(notes);
-    await notes.getByRole('tab', { name: /Marks/ }).click();
+    await notes.locator('.pnx-ui-atabs .t', { hasText: 'Marks' }).click();
     const trash = notes.locator('.pnx-mdel');
     await expect(trash).toHaveCount(3);
     await expect(trash.first()).toBeVisible();
     await trash.nth(1).click();
     await expect(deckMarks(deck)).toHaveCount(2);
-    await notes.getByRole('button', { name: 'Clear all marks on this slide' }).click();
+    await notes.getByRole('button', { name: 'Clear all marks on this slide', exact: true }).click();
     await expect(deckMarks(deck)).toHaveCount(0);
-    await notes.locator('.pnx-toast-action').click();
+    await toastButton(notes).click();
     await expect(deckMarks(deck)).toHaveCount(2);
     await notes.getByRole('button', { name: 'Clear all marks', exact: true }).click();
     await expect(pins(notes)).toHaveCount(0);

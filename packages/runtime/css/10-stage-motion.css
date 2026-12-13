@@ -136,6 +136,11 @@ html:not(.pnx-print) {
     filter: blur(18px);
   }
 }
+html[data-pnx-paused] .pnx-stage *,
+html[data-pnx-paused] .pnx-stage ::before,
+html[data-pnx-paused] .pnx-stage ::after {
+  animation-play-state: paused !important;
+}
 .pnx-static *,
 .pnx-static ::before,
 .pnx-static ::after {
@@ -260,15 +265,20 @@ html[data-pnx-vt='zoom']::view-transition-new(pnx-slide) {
   background: linear-gradient(90deg, var(--pnx-chrome-accent), var(--pnx-chrome-accent-alt));
   transition: transform 0.4s var(--c-ease);
 }
+/* A deck that draws its own progress bar on the slides shows no second one. */
+html:has(.pnx-stage .pnx-slide-progress) .pnx-progress {
+  display: none;
+}
 .pnx-controls {
   position: fixed;
-  right: 20px;
-  bottom: 18px;
+  right: calc(20px * var(--pnx-ui, 1));
+  bottom: calc(18px * var(--pnx-ui, 1));
   z-index: 20;
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 8px 6px 16px;
+  gap: calc(6px * var(--pnx-ui, 1));
+  padding: calc(6px * var(--pnx-ui, 1)) calc(8px * var(--pnx-ui, 1)) calc(6px * var(--pnx-ui, 1))
+    calc(16px * var(--pnx-ui, 1));
   border-radius: 999px;
   background: var(--pnx-chrome-surface-glass);
   backdrop-filter: blur(14px);

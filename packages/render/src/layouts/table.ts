@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Lukas Stoll
 // SPDX-License-Identifier: MIT
 
+import { highlightedColumns } from '@pnyx/core';
 import { anim } from '../css/animations';
 import { html, join } from '../html/safe';
 import { inline } from '../html/inline';
@@ -33,6 +34,7 @@ export const tableLayout = defineLayout('table', {
 .pnx-table .pnx-col-hl{background:color-mix(in srgb,var(--pnx-accent) 12%,transparent);color:var(--pnx-ink)!important;font-weight:600}
 .pnx-table th.pnx-col-hl{color:var(--pnx-accent);background:color-mix(in srgb,var(--pnx-accent) 18%,var(--pnx-bg-alt));box-shadow:inset 0 -4px 0 var(--pnx-accent)}`,
   render: (slide) => {
+    const lit = new Set(highlightedColumns(slide.highlight));
     return html`${head(slide.title)}
       <div class="pnx-body">
         <table
@@ -45,7 +47,7 @@ export const tableLayout = defineLayout('table', {
             <tr>
               ${join(
                 slide.columns.map((c, i) =>
-                  slide.highlight === i + 1
+                  lit.has(i + 1)
                     ? html`<th class="pnx-col-hl">${inline(c)}</th>`
                     : html`<th>${inline(c)}</th>`,
                 ),
@@ -59,7 +61,7 @@ export const tableLayout = defineLayout('table', {
                   html`<tr>
                     ${join(
                       row.map((cell, i) =>
-                        slide.highlight === i + 1
+                        lit.has(i + 1)
                           ? html`<td class="pnx-col-hl">${inline(cell)}</td>`
                           : html`<td>${inline(cell)}</td>`,
                       ),

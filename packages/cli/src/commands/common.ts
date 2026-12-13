@@ -7,6 +7,7 @@ import { dirname, extname, failWith, fill, join, STDOUT_PATH } from '@pnyx/app';
 import { cliFailWith } from '../problems';
 import { ui } from '../messages/ui';
 import type { UiKey } from '../messages/ui';
+import type { Rich } from '../term/result';
 import type { CommandContext } from './types';
 
 /** The deck argument, or the deck of the settings. */
@@ -34,6 +35,12 @@ export function pathFlag(ctx: CommandContext, name: string, fallback: string): R
 
 export const say = (key: UiKey, params: Record<string, string | number> = {}): string =>
   fill(ui(key), params);
+
+/** A result line for the terminal: the sentence without its full stop, with the steps to run next. */
+export function richOf(title: string, extra: Omit<Rich, 'title'> = {}): Rich {
+  const bare = (t: string): string => t.replace(/\.$/, '');
+  return { ...extra, title: bare(title), ...(extra.next ? { next: extra.next.map(bare) } : {}) };
+}
 
 /** Splits `key=value` pairs from repeated flags. */
 export function pairs(items: readonly string[], option: string): Res<Record<string, string>> {
@@ -134,4 +141,55 @@ export function pairFlag(
       expected: `Use two whole numbers from ${range.min} to ${range.max} separated by a comma, for example 1920,0.`,
     });
   return ok([a, b]);
+}
+
+/** The stage shapes `--aspect` takes. */
+const ASPECTS = ['fill', '16:9', '16:10', '4:3'] as const;
+
+/** Bounds of `--size`, so a typo cannot ask the browser for a giant page. */
+const SIZE_RANGE = { min: 320, max: 7680 } as const;
+
+/** Bounds of `--scale`, the same as `typeScale` in the deck format. */
+const SCALE_RANGE = { min: 0.75, max: 1.333 } as const;
+
+/** `--scale` as a number in its range, or the config value when the flag is absent. */
+function scaleFlag(ctx: CommandContext): Res<number | undefined> {
+  const raw = ctx.str('scale');
+  if (raw === undefined) return ok(ctx.settings.typeScale);
+  const n = Number(raw);
+  return Number.isFinite(n) && n >= SCALE_RANGE.min && n <= SCALE_RANGE.max
+    ? ok(n)
+    : failWith('E_CLI_USAGE_BAD_VALUE', {
+        value: raw,
+        option: '--scale',
+        expected: `Use a number from ${SCALE_RANGE.min} to ${SCALE_RANGE.max}, such as 1.3 for a large room.`,
+      });
+}
+
+/**
+ * `--aspect`, `--scale` (or `aspect` and `typeScale` in the config) and `--size` as build options,
+ * without the keys of what is absent.
+ */
+export function stageFlags(
+  ctx: CommandContext,
+  withSize = true,
+): Res<{
+  aspect?: (typeof ASPECTS)[number];
+  size?: { w: number; h: number };
+  typeScale?: number;
+}> {
+  const aspect =
+    ctx.str('aspect') === undefined
+      ? ok(ctx.settings.aspect)
+      : choiceFlag(ctx, 'aspect', ASPECTS, 'fill');
+  if (!aspect.ok) return aspect;
+  const size = withSize ? pairFlag(ctx, 'size', SIZE_RANGE) : ok(undefined);
+  if (!size.ok) return size;
+  const scale = scaleFlag(ctx);
+  if (!scale.ok) return scale;
+  return ok({
+    ...(aspect.value === undefined ? {} : { aspect: aspect.value }),
+    ...(size.value === undefined ? {} : { size: { w: size.value[0], h: size.value[1] } }),
+    ...(scale.value === undefined ? {} : { typeScale: scale.value }),
+  });
 }

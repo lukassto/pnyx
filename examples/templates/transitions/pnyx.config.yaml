@@ -1,0 +1,4 @@
+# The slides are full-bleed and run a script, so the browser lint (safe area, contrast over pictures) is off.
+deck: deck.md
+output: dist
+lint: false

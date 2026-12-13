@@ -1,0 +1,296 @@
+/* The rich transitions: each kind has an in and an out keyframe set for the view transition.
+ * Going back plays them reversed, with the outgoing slide on top, so a wipe wipes back the way it came.
+ * Blending is normal, so two full slides never add up while one reveals the other. */
+html[data-pnx-vt='wipe']::view-transition-old(pnx-slide),
+html[data-pnx-vt='wipe']::view-transition-new(pnx-slide) {
+  animation-duration: 760ms;
+  animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+  animation-fill-mode: both;
+  mix-blend-mode: normal;
+}
+html[data-pnx-vt='wipe']::view-transition-new(pnx-slide) {
+  animation-name: pnx-vt-wipe-in;
+}
+html[data-pnx-vt='wipe']::view-transition-old(pnx-slide) {
+  animation-name: pnx-vt-wipe-out;
+}
+html[data-pnx-vt='wipe'][data-pnx-dir='back']::view-transition-old(pnx-slide) {
+  z-index: 1;
+  animation-name: pnx-vt-wipe-in;
+  animation-direction: reverse;
+}
+html[data-pnx-vt='wipe'][data-pnx-dir='back']::view-transition-new(pnx-slide) {
+  animation-name: pnx-vt-wipe-out;
+  animation-direction: reverse;
+}
+@keyframes pnx-vt-wipe-in {
+  from {
+    clip-path: inset(0 0 0 100%);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes pnx-vt-wipe-out {
+  to {
+    transform: translateX(-8%);
+    filter: brightness(0.4);
+  }
+}
+html[data-pnx-vt='iris']::view-transition-old(pnx-slide),
+html[data-pnx-vt='iris']::view-transition-new(pnx-slide) {
+  animation-duration: 860ms;
+  animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+  animation-fill-mode: both;
+  mix-blend-mode: normal;
+}
+html[data-pnx-vt='iris']::view-transition-new(pnx-slide) {
+  animation-name: pnx-vt-iris-in;
+}
+html[data-pnx-vt='iris']::view-transition-old(pnx-slide) {
+  animation-name: pnx-vt-iris-out;
+}
+html[data-pnx-vt='iris'][data-pnx-dir='back']::view-transition-old(pnx-slide) {
+  z-index: 1;
+  animation-name: pnx-vt-iris-in;
+  animation-direction: reverse;
+}
+html[data-pnx-vt='iris'][data-pnx-dir='back']::view-transition-new(pnx-slide) {
+  animation-name: pnx-vt-iris-out;
+  animation-direction: reverse;
+}
+@keyframes pnx-vt-iris-in {
+  from {
+    clip-path: circle(0% at 50% 50%);
+    transform: scale(1.08);
+  }
+  to {
+    clip-path: circle(75% at 50% 50%);
+    transform: none;
+  }
+}
+@keyframes pnx-vt-iris-out {
+  to {
+    transform: scale(0.9);
+    opacity: 0.2;
+  }
+}
+html[data-pnx-vt='diag']::view-transition-old(pnx-slide),
+html[data-pnx-vt='diag']::view-transition-new(pnx-slide) {
+  animation-duration: 800ms;
+  animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+  animation-fill-mode: both;
+  mix-blend-mode: normal;
+}
+html[data-pnx-vt='diag']::view-transition-new(pnx-slide) {
+  animation-name: pnx-vt-diag-in;
+}
+html[data-pnx-vt='diag']::view-transition-old(pnx-slide) {
+  animation-name: pnx-vt-diag-out;
+}
+html[data-pnx-vt='diag'][data-pnx-dir='back']::view-transition-old(pnx-slide) {
+  z-index: 1;
+  animation-name: pnx-vt-diag-in;
+  animation-direction: reverse;
+}
+html[data-pnx-vt='diag'][data-pnx-dir='back']::view-transition-new(pnx-slide) {
+  animation-name: pnx-vt-diag-out;
+  animation-direction: reverse;
+}
+@keyframes pnx-vt-diag-in {
+  from {
+    clip-path: polygon(130% 0%, 130% 0%, 100% 100%, 100% 100%);
+  }
+  to {
+    clip-path: polygon(0% 0%, 130% 0%, 100% 100%, -30% 100%);
+  }
+}
+@keyframes pnx-vt-diag-out {
+  to {
+    transform: translateX(-6%);
+  }
+}
+html[data-pnx-vt='scan']::view-transition-old(pnx-slide),
+html[data-pnx-vt='scan']::view-transition-new(pnx-slide) {
+  animation-duration: 820ms;
+  animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1);
+  animation-fill-mode: both;
+  mix-blend-mode: normal;
+}
+html[data-pnx-vt='scan']::view-transition-new(pnx-slide) {
+  animation-name: pnx-vt-scan-in;
+}
+html[data-pnx-vt='scan']::view-transition-old(pnx-slide) {
+  animation-name: pnx-vt-scan-out;
+}
+html[data-pnx-vt='scan'][data-pnx-dir='back']::view-transition-old(pnx-slide) {
+  z-index: 1;
+  animation-name: pnx-vt-scan-in;
+  animation-direction: reverse;
+}
+html[data-pnx-vt='scan'][data-pnx-dir='back']::view-transition-new(pnx-slide) {
+  animation-name: pnx-vt-scan-out;
+  animation-direction: reverse;
+}
+@keyframes pnx-vt-scan-in {
+  from {
+    clip-path: inset(0 0 100% 0);
+    filter: brightness(1.6);
+  }
+  90% {
+    filter: brightness(1.15);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+    filter: none;
+  }
+}
+@keyframes pnx-vt-scan-out {
+  to {
+    filter: brightness(0.3);
+  }
+}
+html[data-pnx-vt='flip']::view-transition-old(pnx-slide),
+html[data-pnx-vt='flip']::view-transition-new(pnx-slide) {
+  animation-duration: 900ms;
+  animation-timing-function: cubic-bezier(0.6, 0, 0.3, 1);
+  animation-fill-mode: both;
+  mix-blend-mode: normal;
+}
+html[data-pnx-vt='flip']::view-transition-new(pnx-slide) {
+  animation-name: pnx-vt-flip-in;
+}
+html[data-pnx-vt='flip']::view-transition-old(pnx-slide) {
+  animation-name: pnx-vt-flip-out;
+}
+html[data-pnx-vt='flip'][data-pnx-dir='back']::view-transition-old(pnx-slide) {
+  z-index: 1;
+  animation-name: pnx-vt-flip-in;
+  animation-direction: reverse;
+}
+html[data-pnx-vt='flip'][data-pnx-dir='back']::view-transition-new(pnx-slide) {
+  animation-name: pnx-vt-flip-out;
+  animation-direction: reverse;
+}
+@keyframes pnx-vt-flip-in {
+  0%,
+  50% {
+    transform: perspective(2400px) rotateY(85deg);
+    opacity: 0;
+  }
+  to {
+    transform: perspective(2400px) rotateY(0deg);
+    opacity: 1;
+  }
+}
+@keyframes pnx-vt-flip-out {
+  from {
+    transform: perspective(2400px) rotateY(0deg);
+    opacity: 1;
+  }
+  50%,
+  to {
+    transform: perspective(2400px) rotateY(-85deg);
+    opacity: 0;
+  }
+}
+html[data-pnx-vt='glitch']::view-transition-old(pnx-slide),
+html[data-pnx-vt='glitch']::view-transition-new(pnx-slide) {
+  animation-duration: 640ms;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+  mix-blend-mode: normal;
+}
+html[data-pnx-vt='glitch']::view-transition-new(pnx-slide) {
+  animation-name: pnx-vt-glitch-in;
+}
+html[data-pnx-vt='glitch']::view-transition-old(pnx-slide) {
+  animation-name: pnx-vt-glitch-out;
+}
+html[data-pnx-vt='glitch'][data-pnx-dir='back']::view-transition-old(pnx-slide) {
+  z-index: 1;
+  animation-name: pnx-vt-glitch-in;
+  animation-direction: reverse;
+}
+html[data-pnx-vt='glitch'][data-pnx-dir='back']::view-transition-new(pnx-slide) {
+  animation-name: pnx-vt-glitch-out;
+  animation-direction: reverse;
+}
+@keyframes pnx-vt-glitch-in {
+  0% {
+    opacity: 0;
+    transform: translateX(40px);
+    clip-path: inset(40% 0 45% 0);
+    animation-timing-function: steps(1, end);
+  }
+  20% {
+    opacity: 1;
+    transform: translateX(-24px);
+    clip-path: inset(8% 0 62% 0);
+    animation-timing-function: steps(1, end);
+  }
+  40% {
+    transform: translateX(14px);
+    clip-path: inset(58% 0 4% 0);
+    animation-timing-function: steps(1, end);
+  }
+  60% {
+    transform: translateX(-8px);
+    clip-path: inset(0 0 28% 0);
+    animation-timing-function: steps(1, end);
+  }
+  80% {
+    transform: translateX(4px);
+    clip-path: inset(0 0 0 0);
+    animation-timing-function: steps(1, end);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes pnx-vt-glitch-out {
+  50% {
+    opacity: 0.6;
+    filter: hue-rotate(90deg) saturate(3);
+  }
+  to {
+    opacity: 0;
+    filter: hue-rotate(180deg);
+  }
+}
+/* morph: the slides cross-fade, and elements that carry the same morph id on both slides fly
+ * from their old place and size to the new one as view transition groups of their own. */
+html[data-pnx-vt='morph']::view-transition-group(*) {
+  animation-duration: 760ms;
+  animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+}
+/* Reduced motion keeps one short cross-fade for every kind. */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-name: pnx-vt-calm-out !important;
+    animation-duration: 200ms !important;
+    animation-direction: normal !important;
+    clip-path: none !important;
+    transform: none !important;
+    filter: none !important;
+  }
+  ::view-transition-new(*) {
+    animation-name: pnx-vt-calm-in !important;
+  }
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+  }
+}
+@keyframes pnx-vt-calm-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes pnx-vt-calm-in {
+  from {
+    opacity: 0;
+  }
+}

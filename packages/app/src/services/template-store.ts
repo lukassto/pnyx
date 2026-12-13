@@ -31,14 +31,17 @@ export interface Store {
   readonly base: string;
 }
 
-export const storesOf = (
-  deps: Pick<ServiceDeps, 'fs' | 'userTemplates'>,
-  templatesDir: string,
-): Store[] => [
+type StoreDeps = Pick<ServiceDeps, 'fs' | 'userTemplates' | 'packageTemplates'>;
+
+/** The places a template can live, in the order they win: project, user, shipped with the package. */
+export const storesOf = (deps: StoreDeps, templatesDir: string): Store[] => [
   { origin: 'project', fs: deps.fs, base: templatesDir },
   ...(deps.userTemplates === undefined
     ? []
     : [{ origin: 'user' as const, fs: deps.userTemplates, base: '' }]),
+  ...(deps.packageTemplates === undefined
+    ? []
+    : [{ origin: 'builtin' as const, fs: deps.packageTemplates, base: '' }]),
 ];
 
 export const hasManifest = (store: Store, dir: string): Promise<boolean> =>
@@ -67,9 +70,9 @@ async function loadFrom(store: Store, name: string): Promise<Res<TemplateSource>
   });
 }
 
-/** Project templates win over user templates, which win over the built-in ones. */
+/** Project templates win over user templates, then come the template folders of the package and the built-in decks. */
 export async function findTemplate(
-  deps: Pick<ServiceDeps, 'fs' | 'userTemplates'>,
+  deps: StoreDeps,
   templatesDir: string,
   name: string,
 ): Promise<Res<TemplateSource>> {
@@ -99,7 +102,7 @@ export interface TemplateSummary {
 
 /** Templates of the project and of the user, project ones first. */
 export async function listTemplates(
-  deps: Pick<ServiceDeps, 'fs' | 'userTemplates'>,
+  deps: StoreDeps,
   templatesDir: string,
 ): Promise<TemplateSummary[]> {
   const out = new Map<string, TemplateSummary>();

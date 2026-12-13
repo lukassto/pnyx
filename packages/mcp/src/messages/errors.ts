@@ -31,7 +31,7 @@ export const MCP_MESSAGES = {
   },
   E_MCP_NO_BROWSER: {
     message: 'Slide images and the browser lint need Chromium, and it is not available.',
-    fix: 'Run "npx -y @pnyx/cli doctor" and follow its install line, or use deck_validate without browser.',
+    fix: 'Run `npx -y @pnyx/cli doctor` and follow its install line, or use deck_validate without browser.',
   },
   E_MCP_RESULT_CUT: {
     message: 'The result was cut at {max} characters.',

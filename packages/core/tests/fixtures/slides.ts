@@ -26,6 +26,23 @@ export const VALID_SLIDES: Record<SlideType, Record<string, unknown>> = {
     left: { title: 'Before', items: ['Slow'], tone: 'bad' },
     right: { title: 'After', items: ['Fast', 'Clear'], tone: 'good' },
   },
+  scene: {
+    type: 'scene',
+    title: 'One round',
+    layout: 'row',
+    nodes: [
+      { id: 'ask', label: 'Ask' },
+      { id: 'act', label: 'Act' },
+      { id: 'check', label: 'Check' },
+    ],
+    edges: [
+      { from: 'ask', to: 'act' },
+      { from: 'act', to: 'check' },
+      { from: 'check', to: 'ask', route: 'arc-over' },
+    ],
+    packets: [{ id: 'dot', path: ['ask', 'act', 'check', 'ask'] }],
+    steps: [{ caption: 'Start with a question.' }, { highlight: ['check'] }],
+  },
   steps: {
     type: 'steps',
     loop: true,
@@ -68,6 +85,15 @@ export const VALID_SLIDES: Record<SlideType, Record<string, unknown>> = {
     links: [
       { label: 'Docs', url: 'docs/index.md' },
       { label: 'Site', url: 'https://example.org', note: 'Home' },
+    ],
+  },
+  list: {
+    type: 'list',
+    title: 'Points',
+    items: [
+      { text: 'First point', icon: 'check' },
+      { text: 'Second point', description: 'With a line under it', tone: 'accent' },
+      { text: 'Third point', tone: 'bad' },
     ],
   },
   qr: { type: 'qr', url: 'https://example.org', caption: 'Scan me' },

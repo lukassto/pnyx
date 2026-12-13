@@ -9,6 +9,7 @@ import type { VideoProvider } from '../media/video-ref';
 import { addCustom, inline, localRef, plain } from './primitives';
 import type { IssueSink } from './primitives';
 import { frameFields } from './slides-visual';
+import { commandText } from './command';
 
 const T = DEFAULTS.text;
 const W = DEFAULTS.words;
@@ -93,6 +94,8 @@ export const demoShape = {
   /** The name of a program to switch to. It is shown as a cue and never started. */
   app: plain(T.label).optional(),
   text: inline(T.subtitle, W.subtitle).optional(),
+  /** A command to type during the demo, shown calmly in monospace with a prompt. Display only. */
+  command: commandText.optional(),
   qr: z.boolean().optional(),
 };
 

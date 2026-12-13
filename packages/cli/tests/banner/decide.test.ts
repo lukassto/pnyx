@@ -1,101 +1,121 @@
 import { describe, expect, it } from 'vitest';
+import { memoryFs } from '@pnyx/app/testing';
 import { decideBanner } from '../../src/banner/decide';
 import type { BannerInput } from '../../src/banner/decide';
-import { fullWidth } from '../../src/banner/render';
-import { detectGround, detectProfile } from '../../src/banner/profile';
+import { createSessionMemory, sessionKey } from '../../src/banner/session';
+import { detectCaps } from '../../src/term/caps';
+import { CLI_DEFAULTS } from '../../src/config/defaults';
 
-const input = (env: Record<string, string> = {}, over: Partial<BannerInput> = {}): BannerInput => ({
+const COLOUR = { TERM: 'xterm-256color', COLORTERM: 'truecolor' };
+const TTY = { stdinTTY: true, stdoutTTY: true, stderrTTY: true, columns: 100, rows: 40 };
+const caps = (env: Record<string, string>, terminal = TTY) =>
+  detectCaps({
+    env: (n) => env[n],
+    platform: 'darwin',
+    terminal,
+    color: undefined,
+    ascii: false,
+    noAnimation: false,
+  });
+const input = (
+  env: Record<string, string> = COLOUR,
+  over: Partial<BannerInput> = {},
+): BannerInput => ({
   env: (n) => env[n],
-  terminal: { stdinTTY: true, stdoutTTY: true, stderrTTY: true, columns: 100, rows: 40 },
+  caps: caps(env),
   flags: { json: false, quiet: false, noBanner: false },
   agentSession: false,
-  firstRun: true,
+  shownInRun: false,
+  last: undefined,
+  session: 'abc',
+  now: 1_000_000_000,
   ...over,
 });
-const COLOUR = { TERM: 'xterm-256color', COLORTERM: 'truecolor' };
-const flags = (f: Partial<BannerInput['flags']>): BannerInput['flags'] => ({
-  json: false,
-  quiet: false,
-  noBanner: false,
-  ...f,
-});
+const flags = { json: false, quiet: false, noBanner: false };
 
 describe('decideBanner', () => {
   it.each([
-    ['first run in a capable terminal', COLOUR, {}, true, true, 'truecolor'],
-    ['later runs print it static', COLOUR, { firstRun: false }, true, false, 'truecolor'],
+    ['the first command of a session', COLOUR, {}, 'full', true],
     [
-      'NO_COLOR removes colour, not the banner',
+      'NO_COLOR keeps the banner, without colour or reveal',
       { ...COLOUR, NO_COLOR: '1' },
       {},
-      true,
+      'full',
       false,
-      'mono',
     ],
-    ['an empty NO_COLOR is ignored', { ...COLOUR, NO_COLOR: '' }, {}, true, true, 'truecolor'],
-    ['--json', COLOUR, { flags: flags({ json: true }) }, false, false, 'truecolor'],
-    ['--quiet', COLOUR, { flags: flags({ quiet: true }) }, false, false, 'truecolor'],
-    ['--no-banner', COLOUR, { flags: flags({ noBanner: true }) }, false, false, 'truecolor'],
-    ['PNYX_BANNER=false', { ...COLOUR, PNYX_BANNER: 'false' }, {}, false, false, 'truecolor'],
-    ['agent session', COLOUR, { agentSession: true }, false, false, 'truecolor'],
-    ['CI', { ...COLOUR, CI: 'true' }, {}, false, false, 'truecolor'],
-    ['TERM=dumb', { TERM: 'dumb' }, {}, false, false, 'mono'],
-  ] as const)('%s', (_name, env, over, show, animate, profile) => {
+    ['--json', COLOUR, { flags: { ...flags, json: true } }, 'none', false],
+    ['--quiet', COLOUR, { flags: { ...flags, quiet: true } }, 'none', false],
+    ['--no-banner', COLOUR, { flags: { ...flags, noBanner: true } }, 'none', false],
+    ['PNYX_BANNER=false', { ...COLOUR, PNYX_BANNER: 'false' }, {}, 'none', false],
+    ['an agent session', COLOUR, { agentSession: true }, 'none', false],
+    ['CI', { ...COLOUR, CI: 'true' }, {}, 'none', false],
+    ['TERM=dumb', { TERM: 'dumb' }, {}, 'none', false],
+    ['a second banner in the same run', COLOUR, { shownInRun: true }, 'none', false],
+  ] as const)('%s', (_name, env, over, kind, animate) => {
     const plan = decideBanner(input({ ...env }, { ...over }));
-    expect([plan.show, plan.animate, plan.profile]).toEqual([show, animate, profile]);
+    expect([plan.kind, plan.animate]).toEqual([kind, animate]);
   });
 
   it('skips a piped stdout, even with forced colour', () => {
-    const terminal = { stdinTTY: true, stdoutTTY: false, stderrTTY: true, columns: 100, rows: 40 };
-    const plan = decideBanner(input({ ...COLOUR, FORCE_COLOR: '1' }, { terminal }));
-    expect(plan).toMatchObject({ show: false, animate: false });
+    const env = { ...COLOUR, FORCE_COLOR: '1' };
+    const plan = decideBanner(input(env, { caps: caps(env, { ...TTY, stdoutTTY: false }) }));
+    expect(plan.kind).toBe('none');
   });
 
-  it('prints a narrow terminal compact and static', () => {
-    const terminal = { stdinTTY: true, stdoutTTY: true, stderrTTY: true, columns: 50, rows: 40 };
-    expect(decideBanner(input(COLOUR, { terminal }))).toMatchObject({
-      show: true,
-      compact: true,
+  it('prints one header line for a later command of the same session', () => {
+    const last = { key: 'abc', at: 1_000_000_000 - 60_000 };
+    expect(decideBanner(input(COLOUR, { last })).kind).toBe('header');
+    expect(decideBanner(input(COLOUR, { last: { ...last, key: 'other' } })).kind).toBe('full');
+    const idle = { key: 'abc', at: 1_000_000_000 - CLI_DEFAULTS.banner.sessionIdleMs - 1 };
+    expect(decideBanner(input(COLOUR, { last: idle })).kind).toBe('full');
+    expect(decideBanner(input({ ...COLOUR, PNYX_BANNER: 'always' }, { last })).kind).toBe('full');
+  });
+
+  it('does not animate without Unicode or with --no-animation', () => {
+    const ascii = detectCaps({
+      env: (n) => (({ ...COLOUR, PNYX_ASCII: '1' }) as Record<string, string>)[n],
+      platform: 'darwin',
+      terminal: TTY,
+      color: undefined,
+      ascii: false,
+      noAnimation: false,
+    });
+    expect(decideBanner(input(COLOUR, { caps: ascii })).animate).toBe(false);
+    const still = { ...caps(COLOUR), animate: false };
+    expect(decideBanner(input(COLOUR, { caps: still }))).toMatchObject({
+      kind: 'full',
       animate: false,
     });
   });
 
-  it('switches to the compact banner as soon as the full one would wrap', () => {
-    const at = (columns: number) =>
-      decideBanner(
-        input(COLOUR, {
-          terminal: { stdinTTY: true, stdoutTTY: true, stderrTTY: true, columns, rows: 40 },
-        }),
-      ).compact;
-    expect(at(fullWidth())).toBe(true);
-    expect(at(fullWidth() + 1)).toBe(false);
-    expect(at(40)).toBe(true);
-  });
-
-  it('does not animate in a short terminal', () => {
-    const terminal = { stdinTTY: true, stdoutTTY: true, stderrTTY: true, columns: 100, rows: 20 };
-    expect(decideBanner(input(COLOUR, { terminal })).animate).toBe(false);
+  it('keeps every row inside the terminal width', () => {
+    const narrow = { ...TTY, columns: 40 };
+    expect(decideBanner(input(COLOUR, { caps: caps(COLOUR, narrow) })).columns).toBe(39);
   });
 });
 
-describe('profile and ground', () => {
-  const env = (e: Record<string, string>) => (n: string) => e[n];
-  it('walks the ladder', () => {
-    expect(detectProfile(env({ COLORTERM: '24bit' }), true)).toBe('truecolor');
-    expect(detectProfile(env({ TERM: 'xterm-256color' }), true)).toBe('256');
-    expect(detectProfile(env({ TERM: 'xterm' }), true)).toBe('16');
-    expect(detectProfile(env({ TERM: 'xterm' }), false)).toBe('mono');
+describe('session memory', () => {
+  it('names the session by a hash of the first terminal session variable', () => {
+    const key = sessionKey((n) => (n === 'TERM_SESSION_ID' ? 'w0t0p0:1234' : undefined));
+    expect(key).toMatch(/^[0-9a-f]{8}$/);
+    expect(key).not.toContain('1234');
+    expect(sessionKey(() => undefined)).toBe('');
   });
-  it('lets FORCE_COLOR and CLICOLOR_FORCE force colour off a terminal, but not 0', () => {
-    expect(detectProfile(env({ FORCE_COLOR: '1' }), false)).toBe('16');
-    expect(detectProfile(env({ CLICOLOR_FORCE: '1', TERM: 'xterm-256color' }), false)).toBe('256');
-    expect(detectProfile(env({ FORCE_COLOR: '0' }), false)).toBe('mono');
-    expect(detectProfile(env({ FORCE_COLOR: '1', NO_COLOR: '1' }), false)).toBe('mono');
-    expect(detectProfile(env({ FORCE_COLOR: '1', TERM: 'dumb' }), true)).toBe('mono');
+
+  it('remembers the last banner in the state folder and ignores a broken record', async () => {
+    const fs = memoryFs({}, '/state');
+    const memory = createSessionMemory(fs);
+    expect(await memory.read()).toBeUndefined();
+    await memory.write({ key: 'abc', at: 5 });
+    expect(await memory.read()).toEqual({ key: 'abc', at: 5 });
+    await fs.writeText(CLI_DEFAULTS.banner.sessionFile, 'not json');
+    expect(await memory.read()).toBeUndefined();
   });
-  it('reads a light ground from COLORFGBG only', () => {
-    expect(detectGround(env({ COLORFGBG: '0;15' }))).toBe('light');
-    expect(detectGround(env({ COLORFGBG: '15;0' }))).toBe('dark');
-    expect(detectGround(env({}))).toBe('dark');
+
+  it('works without a state folder and ignores a write that throws', async () => {
+    expect(await createSessionMemory(undefined).read()).toBeUndefined();
+    await expect(createSessionMemory(undefined).write({ key: '', at: 1 })).resolves.toBeUndefined();
+    const fs = { ...memoryFs(), writeText: () => Promise.reject(new Error('read-only')) };
+    await expect(createSessionMemory(fs).write({ key: '', at: 1 })).resolves.toBeUndefined();
   });
 });

@@ -7,7 +7,7 @@ import { asProblems, failWith } from '../errors';
 import type { Problem, Res } from '../errors';
 import { join } from '../paths';
 import type { ServiceDeps } from '../ports';
-import { loadDeck, referencedPaths } from './deck';
+import { loadDeck, referencedPaths, themeFiles } from './deck';
 import { copyFiles, textBytes } from './fs-util';
 import type { FileEntry } from './fs-util';
 import { findTemplate, hasManifest, listTemplates, storesOf } from './template-store';
@@ -127,19 +127,22 @@ export async function templateSave(
   if (!input.force && (await hasManifest(store, base)))
     return failWith('E_FS_EXISTS', { path: base });
   const themeRef = deck.meta.theme;
-  let logo: string | undefined;
+  let fromTheme: string[] = [];
   let themeFile: string | undefined;
   // A built-in theme is named by the deck, only a theme file of the project has to travel with the template.
   if (themeRef !== undefined && !isBuiltinTheme(themeRef)) {
     themeFile = themeRef;
     const theme = await readThemeFile(deps.fs, join(dir, themeRef));
     if (!theme.ok) return theme;
-    logo = theme.value.brand?.logo;
+    fromTheme = themeFiles(theme.value);
   }
   const manifest = manifestOf(input, themeRef);
   const manifestText = serializePnyxFile('template', manifest);
   if (!manifestText.ok) return fail(asProblems(manifestText.error));
-  const extra = [...referencedPaths(deck, logo), ...(themeFile === undefined ? [] : [themeFile])];
+  const extra = [
+    ...referencedPaths(deck, fromTheme),
+    ...(themeFile === undefined ? [] : [themeFile]),
+  ];
   const copied = await copyFiles(
     deps.fs,
     store.fs,

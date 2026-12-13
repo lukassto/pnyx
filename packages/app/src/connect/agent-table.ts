@@ -19,6 +19,8 @@ const remove =
 /**
  * Every agent `pnyx init` knows, with the commands its own documentation gives. An add command is
  * listed only when an official page shows it and it needs no question. Anything else is printed.
+ * `reload` is a command the agent's own documentation gives for picking up a new server in a
+ * running session, and null where it only reads its servers at start.
  */
 export const AGENT_TABLE: readonly AgentDef[] = [
   {
@@ -30,6 +32,7 @@ export const AGENT_TABLE: readonly AgentDef[] = [
     list: ['claude', 'mcp', 'list'],
     remove: remove('claude', 'mcp', 'remove'),
     source: DOCS.claudeCode,
+    reload: '/mcp',
   },
   {
     id: 'codex',
@@ -40,6 +43,7 @@ export const AGENT_TABLE: readonly AgentDef[] = [
     list: ['codex', 'mcp', 'list'],
     remove: null,
     source: DOCS.codex,
+    reload: null,
   },
   {
     id: 'gemini',
@@ -50,6 +54,7 @@ export const AGENT_TABLE: readonly AgentDef[] = [
     list: ['gemini', 'mcp', 'list'],
     remove: (s) => ['gemini', 'mcp', 'remove', '-s', 'user', s.name],
     source: CONNECT_DOCS.geminiRepo,
+    reload: '/mcp refresh',
   },
   {
     id: 'hermes',
@@ -60,6 +65,7 @@ export const AGENT_TABLE: readonly AgentDef[] = [
     list: ['hermes', 'mcp', 'list'],
     remove: remove('hermes', 'mcp', 'remove'),
     source: DOCS.hermes,
+    reload: '/reload mcp',
   },
   {
     id: 'opencode',
@@ -70,6 +76,7 @@ export const AGENT_TABLE: readonly AgentDef[] = [
     list: ['opencode', 'mcp', 'list'],
     remove: null,
     source: DOCS.opencode,
+    reload: null,
   },
   {
     id: 'vscode',
@@ -84,6 +91,7 @@ export const AGENT_TABLE: readonly AgentDef[] = [
     list: null,
     remove: null,
     source: CONNECT_DOCS.vscodeCopilot,
+    reload: 'Developer: Reload Window',
   },
   {
     id: 'cursor',
@@ -94,6 +102,7 @@ export const AGENT_TABLE: readonly AgentDef[] = [
     list: null,
     remove: null,
     source: DOCS.cursor,
+    reload: null,
   },
   {
     id: 'copilot-cli',
@@ -104,6 +113,7 @@ export const AGENT_TABLE: readonly AgentDef[] = [
     list: ['copilot', 'mcp', 'list'],
     remove: remove('copilot', 'mcp', 'remove'),
     source: DOCS.copilotCli,
+    reload: null,
   },
   {
     id: 'amp',
@@ -114,6 +124,7 @@ export const AGENT_TABLE: readonly AgentDef[] = [
     list: null,
     remove: null,
     source: DOCS.amp,
+    reload: null,
   },
   {
     id: 'kimi',
@@ -124,6 +135,7 @@ export const AGENT_TABLE: readonly AgentDef[] = [
     list: ['kimi', 'mcp', 'list'],
     remove: remove('kimi', 'mcp', 'remove'),
     source: CONNECT_DOCS.kimiReference,
+    reload: null,
   },
   {
     id: 'qwen',
@@ -134,6 +146,7 @@ export const AGENT_TABLE: readonly AgentDef[] = [
     list: ['qwen', 'mcp', 'list'],
     remove: remove('qwen', 'mcp', 'remove'),
     source: DOCS.qwen,
+    reload: null,
   },
   {
     id: 'droid',
@@ -145,6 +158,7 @@ export const AGENT_TABLE: readonly AgentDef[] = [
     list: ['droid', 'mcp', 'list'],
     remove: remove('droid', 'mcp', 'remove'),
     source: DOCS.droid,
+    reload: null,
   },
 ];
 

@@ -3,17 +3,19 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromium, expect, firefox, test, webkit } from '@playwright/test';
 import type { Browser, Page } from '@playwright/test';
+import { dismissHint } from './helpers/speaker';
 import { writeFixture } from './helpers/runtime-fixture';
 import { settle } from './helpers/settle';
 
-// Below 1000 CSS px the speaker page has one column. Its blocks must stack instead of drawing over
-// each other, and the page scrolls inside the grid, never sideways.
+// Below 1000 CSS px the speaker page uses a fixed arrangement: the current slide across the top and
+// the notes, the next slide and the slide list below. Its panels must not draw over each other, and
+// the page never scrolls sideways.
 const SIZES = [
   { width: 800, height: 600 },
   { width: 768, height: 1024 },
   { width: 910, height: 700 },
 ];
-const BLOCKS = ['.pnx-preview-current', '.pnx-preview-next', '.pnx-nav', '.pnx-tools'];
+const BLOCKS = ['.pnx-ui-panel.cur', '.pnx-ui-panel.notes', '.pnx-ui-panel.next', '.pnx-ui-panel.slides'];
 
 interface Box {
   x: number;
@@ -27,8 +29,7 @@ const overlap = (a: Box, b: Box): number =>
   Math.max(0, Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y));
 
 async function expectStacked(notes: Page): Promise<void> {
-  // The grid scrolls, and a click may have scrolled it: compare the blocks in their resting layout.
-  await notes.locator('.pnx-grid').evaluate((g) => g.scrollTo(0, 0));
+  await expect(notes.locator('.pnx-ui-app')).toHaveAttribute('data-fit', 'narrow');
   const boxes: Record<string, Box> = {};
   for (const sel of BLOCKS) boxes[sel] = (await notes.locator(sel).first().boundingBox())!;
   for (let i = 0; i < BLOCKS.length; i += 1)
@@ -47,15 +48,9 @@ async function run(browser: Browser): Promise<void> {
     const ctx = await browser.newContext({ viewport: size });
     const notes = await ctx.newPage();
     await notes.goto(urls.notes);
-    await notes.getByRole('button', { name: 'Got it' }).click();
-    for (const view of ['presenter', 'split']) {
-      await notes.locator(`.pnx-seg[data-view="${view}"]`).click();
-      for (const tab of ['notes', 'marks']) {
-        if (view === 'presenter') await notes.locator(`.pnx-tab[data-tab="${tab}"]`).click();
-        await settle(notes);
-        await expectStacked(notes);
-      }
-    }
+    await dismissHint(notes);
+    await settle(notes);
+    await expectStacked(notes);
     await ctx.close();
   }
 }
@@ -75,3 +70,28 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
     }
   });
 }
+
+test('a phone shows one panel at a time with the bottom bar, and its buttons move the slide', async ({
+  browser,
+}) => {
+  const urls = writeFixture(mkdtempSync(join(tmpdir(), 'pnx-phone-')));
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true });
+  const notes = await ctx.newPage();
+  await notes.goto(urls.notes);
+  await settle(notes);
+  await expect(notes.locator('.pnx-ui-app')).toHaveAttribute('data-fit', 'phone');
+  const nav = notes.locator('.pnx-ui-pnav');
+  await expect(nav).toBeVisible();
+  await expect(notes.locator('.pnx-ui-panel.cur')).toBeVisible();
+  await expect(notes.locator('.pnx-ui-panel.notes')).toBeHidden();
+  await nav.locator('button[data-t="notes"]').click();
+  await expect(notes.locator('.pnx-ui-panel.notes')).toBeVisible();
+  await expect(notes.locator('.pnx-ui-panel.cur')).toBeHidden();
+  await nav.locator('.go:not(.ghost)').click();
+  await expect(notes.locator('.pnx-ui-counter')).toHaveText(/^2\s*\/\s*7$/);
+  const bar = (await nav.boundingBox())!;
+  expect(bar.y + bar.height).toBeLessThanOrEqual(844);
+  const work = (await notes.locator('.pnx-ui-panel.notes').boundingBox())!;
+  expect(work.y + work.height).toBeLessThanOrEqual(bar.y + 1);
+  await ctx.close();
+});

@@ -1,0 +1,12 @@
+.ledger{display:grid;grid-template-columns:1fr 1fr;gap:18px 56px}
+.lrow{display:grid;grid-template-columns:70px 1fr;gap:22px;padding:24px 0 22px;border-top:1px solid var(--line);align-items:start;transition:background .3s}
+.lrow:hover{background:linear-gradient(90deg,rgba(255,255,255,.04),transparent)}
+.lrow svg{width:62px;height:62px}
+.lrow h4{margin:0 0 10px;font:720 31px/1.1 var(--disp);letter-spacing:-.02em;display:flex;gap:14px;align-items:center}
+.lrow p{margin:0;font:400 23px/1.42 var(--disp);color:#b9bdc9}
+.win{font:700 14px/1 var(--mono);letter-spacing:.1em;padding:5px 8px;border-radius:4px;color:#05060a}
+.win.t1{background:var(--o1)}
+.win.t2{background:var(--o2)}
+.win.t3{background:var(--o3)}
+.win.tn{background:var(--grey)}
+.ico svg{width:62px;height:62px;display:block}

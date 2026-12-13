@@ -36,7 +36,7 @@ export function createMarkHint(ctx: Ctx, onCancel: () => void): MarkHint {
   // The pill lives in the tools bar, so it never covers the slide that is being marked.
   layout.slots.tools.append(pill);
   const tag = h(doc, 'span', { class: 'pnx-tool-state' });
-  layout.slots.tools.querySelector('.pnx-tool[data-tool="mark"]')?.append(tag);
+  layout.slots.tools.querySelector('[data-tool="mark"]')?.append(tag);
   cancel.addEventListener('click', onCancel);
   const paint = (): void => {
     const on = settings.get('mirrorMarks') === 'on';

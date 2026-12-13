@@ -38,7 +38,7 @@ Annotations: writes files, does not overwrite content, not idempotent. Result fi
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
 | `dir` | string | yes | Folder for the new project, relative to the workspace root. |
-| `template` | string | no | Template name from deck_templates. Default: blank, a title and a closing slide. |
+| `template` | string | no | Template name from deck_templates. Default: blank, a title and a closing slide. empty is one title slide only. |
 | `theme` | string | no | Built-in theme name from deck_catalog. |
 | `title` | string | no | Deck title. |
 | `request` | string | no | The person's own words about what the deck is for, stored as brief.request in deck.md for later sessions. |
@@ -46,7 +46,7 @@ Annotations: writes files, does not overwrite content, not idempotent. Result fi
 
 ### `deck_catalog`
 
-The catalog of what a deck can use: the slide layouts with the shape of every field and a valid example of each, the themes, icon names, animation presets, content limits and the recommended call order. Use sections to ask for some parts only. Call it once before writing slides. Limits: 60 slides. Characters and words both apply: titles 80 characters and 10 words, statements 200 characters and 18 words, list items 120 characters, paragraphs 280 characters, up to 4 cards, 5 steps and 6 table rows. Project layouts are included.
+The catalog of what a deck can use: the slide layouts with the shape of every field and a valid example of each, the themes, icon names, animation presets, content limits and the recommended call order. Use sections to ask for some parts only. Call it once before writing slides. Limits: 60 slides. Characters and words both apply: titles 80 characters and 10 words, statements 200 characters and 18 words, list items 120 characters, paragraphs 280 characters, up to 6 cards, 5 steps and 6 table rows. Project layouts are included.
 
 Annotations: read-only, does not overwrite content, idempotent. Result fields: `layouts`, `themes`, `icons`, `animations`, `limits`, `workflow`, `dataNotice`.
 
@@ -105,6 +105,8 @@ Annotations: read-only, does not overwrite content, idempotent. Result fields: `
 | `deck` | string | no | Deck file or folder with deck.md, relative to the workspace root. Default: deck.md. |
 | `slides` | array of string or integer | no | Slide ids. Default: all slides. |
 | `contactSheet` | boolean | no | Add a contact sheet of the whole deck. Used only when no slide ids are given. Default: `true`. |
+| `width` | integer | no | Browser window width in pixels. Alone, the height follows the deck aspect ratio. Default: the stage size. |
+| `height` | integer | no | Browser window height in pixels. Alone, the width follows the deck aspect ratio. |
 
 ### `deck_build`
 
@@ -155,7 +157,7 @@ Tool errors read `[CODE] message`, then the slide and field path, then a fix. Er
 | `E_MCP_TOO_MANY_IMAGES` | Asked for {count} slide images, the limit is {max} per call. | Ask for fewer slides, or render the contact sheet and then single slides. |
 | `E_MCP_UNKNOWN_SECTION` | Unknown section "{section}". | Use one of {allowed}. |
 | `E_MCP_TEMPLATE_UNKNOWN` | There is no template named "{name}". | Call deck_templates without a name for the list. |
-| `E_MCP_NO_BROWSER` | Slide images and the browser lint need Chromium, and it is not available. | Run "npx -y @pnyx/cli doctor" and follow its install line, or use deck_validate without browser. |
+| `E_MCP_NO_BROWSER` | Slide images and the browser lint need Chromium, and it is not available. | Run `npx -y @pnyx/cli doctor` and follow its install line, or use deck_validate without browser. |
 | `E_MCP_RESULT_CUT` | The result was cut at {max} characters. | Ask for fewer slides with the slides argument. |
 | `E_MCP_BAD_PATH` | The path in "{field}" contains control characters. | Use a plain relative path such as "talk" or "talk/deck.md". |
 | `E_MCP_OUTPUT_IN_SOURCE` | The output folder "{output}" would write index.html and notes.html into the source of the deck ("{dir}"). | Leave out unset to build into "{default}", or name a dedicated subfolder such as "{default}". |

@@ -54,6 +54,8 @@ export interface SyncState {
   readonly timer: Reg<TimerState>;
   /** Whether the demo of the slide on show is open on the deck page. */
   readonly demo: Reg<boolean>;
+  /** Whether the presenter paused the motion of the slides. Older pages leave it out. */
+  readonly motion: Reg<boolean>;
   /** Grow-only sets plus a grow-only set of removed ids, so merges commute. */
   readonly strokes: Readonly<Record<string, Stroke>>;
   readonly marks: Readonly<Record<string, Mark>>;
@@ -71,6 +73,7 @@ export const initialState = (now: number): SyncState => ({
   blackout: { v: 'none', l: 0, from: BOOT },
   timer: { v: initialTimer(now), l: 0, from: BOOT },
   demo: { v: false, l: 0, from: BOOT },
+  motion: { v: false, l: 0, from: BOOT },
   strokes: {},
   marks: {},
   clears: {},
@@ -115,6 +118,7 @@ export function mergeState(a: SyncState, b: SyncState): SyncState {
     blackout: mergeReg(a.blackout, b.blackout),
     timer: mergeReg(a.timer, b.timer),
     demo: mergeReg(a.demo, b.demo),
+    motion: mergeReg(a.motion, b.motion),
     strokes: mergeSet(a.strokes, b.strokes),
     marks: mergeSet(a.marks, b.marks),
     clears,
@@ -153,6 +157,7 @@ export function fingerprint(s: SyncState): string {
     s.blackout.l,
     s.timer.l,
     s.demo.l,
+    s.motion.l,
     n(s.strokes),
     n(s.marks),
     n(s.dead),

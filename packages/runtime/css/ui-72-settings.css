@@ -1,0 +1,71 @@
+/* Settings: theme previews, colour swatches and the boxes of the wide rows. */
+.pnx-ui-themeprev {
+  background: var(--pnx-ui-tp-bg);
+}
+.pnx-ui-themeprev[data-v='auto'] {
+  background: linear-gradient(90deg, var(--pnx-ui-tp-bg) 50%, var(--pnx-ui-tp-bg2) 50%);
+}
+.pnx-ui-themeprev i:nth-child(1) {
+  left: 8px;
+  top: 8px;
+  width: 30%;
+  bottom: 8px;
+  background: var(--pnx-ui-tp-panel);
+}
+.pnx-ui-themeprev i:nth-child(2) {
+  left: 36%;
+  top: 8px;
+  right: 8px;
+  height: 8px;
+  background: var(--pnx-ui-tp-line);
+}
+.pnx-ui-themeprev i:nth-child(3) {
+  left: 36%;
+  top: 22px;
+  right: 20%;
+  height: 6px;
+  background: var(--pnx-ui-tp-line);
+}
+.pnx-ui-themeprev i:nth-child(4) {
+  right: 8px;
+  bottom: 8px;
+  width: 26px;
+  height: 10px;
+  background: var(--pnx-ui-accent);
+}
+.pnx-ui-colorbtn .sw {
+  background: var(--pnx-ui-sw, transparent);
+}
+.pnx-ui-colorbtn .sw.acc {
+  background: var(--pnx-ui-accent);
+}
+.pnx-ui-cswatch i {
+  background: oklch(var(--pnx-ui-cue-l) var(--cc-c) var(--cc-h));
+}
+.pnx-ui-snav .foot kbd {
+  margin-left: auto;
+}
+.pnx-ui-layact {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+.pnx-ui-barctl,
+.pnx-ui-files {
+  width: 100%;
+}
+.pnx-ui-barctl > .pnx-ui-hint {
+  margin-bottom: 10px;
+}
+.pnx-ui-barfoot {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 12px;
+}
+.pnx-ui-bitem .up svg {
+  transform: rotate(180deg);
+}
+.pnx-ui-brow .tot {
+  color: var(--pnx-ui-text-1);
+}

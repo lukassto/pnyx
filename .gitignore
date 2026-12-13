@@ -19,6 +19,9 @@ reports/
 # pnyx session and caches of decks built in this repository
 .pnyx/
 
+# The agent skill is copied into the CLI package at build time
+/packages/cli/skills/
+
 # Local only, not for the public repository
 /tmp/
 

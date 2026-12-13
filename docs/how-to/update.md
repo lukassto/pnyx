@@ -40,10 +40,10 @@ pnyx doctor
 pnyx migrate --check
 ```
 
-`doctor` flags a skill or MCP pin that no longer matches. `migrate --check` exits 1 when a file can use the new format, see [migrate a deck](migrate-a-deck.md). If something went wrong, [roll back](roll-back.md).
+`doctor` flags a skill or MCP pin that does not match the installed version. `migrate --check` exits 3 when a file is on an older format, see [migrate a deck](migrate-a-deck.md). If something went wrong, [roll back](roll-back.md).
 
 ## Notes
 
 - `pnyx doctor --update-check` does the same registry request as part of the doctor.
 - An agent session may run `pnyx update --check` but not `pnyx update` without `--check`, see [agent denials](../agents/denials.md).
-- The MCP server pin is set with `pnyx mcp config <client> --version <v>`, see [roll back](roll-back.md#pin-the-mcp-server).
+- The MCP server pin is set with `pnyx mcp config <client> --pin <version>`, see [roll back](roll-back.md#pin-the-mcp-server).

@@ -31,6 +31,11 @@ export const EXTEND_MESSAGES: Record<ExtendCode, MessageEntry> = {
     message: 'The HTML tag <{tag}> is not allowed and was removed.',
     fix: 'Use structure, text, svg and img tags only. Scripts, styles, frames and forms are never allowed.',
   },
+  E_TRUST_HTML_STYLE: {
+    message:
+      'A style declaration on <{tag}> was removed ({reason}). The other declarations of the style stay.',
+    fix: 'Use a property from the sanitizer reference, or move the rule into custom.css or a layout.',
+  },
   E_TRUST_HTML_ATTR: {
     message: 'The attribute "{attr}" on <{tag}> was removed: {reason}.',
     fix: 'Use class, a safe inline style, a https, mailto or relative link, or an image from the deck folder.',

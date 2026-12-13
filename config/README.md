@@ -1,6 +1,6 @@
 # Config
 
-Environment and design values of pnyx, in two files. The decision and the boundary of what is config are in [ADR 0058](../docs/adr/0058-yaml-config-for-environment-and-design-values.md).
+Environment and design values of pnyx, in two files. What is config and what stays in code is described in [design decisions](../docs/explanation/design-decisions.md#packages-and-dependencies).
 
 - `defaults.yaml`: hosts, ports, URLs, file and folder names, timeouts and delays.
 - `theme.yaml`: colours and design tokens. Its `css` section also becomes a stylesheet: `packages/runtime/css/tokens.css`.
@@ -12,7 +12,7 @@ To add a value, add the key to the YAML and to `schema.ts`, generate, and read i
 
 ## Chrome colour tokens
 
-`css.chrome` in `theme.yaml` holds every colour of the speaker page and the deck chrome. The generator writes it to `packages/runtime/css/tokens.css`, and the stylesheets next to it use only `var(--pnx-chrome-*)`. `pnpm colours:check` fails on a literal colour anywhere else. The reasons are in [ADR 0058](../docs/adr/0058-yaml-config-for-environment-and-design-values.md#colours-of-the-stylesheets).
+`css.chrome` in `theme.yaml` holds every colour of the speaker page and the deck chrome. The generator writes it to `packages/runtime/css/tokens.css`, and the stylesheets next to it use only `var(--pnx-chrome-*)`. `pnpm colours:check` fails on a literal colour anywhere else.
 
 Groups:
 

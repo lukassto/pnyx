@@ -4,12 +4,20 @@ The browser lint renders a deck in Chromium and reports what a schema cannot see
 
 ## Install the browser
 
-The lint needs Playwright, which is an optional dependency.
+The lint needs the package `@pnyx/lint` and Playwright, which are optional dependencies.
 
-1. Run `npm install -D playwright-core`.
+1. Run `npm install -D @pnyx/lint playwright-core`.
 2. Run `npx playwright install chromium`.
 
 To use a browser that is already installed, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to its binary, or `PLAYWRIGHT_CHROMIUM_CHANNEL` to `chrome`.
+
+## Lint from the command line
+
+```sh
+npx @pnyx/cli lint
+```
+
+`lint` runs the deck checks and, when the browser lint is installed, the browser lint. `dev` and `present` run it on every rebuild, and `--no-lint` or `PNYX_LINT=false` turns that off. See the [CLI reference](../reference/cli.md#lint). A deck on the `fill` stage is measured at three window sizes, and a finding names the sizes it came up at, see the [stage reference](../reference/stage.md#lint).
 
 ## Lint from code
 
@@ -30,7 +38,9 @@ if (result.ok) console.log(result.value.errors, result.value.warnings);
 
 A finding says which slide, which element, what was measured and what the limit is. Fix errors first. Warnings are advice. Pass `skip: ['fill']` to leave a rule out for one run.
 
-Fix the content, not the type: split the slide, shorten the text, or move detail into the notes.
+Fix the content, not the type: split the slide, shorten the text, or move detail into the notes. A finding about a short label, tag or header cell comes with a hint of its own, such as moving it inward or raising it to 22 px, because shortening a label does not help.
+
+To exempt one element, put `aria-hidden="true"` on it or on a parent. Decoration such as a watermark or a page tag is then left out of the text rules. There is no other waiver per element. The `skip` option leaves a rule out for one run, see the [lint rules reference](../reference/lint-rules.md#waivers).
 
 ## Take screenshots
 

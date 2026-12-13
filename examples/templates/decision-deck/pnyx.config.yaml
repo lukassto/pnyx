@@ -1,0 +1,4 @@
+# The look of this deck breaks the size and contrast rules of the browser lint on purpose.
+deck: deck.md
+output: dist
+lint: false

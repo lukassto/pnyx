@@ -11,11 +11,21 @@ extend-exclude = [
   "packages/runtime/src/messages/de*.ts",
   "examples/intro-de/",
   "examples/intro-ru/",
+  # Scripts, stylesheets, layouts and icons of the transitions template: short names and CSS words look like typos.
+  "examples/templates/**/*.js",
+  "examples/templates/**/*.css",
+  "examples/templates/**/*.html",
+  "examples/templates/**/*.svg",
+  # The engine of the 3D journey: GLSL shaders and short variable names in a browser script.
+  "packages/app/builtin-templates/**/*.js",
+  "examples/space-journey/**/*.js",
 ]
 
 [default.extend-words]
 # Project and product names that look like typos.
 pnyx = "pnyx"
+# A name in the space journey sample (Alan Shepard).
+Shepard = "Shepard"
 Pnyx = "Pnyx"
 Diataxis = "Diataxis"
 Slidev = "Slidev"
@@ -42,3 +52,9 @@ valdate = "valdate"
 validte = "validte"
 chek = "chek"
 biuld = "biuld"
+
+# Short names in the project script and layout CSS of the decision deck: BRE (the binding pattern),
+# OT (the option compared to) and thr (the threshold in a card).
+BRE = "BRE"
+OT = "OT"
+thr = "thr"

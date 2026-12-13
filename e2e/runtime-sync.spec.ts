@@ -21,6 +21,9 @@ async function open(ctx: BrowserContext): Promise<Pair> {
   return { deck, notes, errors };
 }
 
+/** The slide counter in the bar of the speaker page. */
+const nowAt = (notes: Page) => notes.locator('.pnx-ui-counter');
+
 const drawStroke = async (notes: Page): Promise<void> => {
   await notes.keyboard.press('d');
   const box = (await notes.locator('.pnx-preview-current').boundingBox())!;
@@ -42,12 +45,11 @@ test('loads from file:// without errors and shows the first slide', async ({ con
 test('the notes page follows a key pressed on the deck, and back', async ({ context }) => {
   const { deck, notes } = await open(context);
   await deck.keyboard.press('ArrowRight');
-  await expect(notes.locator('.pnx-caption-text')).toContainText('Now 2 /');
-  await expect(notes.locator('.pnx-status')).toHaveAttribute('data-status', 'synced');
+  await expect(nowAt(notes)).toHaveText(/^2\s*\/\s*7$/);
+  await expect(notes.locator('.pnx-ui-app')).toHaveAttribute('data-link', 'on');
   await notes.keyboard.press('ArrowRight');
   await expect(deck.locator('.pnx-slide.is-active .is-built')).toHaveCount(1);
-  await notes.getByRole('tab', { name: 'Slides' }).click();
-  await notes.locator('.pnx-pane-slides .pnx-thumb').nth(5).click();
+  await notes.locator('.pnx-ui-srow').nth(5).click();
   await expect(deck.locator('.pnx-slide.is-active h2')).toHaveText('Draw while you talk');
 });
 
@@ -120,10 +122,10 @@ test('syncs through localStorage when BroadcastChannel is missing', async ({ con
   const { deck, notes } = await open(context);
   expect(await deck.evaluate(() => typeof BroadcastChannel)).toBe('undefined');
   await deck.keyboard.press('ArrowRight');
-  await expect(notes.locator('.pnx-caption-text')).toContainText('Now 2 /');
+  await expect(nowAt(notes)).toHaveText(/^2\s*\/\s*7$/);
   await drawStroke(notes);
   await expect(deck.locator('.pnx-stroke')).toHaveCount(1);
-  await expect(notes.locator('.pnx-status')).toHaveAttribute('data-status', 'synced');
+  await expect(notes.locator('.pnx-ui-app')).toHaveAttribute('data-link', 'on');
 });
 
 test('syncs through BroadcastChannel when localStorage is blocked', async ({ context }) => {
@@ -136,7 +138,7 @@ test('syncs through BroadcastChannel when localStorage is blocked', async ({ con
   });
   const { deck, notes, errors } = await open(context);
   await deck.keyboard.press('ArrowRight');
-  await expect(notes.locator('.pnx-caption-text')).toContainText('Now 2 /');
+  await expect(nowAt(notes)).toHaveText(/^2\s*\/\s*7$/);
   expect(errors).toEqual([]);
 });
 

@@ -1,0 +1,13 @@
+pnyx: layout
+v: 1
+name: layers
+title: Layers
+description: "A sky with drawn ridges and mist that move at different depths, and a heading."
+fields:
+  chapter: { type: text, max: 40 }
+  transition: { type: text, max: 20 }
+  tone: { type: text, max: 6 }
+  kicker: { type: text, max: 80 }
+  heading: { type: list, maxItems: 3, max: 60 }
+  lead: { type: markdown, max: 300 }
+  icon: { type: icon }

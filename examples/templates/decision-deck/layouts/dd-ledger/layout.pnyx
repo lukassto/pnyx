@@ -1,0 +1,11 @@
+pnyx: layout
+v: 1
+name: dd-ledger
+title: "Risk ledger"
+description: "Up to eight trade-offs with an icon, a title, a tag and a sentence."
+fields:
+  section: { type: text, required: true, max: 60 }
+  tag: { type: text, max: 80 }
+  heading: { type: text, required: true, max: 400 }
+  items: { type: items, fields: [icon, color, title, tag, tagc, text], maxItems: 8 }
+  source: { type: markdown, max: 400 }

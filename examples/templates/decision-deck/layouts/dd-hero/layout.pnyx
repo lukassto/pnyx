@@ -1,0 +1,14 @@
+pnyx: layout
+v: 1
+name: dd-hero
+title: "Decision hero"
+description: "A heading, one huge live number and three cards."
+fields:
+  section: { type: text, required: true, max: 60 }
+  tag: { type: text, max: 80 }
+  heading: { type: text, required: true, max: 400 }
+  label: { type: text, max: 400 }
+  value: { type: text, max: 60 }
+  text: { type: markdown, max: 400 }
+  cards: { type: items, fields: [label, value, suffix, text, key], maxItems: 3 }
+  source: { type: markdown, max: 400 }

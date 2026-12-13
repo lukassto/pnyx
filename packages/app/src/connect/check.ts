@@ -13,11 +13,17 @@ const toolsOf = (reply: unknown): number | undefined => {
 };
 
 /**
- * Starts the MCP server of this package and speaks the first two requests every client sends:
- * initialize, then tools/list. No agent is involved and nothing leaves the machine.
+ * Starts an MCP server and speaks the first two requests every client sends: initialize, then
+ * tools/list. Without `command` it starts the server of this package. With one it starts exactly
+ * that command, as an agent would, so a registered command that is broken fails here. No agent is
+ * involved. The time limit applies to each of the two requests.
  */
-export async function checkServer(port: Pick<AgentsPort, 'startServer'>): Promise<ServerCheck> {
-  const session = await port.startServer();
+export async function checkServer(
+  port: Pick<AgentsPort, 'startServer'>,
+  command?: readonly string[],
+  timeoutMs: number = H.timeoutMs,
+): Promise<ServerCheck> {
+  const session = await port.startServer(command);
   if (session === undefined) return { ok: false, toolCount: 0, detail: 'start' };
   try {
     const init = await session.request(
@@ -27,15 +33,12 @@ export async function checkServer(port: Pick<AgentsPort, 'startServer'>): Promis
         method: 'initialize',
         params: { protocolVersion: H.protocol, capabilities: {}, clientInfo: H.client },
       },
-      H.timeoutMs,
+      timeoutMs,
     );
     if ((init as { result?: unknown } | undefined)?.result === undefined)
       return { ok: false, toolCount: 0, detail: 'initialize' };
     session.notify({ jsonrpc: '2.0', method: 'notifications/initialized' });
-    const list = await session.request(
-      { jsonrpc: '2.0', id: 2, method: 'tools/list' },
-      H.timeoutMs,
-    );
+    const list = await session.request({ jsonrpc: '2.0', id: 2, method: 'tools/list' }, timeoutMs);
     const tools = toolsOf(list);
     if (tools === undefined) return { ok: false, toolCount: 0, detail: 'tools' };
     return tools === H.expectedTools

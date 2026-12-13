@@ -5,6 +5,7 @@ import { DEFAULTS } from '../config/defaults';
 import { hasHiddenChars } from '../text/chars';
 import { isLocalRef, isSafeUrl } from '../text/url';
 import { STYLE_PROPERTIES } from './allowlist-style';
+import { openDeclaration } from './style-open';
 
 const X = DEFAULTS.extend;
 const S = DEFAULTS.sanitize;
@@ -111,6 +112,10 @@ const ALLOWED_FUNCTIONS = new Set([
   'skew',
   'translate3d',
   'scale3d',
+  'inset',
+  'circle',
+  'ellipse',
+  'polygon',
 ]);
 
 function cleanDeclarationValue(value: string): Cleaned {
@@ -141,6 +146,12 @@ export function cleanStyle(value: string): StyleResult {
     const colon = part.indexOf(':');
     const prop = (colon < 0 ? part : part.slice(0, colon)).trim().toLowerCase();
     const custom = /^--pnx-[a-z0-9-]{1,32}$/.test(prop);
+    const open = colon < 0 ? undefined : openDeclaration(prop, part.slice(colon + 1));
+    if (open !== undefined) {
+      if ('reason' in open) reasons.push(`${prop}: ${open.reason}`);
+      else kept.push(`${prop}:${open.value}`);
+      continue;
+    }
     if (colon < 0 || (!STYLE_PROPERTIES.has(prop) && !custom)) {
       reasons.push(`property ${prop} is not allowed`);
       continue;

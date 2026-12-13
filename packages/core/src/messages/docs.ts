@@ -52,7 +52,7 @@ export function renderErrorCodesDoc(): string {
     '',
     'Every issue has a stable `code`, a `message`, a `path` to the field, a `slide` number (1-based) when it belongs to a slide, a `line` when it comes from a file, and a `fix` hint. Placeholders in braces are filled in at run time. Codes do not change between releases; message texts may.',
     '',
-    'This page is generated from the message catalog. Do not edit it by hand.',
+    'This page is generated from the message catalog. Do not edit it by hand. It lists the codes of the core: the CLI codes are in the [CLI reference](cli.md#error-codes-of-the-cli) and the MCP codes in the [MCP tools](mcp-tools.md#mcp-server-errors).',
     '',
   ];
   for (const group of GROUPS) {

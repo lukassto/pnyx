@@ -5,6 +5,8 @@
 
 export const ENV_NAMES = { css: 'deck.css', deckJs: 'deck.js', notesJs: 'notes.js' } as const;
 
+export const ENV_SPEAKER_FONTS = ['Inter', 'JetBrains Mono'] as const;
+
 export const ENV_FILES = {
   deck: 'deck.md',
   outputDir: 'dist',
@@ -59,11 +61,11 @@ export const LOOK_COLOUR = {
 } as const;
 
 export const LOOK_MARK = {
-  offset: { bottom: 20, top: 16 },
-  logoHeight: 36,
-  gap: 4,
-  fontSize: 20,
-  opacity: 0.6,
+  offset: { bottom: 26, top: 16 },
+  logoHeight: 34,
+  gap: 12,
+  fontSize: 24,
+  opacity: 0.8,
   zIndex: 2147483647,
 } as const;
 
@@ -89,7 +91,7 @@ export const LOOK_THEMES = {
       bgAlt: '#F4F6F8',
       surface: '#F4F6F8',
       ink: '#0F172A',
-      muted: '#566274',
+      muted: '#4A5567',
       dim: '#8A94A3',
       accent: '#2563EB',
       accentAlt: '#7C3AED',
@@ -117,7 +119,7 @@ export const LOOK_THEMES = {
       bgAlt: '#F4ECDD',
       surface: '#F2E9DA',
       ink: '#231A12',
-      muted: '#66564A',
+      muted: '#594A3F',
       dim: '#9A8A78',
       accent: '#A83E1A',
       accentAlt: '#2F5D50',
@@ -176,5 +178,25 @@ export const LOOK_THEMES = {
 export const LOOK_STAGE = {
   width: 1920,
   heights: { '16:9': 1080, '16:10': 1200, '4:3': 1440 },
+  fill: {
+    canvas: [2560, 1440],
+    narrowest: [4, 3],
+    widest: [12, 5],
+    density: {
+      compact: { scale: 0.9, side: 0.015 },
+      comfortable: { scale: 1, side: 0.018 },
+      roomy: { scale: 1.25, side: 0.05 },
+    },
+    measure: 38,
+    type: { hero: 96, statement: 92, title: 80 },
+    export: [2560, 1440],
+    lint: [
+      [1440, 900],
+      [1728, 1117],
+      [2560, 1440],
+      [3440, 1440],
+      [390, 844],
+    ],
+  },
   safe: { x: 96, top: 80, bottom: 80, footer: 56 },
 } as const;

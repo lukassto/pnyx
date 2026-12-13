@@ -1,15 +1,15 @@
 // SPDX-FileCopyrightText: 2026 Lukas Stoll
 // SPDX-License-Identifier: MIT
 
-import { parseOrigin, slideOrigin } from '@pnyx/core';
+import { parseOrigin, slideOrigin, spokenWordCount } from '@pnyx/core';
 import type { Deck, Slide } from '@pnyx/core';
 import { RENDER_DEFAULTS } from '../config/defaults';
-import { inline } from '../html/inline';
-import { withDefaultIcons } from '../html/inline-icons';
 import { inlineToPlain, parseInline } from '@pnyx/core';
 import { sha256, toHex } from '../csp/sha256';
+import { notesHtml } from './notes-html';
 import { slideTitle } from './slide';
 import type { Identity } from './identity';
+import type { Stage } from './stage';
 
 interface SlideData {
   id: string;
@@ -19,6 +19,8 @@ interface SlideData {
   timingSec: number;
   notesHtml: string;
   notesText: string;
+  /** Words of the notes without the cue lines, which the notes rules of the lint measure. */
+  spokenWords: number;
   /** How a demo slide opens: in a window, or in the deck. */
   demo?: 'window' | 'embed';
   /** The address of a demo, for `U` on the speaker page. Only a checked demo address. */
@@ -35,7 +37,8 @@ export interface PageData {
   deckId: string;
   title: string;
   lang: string;
-  aspect: { w: number; h: number };
+  /** The stage size, and for a `fill` stage the range it follows the window in. */
+  aspect: Stage;
   durationSec: number;
   theme: { name: string; scheme: 'light' | 'dark' };
   slides: SlideData[];
@@ -48,6 +51,8 @@ export interface PageData {
   network: { hosts: readonly string[] };
   /** Which tool and version built the page. */
   generator: Identity;
+  /** What the deck suggests for the arrangement of the speaker page, when it says anything. */
+  presenter?: NonNullable<Deck['meta']['presenter']>;
 }
 
 interface TrustRecord {
@@ -62,17 +67,6 @@ interface TrustRecord {
 function deckId(deck: Deck): string {
   const source = [deck.meta.title, ...deck.slides.map((slide) => slide.id)].join('\n');
   return toHex(sha256(new TextEncoder().encode(source))).slice(0, 12);
-}
-
-/** Notes as safe paragraphs. Only the inline allowlist (strong, em, code, a, br) can appear. */
-export function notesHtml(notes: string): string {
-  return notes
-    .split(/\n{2,}/)
-    .map((paragraph) => paragraph.trim())
-    .filter((paragraph) => paragraph !== '')
-    .slice(0, RENDER_DEFAULTS.notes.maxParagraphs)
-    .map((paragraph) => `<p>${withDefaultIcons(inline(paragraph, { breaks: true }))}</p>`)
-    .join('');
 }
 
 /**
@@ -96,7 +90,7 @@ function timings(deck: Deck): number[] {
 /** What `buildPageData` reads. */
 export interface DataInput {
   deck: Deck;
-  aspect: { w: number; h: number };
+  aspect: Stage;
   themeName: string;
   scheme: 'light' | 'dark';
   ui: Record<string, string>;
@@ -122,6 +116,7 @@ const slideData = (
   timingSec: seconds,
   notesHtml: notesHtml(slide.notes),
   notesText: inlineToPlain(parseInline(slide.notes).nodes),
+  spokenWords: spokenWordCount(slide.notes),
   ...(steps > 0 ? { steps } : {}),
   ...(slide.type === 'demo' ? { demo: demoMode(slide, plan), ...demoUrlOf(slide) } : {}),
   ...(slide.pointer === undefined ? {} : { pointer: slide.pointer }),
@@ -166,5 +161,6 @@ export function buildPageData(input: DataInput): PageData {
     watermark: input.watermark ?? true,
     network: { hosts: input.network ?? [] },
     generator: input.generator,
+    ...(deck.meta.presenter === undefined ? {} : { presenter: deck.meta.presenter }),
   };
 }

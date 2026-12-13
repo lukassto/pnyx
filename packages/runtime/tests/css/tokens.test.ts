@@ -24,9 +24,14 @@ describe('chrome colour tokens', () => {
       expect(declared(`html[data-pnx-chrome='${scheme}']`).sort()).toEqual(auto);
   });
 
-  it('set color-scheme for the forced schemes only, so auto keeps following the deck', () => {
+  it('set color-scheme for the forced schemes and the skins only, so auto keeps following the deck', () => {
     expect(tokens).toContain("html[data-pnx-chrome='light']");
-    expect(tokens.match(/color-scheme: (light|dark);/g)).toHaveLength(2);
+    expect(tokens.match(/color-scheme: (light|dark);/g)).toHaveLength(4);
+  });
+  it('give every skin the full set of scheme tokens', () => {
+    const auto = declared(':root {\n  --pnx-chrome-bg').sort();
+    for (const skin of ['studio', 'contrast'])
+      expect(declared(`html[data-pnx-skin='${skin}']`).sort()).toEqual(auto);
   });
 
   it('declare every token that a stylesheet uses', () => {
@@ -39,7 +44,10 @@ describe('chrome colour tokens', () => {
   });
 
   it('keep colour literals out of the component stylesheets', () => {
-    for (const name of sheets)
-      expect(read(name), name).not.toMatch(/#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(|\boklch\(/i);
+    // ui-tokens.css is generated from config/theme.yaml like tokens.css; oklch() built from tokens is a derived colour.
+    for (const name of sheets.filter((n) => n !== 'ui-tokens.css'))
+      expect(read(name), name).not.toMatch(
+        /#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(|\boklch\((?!\s*(?:from\s+)?var\()/i,
+      );
   });
 });

@@ -1,0 +1,3 @@
+.stat3{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:20px}
+.stat3 .card .mid{margin:6px 0 10px}
+.sp-r{position:relative}.sp-gh{position:absolute;left:0;right:0;bottom:0;height:150px;border:2px dashed rgba(255,255,255,.1);border-radius:18px}.sp-row{gap:90px;align-items:flex-start;margin-top:50px}.sp-l{width:860px;flex:none}.sp-big{font-size:270px;margin:34px 0;text-shadow:0 0 50px color-mix(in srgb,var(--warn) 30%,transparent)}.sp-text{font-size:27px;max-width:840px}.sp-r{flex:1;display:flex;flex-direction:column;gap:26px}.sp-card{padding:36px}.sm26{font-size:26px;margin-top:12px}

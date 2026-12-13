@@ -42,6 +42,9 @@ describe('orphan', () => {
       orphan.check(one(text({ lines: 3, lastLineWords: 2 }), text({ lines: 1, lastLineWords: 1 }))),
     ).toEqual([]);
   });
+  it('ignores code, which wraps by characters', () => {
+    expect(orphan.check(one(text({ lines: 3, lastLineWords: 1, code: true })))).toEqual([]);
+  });
 });
 
 describe('title-wraps', () => {

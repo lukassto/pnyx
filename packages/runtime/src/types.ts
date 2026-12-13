@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Lukas Stoll
 // SPDX-License-Identifier: MIT
 
+import type { DeckLayout } from './logic/layout';
+
 /** Shape of the JSON in `<script id="pnx-data">`, produced by @pnyx/render. */
 export interface TbSlide {
   readonly id: string;
@@ -24,7 +26,20 @@ export interface TbData {
   readonly deckId: string;
   readonly title: string;
   readonly lang: string;
-  readonly aspect: { readonly w: number; readonly h: number };
+  /**
+   * The stage size. A `fill` stage carries `fill`, the range it follows the window in, and its
+   * `w` and `h` are the size of exports and the speaker preview.
+   */
+  readonly aspect: {
+    readonly w: number;
+    readonly h: number;
+    readonly fill?: {
+      readonly w: number;
+      readonly h: number;
+      readonly min: number;
+      readonly max: number;
+    };
+  };
   readonly durationSec: number;
   readonly theme: { readonly name: string; readonly scheme: 'light' | 'dark' };
   readonly slides: readonly TbSlide[];
@@ -32,6 +47,8 @@ export interface TbData {
   readonly variants?: readonly { readonly id: string; readonly label: string }[];
   /** The origins the page may frame, set by the owner of the deck at build time. */
   readonly network?: { readonly hosts: readonly string[] };
+  /** What the deck suggests for the arrangement of the speaker page. */
+  readonly presenter?: DeckLayout;
   readonly ui: Readonly<Record<string, string>>;
 }
 

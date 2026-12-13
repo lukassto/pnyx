@@ -1,6 +1,6 @@
 # Pnyx files
 
-pnyx keeps its own data and its design files in files with the extension `.pnyx`. A header at the top names the kind of the file and its version, so a tool knows what it holds without looking at the file name. Files that tools write (marks, session, batch, settings) are JSON. Files that people write (theme, template, layout) are YAML, so they take comments and need few quotes. The body of every `.pnyx` file is read as YAML 1.2, and JSON is valid YAML, so one parser reads all of them. This page owns the container format. The reasons for each kind are in the pages that use it.
+pnyx keeps its own data and its design files in files with the extension `.pnyx`. A header at the top names the kind of the file and its version, so a tool knows what it holds without looking at the file name. Files that tools write (marks, session, batch, settings, presenter-layout) are JSON. Files that people write (theme, template, layout) are YAML, so they take comments and need few quotes. The body of every `.pnyx` file is read as YAML 1.2, and JSON is valid YAML, so one parser reads all of them. This page owns the container format. The reasons for each kind are in the pages that use it.
 
 ## The container
 
@@ -15,9 +15,9 @@ pnyx keeps its own data and its design files in files with the extension `.pnyx`
 
 - `pnyx` is the kind, `v` the format version of that kind. Both are required and come first. In a YAML file they are the first two lines: `pnyx: theme` and `v: 1`.
 - The payload keys follow, in a fixed order per kind. Keys that the kind does not list come after, sorted.
-- UTF-8, LF line ends, two spaces of indent, one final newline. pnyx writes exactly this, so a file under version control only changes when its content does. Comments are lost when pnyx writes a file again, so only the commands that create a file write it (`pnyx theme new`, `pnyx template save`, `pnyx layout new`, `pnyx init`). A file you edited is never rewritten, except by `pnyx migrate --write`, which changes the header and nothing else.
+- UTF-8, LF line ends, two spaces of indent, one final newline. pnyx writes exactly this, so a file under version control only changes when its content does. Comments are lost when pnyx writes a file again, so only the commands that create a file write it (`pnyx theme new`, `pnyx theme import`, `pnyx template save`, `pnyx layout new`, `pnyx init`). A file you edited is never rewritten, except by `pnyx migrate --write`, which changes the header and nothing else.
 - The YAML body uses the core schema of YAML 1.2, so `no` and `on` stay text. Anchors, aliases, custom tags and duplicate keys are refused.
-- A kind that pnyx does not know gives `E_FILE_KIND_UNKNOWN`. A `v` newer than this pnyx reads gives `E_FILE_VERSION_UNSUPPORTED`. A payload that breaks its schema gives `E_FILE_PAYLOAD_INVALID` with the field. Text that is not JSON gives `E_FILE_NOT_JSON`, text that is not YAML `E_FILE_NOT_YAML`, a missing header `E_FILE_HEADER_MISSING`. When the command knows which kind it needs, a missing header gives `E_FILE_HEADER_EXPECTED` with the two lines to add, and a header of another kind gives `E_FILE_KIND_MISMATCH`. See the [error codes](error-codes.md#data-file-errors).
+- A kind that pnyx does not know gives `E_FILE_KIND_UNKNOWN`. A `v` newer than this pnyx reads gives `E_FILE_VERSION_UNSUPPORTED`. A payload that breaks its schema gives `E_FILE_PAYLOAD_INVALID` with the file path and the field. Text that is not JSON gives `E_FILE_NOT_JSON`, text that is not YAML `E_FILE_NOT_YAML`, a missing header `E_FILE_HEADER_MISSING`. When the command knows which kind it needs, a missing header gives `E_FILE_HEADER_EXPECTED` with the two lines to add, and a header of another kind gives `E_FILE_KIND_MISMATCH`. See the [error codes](error-codes.md#data-file-errors).
 - An older `v` is upgraded in memory by small steps. `pnyx migrate` writes the upgrade, see [versions](versions.md).
 
 ## Kinds
@@ -27,11 +27,11 @@ pnyx keeps its own data and its design files in files with the extension `.pnyx`
 | `marks` | `<deck>.marks.pnyx` | `pnyx dev`, from the speaker page | `deck?`, `title?`, `marks`: a flat list of pins, boxes and ideas with `id`, `n`, `kind`, `slideId`, `x`, `y`, `x2`, `y2`, `text?`, `done`, `ref?` |
 | `session` | `.pnyx/session.pnyx` | `pnyx dev` and `pnyx serve`, mode 0600 | `port`, `token`, `pid`, `lan`. Holds a token: never commit it. |
 | `batch` | any `*.pnyx` you write | you or an agent, for `pnyx apply` | `operations`, `dryRun?`, `confirmTrust?`, as in the [format reference](format.md) |
-| `settings` | `pnyx-settings.pnyx` | the speaker page, "export settings" | `profile` (`laptop`, `projector`, `custom`) and `values`, the look settings of the [presenter settings](presenter-settings.md#look-settings). An unknown key or value is refused. |
-
+| `settings` | `pnyx-settings.pnyx` | the speaker page, "export settings" | `profile` (`laptop`, `projector`, `custom`) and `values`, the settings of the [presenter settings](presenter-settings.md#export-and-import) by id. The JSON Schema of the container names the six look ids `markColor`, `boxWidth`, `pointerStyle`, `pointerTone`, `pointerSize` and `pointerFade`, and refuses a value of another id. |
 | `theme` | `theme.pnyx`, `<name>.pnyx` | you, or `pnyx theme new` | The [theme schema](theme-schema.md), without the header. |
 | `template` | `template.pnyx` in a template folder | you, or `pnyx template save` | `name`, `title`, `description?`, `version?`, `deck`, `theme?`, `variables`, see [templates](format.md#templates). |
 | `layout` | `layouts/<name>/layout.pnyx` | you, or `pnyx layout new` | `name`, `title?`, `description?`, `fields`, `anim?`, see [write a layout](../how-to/write-a-layout.md). |
+| `presenter-layout` | `presenter-layouts/<name>.pnyx` in the per-user config folder or next to `deck.md` | `pnyx dev`, from the Layout window of the speaker page | `name` (1 to 40 characters), `id?`, `tree`, `dock?` (`bottom`, `top`, `left`, `right`), `tags?`, `modified?`. `tree` is `{ "v": 1, "root": node }`, a node being `{ "area": [panel, ...], "tabs"?: true }` or `{ "dir": "row" \| "column", "parts": [{ "ratio", "node" }, ...] }` with 2 to 4 parts whose ratios add up to 100, at most 4 splits deep. Panels are `current`, `next`, `notes`, `slides`, `tools`, `timer`, each placed once, and one of the first three is placed. See [save presenter layouts as files](../how-to/save-presenter-layouts.md). |
 
 `pnyx apply` reads a `.pnyx` batch or a plain `.json` batch.
 
@@ -46,7 +46,7 @@ v: 1
 name: midnight
 label: Midnight
 mode: dark
-aspect: 16:9
+aspect: fill
 colors:
   bg: "#101820"
   bgAlt: "#16222e"
@@ -85,7 +85,7 @@ Associate the extension with YAML so that the editor colours and folds it. YAML 
 { "files.associations": { "*.pnyx": "yaml" } }
 ```
 
-The JSON Schema of each kind ships in the package (`@pnyx/cli/schemas/marks`, `session`, `batch`, `settings`, `theme`, `template`, `layout`) and `pnyx schema theme` prints it. With the YAML extension of Red Hat installed, `yaml.schemas` maps a schema to files:
+The JSON Schema of each kind ships in the package (`@pnyx/cli/schemas/marks`, `session`, `batch`, `settings`, `theme`, `template`, `layout`, `presenter-layout`) and `pnyx schema theme` prints it. With the YAML extension of Red Hat installed, `yaml.schemas` maps a schema to files:
 
 ```json
 {
@@ -100,4 +100,4 @@ The JSON Schema of each kind ships in the package (`@pnyx/cli/schemas/marks`, `s
 
 ## Git
 
-`pnyx new` writes a `.gitignore` with `.pnyx/` (the session) and `*.marks.pnyx`. Remove the second line when the team shares marks.
+`pnyx new` writes a `.gitignore` that lists, among other entries, `.pnyx/` (the session) and `*.marks.pnyx`. Remove the second line when the team shares marks.

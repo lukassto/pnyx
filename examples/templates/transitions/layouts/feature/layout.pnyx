@@ -1,0 +1,16 @@
+pnyx: layout
+v: 1
+name: feature
+title: Feature
+description: "A dark panel with a huge counted number and up to four icon tiles."
+fields:
+  chapter: { type: text, max: 40 }
+  transition: { type: text, max: 20 }
+  tone: { type: text, max: 6 }
+  kicker: { type: text, max: 80 }
+  number: { type: text, max: 8 }
+  numberSuffix: { type: text, max: 8 }
+  subtitle: { type: list, maxItems: 3, max: 60 }
+  lead: { type: markdown, max: 300 }
+  listTitle: { type: text, max: 60 }
+  tiles: { type: items, fields: [icon, title, text], maxItems: 4 }

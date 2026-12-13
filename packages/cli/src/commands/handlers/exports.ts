@@ -10,7 +10,7 @@ import {
   join,
 } from '@pnyx/app';
 import type { HandoutLayout } from '@pnyx/app';
-import { choiceFlag, deckPath, intFlag, outputDir, pathFlag, say } from '../common';
+import { choiceFlag, deckPath, intFlag, outputDir, pathFlag, richOf, say } from '../common';
 import type { CommandContext, Handler } from '../types';
 
 const H = APP_DEFAULTS.handout;
@@ -62,6 +62,7 @@ export const exportHandout: Handler = async (ctx) => {
     },
     warnings: v.warnings,
     lines: [say('handoutDone', { file: v.file, pages: v.pages, slides: v.slides })],
+    rich: richOf(say('handoutDone', { file: v.file, pages: v.pages, slides: v.slides })),
   });
 };
 
@@ -84,6 +85,7 @@ export const exportPptx: Handler = async (ctx) => {
     data: { file: v.file, slideCount: v.slides, format: v.format, bytes: v.bytes },
     warnings: v.warnings,
     lines: [say('pptxDone', { file: v.file, slides: v.slides })],
+    rich: richOf(say('pptxDone', { file: v.file, slides: v.slides })),
   });
 };
 
@@ -102,5 +104,6 @@ export const exportBundle: Handler = async (ctx) => {
     data: { file: v.file, files: v.files, bytes: v.bytes },
     warnings: v.warnings,
     lines: [say('bundleDone', { file: v.file, count: v.files.length })],
+    rich: richOf(say('bundleDone', { file: v.file, count: v.files.length })),
   });
 };

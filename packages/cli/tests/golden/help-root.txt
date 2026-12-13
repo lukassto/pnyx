@@ -12,10 +12,11 @@ Examples
 Create
   new            Create a deck folder, with a few questions in a terminal.
   template ...   list, show, save, apply
-  theme ...      list, show, apply, new
-  layout ...     list, new
+  theme ...      list, show, apply, new, import
+  layout ...     list, show, new
   component ...  new
   icons ...      add
+  recipes        List small ready slides or print one to copy into deck.md.
 
 Build and present
   dev      Build, serve and rebuild on every change.
@@ -25,19 +26,21 @@ Build and present
   render   Render a PNG per slide and an optional contact sheet.
 
 Check
-  validate  Check a deck against the schema and the semantic rules.
-  lint      Check the deck and the rendered page.
-  doctor    Check Node, the browser, optional packages, the project files, the licence and the install.
-  diff      Compare two decks slide by slide.
+  validate   Check a deck against the schema and the semantic rules.
+  lint       Check the deck and the rendered page.
+  scene ...  check
+  doctor     Check Node, the browser, optional packages, the project files, the licence and the install.
+  diff       Compare two decks slide by slide.
 
 Export
   export ...  pdf, png, notes, script, handout, pptx, bundle
 
 Agents and tools
-  init    Connect the agents on this machine to pnyx. Run it once.
-  mcp     Start the MCP server from @pnyx/mcp.
-  apply   Apply a batch of operations to a deck.
-  schema  Print a JSON Schema for editor autocomplete.
+  init       Connect the agents on this machine to pnyx. Run it once.
+  skill ...  install
+  mcp        Start the MCP server from `@pnyx/mcp`.
+  apply      Apply a batch of operations to a deck.
+  schema     Print a JSON Schema for editor autocomplete.
 
 Maintenance
   update      Say whether a newer pnyx exists and how to get it. Never changes anything.
@@ -52,6 +55,8 @@ Options for every command
       --color          Force colour. Turn off with --no-color, NO_COLOR or TERM=dumb.
       --no-input       Never ask a question. A command that needs an answer fails with a hint.
       --no-banner      Do not print the logo.
+      --no-animation   No spinners, no banner reveal, no lines that update in place.
+      --ascii          Draw with ASCII characters only, for terminals without Unicode.
       --cwd <dir>      Run as if started in this folder.
       --config <file>  Config file. Default: found by walking up from the folder.
   -h, --help           Show help.
@@ -66,6 +71,7 @@ Environment
   PNYX_PORT            Port of dev and serve.
   PNYX_WATERMARK       Draw the pnyx mark. Set false to leave it out.
   PNYX_ACCEPT_NETWORK  Hosts a deck may load content from, separated by commas.
+  PNYX_TRUST           Free mode: the trust level decks build at, and the most a deck may ask for.
   PNYX_LAN             Listen on the network.
 
 Run `pnyx help <command>` or `pnyx <command> --help` for one command. Add --json for machine output. Exit codes: see docs/reference/cli.md.

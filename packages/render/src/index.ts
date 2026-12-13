@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: MIT
 // Entry point `@pnyx/render`. Pure: a deck and a theme in, files out. No file system, no DOM.
 export { renderDeck } from './output/render';
+/** The canvas of a `fill` stage in a window, as the deck runtime computes it. */
+export { fillCanvas } from '@pnyx/runtime';
 export { resolveTheme } from './theme/resolve';
 export type { ThemeOverrides } from './theme/resolve';
 export { BUILTIN_THEMES } from './theme/builtin/index';
@@ -55,3 +57,4 @@ export { diagramKey, diagramRequests } from './diagram/request';
 export { DIAGRAM_ID_ROOT } from './layouts/diagram';
 export type { DiagramPort, DiagramRequest, DiagramTokens } from './diagram/types';
 // The corner mark.
+export { checkSceneSlide } from './scene/check';

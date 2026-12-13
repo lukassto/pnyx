@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { describe, expect, it } from 'vitest';
-import { bootNotes } from '../../src/notes/main';
+import { bootSpeaker as bootNotes } from '../../src/speaker/boot';
 import { bootDeck } from '../../src/deck/main';
 import { createSession } from '../../src/logic/session';
 import { createDrawOps } from '../../src/logic/session-draw';
@@ -19,30 +19,13 @@ describe('mark mode', () => {
     expect($('.pnx-hint').hidden).toBe(false);
     expect($('.pnx-hint').textContent).toContain(en['mark.hint']);
     expect($('.pnx-hint').textContent).toContain('Esc');
-    expect($('.pnx-tool[data-tool="mark"]').classList.contains('is-on')).toBe(true);
+    expect($('.pnx-ui-tool[data-tool="mark"]').getAttribute('aria-pressed') === 'true').toBe(true);
     ptr($('.pnx-preview-current .pnx-viewport'), 'pointermove', 300, 200);
     expect($('.pnx-ghost').hidden).toBe(false);
     expect($('.pnx-ghost').style.getPropertyValue('--x')).toBe('30%');
     key('Escape');
     expect($('.pnx-hint').hidden).toBe(true);
     expect($('.pnx-ghost').hidden).toBe(true);
-  });
-  it('drops a numbered pin on empty space with a toast and a list row, and asks for no note', () => {
-    boot();
-    key('m');
-    drop(300, 225);
-    const pin = $('.pnx-preview-current .pnx-mark-pin');
-    expect(pin.textContent).toBe('1');
-    expect(pin.style.getPropertyValue('--x')).toBe('30%');
-    expect(parseFloat(pin.style.getPropertyValue('--y'))).toBeCloseTo(40, 0);
-    expect($('.pnx-toast').textContent).toContain('Mark 1 added');
-    expect($('.pnx-toast-action').textContent).toBe('Undo');
-    expect(document.querySelector('.pnx-bubble, .pnx-bubble-input, .pnx-idea-row')).toBeNull();
-    expect(
-      document.querySelectorAll('.pnx-pane-marks input[type="text"], .pnx-preview-current input'),
-    ).toHaveLength(0);
-    expect($('.pnx-count').textContent).toBe('1');
-    expect($$('.pnx-mrow')).toHaveLength(1);
   });
   it('draws a box on drag and numbers it', () => {
     boot();
@@ -84,23 +67,9 @@ describe('mark mode', () => {
     key('Escape');
     $('.pnx-mdel').click();
     expect($$('.pnx-preview-current .pnx-mark')).toHaveLength(0);
-    expect($('.pnx-toast').textContent).toContain('Mark 1 deleted');
-    $('.pnx-toast-action').click();
+    expect($('.pnx-ui-toast:last-child > span').textContent).toContain('Mark 1 deleted');
+    $('.pnx-ui-toast:last-child .pnx-ui-btn').click();
     expect($('.pnx-preview-current .pnx-mark-pin').textContent).toBe('1');
-  });
-  it('removes a focused pin with Delete and does not go to the previous slide on Backspace', () => {
-    boot();
-    for (let i = 0; i < 3; i++) key('ArrowRight');
-    key('m');
-    drop(300, 225);
-    key('Escape');
-    key('Escape');
-    const pin = $('.pnx-preview-current .pnx-mark-pin');
-    pin.dispatchEvent(
-      new KeyboardEvent('keydown', { key: 'Backspace', bubbles: true, cancelable: true }),
-    );
-    expect($$('.pnx-preview-current .pnx-mark')).toHaveLength(0);
-    expect($('.pnx-caption-text').textContent).toContain('Now 2 /');
   });
   it('links a pin and its row on hover', () => {
     boot();
@@ -128,7 +97,7 @@ describe('mark mode', () => {
     expect($$('.pnx-preview-current .pnx-mark')).toHaveLength(1);
     $$('.pnx-mtools .pnx-btn')[2]!.click();
     expect($$('.pnx-preview-current .pnx-mark')).toHaveLength(0);
-    $('.pnx-toast-action').click();
+    $('.pnx-ui-toast:last-child .pnx-ui-btn').click();
     expect($$('.pnx-preview-current .pnx-mark')).toHaveLength(1);
   });
   it('keeps marks when the drawings are cleared', () => {

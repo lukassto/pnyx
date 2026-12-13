@@ -7,6 +7,7 @@ import { isMissingTool, problem } from '../errors';
 import type { Problem, Res } from '../errors';
 import type { ServiceDeps } from '../ports';
 import { buildCore } from './build-core';
+import { relaxForFreeMode } from './trust';
 import type { BuildRequest, BuiltDeck } from './build-core';
 
 export interface BuildInput extends BuildRequest {
@@ -64,7 +65,8 @@ export async function buildService(
       lint: 'unavailable',
     });
   }
-  const { findings, errors } = lint.value;
+  const findings = relaxForFreeMode(lint.value.findings, built.value.free);
+  const errors = findings.filter((p) => p.severity === 'error').length;
   if (errors > 0)
     return stop(deps, input.output, [
       ...findings.filter((p) => p.severity === 'error'),

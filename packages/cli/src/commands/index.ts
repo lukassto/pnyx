@@ -9,6 +9,7 @@ import {
   componentNewCmd,
   iconsAddCmd,
   layoutListCmd,
+  layoutShowCmd,
   layoutNewCmd,
   schemaCmd,
 } from './handlers/library';
@@ -26,9 +27,17 @@ import {
   templateSaveCmd,
   templateShowCmd,
 } from './handlers/templates';
-import { themeApplyCmd, themeListCmd, themeNewCmd, themeShowCmd } from './handlers/themes';
+import {
+  themeApplyCmd,
+  themeImportCmd,
+  themeListCmd,
+  themeNewCmd,
+  themeShowCmd,
+} from './handlers/themes';
 import { init } from './handlers/connect';
+import { skillInstallCmd } from './handlers/skill';
 import { newDeck } from './handlers/new';
+import { recipesCmd, sceneCheckCmd } from './handlers/scene';
 import { build, validate } from './handlers/project';
 import { dev, present, serve } from './handlers/serving';
 import type { Handler } from './types';
@@ -37,6 +46,7 @@ import type { Handler } from './types';
 export const HANDLERS: Readonly<Record<string, Handler>> = {
   new: newDeck,
   init,
+  'skill install': skillInstallCmd,
   validate,
   build,
   dev,
@@ -60,7 +70,9 @@ export const HANDLERS: Readonly<Record<string, Handler>> = {
   'theme show': themeShowCmd,
   'theme apply': themeApplyCmd,
   'theme new': themeNewCmd,
+  'theme import': themeImportCmd,
   'layout list': layoutListCmd,
+  'layout show': layoutShowCmd,
   'layout new': layoutNewCmd,
   'component new': componentNewCmd,
   'icons add': iconsAddCmd,
@@ -72,4 +84,6 @@ export const HANDLERS: Readonly<Record<string, Handler>> = {
   update: updateCmd,
   migrate: migrateCmd,
   completion: completionCmd,
+  recipes: recipesCmd,
+  'scene check': sceneCheckCmd,
 };

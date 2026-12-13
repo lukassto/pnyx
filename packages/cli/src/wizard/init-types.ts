@@ -3,6 +3,7 @@
 
 import type { Res } from '@pnyx/app';
 import type { CliDeps } from '../cli/host';
+import type { Term } from '../term/term';
 import type { FlagAnswers } from './flags';
 
 export interface InitRunInput {
@@ -28,4 +29,8 @@ export interface InitRunInput {
   /** A folder of the working directory as a project-relative path, or an error when it leaves the project. */
   rel(dir: string): Res<string | undefined>;
   readonly signal: AbortSignal;
+  /** The renderer of the run, for the style and the live region. */
+  readonly term: Term;
+  /** Prints the banner of the run, once. */
+  banner(): Promise<void>;
 }

@@ -2,11 +2,14 @@
 // SPDX-License-Identifier: MIT
 
 import type { MessageEntry } from './catalog';
-import type { ExtendCode, MediaCode, MessageKey, VisualCode } from './codes';
+import type { DesignCode, ExtendCode, MediaCode, MessageKey, OpenCode, VisualCode } from './codes';
 
 /** Messages for one family of codes. Texts use `{name}` placeholders. */
 export const SCHEMA_MESSAGES: Record<
-  Exclude<Extract<MessageKey, `E_SCHEMA_${string}`>, ExtendCode | MediaCode | VisualCode>,
+  Exclude<
+    Extract<MessageKey, `E_SCHEMA_${string}`>,
+    ExtendCode | MediaCode | VisualCode | DesignCode | OpenCode
+  >,
   MessageEntry
 > = {
   E_SCHEMA_NO_SLIDES: {
@@ -52,7 +55,7 @@ export const SCHEMA_MESSAGES: Record<
   },
   E_SCHEMA_UNKNOWN_SLIDE_TYPE: {
     message: 'Unknown slide type "{type}".',
-    fix: 'Use one of {allowed}.',
+    fix: '{near}Use one of {allowed}.',
   },
   E_SCHEMA_INVALID_FORMAT: {
     message: 'The value of "{field}" has the wrong format.',
@@ -104,7 +107,7 @@ export const SCHEMA_MESSAGES: Record<
   },
   E_SCHEMA_TABLE_HIGHLIGHT_RANGE: {
     message: 'The highlighted column {index} does not exist.',
-    fix: 'Use a column number from 1 to {columns}.',
+    fix: 'Use a column number from 1 to {columns}, or a list of up to two such numbers.',
   },
   E_SCHEMA_CODE_TOO_MANY_LINES: {
     message: 'The code has {count} lines, the limit is {max}.',
@@ -117,6 +120,20 @@ export const SCHEMA_MESSAGES: Record<
   E_SCHEMA_HIGHLIGHT_OUT_OF_RANGE: {
     message: 'Highlighted line {line} is outside the code ({count} lines).',
     fix: 'Use line numbers from 1 to {count}.',
+  },
+  E_SCHEMA_CALLOUT_LINES: {
+    message:
+      'The lines of a callout must be a line, a range or a list such as "6", "20-22" or "8,14".',
+    fix: 'Write up to {max} lines or upward ranges, joined by commas.',
+  },
+  E_SCHEMA_CALLOUT_OUT_OF_RANGE: {
+    message: 'Callout line {line} is outside the code ({count} lines).',
+    fix: 'Use line numbers from 1 to {count}.',
+  },
+  E_SCHEMA_CODE_TOO_BIG: {
+    message:
+      'The code has {count} lines and its longest line has {longest} characters, which does not fit at a readable size.',
+    fix: 'Keep to about {lines} lines of up to {length} characters, drop the caption or the callouts, or split the code over two slides.',
   },
   E_SCHEMA_DUPLICATE_KEY: { message: 'The key "{key}" appears twice.', fix: 'Remove one of them.' },
   E_SCHEMA_SCHEMA_INVALID: {
@@ -137,7 +154,7 @@ export const SCHEMA_MESSAGES: Record<
   },
   E_SCHEMA_CARDS_FOUR_WORDS: {
     message:
-      'Four cards are only allowed with at most {max} words in each body, card {card} has {count}.',
+      'Four to six cards are only allowed with at most {max} words in each body, card {card} has {count}.',
     fix: 'Use three cards or shorten every body to {max} words.',
   },
   E_SCHEMA_NOTES_RESERVED: {

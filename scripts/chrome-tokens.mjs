@@ -42,5 +42,9 @@ export function chromeTokensCss(config) {
     '}\n',
     block("html[data-pnx-chrome='light']", forced(chrome, light, 'light')),
     block("html[data-pnx-chrome='dark']", forced(chrome, dark, 'dark')),
+    // A skin comes last, so it wins over any appearance, and it never follows the deck.
+    ...Object.entries(chrome.skins ?? {}).map(([name, values]) =>
+      block(`html[data-pnx-skin='${name}']`, [...declare(values), 'color-scheme: dark']),
+    ),
   ].join('');
 }

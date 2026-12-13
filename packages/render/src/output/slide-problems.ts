@@ -35,7 +35,14 @@ export function layoutProblem(
   if (slide.type !== 'custom')
     return errorIssue(
       'E_SCHEMA_UNKNOWN_SLIDE_TYPE',
-      { type: slide.type },
+      {
+        type: slide.type,
+        near: '',
+        allowed: registry
+          .list()
+          .map((l) => `"${l.type}"`)
+          .join(', '),
+      },
       { slide: number, path: 'type' },
     );
   const available = registry

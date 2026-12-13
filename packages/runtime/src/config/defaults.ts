@@ -150,7 +150,16 @@ export const DEFAULTS = {
   /** Notes size in rem (16 px each): 14 px to 56 px, 24 px by default. */
   notes: { fontMin: 0.9, fontMax: 3.5, fontStep: 0.1, fontDefault: 1.5 },
   pacing: { toleranceSec: 15 },
-  overview: { minThumbPx: 120, gapPx: 16, padPx: 48 },
+  overview: {
+    /** Smallest thumbnail that still counts as "the whole grid fits the window". */
+    minThumbPx: 120,
+    /** Narrowest thumbnail of a grid that scrolls, so a large deck stays readable in a small window. */
+    scrollThumbPx: 160,
+    /** Room kept for a classic scrollbar of a scrolling grid. */
+    scrollbarPx: 16,
+    gapPx: 16,
+    padPx: 48,
+  },
   speaker: {
     page: ENV_PAGES_NOTES,
     name: 'pnyx-notes',

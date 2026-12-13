@@ -146,9 +146,21 @@ describe('chart slides', () => {
 });
 
 describe('diagram slides', () => {
+  // A sequence diagram is outside the flowchart subset that pnyx draws itself, so it needs the port.
   const diagram = deckWith(
-    slides('::: diagram\nid: d\ntitle: Flow\nsource: |\n  flowchart LR\n    A --> B\n:::\n'),
+    slides('::: diagram\nid: d\ntitle: Flow\nsource: |\n  sequenceDiagram\n    A->>B: hi\n:::\n'),
   );
+  const flow = deckWith(
+    slides('::: diagram\nid: f\ntitle: Flow\nsource: |\n  flowchart LR\n    A --> B\n:::\n'),
+  );
+  it('draws a flowchart itself, without a port or a request', () => {
+    const result = renderDeck({ deck: flow, theme: mustTheme('cyan-mint') });
+    expect(result.ok && result.value.warnings).toEqual([]);
+    const html = result.ok ? fileOf(result.value, 'index.html') : '';
+    expect(html).toContain('class="pnx-diagram-svg"');
+    expect(html).toContain('class="fl-node"');
+    expect(diagramRequests(flow, mustTheme('cyan-mint'))).toEqual([]);
+  });
   const svg =
     '<svg viewBox="0 0 400 200" width="100%"><defs><marker id="dgm_m"><path d="M0 0L5 5"/></marker></defs><style>x{}</style><g><path d="M0 0L9 9" marker-end="url(#dgm_m)" stroke="rgb(1, 2, 3)"/><text x="1" y="2" fill="rgb(1, 2, 3)" font-size="28px">Hi</text></g><foreignObject><div>no</div></foreignObject></svg>';
   it('shows a placeholder and a warning without a renderer', () => {
@@ -161,7 +173,7 @@ describe('diagram slides', () => {
   it('asks the port with tokens, source and size, and sanitizes what comes back', () => {
     let seen: unknown;
     const html = page(diagram, {}, { diagrams: (request: unknown) => ((seen = request), svg) });
-    expect(seen).toMatchObject({ slide: 'd', kind: 'flowchart', size: { w: 1728 } });
+    expect(seen).toMatchObject({ slide: 'd', kind: 'sequenceDiagram', size: { w: 1728 } });
     expect(html).toContain('class="pnx-diagram-svg"');
     expect(html).not.toMatch(/foreignObject|<style>x/);
     expect(html).toContain('marker-end="url(#s-d--dg_m)"');

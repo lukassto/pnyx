@@ -2,25 +2,29 @@
 // SPDX-License-Identifier: MIT
 
 import { CLI_DEFAULTS } from '../config/defaults';
-import type { TerminalInfo } from '@pnyx/app';
-import { detectGround, detectProfile } from './profile';
-import { fullWidth } from './render';
-import type { BannerPlan } from './types';
+import type { TermCaps } from '../term/caps';
+import type { BannerPlan, SessionRecord } from './types';
 
 const B = CLI_DEFAULTS.banner;
 
 export interface BannerInput {
   readonly env: (name: string) => string | undefined;
-  readonly terminal: TerminalInfo;
+  readonly caps: TermCaps;
   readonly flags: { readonly json: boolean; readonly quiet: boolean; readonly noBanner: boolean };
   readonly agentSession: boolean;
-  /** True when this machine has not yet seen the animated banner. */
-  readonly firstRun: boolean;
+  /** True when this run has printed its banner already. */
+  readonly shownInRun: boolean;
+  /** The last banner on this machine, and the session and time of this one. */
+  readonly last: SessionRecord | undefined;
+  readonly session: string;
+  readonly now: number;
 }
 
-/** Why a banner is skipped. Plain identifiers: they are never shown to the person. */
-const BANNER_REASONS = {
+/** Why a banner is skipped or shortened. Plain identifiers: they are never shown to the person. */
+const REASONS = {
   shown: 'terminal',
+  session: 'same-session',
+  once: 'once-per-run',
   json: 'json',
   quiet: 'quiet',
   noBanner: 'no-banner',
@@ -31,12 +35,14 @@ const BANNER_REASONS = {
   notTty: 'not-a-terminal',
 } as const;
 
-const on = (v: string | undefined): boolean => v !== undefined && v !== '' && v !== '0';
+const on = (v: string | undefined): boolean =>
+  v !== undefined && v !== '' && v !== '0' && v !== 'false';
 const off = (v: string | undefined): boolean =>
-  v !== undefined && ['0', 'false', 'no', 'off'].includes(v);
+  v !== undefined && ['0', 'false', 'no', 'off', 'never'].includes(v);
 
 function skipReason(i: BannerInput): string | undefined {
-  const R = BANNER_REASONS;
+  const R = REASONS;
+  if (i.shownInRun) return R.once;
   if (i.flags.json) return R.json;
   if (i.flags.quiet) return R.quiet;
   if (i.flags.noBanner) return R.noBanner;
@@ -44,26 +50,36 @@ function skipReason(i: BannerInput): string | undefined {
   if (i.agentSession) return R.agent;
   if (on(i.env('CI'))) return R.ci;
   if (i.env('TERM') === 'dumb') return R.dumb;
-  if (!i.terminal.stdoutTTY) return R.notTty;
+  if (!i.caps.out.tty) return R.notTty;
   return undefined;
 }
 
+/** Whether the last banner belongs to the same terminal session: the same tab, and not idle for long. */
+function sameSession(i: BannerInput): boolean {
+  const last = i.last;
+  if (last === undefined) return false;
+  return last.key === i.session && i.now - last.at < B.sessionIdleMs;
+}
+
 /**
- * NO_COLOR does not skip the banner, it only removes the colour (and with it the animation).
- * The animation plays on the first run on a machine and on a roomy colour terminal only.
+ * The one rule for the banner. A run prints it at most once. The first command of a terminal
+ * session gets the full three rows, later ones one header line, and `PNYX_BANNER=always` the full
+ * banner every time. Nothing prints for JSON, quiet runs, agents, CI, a dumb terminal or a pipe.
+ * NO_COLOR keeps the banner but drops its colour and with it the reveal.
  */
 export function decideBanner(input: BannerInput): BannerPlan {
-  const profile = detectProfile(input.env, input.terminal.stdoutTTY);
-  // The tagline makes the full banner a little wider than the compact limit, so it must fit as well.
-  const compact =
-    input.terminal.columns < Math.max(CLI_DEFAULTS.term.compactColumns, fullWidth() + 1);
-  const base = { profile, ground: detectGround(input.env), compact };
+  const { caps } = input;
+  const base = {
+    profile: caps.out.profile,
+    ground: caps.ground,
+    unicode: caps.unicode,
+    columns: Math.max(1, caps.columns - 1),
+  };
   const skip = skipReason(input);
-  if (skip !== undefined) return { ...base, show: false, animate: false, reason: skip };
-  const animate =
-    input.firstRun &&
-    profile !== 'mono' &&
-    !compact &&
-    input.terminal.rows >= B.minRowsForAnimation;
-  return { ...base, show: true, animate, reason: BANNER_REASONS.shown };
+  if (skip !== undefined) return { ...base, kind: 'none', animate: false, reason: skip };
+  const always = input.env('PNYX_BANNER') === 'always';
+  if (!always && sameSession(input))
+    return { ...base, kind: 'header', animate: false, reason: REASONS.session };
+  const animate = caps.animate && caps.out.profile !== 'mono' && caps.unicode;
+  return { ...base, kind: 'full', animate, reason: REASONS.shown };
 }

@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { type BrowserContext, type Page, expect, test } from '@playwright/test';
 import { EDIT_RUNTIME_JS } from '../packages/runtime/src/index';
+import { dismissHint, lastToast, runCommand, setSwitch, settingRow, toastButton } from './helpers/speaker';
 import { writeFixture } from './helpers/runtime-fixture';
 import { idle } from './helpers/settle';
 import { stagePoint } from './helpers/stage';
@@ -26,9 +27,11 @@ async function open(ctx: BrowserContext, query = ''): Promise<Pair> {
   for (const p of [deck, notes]) p.on('pageerror', (e) => errors.push(e.message));
   await deck.goto(urls.deck);
   await notes.goto(urls.notes + query);
-  await notes.getByRole('button', { name: 'Got it' }).click();
+  await dismissHint(notes);
   return { deck, notes, urls, errors };
 }
+
+const marksTab = (notes: Page) => notes.locator('.pnx-ui-atabs .t', { hasText: 'Marks' });
 
 const dropPin = async (notes: Page, fx = 0.3, fy = 0.4): Promise<void> => {
   const p = await stagePoint(notes, fx, fy);
@@ -41,7 +44,7 @@ test.describe('marks', () => {
   test('mark mode gives feedback at once: armed button, hint pill and ghost pin', async ({ context }) => {
     const { notes, errors } = await open(context);
     await notes.keyboard.press('m');
-    await expect(notes.locator('.pnx-tool[data-tool="mark"]')).toHaveClass(/is-on/);
+    await expect(notes.locator('.pnx-ui-tool[data-tool="mark"]')).toHaveAttribute('aria-pressed', 'true');
     await expect(notes.locator('.pnx-hint')).toContainText('Click to drop a pin');
     await expect(notes.locator('.pnx-hint')).toContainText('Esc');
     const p = await stagePoint(notes, 0.3, 0.4);
@@ -78,10 +81,10 @@ test.describe('marks', () => {
       return { got: getComputedStyle(el).backgroundColor, want };
     }, MAGENTA);
     expect(probe.got).toBe(probe.want);
-    await expect(notes.locator('.pnx-toast')).toContainText('Mark 1 added');
-    await expect(notes.locator('.pnx-toast-action')).toHaveText('Undo');
+    await expect(lastToast(notes)).toContainText('Mark 1 added');
+    await expect(toastButton(notes)).toHaveText('Undo');
     await expect(notes.locator('.pnx-bubble, .pnx-bubble-input, .pnx-idea-row')).toHaveCount(0);
-    await expect(notes.locator('.pnx-tab[data-tab="marks"] .pnx-count')).toHaveText('1');
+    await expect(notes.locator('.pnx-mrow')).toHaveCount(1);
     await expect(deck.locator('.pnx-stage > .pnx-overlay .pnx-mark-pin:not(.pnx-ghost)')).toHaveText('1');
 
     const a = await stagePoint(notes, 0.5, 0.55);
@@ -105,13 +108,13 @@ test.describe('marks', () => {
     await notes.keyboard.press('m');
     await dropPin(notes);
     await notes.keyboard.press('Escape');
-    await notes.getByRole('tab', { name: /Marks/ }).click();
+    await marksTab(notes).click();
     await expect(notes.locator('.pnx-mtext')).toHaveText('Pin');
     await notes.clock.install();
     await notes.clock.runFor(400);
     await notes.reload();
     await expect(notes.locator('.pnx-preview-current .pnx-mark-pin:not(.pnx-ghost)')).toHaveText('1');
-    await notes.getByRole('tab', { name: /Marks/ }).click();
+    await marksTab(notes).click();
     await expect(notes.locator('.pnx-mtext')).toHaveText('Pin');
     await notes.evaluate(() => (document.activeElement as HTMLElement).blur());
     for (let i = 0; i < 4; i++) await notes.keyboard.press('ArrowRight');
@@ -126,7 +129,7 @@ test.describe('marks', () => {
     await dropPin(notes, 0.3, 0.4);
     await dropPin(notes, 0.6, 0.6);
     await notes.keyboard.press('Escape');
-    await notes.getByRole('tab', { name: /Marks/ }).click();
+    await marksTab(notes).click();
     await notes.locator('.pnx-mrow').first().hover();
     const pin = notes.locator('.pnx-preview-current .pnx-mark-pin:not(.pnx-ghost)').first();
     await expect(pin).toHaveAttribute('data-hover', '');
@@ -136,8 +139,8 @@ test.describe('marks', () => {
     await notes.locator('.pnx-mrow').first().hover();
     await notes.locator('.pnx-mdel').first().click();
     await expect(notes.locator('.pnx-preview-current .pnx-mark-pin:not(.pnx-ghost)')).toHaveCount(1);
-    await expect(notes.locator('.pnx-toast')).toContainText('Mark 1 deleted');
-    await notes.locator('.pnx-toast-action').click();
+    await expect(lastToast(notes)).toContainText('Mark 1 deleted');
+    await toastButton(notes).click();
     await expect(notes.locator('.pnx-preview-current .pnx-mark-pin:not(.pnx-ghost)')).toHaveCount(2);
     await expect(notes.locator('.pnx-mrow .pnx-pin-n').first()).toHaveText('1');
   });
@@ -147,31 +150,27 @@ test.describe('marks', () => {
     await notes.keyboard.press('m');
     await dropPin(notes);
     await expect(deck.locator('.pnx-stage > .pnx-overlay .pnx-mark')).toHaveCount(1);
-    await notes.getByRole('button', { name: 'Settings' }).click();
-    const row = notes.locator('.pnx-srow', { hasText: 'Show marks on the deck' });
-    await row.getByRole('button', { name: 'Off', exact: true }).click();
+    await notes.keyboard.press(',');
+    await notes.locator('.pnx-ui-modal.settings .pnx-ui-search input').fill('audience page');
+    const row = settingRow(notes, 'mirrorMarks');
+    await setSwitch(row, 'Off');
     await expect(deck.locator('.pnx-stage > .pnx-overlay .pnx-mark')).toHaveCount(0, { timeout: 300 });
-    await row.getByRole('button', { name: 'On', exact: true }).click();
+    await setSwitch(row, 'On');
     await expect(deck.locator('.pnx-stage > .pnx-overlay .pnx-mark')).toHaveCount(1, { timeout: 300 });
   });
 });
 
 test.describe('views and settings', () => {
-  test('the switcher changes ?mode= and keeps the slide, a deck link opens the deck only', async ({ context }) => {
+  test('Deck view opens the deck at the same slide, and a deck link opens the deck only', async ({ context }) => {
     const { deck, notes, urls } = await open(context);
     await notes.keyboard.press('ArrowRight');
     await notes.keyboard.press('ArrowRight');
     await notes.keyboard.press('ArrowRight');
-    await notes.getByRole('button', { name: 'Split' }).click();
-    await expect(notes).toHaveURL(/mode=split/);
-    await expect(notes).toHaveURL(/#s1/);
-    await notes.getByRole('button', { name: 'Presenter' }).click();
-    await expect(notes).toHaveURL(/mode=presenter/);
-    await notes.getByRole('button', { name: 'Deck' }).click();
+    await runCommand(notes, 'Deck view');
     await notes.waitForURL(/index\.html\?mode=deck/);
     await expect(notes).toHaveURL(/#s1/);
     await expect(notes.locator('.pnx-slide.is-active h2')).toHaveText('Write a deck as data');
-    await expect(notes.locator('.pnx-speaker')).toHaveCount(0);
+    await expect(notes.locator('.pnx-ui-app')).toHaveCount(0);
     await notes.close();
     await deck.close();
     const other = await context.newPage();
@@ -179,50 +178,31 @@ test.describe('views and settings', () => {
     await other.waitForURL(/index\.html\?mode=deck/);
     await expect(other).toHaveURL(/step=1/);
     await expect(other.locator('.pnx-slide.is-active h2')).toHaveText('Pick a theme');
-    await expect(other.locator('.pnx-speaker')).toHaveCount(0);
+    await expect(other.locator('.pnx-ui-app')).toHaveCount(0);
   });
 
-  test('split view drives deck and presenter from one window and one session', async ({ context }) => {
+  test('?mode=split opens the speaker page, which drives the deck from one session', async ({ context }) => {
     const { notes } = await open(context, '?mode=split');
-    await expect(notes.locator('.pnx-speaker')).toHaveAttribute('data-view', 'split');
+    await expect(notes.locator('.pnx-ui-app')).toBeVisible();
     await notes.keyboard.press('ArrowRight');
     await notes.keyboard.press('ArrowRight');
     await notes.keyboard.press('ArrowRight');
-    await expect(notes.locator('.pnx-caption-text')).toContainText('Now 2 /');
-    await expect(notes.locator('.pnx-caption-text')).toContainText('Write a deck as data');
+    await expect(notes.locator('.pnx-ui-counter')).toHaveText(/^2\s*\/\s*7$/);
     await expect(notes.locator('.pnx-preview-current .pnx-slide h2')).toHaveText('Write a deck as data');
-    await expect(notes.locator('.pnx-preview-next .pnx-slide h2')).toHaveText('Pick a theme');
+    await expect(notes.locator('.pnx-preview-next .pnx-slide h2').first()).toHaveText('Pick a theme');
   });
 
-  test('settings persist across a reload, reset restores the default, timer mode changes the display', async ({ context }) => {
-    const { notes } = await open(context);
-    await notes.getByRole('button', { name: 'Settings' }).click();
-    const range = notes.locator('.pnx-settings input[type="range"]').first();
-    await range.fill('2.2');
-    await expect(notes.locator('.pnx-notes-body')).toHaveCSS('font-size', /3[0-9.]+px/);
-    await notes.locator('.pnx-settings .pnx-seg', { hasText: 'Remaining' }).click();
-    await expect(notes.locator('.pnx-plan')).toHaveText('');
-    await notes.reload();
-    await notes.getByRole('button', { name: 'Settings' }).click();
-    await expect(notes.locator('.pnx-settings input[type="range"]').first()).toHaveValue('2.2');
-    await notes.locator('.pnx-srow', { hasText: 'Notes text size' }).getByRole('button', { name: /Reset/ }).click();
-    await expect(notes.locator('.pnx-settings input[type="range"]').first()).toHaveValue('1.5');
-    await notes.keyboard.press('Escape');
-    await notes.getByRole('button', { name: 'Synced with the deck' }).or(notes.locator('.pnx-status')).click();
-    await expect(notes.locator('.pnx-sync-panel')).toContainText('Browser channel');
-  });
-
-  test('the intro banner shows once, ? opens the help with every key on both pages', async ({ context }) => {
+  test('the first-use hint shows once, ? opens the help with every key on both pages', async ({ context }) => {
     const urls = writeFixture(mkdtempSync(join(tmpdir(), 'pnx-ux-')));
     const notes = await context.newPage();
     await notes.goto(urls.notes);
-    await expect(notes.locator('.pnx-banner')).toContainText('Split: big slide');
     await notes.getByRole('button', { name: 'Got it' }).click();
     await notes.reload();
-    await expect(notes.locator('.pnx-banner')).toHaveCount(0);
+    await expect(notes.getByRole('button', { name: 'Got it' })).toHaveCount(0);
     await notes.keyboard.press('?');
-    for (const key of ['Laser pointer', 'Marks: click for a pin', 'Switch view', 'Show or hide marks', 'Edit the notes'])
-      await expect(notes.locator('.pnx-help')).toContainText(key);
+    const help = notes.locator('.pnx-ui-ovl.open .pnx-ui-modal.help');
+    for (const key of ['Next slide', 'Overview', 'Command palette', 'Timer start or pause', 'Keyboard help'])
+      await expect(help).toContainText(key);
     await notes.keyboard.press('Escape');
     const deck = await context.newPage();
     await deck.goto(urls.deck);
@@ -231,15 +211,15 @@ test.describe('views and settings', () => {
     await expect(deck.locator('.pnx-help')).toContainText('?mode=deck');
   });
 
-  test('a phone gets one column with tabs and a sticky tool bar, and a tap drops a mark', async ({ browser }) => {
+  test('a phone gets one column with the remote bar, and a tap drops a mark', async ({ browser }) => {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
     const { notes } = await open(ctx);
-    await expect(notes.locator('.pnx-tabs')).toBeVisible();
-    const bar = (await notes.locator('.pnx-tools').boundingBox())!;
-    expect(bar.y + bar.height).toBeGreaterThan(830);
+    await expect(notes.locator('.pnx-ui-pnav')).toBeVisible();
+    const bar = (await notes.locator('.pnx-ui-pnav').boundingBox())!;
+    expect(bar.y + bar.height).toBeGreaterThan(820);
     const overflow = await notes.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow).toBeLessThanOrEqual(0);
-    await notes.locator('.pnx-tool[data-tool="mark"]').tap();
+    await notes.keyboard.press('m');
     const p = await stagePoint(notes, 0.4, 0.4);
     await notes.touchscreen.tap(p.x, p.y);
     await expect(notes.locator('.pnx-preview-current .pnx-mark-pin:not(.pnx-ghost)')).toHaveText('1');
@@ -252,13 +232,13 @@ test.describe('views and settings', () => {
     const errors: string[] = [];
     host.on('pageerror', (e) => errors.push(e.message));
     const hostFile = urls.notes.replace('notes.html', 'host.html');
-    writeFileSync(hostFile.replace('file://', ''), `<iframe id="f" src="notes.html?mode=split" width="1100" height="700"></iframe>`);
+    writeFileSync(hostFile.replace('file://', ''), `<iframe id="f" src="notes.html" width="1100" height="700"></iframe>`);
     await host.goto(hostFile);
     const frame = host.frameLocator('#f');
-    await expect(frame.locator('.pnx-speaker')).toBeVisible();
-    // In Split the slide list sits beside the notes, so it needs no tab.
-    await frame.locator('.pnx-pane-slides .pnx-thumb').nth(3).click();
-    await expect(frame.locator('.pnx-pane-slides .pnx-thumb.is-current b')).toHaveText('4');
+    await expect(frame.locator('.pnx-ui-app')).toBeVisible();
+    await frame.getByRole('button', { name: 'Got it' }).click({ timeout: 2000 }).catch(() => undefined);
+    await frame.locator('.pnx-ui-srow').nth(3).click();
+    await expect(frame.locator('.pnx-ui-counter')).toHaveText(/^4\s*\/\s*7$/);
     expect(errors).toEqual([]);
   });
 });
@@ -321,7 +301,7 @@ test.describe('editing under pnyx dev', () => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto(`${base}/notes.html#token=secret`);
-    await page.getByRole('button', { name: 'Got it' }).click();
+    await dismissHint(page);
     await expect(page.locator('[data-dev]')).toHaveCount(1);
     await page.keyboard.press('Shift+E');
     const area = page.locator('.pnx-notes-edit');
@@ -330,8 +310,8 @@ test.describe('editing under pnyx dev', () => {
     await area.fill('First **note** and more');
     await expect(page.locator('.pnx-save')).toHaveText(/Saved \d\d:\d\d/, { timeout: 3000 });
     expect(state.notes).toBe('First **note** and more');
-    await expect(page.locator('.pnx-toast')).toContainText('Saved notes of slide 1');
-    await page.locator('.pnx-toast-action').click();
+    await expect(lastToast(page)).toContainText('Saved notes of slide 1');
+    await toastButton(page).click();
     await expect(page.locator('.pnx-save')).toHaveText(/Saved/, { timeout: 3000 });
     await expect.poll(() => state.notes).toBe('First **note**');
     // Typing does not trigger shortcuts.
@@ -341,18 +321,18 @@ test.describe('editing under pnyx dev', () => {
     // The file changed on disk meanwhile.
     state.stale = true;
     await area.fill('mine');
-    await expect(page.locator('.pnx-toast')).toContainText('deck.md changed on disk', { timeout: 3000 });
+    await expect(lastToast(page)).toContainText('deck.md changed on disk', { timeout: 3000 });
     await expect(area).toHaveValue('mine');
     expect(errors).toEqual([]);
   });
 
   test('refuses edits without a token and writes the marks file', async ({ page }) => {
     await page.goto(`${base}/notes.html`);
-    await page.getByRole('button', { name: 'Got it' }).click();
+    await dismissHint(page);
     await expect(page.locator('[data-dev]')).toHaveCount(1);
     await page.keyboard.press('Shift+E');
     await page.locator('.pnx-notes-edit').fill('no token');
-    await expect(page.locator('.pnx-toast')).toContainText('refused the edit', { timeout: 3000 });
+    await expect(lastToast(page)).toContainText('refused the edit', { timeout: 3000 });
     expect(state.tokens.every((t) => t === undefined)).toBe(true);
     await page.goto(`${base}/notes.html?again=1#token=secret`);
     await expect(page.locator('[data-dev]')).toHaveCount(1);

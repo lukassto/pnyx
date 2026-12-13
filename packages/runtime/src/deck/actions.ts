@@ -85,6 +85,11 @@ export function createActions(d: ActionDeps): {
     speaker,
     demo: () => d.media.demo(),
     media: () => d.media.play(),
+    motion: () => {
+      const paused = !session.state().motion.v;
+      session.motion(paused);
+      toast.show(t(paused ? 'toast.motionPaused' : 'toast.motionResumed'));
+    },
     view: () => d.view(),
     escape,
   };

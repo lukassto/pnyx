@@ -51,6 +51,21 @@ export const failWith = (code: AppCode, params: Params = {}, path = ''): Res<nev
 
 export const asProblems = (issues: readonly Issue[]): readonly Problem[] => issues;
 
+/**
+ * Drops a problem that repeats an earlier one: the same code, slide, path and message. The deck
+ * check and the render both report what the sanitizer removed, and the first report is kept
+ * because it carries the file.
+ */
+export function dedupeProblems(list: readonly Problem[]): Problem[] {
+  const seen = new Set<string>();
+  return list.filter((p) => {
+    const key = [p.code, p.severity, p.slide ?? '', p.path, p.message].join('\u0000');
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
 export const hasProblemErrors = (list: readonly Problem[]): boolean =>
   list.some((p) => p.severity === 'error');
 

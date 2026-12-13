@@ -68,12 +68,20 @@ export default tseslint.config(
       'packages/*/build',
       'packages/runtime/src/generated',
       'site/dist',
+      // Project scripts of the example decks run in the deck page, not in Node.
+      'examples/**/scripts',
       'site/.astro',
       // Its `astro:content` types are generated into site/.astro by `astro sync`, absent in a fresh clone.
       'site/src/content.config.ts',
       'site/public/live',
       'site/public/demos',
       'examples/*/dist',
+      // Browser scripts of the 3D journey template: not package source, no tsconfig.
+      'examples/*/custom.js',
+      'examples/*/scripts',
+      'packages/app/builtin-templates',
+      // Scripts of the template decks run in the page of a deck, not in Node, and are checked by the template tests.
+      'examples/templates/**/scripts',
       'test-results',
       'playwright-report',
       '.github',

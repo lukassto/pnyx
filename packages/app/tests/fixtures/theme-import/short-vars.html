@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Short names</title>
+    <style>
+      :root {
+        --bg: #0e1116;
+        --text: #eef1f5;
+        --a: #ff6b3d;
+        --b: #3dd6c6;
+        --h: #ffd23d;
+        --mute: #8b93a1;
+        --line: #262c36;
+      }
+      body {
+        background: var(--bg);
+        color: var(--text);
+      }
+      #bg {
+        position: fixed;
+        inset: 0;
+      }
+      #bg .glow1 {
+        position: absolute;
+        left: 60%;
+        top: -10%;
+        width: 50%;
+        height: 60%;
+        background: radial-gradient(circle, rgba(255, 107, 61, 0.35), transparent 70%);
+      }
+      .glow {
+        background: radial-gradient(circle at 20% 80%, rgba(61, 214, 198, 0.3), transparent 60%);
+      }
+      body::before {
+        content: '';
+        background: radial-gradient(circle at 50% 50%, rgba(255, 210, 61, 0.2), transparent 60%);
+      }
+      .body strong {
+        color: #44aaff;
+      }
+      .badge {
+        color: #ff00aa;
+      }
+      .legend small {
+        color: #55ffcc;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="bg"><div class="glow1"></div></div>
+    <section class="slide">
+      <h1>Title</h1>
+      <p class="body"><strong>Bold</strong></p>
+    </section>
+  </body>
+</html>

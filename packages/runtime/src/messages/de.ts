@@ -5,6 +5,20 @@ import { deLook } from './de-look';
 import { deMedia } from './de-media';
 import type { UiKey } from './en';
 import { deFields } from './de-fields';
+import { deLayout } from './de-layout';
+import { deSpeaker } from './de-speaker';
+import { deUiLayoutsWin3 } from './de-ui-layouts-win-3';
+import { deUiLayoutsFiles } from './de-ui-layouts-files';
+import { deUiPalette } from './de-ui-palette';
+import { deUiSettings2 } from './de-ui-settings-2';
+import { deUiSettings } from './de-ui-settings';
+import { deUiLayoutsWin2 } from './de-ui-layouts-win-2';
+import { deUiLayoutsWin } from './de-ui-layouts-win';
+import { deUiTools } from './de-ui-tools';
+import { deUiLayouts } from './de-ui-layouts';
+import { deUiWork } from './de-ui-work';
+import { deUiBar } from './de-ui-bar';
+import { deUiKit } from './de-ui-kit';
 import { dePresenter } from './de-presenter';
 
 export const de: Record<UiKey, string> = {
@@ -40,7 +54,7 @@ export const de: Record<UiKey, string> = {
   'key.laser': 'Laserpointer',
   'key.pen': 'Stift',
   'key.highlighter': 'Textmarker',
-  'key.eraser': 'Radierer',
+  'key.eraser': 'Radierer: Striche und Markierungen',
   'key.mark': 'Marker: Klick für eine Stecknadel, Ziehen für einen Rahmen',
   'key.undo': 'Letzten Strich zurücknehmen',
   'key.clear': 'Diese Folie leeren',
@@ -75,6 +89,12 @@ export const de: Record<UiKey, string> = {
   'notes.end': 'Ende der Präsentation',
   'notes.notes': 'Notizen',
   'notes.noNotes': 'Keine Notizen für diese Folie.',
+  'cue.do': 'Tun',
+  'cue.demo': 'Demo',
+  'cue.ask': 'Fragen',
+  'cue.point': 'Zeigen',
+  'cue.pause': 'Pause',
+  'cue.time': 'Zeit',
   'notes.slides': 'Folien',
   'notes.elapsed': 'Vergangen',
   'notes.slideTime': 'Diese Folie',
@@ -117,4 +137,18 @@ export const de: Record<UiKey, string> = {
   ...deLook,
   ...deMedia,
   ...deFields,
+  ...deLayout,
+  ...deSpeaker,
+  ...deUiLayoutsWin3,
+  ...deUiLayoutsFiles,
+  ...deUiPalette,
+  ...deUiSettings2,
+  ...deUiSettings,
+  ...deUiLayoutsWin2,
+  ...deUiLayoutsWin,
+  ...deUiTools,
+  ...deUiLayouts,
+  ...deUiWork,
+  ...deUiBar,
+  ...deUiKit,
 };

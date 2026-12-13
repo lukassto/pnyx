@@ -7,7 +7,9 @@ export type Page = 'deck' | 'notes';
 
 export type KeyAction =
   /** `via` names the key when Enter or Backspace is also part of typing a slide number. */
-  | { t: 'nav'; to: 'next' | 'prev' | 'first' | 'last'; via?: 'enter' | 'backspace' }
+  | { t: 'nav'; to: 'next' | 'prev' | 'first' | 'last'; via?: 'enter' | 'backspace' | 'page' }
+  /** Scroll the notes by a page. */
+  | { t: 'notesScroll'; dir: 1 | -1 }
   | { t: 'digit'; d: number }
   | { t: 'blackout'; mode: 'black' | 'white' }
   | { t: 'fullscreen' }
@@ -31,7 +33,23 @@ export type KeyAction =
   | { t: 'demo' }
   /** Play or pause the video of the slide on show. */
   | { t: 'media' }
-  | { t: 'tab'; index: number };
+  /** Pause or resume the motion of the slides. */
+  | { t: 'motion' }
+  | { t: 'tab'; index: number }
+  /** The command palette, Ctrl or Cmd+K. */
+  | { t: 'palette' }
+  /** The settings of the speaker page: comma, or Ctrl or Cmd+comma. */
+  | { t: 'settings' }
+  /** Cycle the themes of the speaker page, Shift+D. */
+  | { t: 'theme' }
+  /** Flip between the Notes first and Mark modes. */
+  | { t: 'mode' }
+  /** Remove every mark of the slide on show, with undo. */
+  | { t: 'clearMarks' }
+  /** The Layout modal: presets, my layouts, panels and view. */
+  | { t: 'layouts' }
+  /** The arrangement of the speaker page: next preset, swap sides, preview width, next slide on or off. */
+  | { t: 'layout'; op: 'cycle' | 'swap' | 'narrower' | 'wider' | 'nextPreview' };
 
 export interface KeyInfo {
   readonly key: string;
@@ -72,6 +90,8 @@ function navAction(k: string): KeyAction | null {
   if (to === undefined) return null;
   if (k === 'Enter') return { t: 'nav', to, via: 'enter' };
   if (k === 'Backspace') return { t: 'nav', to, via: 'backspace' };
+  // A clicker sends these, and the speaker page may use them to scroll long notes first.
+  if (k === 'PageDown' || k === 'PageUp') return { t: 'nav', to, via: 'page' };
   return { t: 'nav', to };
 }
 
@@ -91,6 +111,7 @@ const SHARED: Readonly<Record<string, KeyAction>> = {
   v: { t: 'view' },
   u: { t: 'demo' },
   k: { t: 'media' },
+  pause: { t: 'motion' },
 };
 
 /** Keys of the speaker page that do not depend on Shift, by lower-cased key. */
@@ -101,6 +122,14 @@ const NOTES: Readonly<Record<string, KeyAction>> = {
   c: { t: 'clear' },
   t: { t: 'timer', op: 'toggle' },
   r: { t: 'timer', op: 'reset' },
+  a: { t: 'layout', op: 'cycle' },
+  s: { t: 'mode' },
+  n: { t: 'layout', op: 'nextPreview' },
+  // The angle brackets are the same keys on layouts where a bracket needs AltGr, which Alt rules out.
+  '[': { t: 'layout', op: 'narrower' },
+  '<': { t: 'layout', op: 'narrower' },
+  ']': { t: 'layout', op: 'wider' },
+  '>': { t: 'layout', op: 'wider' },
   '+': { t: 'font', dir: 1 },
   '=': { t: 'font', dir: 1 },
   '-': { t: 'font', dir: -1 },
@@ -110,8 +139,18 @@ const NOTES: Readonly<Record<string, KeyAction>> = {
 const lookup = (table: Readonly<Record<string, KeyAction>>, key: string): KeyAction | null =>
   Object.hasOwn(table, key) ? (table[key] ?? null) : null;
 
+/** Keys of the speaker page that need Shift, by lower-cased key. L alone is the laser; with Shift it opens the layouts. */
+const SHIFTED: Readonly<Record<string, KeyAction>> = {
+  e: { t: 'edit' },
+  a: { t: 'layout', op: 'swap' },
+  t: { t: 'timer', op: 'reset' },
+  delete: { t: 'clearMarks' },
+  l: { t: 'layouts' },
+  d: { t: 'theme' },
+};
+
 function notesAction(k: string, low: string, shift: boolean): KeyAction | null {
-  if (low === 'e' && shift) return { t: 'edit' };
+  if (shift && Object.hasOwn(SHIFTED, low)) return SHIFTED[low] ?? null;
   if (low === 'z') return shift ? { t: 'redo' } : { t: 'undo' };
   const tool = (TOOLS as Record<string, ToolName | undefined>)[low];
   if (tool !== undefined) return { t: 'tool', tool };
@@ -123,6 +162,15 @@ function notesAction(k: string, low: string, shift: boolean): KeyAction | null {
 function deckAction(k: string, low: string): KeyAction | null {
   if (isDigit(k)) return { t: 'digit', d: Number(k) };
   return low === 's' ? { t: 'speaker' } : null;
+}
+
+function modAction(e: KeyInfo): KeyAction | null {
+  if (e.altKey === true) return null;
+  const low = e.key.toLowerCase();
+  if (low === 'k') return { t: 'palette' };
+  if (low === ',') return { t: 'settings' };
+  if (low === 'z') return e.shiftKey === true ? { t: 'redo' } : { t: 'undo' };
+  return null;
 }
 
 function altAction(e: KeyInfo): KeyAction | null {
@@ -137,6 +185,8 @@ function mapWith(e: KeyInfo, own: PageKeys): KeyAction | null {
   const shift = e.shiftKey === true;
   if (k === ' ') return { t: 'nav', to: shift ? 'prev' : 'next' };
   const low = k.toLowerCase();
+  // Shift+P pauses the motion on both pages; P alone is the pointer of the speaker page.
+  if (low === 'p' && shift) return { t: 'motion' };
   return navAction(k) ?? lookup(SHARED, low) ?? own(k, low, shift);
 }
 
@@ -151,8 +201,14 @@ export const mapDeckKey = (e: KeyInfo): KeyAction | null =>
  */
 export function mapKey(e: KeyInfo, page: Page): KeyAction | null {
   if (page === 'deck') return mapDeckKey(e);
-  if (e.ctrlKey === true || e.metaKey === true) return null;
-  return e.altKey === true ? altAction(e) : mapWith(e, notesAction);
+  // The palette and undo are the Ctrl or Cmd shortcuts, as in editors; every other one stays the browser's.
+  if (e.ctrlKey === true || e.metaKey === true) return modAction(e);
+  if (e.altKey === true) return altAction(e);
+  if (e.shiftKey === true && (e.key === 'PageDown' || e.key === 'PageUp'))
+    return { t: 'notesScroll', dir: e.key === 'PageDown' ? 1 : -1 };
+  // The speaker page opens its settings on comma; W stays the white screen there.
+  if (e.key === ',') return { t: 'settings' };
+  return mapWith(e, notesAction);
 }
 
 const VIDEO_KEYS: readonly string[] = [' ', 'ArrowLeft', 'ArrowRight'];

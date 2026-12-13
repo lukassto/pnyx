@@ -20,9 +20,9 @@ export interface DocPage {
   llmsNote?: boolean;
 }
 
-export type DocGroup = 'Tutorials' | 'How-to' | 'Reference' | 'Concepts' | 'Agents' | 'Licence' | 'Project';
+export type DocGroup = 'Tutorials' | 'How-to' | 'Reference' | 'Explanation' | 'Agents' | 'Licence' | 'Project';
 
-export const DOC_GROUPS: readonly DocGroup[] = ['Tutorials', 'How-to', 'Reference', 'Concepts', 'Agents', 'Licence'];
+export const DOC_GROUPS: readonly DocGroup[] = ['Tutorials', 'How-to', 'Reference', 'Explanation', 'Agents', 'Licence'];
 
 const page = (source: string, slug: string, group: DocGroup, extra: Partial<DocPage> = {}): DocPage => ({ source, slug, group, ...extra });
 const doc = (group: DocGroup, folder: string, name: string, slugFolder = folder): DocPage =>
@@ -30,17 +30,22 @@ const doc = (group: DocGroup, folder: string, name: string, slugFolder = folder)
 
 export const DOC_PAGES: readonly DocPage[] = [
   doc('Tutorials', 'tutorials', 'first-deck'),
+  doc('Tutorials', 'tutorials', 'with-an-agent'),
+  doc('Tutorials', 'tutorials', 'present-it'),
   doc('How-to', 'how-to', 'install'),
   doc('How-to', 'how-to', 'use-with-agents'),
   doc('How-to', 'how-to', 'build-a-deck'),
   doc('How-to', 'how-to', 'edit-a-deck'),
   doc('How-to', 'how-to', 'prompts-for-agents'),
   doc('How-to', 'how-to', 'restyle-a-deck'),
+  doc('How-to', 'how-to', 'import-a-theme'),
+  doc('How-to', 'how-to', 'start-from-the-transitions-template'),
   doc('How-to', 'how-to', 'add-animations'),
   doc('How-to', 'how-to', 'add-icons'),
   doc('How-to', 'how-to', 'mark-up-slides'),
   doc('How-to', 'how-to', 'present'),
   doc('How-to', 'how-to', 'present-in-a-window'),
+  doc('How-to', 'how-to', 'save-presenter-layouts'),
   doc('How-to', 'how-to', 'export'),
   doc('How-to', 'how-to', 'charts-and-diagrams'),
   doc('How-to', 'how-to', 'embed-video-and-demos'),
@@ -50,8 +55,11 @@ export const DOC_PAGES: readonly DocPage[] = [
   doc('How-to', 'how-to', 'migrate-a-deck'),
   doc('How-to', 'how-to', 'trust-levels'),
   doc('How-to', 'how-to', 'write-a-layout'),
+  doc('How-to', 'how-to', 'fill-the-browser'),
+  doc('How-to', 'how-to', 'start-from-the-3d-journey-template'),
   doc('Reference', 'reference', 'format'),
   doc('Reference', 'reference', 'slide-types'),
+  doc('Reference', 'reference', 'stage'),
   doc('Reference', 'reference', 'themes'),
   doc('Reference', 'reference', 'theme-schema'),
   doc('Reference', 'reference', 'cli'),
@@ -61,10 +69,11 @@ export const DOC_PAGES: readonly DocPage[] = [
   doc('Reference', 'reference', 'error-codes'),
   doc('Reference', 'reference', 'dev-server'),
   doc('Reference', 'reference', 'sync-protocol'),
-  doc('Concepts', 'explanation', 'why-pnyx', 'concepts'),
-  doc('Concepts', 'explanation', 'comparison', 'concepts'),
-  doc('Concepts', 'explanation', 'threat-model', 'concepts'),
-  doc('Concepts', 'explanation', 'architecture', 'concepts'),
+  doc('Explanation', 'explanation', 'why-pnyx', 'concepts'),
+  doc('Explanation', 'explanation', 'comparison', 'concepts'),
+  doc('Explanation', 'explanation', 'threat-model', 'concepts'),
+  doc('Explanation', 'explanation', 'architecture', 'concepts'),
+  doc('Explanation', 'explanation', 'design-decisions', 'concepts'),
   page('docs/agents/README.md', 'docs/agents', 'Agents', { llmsNote: true }),
   page('docs/explanation/licensing.md', 'docs/licence/licensing', 'Licence'),
   page('docs/how-to/support-pnyx.md', 'docs/licence/support', 'Licence'),
@@ -73,7 +82,7 @@ export const DOC_PAGES: readonly DocPage[] = [
 
 /** Custom pages that sit in the docs sidebar next to the synced ones. */
 export const EXTRA_SIDEBAR: Readonly<Partial<Record<DocGroup, readonly { label: string; slug: string }[]>>> = {
-  Concepts: [
+  Explanation: [
     { label: 'Themes', slug: 'themes' },
     { label: 'About the name', slug: 'docs/about-the-name' },
   ],

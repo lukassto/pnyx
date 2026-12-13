@@ -1,8 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Lukas Stoll
 // SPDX-License-Identifier: MIT
 
+import { DEFAULTS } from '../config/defaults';
 import { NOTES } from '../config/notes';
 import type { Env } from '../dom/env';
+import type { LayoutFiles } from '../logic/layout-files';
 import type { MarksFile } from '../logic/marks-export';
 import type { Ctx } from './ctx';
 import type { Preview } from './preview';
@@ -22,11 +24,12 @@ export interface DevHost {
 /** What the editing bundle gives back to the speaker page once the dev server answered. */
 export interface DevApi {
   readonly hasMarks: boolean;
+  /** The presenter layout files of the dev server; absent or null when it has none. */
+  readonly layouts?: LayoutFiles | null;
   postMarks(file: MarksFile): Promise<boolean>;
   toggleEdit(): void;
   editing(): boolean;
   slideChanged(): void;
-  stopTextEdit(): void;
 }
 
 /** The `<script>` of the live reload that `pnyx dev` injects. Static builds have none. */
@@ -68,5 +71,20 @@ export function exposeHost(
 }
 
 /** The `token=` value of an address fragment such as `#token=abc`, read before the fragment is replaced by the slide id. */
-export const tokenFromHash = (hash: string): string | null =>
+const tokenFromHash = (hash: string): string | null =>
   new URLSearchParams(hash.replace(/^#/, '')).get('token');
+
+/**
+ * The token of `pnyx dev` for this page: the address fragment of the printed link, else what the
+ * sync script kept in the tab's session storage, so a page reloaded by a rebuild, whose address
+ * holds the slide instead of the fragment, can still save notes and marks.
+ */
+export function pageToken(env: Env): string | null {
+  const own = tokenFromHash(env.win.location.hash);
+  if (own !== null && own !== '') return own;
+  try {
+    return env.win.sessionStorage.getItem(DEFAULTS.server.tokenKey);
+  } catch {
+    return null;
+  }
+}

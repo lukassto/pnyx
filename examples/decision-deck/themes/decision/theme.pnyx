@@ -1,0 +1,36 @@
+# The look of the decision deck: dark, one accent, system fonts.
+pnyx: theme
+v: 1
+name: decision
+label: Decision
+mode: dark
+aspect: 16:9
+colors:
+  bg: "#05060A"
+  bgAlt: "#0B0D15"
+  surface: "#11131C"
+  ink: "#EEF0F6"
+  muted: "#8D93A5"
+  dim: "#6B7186"
+  accent: "#B8FF3C"
+  accentAlt: "#46E3FF"
+  good: "#B8FF3C"
+  bad: "#FF4D7D"
+  line: "#242836"
+fonts:
+  body: { family: Helvetica Neue, fallback: sans-serif, cyrillicFallback: Helvetica Neue }
+  heading: { family: Helvetica Neue, fallback: sans-serif, cyrillicFallback: Helvetica Neue }
+  mono: { family: Menlo, fallback: monospace, cyrillicFallback: Menlo }
+scale: { title: 1, body: 1 }
+radius: { card: 18px, image: 12px, button: 999px }
+brand:
+  slideNumber: "{nn} / {total}"
+  slideNumberPosition: bottom-left
+  progress: bar
+  progressPosition: bottom
+  progressSize: 3
+motion:
+  transition: wipe
+  enter: fade-up
+  stagger: 70
+  duration: 640

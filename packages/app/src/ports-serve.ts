@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 import type { Res } from './errors';
+import type { LayoutHandlers } from './ports-layouts';
 import type { ServiceDeps } from './ports';
 
 /** A reply of an editing endpoint: an HTTP status and a JSON body. */
@@ -45,6 +46,8 @@ export interface ServeOptions {
   readonly scripts: ServedScripts;
   /** Editing endpoints. Only the dev server passes them. */
   readonly edit?: EditHandlers;
+  /** The presenter layout files endpoint. Only the dev server passes it. */
+  readonly layouts?: LayoutHandlers;
 }
 
 /** A message that the server pushes to every open page. */
@@ -173,8 +176,11 @@ export interface AgentsPort {
   has(bin: string): boolean;
   /** Runs a command with a time limit and without a terminal on stdin. */
   run(argv: readonly string[], timeoutMs: number): Promise<RunResult>;
-  /** Starts this package's own MCP server, or undefined when it cannot be started. */
-  startServer(): Promise<ServerSession | undefined>;
+  /**
+   * Starts an MCP server as a child process: the command given, or without one this package's own
+   * server. Undefined when it cannot be started.
+   */
+  startServer(command?: readonly string[]): Promise<ServerSession | undefined>;
 }
 
 /** The npm registry, asked only by `update`. */

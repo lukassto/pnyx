@@ -1,6 +1,6 @@
 # Maintainer checklist for repository settings
 
-This page lists the GitHub settings that the workflows and docs assume. The release-related ones are explained in [how releases work](release.md). The branch model is in [ADR 0059](../adr/0059-next-and-main-branches-and-hand-releases.md).
+This page lists the GitHub settings that the workflows and docs assume. The release-related ones and the branch model are explained in [how releases work](release.md).
 
 | Area | Setting |
 |---|---|
@@ -38,7 +38,7 @@ It needs the `gh` CLI, signed in with admin rights on the repository. A test che
 
 ## Required check and merge queue
 
-Both branch rulesets require one check, `gate`, from the `ci` workflow. It always reports and aggregates the other jobs, so the jobs themselves are not listed. Do not require "branches up to date" and do not enable a merge queue: `ci` has no `merge_group` trigger and no `push` trigger, see [ADR 0062](../adr/0062-ci-tiers-and-triggers.md). A pull request into `next` runs the lean tier and a pull request into `main` runs the full tier, with the same `gate` check name.
+Both branch rulesets require one check, `gate`, from the `ci` workflow. It always reports and aggregates the other jobs, so the jobs themselves are not listed. Do not require "branches up to date" and do not enable a merge queue: `ci` has no `merge_group` trigger and no `push` trigger. A pull request into `next` runs the lean tier and a pull request into `main` runs the full tier, with the same `gate` check name.
 
 ## Environment `release`
 

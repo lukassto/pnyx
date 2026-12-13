@@ -99,6 +99,8 @@ export interface Session {
   blackout(mode: Blackout): void;
   /** Opens or closes the demo of the slide on show. The deck page shows it, the speaker page only reports it. */
   demo(open: boolean): void;
+  /** Pauses or resumes the motion of the slides on every page: loops, packets and timed steps. */
+  motion(paused: boolean): void;
   timer(op: 'toggle' | 'reset'): void;
   addStroke(
     slide: number,

@@ -30,7 +30,7 @@ export const TEXT = {
 ## Content
 
 - One idea per slide. Split a slide that is too full, never shrink the text.
-- Put detail into the speaker notes. Notes are cues, not a script: 150 to 300 words per slide at most, in spoken language.
+- Put detail into the speaker notes. Notes are cues, not a script: 150 to 300 words per slide at most, in spoken language. Write what to do on its own line after the sentence it belongs to, with a cue word: [do], [demo], [ask], [point N], [pause 5s] or [time 2m].
 - Never invent facts, numbers, quotes or sources. Ask the person or leave the slide out.
 - Vary the layout for similar content. Do not repeat one layout more than twice in a row.
 - Titles say the point, not the topic ("Builds take 4 minutes", not "Build times").

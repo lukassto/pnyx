@@ -4,6 +4,8 @@
 import type { Settings } from '../config/schema';
 import type { Problem, Res } from '@pnyx/app';
 import type { CliDeps } from '../cli/host';
+import type { Rich } from '../term/result';
+import type { Term } from '../term/term';
 
 export interface OptionDef {
   readonly name: string;
@@ -44,6 +46,8 @@ export interface Output {
   readonly warnings?: readonly Problem[];
   /** Exit code when it is not 0, for a report that found something (doctor, update --check). */
   readonly exit?: number;
+  /** The result for a terminal, shown instead of `lines` when stdout is one. */
+  readonly rich?: Rich;
 }
 
 export interface ParsedArgs {
@@ -69,6 +73,10 @@ export interface CommandContext {
   readonly writeStdout: (data: string | Uint8Array) => void;
   /** Shows output before a long-running command ends. */
   readonly announce: (output: Output) => void;
+  /** The renderer of this run: what the terminal can do, the styles, the live region. */
+  readonly term: Term;
+  /** Prints the banner of this run, at most once, with `hint` as its third row. */
+  banner(hint: string): Promise<void>;
   /** A user path as a root-relative path, or an error when it leaves the project. */
   rel(arg: string | undefined): Res<string | undefined>;
   flag(name: string): boolean;

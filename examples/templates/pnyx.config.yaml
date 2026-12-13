@@ -1,0 +1,2 @@
+# Makes this folder the template folder: `pnyx new my-talk --template transitions` run here finds ./transitions.
+templatesDir: .

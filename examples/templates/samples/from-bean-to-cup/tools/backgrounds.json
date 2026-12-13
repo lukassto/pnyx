@@ -1,0 +1,15 @@
+{
+  "sunrise": { "kind": "rays", "colors": ["#F1D2A4", "#D98B4F", "#FFF1DC", "#FFD9A0"], "seed": 3, "x": 0.7, "y": 0.4 },
+  "paper": { "kind": "paper", "colors": ["#F4EADB", "#D6C3A5"], "seed": 1 },
+  "crema": { "kind": "mesh", "colors": ["#EBCFAE", "#C98B57", "#9A5A33", "#E8B77A"], "seed": 4 },
+  "terraces": { "kind": "hills", "colors": ["#F1D2A4", "#DDA373", "#9C8B5C", "#6E8450", "#46663F", "#2B4A33"], "seed": 8, "lines": true },
+  "canopy": { "kind": "bokeh", "colors": ["#16301F", "#2B4A33", "#BCD39A", "#7FA467", "#F4EADB"], "seed": 5, "count": 70 },
+  "cherries": { "kind": "bokeh", "colors": ["#2A100E", "#5A1D17", "#C8472F", "#E3774F", "#F4B58E"], "seed": 9, "count": 55 },
+  "beds": { "kind": "grid", "colors": ["#A9875E", "#C9A66B", "#B58C55", "#9C7446", "#D8BC85"], "cols": 12, "rows": 7, "stripes": true, "angle": -3 },
+  "sky": { "kind": "mist", "colors": ["#E8C9A0", "#F6E8D2", "#FFF6E8"], "seed": 4 },
+  "ember": { "kind": "bokeh", "colors": ["#1C0E08", "#3A1A0C", "#E0762F", "#F2A64A", "#9A3B14"], "seed": 6, "count": 60 },
+  "roast": { "kind": "mesh", "colors": ["#2A1710", "#4A2A18", "#6B3D22", "#8A5230"], "seed": 2 },
+  "steam": { "kind": "mist", "colors": ["#EAD7BC", "#F7EDDD", "#FFFFFF"], "seed": 5 },
+  "cup": { "kind": "mesh", "colors": ["#F1E2CC", "#E3B08A", "#D9A441", "#B9C4B0"], "seed": 7 },
+  "dawn": { "kind": "mesh", "colors": ["#EBD5B8", "#C9B8A3", "#E3B08A", "#B9C4B0"], "seed": 12 }
+}

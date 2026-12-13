@@ -19,8 +19,8 @@ for (const [name, engine] of Object.entries(engines)) {
     await deck.goto(urls.deck);
     await notes.goto(urls.notes);
     await deck.keyboard.press('ArrowRight');
-    await expect(notes.locator('.pnx-caption-text')).toContainText('Now 2 /');
-    await expect(notes.locator('.pnx-status')).toHaveAttribute('data-status', 'synced');
+    await expect(notes.locator('.pnx-ui-counter')).toHaveText(/^2\s*\/\s*7$/);
+    await expect(notes.locator('.pnx-ui-app')).toHaveAttribute('data-link', 'on');
     await browser.close();
   });
 }

@@ -1,0 +1,9 @@
+pnyx: layout
+v: 1
+name: dd-options
+title: "Decision options"
+description: "Three option cards filled from the model definition."
+fields:
+  section: { type: text, required: true, max: 60 }
+  tag: { type: text, max: 80 }
+  heading: { type: text, required: true, max: 400 }

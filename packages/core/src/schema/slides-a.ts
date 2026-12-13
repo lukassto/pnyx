@@ -57,16 +57,28 @@ export const quoteShape = {
   source: inline(T.meta).optional(),
 };
 
-/** A code listing with optional line highlights. */
+/** One card next to a code listing that explains a line or a few lines. */
+const callout = z.strictObject({
+  /** Lines the card is about: `6`, `8,14` or `20-22`. The schema checks they exist in the code. */
+  lines: z.string().min(1).max(30),
+  title: inline(T.calloutTitle, W.calloutTitle),
+  text: inline(T.calloutText, W.calloutText),
+});
+
+/** A code listing with optional line highlights and callout cards. */
 export const codeShape = {
   title: slideTitle.optional(),
   language: z.string().regex(/^[a-z0-9][a-z0-9+#.-]{0,19}$/),
+  /** File name in the panel bar, such as `deployment.yaml`. */
+  filename: plain(T.codeFilename).optional(),
   code: codeText,
   caption: inline(T.caption, W.caption).optional(),
   /** Line numbers to mark, or a step spec such as `1-3|5|7-9` that highlights one group per build step. */
   highlight: z
     .union([z.array(z.number().int().min(1)).max(I.highlightLines), z.string().min(1).max(60)])
     .optional(),
+  /** Cards on the right, each tied to its lines, which the panel highlights. */
+  callouts: z.array(callout).min(1).max(I.callouts.max).optional(),
 };
 
 /** A QR code for an address. */

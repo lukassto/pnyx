@@ -1,0 +1,16 @@
+:scope .pnx-frame{padding:0;display:block}
+:scope .tx-root{position:absolute;inset:0}
+:scope .tx-meta{display:none}
+:scope .veil{position:absolute;inset:0}
+:scope .top{position:absolute;left:7.5%;top:11%;width:70%}
+:scope .hd{margin-top:calc(var(--u)*1.4)}
+:scope .grid{position:absolute;left:7.5%;right:7.5%;bottom:10%;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:calc(var(--u)*2);counter-reset:cd}
+:scope .kicker{color:#CFE0A8}
+:scope .card{background:color-mix(in srgb,var(--paper) 94%,transparent);color:var(--ink);padding:calc(var(--u)*2.4) calc(var(--u)*2.2) calc(var(--u)*2.6);border-radius:2px;transition:opacity .7s var(--out),transform .9s var(--out),box-shadow .4s}
+:scope .card.is-built:hover{transform:translateY(calc(var(--u)*-.6));box-shadow:0 calc(var(--u)*1.4) calc(var(--u)*3) rgba(0,0,0,.25)}
+:scope .card .ic{display:block;color:var(--deep);width:calc(var(--u)*4.4);height:calc(var(--u)*4.4)}
+:scope .card .ic .pnx-ico{width:100%;height:100%}
+:scope .card h3{font-family:var(--serif);font-weight:400;font-size:calc(var(--u)*2.3);margin:calc(var(--u)*1.2) 0 calc(var(--u)*.8);line-height:1.05}
+:scope .card p{margin:0;font-size:max(calc(14*var(--px)),calc(var(--u)*1.08));line-height:1.48;color:var(--ink2)}
+:scope .card .no{font-family:var(--sans);font-size:max(calc(10*var(--px)),calc(var(--u)*.7));letter-spacing:.2em;color:var(--accent);float:right;margin-top:.4em}
+:scope .card .no::before{counter-increment:cd;content:counter(cd,decimal-leading-zero)}

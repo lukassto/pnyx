@@ -12,5 +12,5 @@ export const BOLD_GRADIENT_CSS = `
 [data-theme="bold-gradient"] .pnx-hero em,[data-theme="bold-gradient"] .pnx-value{background:linear-gradient(100deg,var(--pnx-accent),var(--pnx-accent-alt));-webkit-background-clip:text;background-clip:text;color:transparent}
 [data-theme="bold-gradient"] .pnx-hero{font-weight:700;letter-spacing:-.03em}
 [data-theme="bold-gradient"] .pnx-kicker{display:inline-block;padding:10px 24px;border-radius:999px;background:color-mix(in srgb,var(--pnx-accent) 16%,transparent);border:var(--pnx-hair,1px) solid color-mix(in srgb,var(--pnx-accent) 40%,transparent)}
-[data-theme="bold-gradient"] .pnx-step-num{background:linear-gradient(100deg,var(--pnx-accent),var(--pnx-accent-alt));-webkit-background-clip:text;background-clip:text;color:transparent}
+[data-theme="bold-gradient"] .pnx-step-num{background:linear-gradient(100deg,var(--pnx-accent),var(--pnx-accent-alt));color:var(--pnx-on-accent)}
 `;

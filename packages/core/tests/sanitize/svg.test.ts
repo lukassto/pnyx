@@ -1,6 +1,7 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { chartNumber, resolveHighlight } from '../../src/chart/data';
+import { sanitizeHtml } from '../../src/sanitize/html';
 import { sanitizeSvg } from '../../src/sanitize/svg';
 
 describe('sanitizeSvg', () => {
@@ -84,5 +85,13 @@ describe('chart data helpers', () => {
     expect(resolveHighlight({ ...base, highlight: 'Y' })).toEqual({ point: undefined, series: 1 });
     expect(resolveHighlight({ ...base, highlight: 'B' })).toEqual({ point: 1, series: undefined });
     expect(resolveHighlight(base)).toEqual({ point: undefined, series: undefined });
+  });
+});
+
+describe('the svg namespace', () => {
+  it('drops xmlns without a warning', () => {
+    const r = sanitizeHtml('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"></svg>');
+    expect(r.html).toBe('<svg viewBox="0 0 8 8"></svg>');
+    expect(r.problems).toEqual([]);
   });
 });

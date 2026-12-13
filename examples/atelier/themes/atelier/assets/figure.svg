@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="2400" viewBox="0 0 800 1200" fill="none" stroke="#D9DEFF" stroke-linecap="round" stroke-linejoin="round">
+  <g stroke-width="2.4">
+    <circle cx="440" cy="560" r="300"/>
+    <circle cx="440" cy="560" r="214" stroke-dasharray="3 14"/>
+    <circle cx="440" cy="560" r="128"/>
+    <ellipse cx="440" cy="560" rx="380" ry="118" transform="rotate(-24 440 560)"/>
+    <ellipse cx="440" cy="560" rx="344" ry="86" transform="rotate(34 440 560)"/>
+    <path d="M140 560a300 300 0 0 1 600 0"/>
+    <path d="M60 1180C210 1010 300 930 440 900s300-70 350-250"/>
+    <path d="M20 1110C190 960 280 880 420 846s280-90 330-280"/>
+    <path d="M110 1200C250 1060 340 990 470 960s280-40 330-210"/>
+    <path d="M440 260c-60-80-40-170 30-210s150 10 140 90-90 110-150 70"/>
+    <path d="M440 860v120m0 50v40"/>
+  </g>
+  <g stroke-width="2">
+    <circle cx="757" cy="430" r="11"/>
+    <circle cx="146" cy="694" r="7"/>
+    <circle cx="590" cy="303" r="16"/>
+    <circle cx="300" cy="800" r="5"/>
+    <circle cx="440" cy="560" r="36"/>
+  </g>
+  <g stroke-width="1.6" stroke-dasharray="1 12">
+    <path d="M440 120v100M440 900v-80M60 560h80M740 560h60"/>
+  </g>
+</svg>

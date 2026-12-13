@@ -7,9 +7,10 @@ describe('cleanStyle', () => {
     expect(r.value).toBe('color:red;width:10px');
     expect(r.reasons).toEqual([]);
   });
-  it('allows --pnx- custom properties and refuses other custom properties', () => {
+  it('allows --pnx- custom properties, author ones with a number only, and refuses the rest', () => {
     expect(cleanStyle('--pnx-gap: 4px').value).toBe('--pnx-gap:4px');
-    const r = cleanStyle('--other: 1; --pnx-: 1');
+    expect(cleanStyle('--other: 1').value).toBe('--other:1');
+    const r = cleanStyle('--other: red; --pnx-: 1');
     expect(r.value).toBe('');
     expect(r.reasons).toHaveLength(2);
   });
@@ -17,7 +18,7 @@ describe('cleanStyle', () => {
     const r = cleanStyle('position: fixed; color');
     expect(r.value).toBe('');
     expect(r.reasons).toEqual([
-      'property position is not allowed',
+      'position: position takes static, relative, absolute or sticky',
       'property color is not allowed',
     ]);
   });

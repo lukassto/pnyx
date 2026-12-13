@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Lukas Stoll
 // SPDX-License-Identifier: MIT
 
+import type { OwnerTrust } from '../validate/trust';
+
 /** Applies `fn` to every string value, not to keys. Returns a new structure. */
 export function mapStrings(value: unknown, fn: (text: string) => string): unknown {
   if (typeof value === 'string') return fn(value);
@@ -17,4 +19,9 @@ export function mapStrings(value: unknown, fn: (text: string) => string): unknow
 export interface ParseOptions {
   /** Rewrites every text value before validation. Templates use it to fill placeholders. */
   mapText?: (text: string) => string;
+  /**
+   * The trust setting of the owner, never of the deck. It caps and defaults `meta.trust`, and
+   * above `strict` (free mode) word limits are warnings instead of errors.
+   */
+  owner?: OwnerTrust;
 }

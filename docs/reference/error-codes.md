@@ -2,7 +2,7 @@
 
 Every issue has a stable `code`, a `message`, a `path` to the field, a `slide` number (1-based) when it belongs to a slide, a `line` when it comes from a file, and a `fix` hint. Placeholders in braces are filled in at run time. Codes do not change between releases; message texts may.
 
-This page is generated from the message catalog. Do not edit it by hand.
+This page is generated from the message catalog. Do not edit it by hand. It lists the codes of the core: the CLI codes are in the [CLI reference](cli.md#error-codes-of-the-cli) and the MCP codes in the [MCP tools](mcp-tools.md#mcp-server-errors).
 
 ## Parse errors
 
@@ -37,7 +37,7 @@ A value breaks the format or a limit.
 | `E_SCHEMA_OUT_OF_RANGE` | The number in "{field}" must be {range}. | Use a value that is {range}. |
 | `E_SCHEMA_UNKNOWN_FIELD` | Unknown field "{key}" in "{field}". | {suggestion} |
 | `E_SCHEMA_INVALID_VALUE` | The value of "{field}" must be one of {allowed}. | Use one of {allowed}. |
-| `E_SCHEMA_UNKNOWN_SLIDE_TYPE` | Unknown slide type "{type}". | Use one of {allowed}. |
+| `E_SCHEMA_UNKNOWN_SLIDE_TYPE` | Unknown slide type "{type}". | {near}Use one of {allowed}. |
 | `E_SCHEMA_INVALID_FORMAT` | The value of "{field}" has the wrong format. | Check the format in the reference. |
 | `E_SCHEMA_INVALID_SLUG` | The id in "{field}" must use lowercase letters, digits and hyphens. | Use a slug such as "my-slide". |
 | `E_SCHEMA_FORBIDDEN_CHARS` | The text in "{field}" contains control, invisible or bidirectional characters. | Remove the hidden characters and retype the text. |
@@ -50,16 +50,19 @@ A value breaks the format or a limit.
 | `E_SCHEMA_INVALID_FONT` | The font name in "{field}" may only contain letters, digits, spaces and hyphens. | Use a plain family name such as "Inter". |
 | `E_SCHEMA_INVALID_LENGTH` | The length in "{field}" must be a number with rem, em or px. | Use a value such as "0.75rem". |
 | `E_SCHEMA_TABLE_ROW_WIDTH` | Row {row} has {count} cells but the table has {columns} columns. | Give every row exactly {columns} cells. |
-| `E_SCHEMA_TABLE_HIGHLIGHT_RANGE` | The highlighted column {index} does not exist. | Use a column number from 1 to {columns}. |
+| `E_SCHEMA_TABLE_HIGHLIGHT_RANGE` | The highlighted column {index} does not exist. | Use a column number from 1 to {columns}, or a list of up to two such numbers. |
 | `E_SCHEMA_CODE_TOO_MANY_LINES` | The code has {count} lines, the limit is {max}. | Show only the relevant lines. |
 | `E_SCHEMA_CODE_LINE_TOO_LONG` | Line {line} of the code has {length} characters, the limit is {max}. | Break the line or shorten it. |
 | `E_SCHEMA_HIGHLIGHT_OUT_OF_RANGE` | Highlighted line {line} is outside the code ({count} lines). | Use line numbers from 1 to {count}. |
+| `E_SCHEMA_CALLOUT_LINES` | The lines of a callout must be a line, a range or a list such as "6", "20-22" or "8,14". | Write up to {max} lines or upward ranges, joined by commas. |
+| `E_SCHEMA_CALLOUT_OUT_OF_RANGE` | Callout line {line} is outside the code ({count} lines). | Use line numbers from 1 to {count}. |
+| `E_SCHEMA_CODE_TOO_BIG` | The code has {count} lines and its longest line has {longest} characters, which does not fit at a readable size. | Keep to about {lines} lines of up to {length} characters, drop the caption or the callouts, or split the code over two slides. |
 | `E_SCHEMA_DUPLICATE_KEY` | The key "{key}" appears twice. | Remove one of them. |
 | `E_SCHEMA_SCHEMA_INVALID` | The value in "{field}" is invalid: {detail} | Check the reference. |
 | `E_SCHEMA_TOO_MANY_WORDS` | The text in "{field}" has {count} words, the limit is {max}. | Cut it to {max} words or move detail into the notes. |
 | `E_SCHEMA_VERSION_INVALID` | schemaVersion must be a whole number of 1 or more. | Set "schemaVersion: {current}". |
 | `E_SCHEMA_VERSION_UNSUPPORTED` | The deck uses schemaVersion {found}, this pnyx reads up to {current}. | Update pnyx to a newer version. |
-| `E_SCHEMA_CARDS_FOUR_WORDS` | Four cards are only allowed with at most {max} words in each body, card {card} has {count}. | Use three cards or shorten every body to {max} words. |
+| `E_SCHEMA_CARDS_FOUR_WORDS` | Four to six cards are only allowed with at most {max} words in each body, card {card} has {count}. | Use three cards or shorten every body to {max} words. |
 | `E_SCHEMA_NOTES_RESERVED` | The notes contain a line that is only "---", which would end the slide. | Remove the line or write it as "- - -". |
 | `E_SCHEMA_RESERVED_NAME` | The name "{name}" is reserved for the renderer. | Do not start class names or ids with "pnx-" or "s-". |
 | `E_SCHEMA_BACKGROUND_INVALID` | The background "{detail}" is not a preset, a colour, "image:<path>" or "video:<path>". | Use a preset such as "aurora", a colour such as "#112233", or "image:images/bg.jpg". |
@@ -83,6 +86,20 @@ A value breaks the format or a limit.
 | `E_SCHEMA_DEMO_URL` | The address in "{field}" is not allowed. Only https, and http on this computer, are. | Use an https:// address without a user name, or http:// with localhost, 127.0.0.1 or [::1]. |
 | `E_SCHEMA_DEMO_EMBED_URL` | The mode "embed" shows a page, so it needs a "url". | Set "url" or use the mode "window". |
 | `E_SCHEMA_DEMO_QR` | A QR code needs a public https address, a local address means nothing to the audience. | Use an https:// "url" or set "qr" to false. |
+| `E_SCHEMA_LAYER_IMAGE` | The layer "{src}" is not a picture file. | Use a PNG, JPEG, WebP, GIF or SVG file from the deck or theme folder. |
+| `E_SCHEMA_LAYER_TYPE` | The layer names the slide type "{name}", which does not exist. | Use "all", "content" or slide types from: {types}. |
+| `E_SCHEMA_SLIDE_NUMBER_FORMAT` | The slide number format can only hold plain text and the tokens {tokens} in braces. | Write it like "{n} / {total}", with at least {n} or {nn}, or use true for that format. |
+| `E_SCHEMA_STEPS_CYCLE_WORDS` | A ring card fits about {max} words, step {step} has {count}. | Shorten the text to {max} words, or use flow: line, and check the render for overflow. |
+| `E_SCHEMA_STEPS_DRIVE` | drive, interval or repeat change nothing here: drive moves the light of animate: pulse or travel, interval and repeat time drive: auto. | Add animate: pulse or travel, set drive: auto for interval and repeat, or remove them. |
+| `E_SCHEMA_STEPS_TWO_DRIVERS` | drive: auto and build: items would both move this slide. | Use drive: click to light one step per key press, or remove build: items. |
+| `E_SCHEMA_STEPS_CYCLE_COMMAND` | Step {step} has a command, and the cards of a ring have no room for one. | Use flow: line for steps with commands, or move the command into the notes. |
+| `E_SCHEMA_STEPS_COMMAND_LINES` | The command of step {step} has {count} lines, and with {steps} steps a command fits {max}. | Keep the command to {max} lines, use fewer steps, or move the rest into the notes. |
+| `E_SCHEMA_SCENE_REF` | The {kind} "{id}" does not exist in this scene. | Use the id of a {kind} that the scene defines: {known}. |
+| `E_SCHEMA_SCENE_DUPLICATE_ID` | The id "{id}" is used twice in this scene. | Give every node, edge, group and packet its own id. |
+| `E_SCHEMA_SCENE_ROUTE` | The packet path goes from "{from}" to "{to}", but no edge connects them. | Add an edge between the two nodes, or change the path. |
+| `E_SCHEMA_SCENE_LAYOUT` | The node "{id}" {detail}. | Add lanes to the scene, or use another layout. |
+| `E_SCHEMA_SCENE_DRIVE` | The scene sets {detail}. | A scene moves by its own steps: leave out build: items. |
+| `E_SCHEMA_SCENE_STEP` | Step {step} {detail}. | Set slider in a step only when the scene has a node with shape: slider. |
 
 ## Theme errors
 
@@ -103,6 +120,10 @@ The deck is valid but likely not what you want.
 | `E_LINT_DUPLICATE_ID` | The id "{id}" is used by more than one slide. | Give each slide its own id. |
 | `E_LINT_EMPTY_TEXT` | The text in "{field}" renders as nothing. | Write some text or remove the field. |
 | `E_LINT_PLACEHOLDER_TEXT` | The text in "{field}" is still a placeholder: "{phrase}". | Replace it with the real text, or remove the slide. |
+| `E_LINT_NOTES_CUE_UNKNOWN` | Line {line} of the notes of slide {slide} starts with "[{word}]", which is not a cue. It stays plain text. | Use one of {allowed}, with the argument that cue takes, or start the line with other text. |
+| `E_LINT_NOTES_CUE_EMPTY` | The "[{word}]" cue in line {line} of the notes of slide {slide} has no text. | Write what to do, ask or point at after the cue. |
+| `E_LINT_NOTES_CUE_POINT_RANGE` | The "[point {item}]" cue in the notes of slide {slide} names an item the slide does not have. It lists {count}. | Use an item number from 1 to {count}, or remove the cue. |
+| `E_LINT_NOTES_TOO_MANY_CUES` | The notes of slide {slide} hold {count} cues, more than {max}. | Keep the cues that matter and write the rest as plain notes. |
 | `E_LINT_OVERFLOW` | Content of slide {slide} is {measured} px taller or wider than its frame ({selector}). | Split the slide, shorten the text or move detail into the notes. |
 | `E_LINT_OUTSIDE_SAFE_AREA` | {selector} reaches {measured} px into the margin of slide {slide}, the safe area keeps {limit} px free. | Shorten the content so it stays inside the safe area. |
 | `E_LINT_FONT_TOO_SMALL` | Text in {selector} is {measured} px, the minimum is {limit} px. | Shorten the text instead of shrinking it, or split the slide. |
@@ -143,6 +164,11 @@ The deck is valid but likely not what you want.
 | `E_LINT_VIDEO_AUTOPLAY_SOUND` | The video on slide {slide} autoplays with sound, a browser may block that. | Set "muted: true" or remove "autoplay". |
 | `E_LINT_VIDEO_LONG` | The video on slide {slide} runs {minutes} minutes. | Set "end" to show only the part you need. |
 | `E_LINT_DEMO_FRAMING_UNKNOWN` | Most sites refuse to be shown inside a page, and pnyx cannot check that for {host}. The mode "embed" is meant for your own app on localhost. | Use the mode "window" for a site you do not run. The overlay keeps an Open in window link either way. |
+| `E_LINT_SCENE_OUTSIDE_CANVAS` | The {kind} "{id}" reaches outside the canvas of {w} by {h}. | Move it with "at" or make the canvas larger. |
+| `E_LINT_SCENE_NODE_OVERLAP` | The nodes "{a}" and "{b}" overlap. | Move one of them, or make them smaller with "size". |
+| `E_LINT_SCENE_EDGE_CROSSES` | The edge from "{from}" to "{to}" passes through the node "{id}". | Use route: orthogonal, curve or arc-over, or add a "via" point around the node. |
+| `E_LINT_SCENE_LABEL_FIT` | The label of "{id}" is about {need} units wide, its node is {width}. | Shorten the label or give the node a larger "size". |
+| `E_LINT_SCENE_MOTION_DENSITY` | The scene moves {count} things at once. | Fewer moving things are easier to follow: drop a packet, a trail or an idle effect. |
 
 ## Operation errors
 
@@ -167,6 +193,7 @@ A feature needs a higher trust level, the sanitizer or the CSS scoper refused co
 | `E_TRUST_CONFIRM_REQUIRED` | The batch raises the trust level from "{from}" to "{to}" without confirmation. | Ask the person who owns the deck. Only after a yes, repeat the batch with confirmTrust set. |
 | `E_TRUST_HTML_TAG` | The HTML tag <{tag}> is not allowed and was removed. | Use structure, text, svg and img tags only. Scripts, styles, frames and forms are never allowed. |
 | `E_TRUST_HTML_ATTR` | The attribute "{attr}" on <{tag}> was removed: {reason}. | Use class, a safe inline style, a https, mailto or relative link, or an image from the deck folder. |
+| `E_TRUST_HTML_STYLE` | A style declaration on <{tag}> was removed ({reason}). The other declarations of the style stay. | Use a property from the sanitizer reference, or move the rule into custom.css or a layout. |
 | `E_TRUST_HTML_LIMIT` | The HTML exceeds a limit: {detail}. | Shorten or split the HTML, or move the content to typed slides. |
 | `E_TRUST_CSS_REJECTED` | The CSS was rejected: {detail}. | Remove @import, external url(), expression() and rules that target html, body or :root. |
 | `E_TRUST_CSS_LIMIT` | The CSS exceeds a limit: {detail}. | Shorten the stylesheet. |
@@ -178,6 +205,9 @@ A feature needs a higher trust level, the sanitizer or the CSS scoper refused co
 | `E_TRUST_NET_HOST_INVALID` | The accepted host "{host}" is not allowed. | Use youtube, vimeo or one exact origin such as https://demo.example.com. Plain http is for localhost, 127.0.0.1 and [::1] only. No wildcards, paths or user names. |
 | `E_TRUST_NET_CUSTOM_REFUSED` | This deck has the trust level "custom", so the accepted hosts {hosts} are ignored and its video and demo slides are links. | A deck that runs its own scripts never gets frames. Use the level "strict" or "extended" for slides that load a player. |
 | `E_TRUST_NET_CONFIG_IGNORED` | The entry "{host}" in {file} was ignored. A project file can accept the presets youtube and vimeo only. | Pass it as --accept-network {host}, or set PNYX_ACCEPT_NETWORK. |
+| `E_TRUST_FREE_MODE` | Free mode: this deck builds at the trust level "{level}", set by {source}. Fit, density and word limits are warnings. | No action needed. Remove the setting to build at the level the deck declares. |
+| `E_TRUST_CAPPED` | The deck asks for the trust level "{asked}", the owner allows up to "{ceiling}" ({source}). It builds at "{ceiling}". | Ask the person who owns the machine to raise the setting, or lower "trust" in the frontmatter. |
+| `E_TRUST_CONFIG_IGNORED` | The trust level "{level}" in {file} was ignored. A project file can set strict or extended only. | Pass it as --trust {level}, or set PNYX_TRUST. |
 
 ## Template errors
 
@@ -209,7 +239,7 @@ A `.pnyx` file (marks, session, batch, settings, theme, template, layout) cannot
 | `E_FILE_HEADER_MISSING` | The file has no "pnyx" kind or no "v" version at the top. | Start the file with { "pnyx": "<kind>", "v": 1 }. |
 | `E_FILE_KIND_UNKNOWN` | The kind "{kind}" is not known. The kinds are {known}. | Use one of the known kinds, or update pnyx if the file comes from a newer version. |
 | `E_FILE_VERSION_UNSUPPORTED` | The {kind} file has version {found}, this pnyx reads up to {supported}. | Update pnyx, or restore an older copy of the file. |
-| `E_FILE_PAYLOAD_INVALID` | The {kind} file is not valid at "{field}": {detail}. | Fix the value. `pnyx schema {kind}` prints the JSON Schema of the kind. |
+| `E_FILE_PAYLOAD_INVALID` | The {kind} file "{file}" is not valid at "{field}": {detail}. | Fix the value. `pnyx schema {kind}` prints the JSON Schema of the kind. |
 
 ## Render issues
 
@@ -235,3 +265,5 @@ The deck is valid but the output has a problem or a limit was reached.
 | `E_RENDER_VIDEO_INVALID` | The video "{src}" is not a supported video: {detail} | Use an mp4 or webm file. |
 | `E_RENDER_VIDEO_TOO_LARGE` | The video "{src}" is {size} MB, more than the {max} MB that {output} takes. | Use a smaller video, or build a folder instead of a single file. |
 | `E_RENDER_VIDEO_UNUSED` | The video "{src}" is not used by any slide. | Remove the file or reference it from a video slide. |
+| `E_RENDER_LAYER_UNSAFE` | The layer "{src}" is an SVG with scripts, event handlers or links to other files. | Export the drawing as a plain SVG with shapes only, or as a PNG. |
+| `E_RENDER_LAYER_STRONG` | The layer "{src}" sits at opacity {opacity} behind text with no scrim, so the text can be hard to read. | Lower the opacity, add a scrim of at least {scrim}, or place the layer in a corner. |

@@ -20,7 +20,7 @@ Without step 2 the slide is a card with the poster and a link, and the build say
 
 Use a `video` slide with a file from the deck folder. mp4 (H.264 and AAC) and webm work in every current browser.
 
-```
+```markdown
 ::: video
 id: import-in-one-minute
 title: The import in one minute
@@ -40,7 +40,7 @@ A single-file build puts the video into the page as a data address, so it takes 
 
 Name the video by its id. A pasted link works too, pnyx reads the id from it.
 
-```
+```markdown
 ::: video
 id: keynote-recording
 title: The recording
@@ -52,7 +52,7 @@ poster: images/keynote.png
 
 For Vimeo, quote the id so YAML keeps it text. An unlisted video also needs its `hash`, the part after the id in its link:
 
-```
+```markdown
 ::: video
 id: team-introduction
 vimeo: "76979871"
@@ -88,9 +88,9 @@ network:
 
 An entry is `youtube` (the origin `https://www.youtube-nocookie.com`), `vimeo` (`https://player.vimeo.com`) or one exact origin such as `https://demo.example.com` or `http://localhost:5173`. Plain `http` is for `localhost`, `127.0.0.1` and `[::1]` only. Wildcards, paths and user names are refused (`E_TRUST_NET_HOST_INVALID`), and so are numeric hosts such as `https://2130706433`.
 
-A `pnyx.config.yaml` in or above the folder of a deck can come with a deck you received, so the project file may name only the presets `youtube` and `vimeo`. An exact origin in a project file is ignored, with a warning that names the file and the entry. Pass such an origin with the flag or `PNYX_ACCEPT_NETWORK`. The notice `E_TRUST_NET_ACCEPTED` names the source of each host: the flag, the environment or the project file. There is no user-level config file yet. The server of `dev`, `present` and `serve` cannot be accepted as a host of its own deck, and a deck that runs its own scripts (`trust: custom`) never gets a frame: its accepted hosts are ignored and the slides stay links (`E_TRUST_NET_CUSTOM_REFUSED`). The flag works on `build`, `dev`, `present`, `serve` and `lint`.
+A `pnyx.config.yaml` in or above the folder of a deck can come with a deck you received, so the project file may name only the presets `youtube` and `vimeo`. An exact origin in a project file is ignored, with a warning that names the file and the entry. Pass such an origin with the flag or `PNYX_ACCEPT_NETWORK`. The notice `E_TRUST_NET_ACCEPTED` names the source of each host: the flag, the environment or the project file. The server of `dev`, `present` and `serve` cannot be accepted as a host of its own deck, and a deck that runs its own scripts (`trust: custom`) never gets a frame: its accepted hosts are ignored and the slides stay links (`E_TRUST_NET_CUSTOM_REFUSED`). The flag works on `build`, `dev`, `present`, `serve` and `lint`.
 
-The setting is not in `deck.md`. A deck is the file an agent writes and a stranger can send you, so it must not be able to grant itself access. A `network` key in a deck is an error. The MCP tools never set it either. When an agent needs a video player, it asks you to run the command with the flag.
+The setting is not in `deck.md`, and a `network` key in a deck is an error. The MCP tools never set it either. When an agent needs a video player, it asks you to run the command with the flag. The reason is in [network access for video and demos](../explanation/design-decisions.md#network-access-for-video-and-demos).
 
 What changes with an accepted host:
 
@@ -105,7 +105,7 @@ The policy is fixed when the deck is built. `npx @pnyx/cli serve` therefore read
 
 Use a `demo` slide. It shows a title, a line of text, the address, a large Open demo button and the hint to press `U`.
 
-```
+```markdown
 ::: demo
 id: live-dashboard
 title: Live dashboard
@@ -128,4 +128,4 @@ A page on `localhost` is an app on your machine. Accept only ports you started.
 
 ## Where are the limits?
 
-The fields and limits are in the [deck format reference](../reference/format.md#video), the keys in the [keyboard reference](../reference/keyboard.md), the codes in [error codes](../reference/error-codes.md) and the reasons in [ADR 0063](../adr/0063-video-and-demo-slides-with-opt-in-network.md). The [threat model](../explanation/threat-model.md) says what an accepted host can and cannot do.
+The fields and limits are in the [deck format reference](../reference/format.md#video), the keys in the [keyboard reference](../reference/keyboard.md), the codes in [error codes](../reference/error-codes.md). The [threat model](../explanation/threat-model.md) says what an accepted host can and cannot do.

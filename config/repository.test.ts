@@ -118,4 +118,45 @@ describe('rulesets', () => {
     expect(types(set)).toEqual(expect.arrayContaining(['update', 'deletion']));
     expect(set.conditions.ref_name.include).toContain('refs/tags/v*');
   });
+
+  it('tags keep protecting the component tags of the old releases', () => {
+    expect(load('tags.json').conditions.ref_name.include).toContain('refs/tags/*-v*');
+  });
+});
+
+describe('release configuration', () => {
+  const config = JSON.parse(text(resolve(root, 'release-please-config.json'))) as {
+    'include-component-in-tag': boolean;
+    plugins?: unknown;
+    'bootstrap-sha'?: string;
+    packages: Record<string, { 'extra-files': (string | { path: string; glob?: boolean })[] }>;
+  };
+  const manifest = JSON.parse(text(resolve(root, '.release-please-manifest.json'))) as Record<
+    string,
+    string
+  >;
+
+  it('releases one root package with plain vX.Y.Z tags and no plugins', () => {
+    expect(Object.keys(config.packages)).toEqual(['.']);
+    expect(Object.keys(manifest)).toEqual(['.']);
+    expect(config['include-component-in-tag']).toBe(false);
+    expect(config.plugins).toBeUndefined();
+  });
+
+  it('anchors the first release of the new tag line at a commit', () => {
+    expect(config['bootstrap-sha']).toMatch(/^[0-9a-f]{40}$/);
+  });
+
+  it('bumps every package.json under packages by glob', () => {
+    const files = config.packages['.']?.['extra-files'] ?? [];
+    expect(files).toContainEqual(
+      expect.objectContaining({ path: '/packages/*/package.json', glob: true }),
+    );
+  });
+
+  it('appends the footer once the release exists', () => {
+    const source = text(resolve(github, 'workflows', 'release.yml'));
+    expect(source).toContain('scripts/release-footer.mjs');
+    expect(source).toContain('gh release edit');
+  });
 });

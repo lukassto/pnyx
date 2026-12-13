@@ -4,7 +4,7 @@ Generated from the schema and the render data. Do not edit by hand, run `pnpm --
 
 Black and white, giant type, no decoration. Good for short talks with strong statements.
 
-Mode: dark. Aspect ratio: 16:9. Fonts: Inter for headings, Inter for text, Geist Mono for code.
+Mode: dark. Aspect ratio: fill. Fonts: Inter for headings, Inter for text, Geist Mono for code.
 
 Set it with `setTheme` (needs the person's agreement) or `theme: mono-bw` in the frontmatter.
 

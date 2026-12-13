@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 import type { ServerSpec } from '../clients/types';
+import type { ConfigTarget } from './config-targets';
 
 /** Why an agent has no add command that pnyx runs: it prints the snippet instead. */
 export type PrintReason = 'undocumented' | 'unverified' | 'interactive';
@@ -22,6 +23,11 @@ export interface AgentDef {
   readonly remove: ((spec: ServerSpec) => readonly string[]) | null;
   /** Official page the commands were read on. */
   readonly source: string;
+  /**
+   * What to do in the agent so it sees a server that was just added: a command to run in the
+   * running session, or null when it only reads its servers when a new session starts.
+   */
+  readonly reload: string | null;
 }
 
 export interface Step {
@@ -29,10 +35,13 @@ export interface Step {
   /** The command that is run, or null when only the snippet is printed. */
   readonly argv: readonly string[] | null;
   readonly print: PrintReason | null;
+  /** The config file that is edited instead of running a command, or null. */
+  readonly write: ConfigTarget | null;
 }
 
 /** What happened to one agent. `printed` means only the snippet was shown. */
-export type Status = 'connected' | 'already' | 'removed' | 'absent' | 'failed' | 'printed' | 'shim';
+export type Status =
+  'connected' | 'already' | 'removed' | 'absent' | 'failed' | 'printed' | 'shim' | 'written';
 
 export interface Outcome {
   readonly id: string;
@@ -42,6 +51,12 @@ export interface Outcome {
   readonly command: string | null;
   /** The first lines of the agent's error output after a failure. */
   readonly detail: string;
+  /** The config file that is or would be edited, as `~/...`, or null. */
+  readonly file: string | null;
+  /** The change to that file, as diff lines. */
+  readonly diff: readonly string[];
+  /** The copy of the file as it was, or null when there was none. */
+  readonly backup: string | null;
 }
 
 /** `shim`: the list command is a Windows batch shim that pnyx does not start. */

@@ -2,10 +2,14 @@
 // SPDX-License-Identifier: MIT
 
 import { APP_DEFAULTS } from '../config/defaults';
-import type { AgentsPort } from '../ports';
+import type { Res } from '../errors';
+import type { AgentsPort, ClockPort, FsPort } from '../ports';
+import type { ServerSpec } from '../clients/types';
 import { errorLines, registration } from './inspect';
 import { commandLine } from './plan';
 import type { Outcome, Status, Step } from './types';
+import { applyWrite } from './write';
+import type { WritePlan } from './write';
 
 const C = APP_DEFAULTS.connect;
 
@@ -15,6 +19,9 @@ const outcome = (step: Step, status: Status, detail = ''): Outcome => ({
   status,
   command: step.argv === null ? null : commandLine(step.argv),
   detail,
+  file: null,
+  diff: [],
+  backup: null,
 });
 
 /**
@@ -53,4 +60,26 @@ export async function removeOne(
   const result = await port.run(step.argv, C.removeTimeoutMs);
   if (result.shim === true) return outcome(step, 'shim', commandLine(step.argv));
   return result.code === 0 ? outcome(step, 'removed') : outcome(step, 'failed', errorLines(result));
+}
+
+/**
+ * Edits the config file of one agent as planned. A file that already holds the entry is left
+ * alone, so running init twice changes nothing the second time.
+ */
+export async function writeOne(
+  home: Pick<FsPort, 'exists' | 'readText' | 'writeText'> | undefined,
+  clock: Pick<ClockPort, 'now'>,
+  step: Step,
+  plan: Res<WritePlan>,
+  spec: ServerSpec,
+): Promise<Outcome> {
+  if (!plan.ok || home === undefined)
+    return outcome(step, 'failed', plan.ok ? '' : (plan.error[0]?.message ?? ''));
+  const { file, diff, merged } = plan.value;
+  const base = { ...outcome(step, 'already'), file, diff };
+  if (!merged.changed) return base;
+  const done = await applyWrite(home, clock, plan.value, spec);
+  return done.ok
+    ? { ...base, status: 'written', backup: done.value }
+    : { ...outcome(step, 'failed', done.error[0]?.message ?? ''), file, diff };
 }

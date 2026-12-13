@@ -34,6 +34,7 @@ title: Why text decks
 - Slides follow, separated by a `---` line on its own.
 - A slide is a block that starts with `::: <type>` and ends with `:::`. The body is YAML 1.2 with the core schema, so `no`, `yes` and `on` stay strings.
 - Text after the closing `:::` is the speaker notes. Start it with a `Notes:` line. Notes may span many lines and use the inline subset.
+- A notes line that starts with `[do]`, `[ask]` and similar is a cue, see [cues in notes](#cues-in-notes).
 - The slide type comes from the block line. A `type` field inside the block is ignored.
 - Line endings may be LF or CRLF. A leading byte order mark is ignored.
 - Anchors, aliases and custom YAML tags are refused. Duplicate keys are an error.
@@ -46,31 +47,67 @@ title: Why text decks
 
 | Field | Type | Rule |
 | --- | --- | --- |
-| `schemaVersion` | integer | Format version, currently `1`. A missing value means the current version. A newer version than the tool understands is an error. Older versions are migrated on read. |
+| `schemaVersion` | integer | Format version, `1`. A missing value means the current version. A newer version than the tool understands is an error. Older versions are migrated on read. |
 | `title` | text | Required, 10 words, 80 characters. |
 | `lang` | string | Language tag such as `en` or `ru`. Default `en`. |
 | `duration` | integer | Planned length in minutes, 1 to 480. |
 | `theme` | string | One of the built-in themes (`cyan-mint`, `clean-light`, `warm-editorial`, `mono-terminal`, `bold-gradient`, `mono-bw`) or a local `.pnyx` file, see the [theme schema](theme-schema.md). |
+| `aspect` | `fill`, `16:9`, `16:10` or `4:3` | The stage shape. `fill`, the default, takes the shape of the browser window, see the [stage reference](stage.md). The fixed shapes are a fixed frame for older projectors or fixed-format exports. It wins over the theme, and `aspect` in `pnyx.config.yaml` and `--aspect` win over it. Optional. |
+| `density` | `compact`, `comfortable` or `roomy` | How dense the fill stage is: `roomy` for a large room, `compact` for a dense screen. Default `comfortable`. See [type and spacing](stage.md#type-and-spacing). Optional. |
+| `typeScale` | number | Text and layout size on the fill stage, 0.75 to 1.333. Default 1, 1.3 for a large room. It wins over `density`. Optional. |
 | `brand.name` | plain text | 40 characters. |
 | `brand.logo` | local file | Image inside the deck folder. |
 | `brand.footer` | text | 80 characters. |
+| `brand.slideNumber` | `true`, `false` or a format | A number in the footer row of every slide except `title` and `closing`. `true` means `{n} / {total}`. A format holds plain text and the tokens `{n}` (the slide), `{nn}` (two digits) and `{total}`, 24 characters, with `{n}` or `{nn}`. `false` switches off a number the theme sets. Off by default. |
+| `brand.progress` | `bar` or `none` | A thin bar on every slide that grows with the slide number. It is part of the slide, so PDF and PNG exports show it, and the deck page then hides its own bar. Off by default. |
 | `timing.defaultSeconds` | integer | Seconds assumed for slides without `timing`, 5 to 3600. |
 | `timing.tolerance` | number | Share of `duration` the timings may differ by before a warning. Default 0.15. |
-| `trust` | `strict`, `extended` or `custom` | What the deck may use. Missing means `strict`. See [trust levels](../how-to/trust-levels.md). |
-| `brief` | mapping | Optional: `request` (what the deck is about, in the person's own words, several lines, 4000 characters), `look` (a free-text wish for the look, 400 characters), `thesis`, `audience`, `mustInclude`, `mustAvoid` (lists of up to 10). `pnyx init` writes `request` and `look` from the answers of the person. Used by the skill and lint, never required. |
+| `presenter.layout` | `notes-first`, `mark`, `balanced`, `stage`, `notes`, `preview`, `next` or `notes-only` | How the speaker page is arranged when the person who presents has not chosen an arrangement of their own, see [layout](presenter-settings.md#layout). Optional. |
+| `presenter.side` | `left` or `right` | The side of the preview. Optional. |
+| `presenter.notesSize` | number | Notes text size in rem, 0.9 to 3.5. Optional. |
+| `trust` | `strict`, `extended` or `custom` | What the deck may use. Missing means `strict`, or the owner's free mode level. The owner's level is also the ceiling. See [trust levels](../how-to/trust-levels.md#how-do-i-turn-on-free-mode). |
+| `brief` | mapping | Optional: `request` (what the deck is about, in the person's own words, several lines, 4000 characters), `look` (a free-text wish for the look, 400 characters), `thesis`, `audience`, `mustInclude`, `mustAvoid` (lists of up to 10). `pnyx new` writes `request` and `look` from the answers of the person. Used by the skill and lint, never required. |
 
 ## Fields every slide has
 
 | Field | Type | Rule |
 | --- | --- | --- |
 | `id` | slug | Lowercase letters, digits and hyphens, 48 characters. Generated from the title or text when missing. Generated ids are unique. |
-| `notes` | text | 4000 characters. In `deck.md` write notes under `Notes:` instead. In JSON, use this field. |
+| `notes` | text | 4000 characters. In `deck.md` write notes under `Notes:` instead. In JSON, use this field. Lines that start with a cue word in brackets are [cues](#cues-in-notes). |
 | `timing` | integer | Seconds for this slide, 5 to 3600. |
 | `pointer` | `{x, y}` | Where the laser pointer rests, as fractions from 0 to 1. |
 | `marks` | list | Up to 6 highlight rectangles `{x, y, w, h, label}`, fractions from 0 to 1. |
 | `lang` | BCP 47 tag | Optional, for example `de`, `en-GB`, `ru`. The language of this slide when it differs from the deck: it becomes the `lang` attribute of the slide, which hyphenation and screen readers use. |
+| `layers` | list or `none` | Up to 3 pictures behind the content of this slide only, in place of the theme's layers. `none` shows no layer on this slide. See [layers](#layers). |
 
 Unknown fields are errors, in the frontmatter and in slides. The error names the closest known field.
+
+## Cues in notes
+
+Notes may separate what to say from what to do. A cue is one line of the notes that starts with a cue word in square brackets, followed by its text. It sits where the line sits, so it comes after the sentence it belongs to. The notes stay one plain text field, and `deck.md` reads and writes the cue lines unchanged. More about cues is in [notes cues](../explanation/notes-cues.md).
+
+```markdown
+Notes:
+Here is the build output.
+[do] Switch to the terminal and run the build.
+It takes four seconds.
+[ask] Who has waited longer for a slide file to export?
+[point 2] Show the second item, then the third.
+[pause 5s]
+```
+
+| Cue | Argument | Text | Meaning |
+| --- | --- | --- | --- |
+| `[do]` | none | required | An action: click, press a key, switch a window. |
+| `[demo]` | none | required | Switch to a live demo or another program. |
+| `[ask]` | none | required | A question for the audience. |
+| `[point N]` | item number 1 to 99 | required | Point at item N of the slide: an agenda item, card, step, event, link, image, table row or an item of a comparison. On an `html` or `custom` slide the number is not checked, because those slides have no countable items. |
+| `[pause]` | optional duration | optional | Stop talking. `[pause 5s]` gives the length. |
+| `[time D]` | duration | optional | A timing hint, for example `[time 2m] Halfway`. |
+
+A duration is whole seconds, minutes or both: `90s`, `2m`, `1m30s`. The vocabulary is closed and lowercase. A line that starts with another word in brackets, or with a bad argument, stays plain text and gets a warning. Markdown links such as `[docs](https://example.org)` are not cues. A cue is a line of its own: text before a bracket on the same line is plain text.
+
+The speaker page shows each cue in the notes as a marked line with a label in the language of the interface and a colour of its own for each kind (`--pnx-chrome-cue-*`, light and dark). The text of a cue uses the inline subset like any other note. Cue text is never HTML, and the lint counts only the other lines as spoken words, so cues do not count for the length and pace rules. Exports of the notes (handout, PowerPoint, markdown) keep the cue lines as written.
 
 ## Look fields
 
@@ -81,12 +118,29 @@ Any slide can restyle itself. These fields are typed and finite, and they work a
 | `class` | class list | Up to 4 lowercase names such as `lead dark`. `none` clears the running value. Names that start with `pnx-` or `s-` are reserved. |
 | `style` | mapping | Colour tokens `accent`, `bg`, `ink`, `muted`, `surface` (hex or `rgb()`/`hsl()`), `align` (`left`, `center`), `density` (`compact`, `normal`, `spacious`). |
 | `background` | text | A preset (`aurora`, `dusk`, `ocean`, `ember`, `mono`, `mesh`, `noise`, `grid`), a colour, `image:<path>`, `video:<path>` (mp4 or webm in the deck folder) or `none`. |
-| `transition` | name | `fade`, `slide-left`, `slide-right`, `slide-up`, `slide-down`, `zoom` or `none`. |
+| `transition` | name | `fade`, `slide`, `slide-left`, `slide-right`, `slide-up`, `slide-down`, `rise`, `zoom`, `wipe`, `iris`, `diag`, `scan`, `flip`, `glitch`, `morph` or `none`, see [add animations](../how-to/add-animations.md). Going back runs a transition the other way. |
 | `anim` | slug | The entrance preset for the slide, replacing `fade-up`. `none` turns animation off. See [add animations](../how-to/add-animations.md). |
 | `build` | `none` or `items` | `items` reveals the animated elements after the first one step by step. |
 | `applies` | `this` or `following` | Default `following`. |
 
 A look field holds for the following slides until a later slide sets it again. Write it with a leading underscore (`_background: noise`) or with `applies: this` to hold for one slide only. In JSON use `applies`.
+
+### Layers
+
+A layer is a picture behind the content: a corner illustration, a figure at one side or a full-bleed photo. The theme's `layers` show on every slide (see the [theme schema](theme-schema.md#layers)), a slide's own `layers` replace them on that slide. Each item:
+
+| Field | Rule |
+| --- | --- |
+| `image` | Required. A PNG, JPEG, WebP, GIF or SVG file inside the deck folder (or the theme folder for theme layers), by the same rules as every image. An SVG with a script, an event handler or a link to another file is refused with `E_RENDER_LAYER_UNSAFE`. |
+| `position` | `full`, `center`, `left`, `right` (default), `top`, `bottom`, `top-left`, `top-right`, `bottom-left` or `bottom-right`. |
+| `size` | Height in percent of the slide, 10 to 120. Default 70. `full` covers the slide and ignores it. |
+| `opacity` | 0.02 to 1. Default 0.5. |
+| `fade` | `none` (default), `left`, `right`, `top` or `bottom`: the side towards which the picture fades out. |
+| `blur` | Pixels of blur, 0 to 40. |
+| `scrim` | A veil in the background colour over the picture, 0 to 0.9. A `full` layer gets 0.55 unless it sets its own. |
+| `on` | Where it shows: `all` (default), `content` (every type but `title`, `section` and `closing`), one slide type or a list of up to 8. |
+
+A layer is drawn as an image behind the frame and never takes pointer input. The browser lint judges text contrast on the rendered pixels, layers included, and a layer at opacity 0.6 or more behind the text with a scrim below 0.4 gives `E_RENDER_LAYER_STRONG`.
 
 ## Text and the inline subset
 
@@ -168,12 +222,15 @@ A big number with a label.
 | Field | Rule |
 | --- | --- |
 | `title` | Optional, 10 words. |
-| `cards` | 2 to 4 cards. |
+| `cards` | 2 to 6 cards. Four form a grid of two by two, five and six a grid of three by two. |
 | `cards[].title` | Required, 5 words. |
-| `cards[].text` | Required, 20 words. With four cards, 8 words. |
+| `cards[].text` | Required, 20 words. With four to six cards, 8 words. |
 | `cards[].icon` | Optional plain text, 24 characters. |
-| `cards[].tone` | Optional: `neutral`, `accent`, `good`, `bad`. |
+| `cards[].tone` | Optional: `neutral`, `accent`, `good`, `bad`. Without an icon, `good` shows a check and `bad` a warning sign in the chip. |
 | `cards[].image` | Optional picture above the heading: `src` (a file inside the deck folder) and `alt` (required plain text, 160 characters). |
+| `cards[].code` | Optional plain text on one line, 48 characters: a short command or line of code at the foot of the card, in the code font. |
+| `cards[].animate` | Optional entrance preset of this card, in place of the slide's `anim`. |
+| `numbered` | Optional boolean. Puts the position of each card in its chip, in place of the icon. |
 
 ### `compare`
 
@@ -189,17 +246,27 @@ Two columns.
 | Field | Rule |
 | --- | --- |
 | `title` | Optional, 10 words. |
-| `steps` | 3 to 5 entries. `title` 4 words, optional `text` 14 words. |
-| `loop` | Optional boolean. Draws the steps as a cycle. |
+| `steps` | 3 to 5 entries. `title` 4 words, optional `text` 14 words (with `flow: cycle` more than 10 words give the warning `E_SCHEMA_STEPS_CYCLE_WORDS`), optional `command`, optional `animate` (the entrance preset of this step). |
+| `steps[].command` | Optional shell command shown in an inset panel at the foot of the card, one `$` prompt per line. A line that starts with a space continues the line before it. Up to 3 lines of 44 characters with three steps, 2 lines with four and 1 line with five (`E_SCHEMA_STEPS_COMMAND_LINES`); no command on a ring (`E_SCHEMA_STEPS_CYCLE_COMMAND`). No tabs. |
+| `caption` | Optional, 20 words: one line under the row. |
+| `loop` | Optional boolean. Draws a return line from the last step to the first under the row. |
+| `flow` | `line` (default) or `cycle`: the steps on a ring at fixed places (triangle, square or pentagon), numbered, with arcs that lead back to the first step. |
+| `arrows` | `chevron` (default in a row), `line`, `curve` (default on a ring) or `none`. On a row `line` and `curve` both draw a straight arrow. |
+| `animate` | `none` (default), `sequence` (each step and then its arrow appear in turn), `pulse` (one step at a time is lit, the others dim) or `travel` (as `pulse`, with a dot that runs to the next step). |
+| `drive` | `click` (default) or `auto`, used by `pulse` and `travel` (elsewhere it is the warning `E_SCHEMA_STEPS_DRIVE`). `click` lights one step per key press, plus one press for the way back when the flow closes. `auto` moves the light by itself. |
+| `interval` | Milliseconds each step stays lit with `drive: auto`, 800 to 6000. Default 2000. |
+| `repeat` | `once` (default) or `loop`, with `drive: auto` only. |
+
+`drive: auto` holds while the speaker timer is paused or the tab is hidden, starts again at step 1 when the slide is shown, and never runs with reduced motion, `?static` or in print, where every step shows lit and every arrow drawn. It cannot be combined with `build: items` (`E_SCHEMA_STEPS_TWO_DRIVERS`).
 
 ### `table`
 
 | Field | Rule |
 | --- | --- |
 | `title` | Optional, 10 words. |
-| `columns` | 2 to 5 headings, 6 words each. |
+| `columns` | 2 to 5 headings, 6 words each. A heading may be `""`, such as the top-left corner above a column of row labels: it renders as an empty header cell and raises no empty-text warning. Body cells may not be empty. |
 | `rows` | 1 to 6 rows. Each row has one cell per column, 6 words per cell. |
-| `highlight` | Optional column number, counted from 1. |
+| `highlight` | Optional column number, counted from 1, or a list of up to two. |
 
 ### `timeline`
 
@@ -221,10 +288,14 @@ Two columns.
 | Field | Rule |
 | --- | --- |
 | `title` | Optional, 10 words. |
-| `language` | Required, lowercase letters, digits and `+#.-`, 20 characters. |
-| `code` | Required, 14 lines, 60 characters per line, 1200 characters. Tabs allowed. Use a YAML block scalar (`code: |`). |
+| `language` | Required, lowercase letters, digits and `+#.-`, 20 characters. Highlighted: `typescript` (`ts`, `mts`, `cts`), `javascript` (`js`, `mjs`, `cjs`), `tsx` (`jsx`), `json` (`jsonc`), `yaml` (`yml`), `bash` (`sh`, `shell`, `zsh`, `console`), `python` (`py`), `go` (`golang`), `rust` (`rs`), `markdown` (`md`), `html` (`htm`), `css`, `sql`, `diff` (`patch`), `toml` and `dockerfile` (`docker`, `containerfile`). Any other name shows plain text. |
+| `filename` | Optional plain text, 40 characters, shown in the panel bar, for example `deployment.yaml`. The language stays on the right of the bar. |
+| `code` | Required, 28 lines, 80 characters per line, 1200 characters. Tabs allowed and drawn two columns wide. Use a YAML block scalar (`code: |`). |
 | `caption` | Optional, 20 words. |
-| `highlight` | Optional. A list of line numbers, counted from 1, at most 14, each inside the code, marks those lines. A step spec such as `1-3\|5\|7-9` makes one build step per group: the lines of the current group stay bright, all other lines dim to 40 percent. `,` joins parts of one group (`1,3\|5`), at most 8 groups. In print and PDF every line is visible and all highlighted lines are marked. A bad spec is `E_SCHEMA_HIGHLIGHT_SPEC`, a line past the end of the code is `E_SCHEMA_HIGHLIGHT_OUT_OF_RANGE`. |
+| `highlight` | Optional. A list of line numbers, counted from 1, at most 28, each inside the code, marks those lines. A step spec such as `1-3\|5\|7-9` makes one build step per group: the lines of the current group get the accent bar and tint, all other lines dim towards the comment colour and stay readable. `,` joins parts of one group (`1,3\|5`), at most 8 groups. In print and PDF every line is visible and all highlighted lines are marked. A bad spec is `E_SCHEMA_HIGHLIGHT_SPEC`, a line past the end of the code is `E_SCHEMA_HIGHLIGHT_OUT_OF_RANGE`. |
+| `callouts` | Optional list of 1 to 5 cards in a column right of the code. Each has `lines` (`"6"`, `"8,14"` or `"20-22"`, at most 4 parts, every line inside the code), `title` (4 words, 32 characters, inline text, shown in the code font) and `text` (12 words, 90 characters). A card shows its range (`line 6`, `lines 8, 14`, `lines 20 to 22`) and its lines get the accent bar while the rest dims. With a `highlight` step spec the steps decide what is lit, and a card lights up in the steps that share its lines. A bad `lines` value is `E_SCHEMA_CALLOUT_LINES`, a line past the end is `E_SCHEMA_CALLOUT_OUT_OF_RANGE`. |
+
+The code size follows the content: from 30 px for short code down to 22 px, the smallest size the browser lint accepts, chosen from the number of lines, the longest line and what else is on the slide. At 22 px a slide holds 28 lines without a title, 24 under a one-line title, 22 with a title and a caption. Next to callouts, a line holds 70 characters at 22 px. Code that does not fit at 22 px is never cut or scrolled: the schema refuses it with `E_SCHEMA_CODE_TOO_BIG`, whose fix states how many lines and characters this slide holds.
 
 ### `image`
 
@@ -256,7 +327,7 @@ YAML 1.2 reads `2024` as a number and `"2024"` as text, and both work as labels.
 
 ### `diagram`
 
-A Mermaid diagram, drawn at build time. See [charts and diagrams](../how-to/charts-and-diagrams.md).
+A Mermaid diagram. pnyx draws the flowchart subset itself and hands every other source to Mermaid at build time. See [charts and diagrams](../how-to/charts-and-diagrams.md).
 
 | Field | Rule |
 | --- | --- |
@@ -271,6 +342,19 @@ A Mermaid diagram, drawn at build time. See [charts and diagrams](../how-to/char
 | `title` | Optional, 10 words. |
 | `links` | 2 to 8 entries: `label` (6 words), `url` (https, mailto or relative), optional `note` (14 words). |
 
+### `list`
+
+Three to eight points that fill the slide: one column up to five items, two columns from six on.
+
+| Field | Rule |
+| --- | --- |
+| `title` | Optional, 10 words. |
+| `items` | 3 to 8 entries. |
+| `items[].text` | Required, 8 words, 80 characters. |
+| `items[].description` | Optional, 14 words, 100 characters: a quieter line under the point. |
+| `items[].icon` | Optional plain text, 24 characters: an icon name or a short glyph. |
+| `items[].tone` | Optional: `neutral`, `accent` (sets the point off), `good` (a check) or `bad` (a warning sign) when the item has no icon. |
+
 ### `qr`
 
 | Field | Rule |
@@ -284,16 +368,18 @@ A Mermaid diagram, drawn at build time. See [charts and diagrams](../how-to/char
 | Field | Rule |
 | --- | --- |
 | `title` | Optional, 10 words. |
-| `src` | A file inside the deck folder that ends in `.mp4` or `.webm`. Exactly one of `src`, `youtube` and `vimeo` is required (`E_SCHEMA_VIDEO_SOURCE`). |
+| `src` | A file inside the deck folder that ends in `.mp4` or `.webm` (`E_SCHEMA_VIDEO_FORMAT`). Exactly one of `src`, `youtube` and `vimeo` is required (`E_SCHEMA_VIDEO_SOURCE`). |
 | `youtube` | The 11 character video id, or a pasted `youtu.be`, `youtube.com/watch` or `youtube.com/embed` link (`E_SCHEMA_VIDEO_ID`). |
 | `vimeo` | The numeric id, quoted in YAML, or a pasted `vimeo.com` or `player.vimeo.com` link. |
-| `hash` | Optional, hex digits, 16 characters: the hash of an unlisted Vimeo video. |
+| `hash` | Optional, hex digits, 16 characters at most: the hash of an unlisted Vimeo video. Only with `vimeo` (`E_SCHEMA_VIDEO_ID`). |
 | `poster` | Optional picture inside the deck folder. It is the only picture shown before the click, because pnyx never asks a site for a thumbnail. |
-| `start`, `end` | Optional whole seconds from 0 to 36000. `end` must be larger than `start` (`E_SCHEMA_VIDEO_RANGE`). |
+| `start`, `end` | Optional whole seconds. `start` is 0 to 36000, `end` 1 to 36000 and must be larger than `start` (`E_SCHEMA_VIDEO_RANGE`). |
 | `autoplay` | Optional boolean for a local file. A site's player does not take it (`E_SCHEMA_VIDEO_AUTOPLAY`). Without `muted`, the browser may block it. |
 | `muted`, `loop` | Optional booleans for a local file. |
 | `caption` | Optional, 20 words. |
-| `frame` | Optional: `none`, `browser`, `device`, `shadow` or `round`. |
+| `frame`, `effect` | Optional, as on `image`. |
+
+A player of YouTube or Vimeo loads only after the owner accepted its host, see [network](#network).
 
 ### `demo`
 
@@ -301,11 +387,93 @@ A Mermaid diagram, drawn at build time. See [charts and diagrams](../how-to/char
 | --- | --- |
 | `title` | Optional, 10 words. |
 | `kicker` | Optional, 40 characters. |
-| `url` | https, or http for `localhost`, `127.0.0.1` and `[::1]`. No user name, no other scheme (`E_SCHEMA_DEMO_URL`). `url` or `app` is required (`E_SCHEMA_DEMO_TARGET`). |
-| `mode` | Optional: `window` (default) opens a new window, `embed` shows the page inside the deck once the owner accepted its host (`E_SCHEMA_DEMO_EMBED_URL` without a `url`). |
+| `url` | https, or http for `localhost`, `127.0.0.1` and `[::1]`, 300 characters. No user name, no other scheme (`E_SCHEMA_DEMO_URL`). `url` or `app` is required (`E_SCHEMA_DEMO_TARGET`). |
+| `mode` | Optional: `window` (default) opens a new window, `embed` shows the page inside the deck once the owner accepted its host, see [network](#network) (`E_SCHEMA_DEMO_EMBED_URL` without a `url`). |
 | `app` | Optional plain text, 40 characters: the program to switch to. It is a cue and pnyx never starts it. |
 | `text` | Optional, 18 words. |
+| `command` | Optional, a command to type during the demo, shown with a `$` prompt in the code font. Up to 3 lines of 44 characters, no tabs. It is shown only and never run. |
 | `qr` | Optional boolean. Needs an https `url` (`E_SCHEMA_DEMO_QR`). |
+
+### `scene`
+
+A free canvas at the trust level `strict`: nodes, edges, groups and lanes, packets that travel along edges and light the nodes they pass, and a timeline of steps. The renderer computes every position, path and keyframe at build time from these fields, so a scene is data and needs no grant. All motion is CSS, paused by the motion pause and off under reduced motion. How to use it is in [build a free, creative deck](../how-to/build-a-free-deck.md).
+
+| Field | Rule |
+| --- | --- |
+| `title` | Optional, 10 words. |
+| `caption` | Optional, 24 words: the line under the canvas until a step sets its own. |
+| `canvas` | Optional `{ w, h }` in canvas units: `w` 400 to 2000, `h` 200 to 1200. Default `{ w: 1600, h: 720 }`. The canvas keeps its aspect and fits the slide, and text sizes scale with it, never below 22 px. |
+| `layout` | Optional: `free` (default) and `row` put nodes without `at` in one row through the middle, `ring` on an ellipse, `grid` in rows, `lanes` in the bands of `lanes`. A node with `at` sits there in every layout. |
+| `lanes` | Optional, 1 to 5 `{ id, label, tone }`: horizontal bands with a label on the left, for `layout: lanes`. `E_SCHEMA_SCENE_LAYOUT` when `layout: lanes` has none. |
+| `nodes` | 1 to 24 nodes, see below. |
+| `edges` | Optional, up to 32 edges, see below. Cycles are allowed. |
+| `groups` | Optional, up to 6 `{ id, label, nodes, tone }`: a dashed frame around the member nodes. |
+| `packets` | Optional, up to 4 packets, see below. |
+| `steps` | Optional, up to 12 steps, see below. With `drive: click` each step is a build step of the slide. |
+| `drive` | Optional: `click` (default) moves the steps with the keys and the speaker page, `auto` moves them by a timer, which the motion pause holds. |
+| `interval` | Optional, 800 to 8000 ms per step with `drive: auto`. Default 2400. |
+| `repeat` | Optional: `once` (default) or `loop` with `drive: auto`. |
+| `summary` | Optional, 30 words: the one line that reduced motion shows in place of the step captions. |
+| `export` | Optional: `final` (default) or a step number from 0. Print, PDF and PNG show that state. `--with-steps` and `?step=` capture each step. |
+
+Ids of nodes, edges, groups, lanes and packets are slugs of up to 32 characters and share one name space (`E_SCHEMA_SCENE_DUPLICATE_ID`). Every reference must resolve (`E_SCHEMA_SCENE_REF`). A scene with its own steps cannot also use `build: items`, and `drive: auto` cannot either (`E_SCHEMA_SCENE_DRIVE`).
+
+A node:
+
+| Field | Rule |
+| --- | --- |
+| `id` | Required slug. |
+| `shape` | Optional: `rect` (default), `pill`, `circle`, `diamond`, `label` (text without a box), `image` or `slider`. |
+| `label`, `sub` | Optional, 6 and 12 words, inline Markdown. |
+| `number` | Optional badge, 4 characters, such as `1` or `A`. |
+| `image`, `alt` | A picture from the deck folder for `shape: image`, and its description. |
+| `at` | Optional `[x, y]`: the centre in canvas units, from -200 to 2200, so a node may sit partly outside on purpose. |
+| `size` | Optional `[w, h]`, 16 to 1400 each. Defaults depend on the shape. |
+| `lane` | Optional lane id. Without one a node sits in the first lane. |
+| `tone` | Optional: `accent`, `accent-alt`, `good`, `bad`, `muted` or `ink`. |
+| `style` | Optional: `solid`, `outline`, `dashed` or `ghost`. |
+| `enter` | Optional: `fade` (default), `pop`, `rise`, `draw` or `none`. It plays when the node comes on, at the slide entry or at the step that shows it. |
+| `idle` | Optional loop while on show: `pulse`, `halo` or `breathe`. |
+| `morph` | Optional slug. With `transition: morph` on the next slide, a node with the same `morph` id there flies from this place to that one. |
+| `effect` | Optional `{ kind, ms }`: `type` writes the label behind a caret, `scramble` settles it from random glyphs, `count` counts up to the number in it. `ms` is 200 to 4000. The real text is always the last frame. |
+| `before`, `after`, `value` | For `shape: slider`: the two panes `{ label, image }` and where the divider starts, 0 to 100. The presenter can drag the divider on the deck page, and a step can move it with `slider`. |
+
+An edge:
+
+| Field | Rule |
+| --- | --- |
+| `id` | Optional slug, needed only to show, hide or light the edge in a step. |
+| `from`, `to` | Required node ids. |
+| `route` | Optional: `line` (default), `orthogonal` (one bend, a diamond branches through its top and bottom), `curve`, `arc-over` or `arc-under` (a loop back over or under the nodes). |
+| `via` | Optional, up to 4 `[x, y]` points: the edge runs through them as straight lines. |
+| `arrow` | Optional: `end` (default), `start`, `both` or `none`. |
+| `tone`, `label` | Optional tone and a label of 3 words at the middle of the route. |
+| `dashed`, `flow`, `draw` | Optional booleans: a dashed line, a dash that keeps moving, a line that draws itself when it comes on. |
+
+A packet runs along a path of nodes. Each two neighbours on the path need an edge between them, in either direction (`E_SCHEMA_SCENE_ROUTE`):
+
+| Field | Rule |
+| --- | --- |
+| `id`, `path` | Required: a slug and 2 to 12 node ids. |
+| `mode` | Optional: `loop` (default), `once`, or `alternate`, which plays `path` and `alt` on every other lap. |
+| `alt` | The second path of `alternate`, 2 to 12 node ids. |
+| `speed` | Optional, 40 to 1200 canvas units per second. Default 220. |
+| `dwell` | Optional, 0 to 3000 ms of waiting inside every node it passes. |
+| `count`, `trail` | Optional: 1 to 4 copies spread over the lap, and 0 to 6 trail dots behind each. |
+| `tone` | Optional tone. |
+| `lights` | Optional boolean, default true: each node lights while the packet is inside it. |
+
+A step changes the scene. Step 1 is the first press of the arrow key, and the scene before it is the entry:
+
+| Field | Rule |
+| --- | --- |
+| `show`, `hide` | Ids of nodes, named edges or groups. A part that some step shows waits for it, every other part is there from the start. |
+| `highlight` | Ids that light up at this step only. |
+| `play` | Packet ids that start at this step. A packet no step plays runs from the entry. |
+| `caption` | 24 words, the line under the canvas from this step on. |
+| `slider` | 0 to 100: moves the divider of the slider node (`E_SCHEMA_SCENE_STEP` without one). |
+
+The build checks the geometry without a browser and warns, it never stops: `E_LINT_SCENE_OUTSIDE_CANVAS`, `E_LINT_SCENE_NODE_OVERLAP`, `E_LINT_SCENE_EDGE_CROSSES`, `E_LINT_SCENE_LABEL_FIT` and `E_LINT_SCENE_MOTION_DENSITY` (more than 16 moving things at once). The browser lint measures the text like on every other slide.
 
 ### `closing`
 
@@ -328,11 +496,16 @@ Needs `trust: extended`. A slide drawn by a project or theme layout, see [write 
 
 Fields: `layout` (the layout name), `data` (a mapping of field names to text, a list of text or a list of records, up to 24 fields). The layout's `layout.pnyx` says which fields it accepts and the limits.
 
+## Network
+
+A deck loads nothing from a network. The one exception is a `video` slide with `youtube` or `vimeo` and a `demo` slide with `mode: embed`, and only for a host that the owner accepted. The acceptance is never a deck field (a `network` key in a deck is an error). It comes from `--accept-network`, `PNYX_ACCEPT_NETWORK` or `network.accept` in `pnyx.config.yaml`, see the [CLI reference](cli.md#config-file). The deck page then gets a `frame-src` rule for the accepted hosts that a slide uses, see the [render API](render-api.md#options). Without an accepted host a video slide is a poster with a link and a demo in `embed` mode is the window button. A deck with `trust: custom` never gets a frame. The steps are in [embed video and live demos](../how-to/embed-video-and-demos.md#how-do-i-allow-a-host), the reasons in [design decisions](../explanation/design-decisions.md#network-access-for-video-and-demos).
+
 ## Checks beyond the schema
 
 Warnings do not stop a build. They use the `E_LINT_` codes:
 
 - A slide has no notes.
+- A cue in the notes is unknown, has no text, names an item the slide does not have (`[point 4]` on a slide with three items), or the notes of a slide hold more than 12 cues.
 - Two slides share an id.
 - A video has no poster, autoplays with sound, or shows more than ten minutes; a demo embeds a site that may refuse to be framed.
 - A text renders as nothing, for example `** **`.

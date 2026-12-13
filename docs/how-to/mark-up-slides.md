@@ -36,7 +36,7 @@ By default the audience page shows marks and drawings too. To keep marks private
 
 ## Hand them to an agent
 
-The menu has "Export marks". The Marks tab has "Copy as notes", which puts one checkbox line per mark on the clipboard (number and position from 0 to 1), and "Download", which saves `<deck>.marks.pnyx`, see [pnyx files](../reference/pnyx-files.md).
+The View tab of the Layout window and the command palette have "Export marks". The Marks tab has "Copy as notes", which puts one checkbox line per mark on the clipboard (number and position from 0 to 1), and "Download", which saves `<deck>.marks.pnyx`, see [pnyx files](../reference/pnyx-files.md).
 
 ```text
 ## Slide 4: The chart (#chart)

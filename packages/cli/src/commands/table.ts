@@ -4,11 +4,14 @@
 import { COMMANDS_A } from '../messages/commands-a';
 import { COMMAND_INIT } from '../messages/commands-init';
 import { COMMAND_NEW } from '../messages/commands-new';
+import { COMMAND_SKILL_INSTALL } from '../messages/commands-skill';
 import { COMMANDS_B } from '../messages/commands-b';
 import { COMMANDS_D } from '../messages/commands-d';
 import { COMMANDS_E } from '../messages/commands-e';
 import { COMMANDS_F } from '../messages/commands-f';
 import { COMMANDS_C } from '../messages/commands-c';
+import { COMMANDS_SCENE } from '../messages/commands-scene';
+import { ASPECT_OPTION, SCALE_OPTION, SIZE_OPTION } from '../messages/commands-stage';
 import type { CommandDef, OptionDef } from './types';
 
 /** Commands that render pages, so they accept the options for the pnyx mark. */
@@ -33,6 +36,12 @@ const MARK_OPTIONS: readonly OptionDef[] = [
   },
 ];
 
+/** Commands that render a deck and take `--aspect`. */
+const STAGED = new Set(['build', 'dev', 'present', 'lint', 'render', 'export pdf', 'export png']);
+
+/** Exports that take `--size`. `render` has its own `--size`, the browser window of each image. */
+const SIZED = new Set(['export pdf', 'export png']);
+
 /** Commands that build a deck and can show content from the network, once the owner accepted a host. */
 const NETWORKED = new Set(['build', 'dev', 'present', 'serve', 'lint']);
 
@@ -47,22 +56,37 @@ const NETWORK_OPTIONS: readonly OptionDef[] = [
   },
 ];
 
+/** Commands that build a deck, so the owner can set free mode for them with a flag. */
+const TRUST_OPTIONS: readonly OptionDef[] = [
+  {
+    name: 'trust',
+    type: 'string',
+    value: 'level',
+    summary:
+      'Free mode: build at this trust level, strict, extended or custom, without a grant in the deck, and cap a deck that asks for more. Fit, density and word limits become warnings above strict. Refused in an agent session. Env: PNYX_TRUST. Config: trust.default (strict or extended in a project file).',
+  },
+];
+
 /** Every command of the binary. Help, completion and the reference pages are generated from it. */
 export const COMMAND_TABLE: readonly CommandDef[] = [
   COMMAND_NEW,
   COMMAND_INIT,
+  COMMAND_SKILL_INSTALL,
   ...COMMANDS_A,
   ...COMMANDS_C,
   ...COMMANDS_B,
   ...COMMANDS_D,
   ...COMMANDS_E,
   ...COMMANDS_F,
+  ...COMMANDS_SCENE,
 ].map((def) => ({
   ...def,
   options: [
     ...def.options,
+    ...(STAGED.has(def.name) ? [ASPECT_OPTION, SCALE_OPTION] : []),
+    ...(SIZED.has(def.name) ? [SIZE_OPTION] : []),
     ...(MARKED.has(def.name) ? MARK_OPTIONS : []),
-    ...(NETWORKED.has(def.name) ? NETWORK_OPTIONS : []),
+    ...(NETWORKED.has(def.name) ? [...NETWORK_OPTIONS, ...TRUST_OPTIONS] : []),
   ],
 }));
 
@@ -98,6 +122,18 @@ export const GLOBAL_OPTIONS: readonly OptionDef[] = [
     type: 'boolean',
     summary: 'Do not print the logo.',
     env: 'PNYX_BANNER=false',
+  },
+  {
+    name: 'no-animation',
+    type: 'boolean',
+    summary: 'No spinners, no banner reveal, no lines that update in place.',
+    env: 'PNYX_ANIMATION=false',
+  },
+  {
+    name: 'ascii',
+    type: 'boolean',
+    summary: 'Draw with ASCII characters only, for terminals without Unicode.',
+    env: 'PNYX_ASCII=true',
   },
   { name: 'cwd', type: 'string', value: 'dir', summary: 'Run as if started in this folder.' },
   {

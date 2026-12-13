@@ -1,0 +1,12 @@
+{
+  "dawn": { "kind": "rays", "colors": ["#F4D9B0", "#E9A66B", "#FFF3DF", "#FFE2A8"], "seed": 3, "x": 0.7, "y": 0.4 },
+  "city": { "kind": "skyline", "colors": ["#F2C9A0", "#C98F8A", "#8E7A9B", "#5E5578", "#2F2B3F", "#FFE2A8"], "seed": 7 },
+  "paper": { "kind": "paper", "colors": ["#F2EBDD", "#D9CDB4"], "seed": 1 },
+  "warm": { "kind": "mesh", "colors": ["#F0D9C4", "#E7A98A", "#D8A23E", "#C2502A"], "seed": 2 },
+  "cool": { "kind": "mesh", "colors": ["#EFE6D4", "#A9C2CF", "#E7B9A4"], "seed": 5 },
+  "fields": { "kind": "grid", "colors": ["#B79B73", "#A8B36A", "#8E9F58", "#C27B3C", "#D9C28A"], "cols": 14, "rows": 8, "stripes": true },
+  "canopy": { "kind": "bokeh", "colors": ["#1A3326", "#2E4A3B", "#CFE0A8", "#8FB36A", "#F2EBDD"], "seed": 5, "count": 70 },
+  "sea": { "kind": "waves", "colors": ["#C9D9E0", "#E9EEEE", "#6F94A6", "#5B8296", "#4B7188"], "seed": 6 },
+  "hills": { "kind": "hills", "colors": ["#F6D7A8", "#E9B78B", "#B5A57A", "#8E9F58", "#5F7A4A", "#3A5A3E"], "seed": 3, "lines": true },
+  "mist": { "kind": "mist", "colors": ["#A9C2CF", "#DDE6E6", "#F6F4EE"], "seed": 4 }
+}

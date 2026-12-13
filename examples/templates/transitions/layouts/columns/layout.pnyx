@@ -1,0 +1,14 @@
+pnyx: layout
+v: 1
+name: columns
+title: Columns
+description: "A heading over a picture and up to four numbered columns that arrive as build steps."
+fields:
+  chapter: { type: text, max: 40 }
+  transition: { type: text, max: 20 }
+  tone: { type: text, max: 6 }
+  veilSide: { type: text, max: 14 }
+  kicker: { type: text, max: 80 }
+  heading: { type: list, maxItems: 3, max: 60 }
+  numerals: { type: text, max: 6 }
+  columns: { type: items, fields: [title, text], maxItems: 4 }

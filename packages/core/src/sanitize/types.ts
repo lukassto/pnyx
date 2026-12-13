@@ -7,7 +7,7 @@ import type { ExtendCode } from '../messages/codes';
 export interface SanitizeProblem {
   readonly code: Extract<
     ExtendCode,
-    'E_TRUST_HTML_TAG' | 'E_TRUST_HTML_ATTR' | 'E_TRUST_HTML_LIMIT'
+    'E_TRUST_HTML_TAG' | 'E_TRUST_HTML_ATTR' | 'E_TRUST_HTML_STYLE' | 'E_TRUST_HTML_LIMIT'
   >;
   readonly params: Readonly<Record<string, string>>;
 }

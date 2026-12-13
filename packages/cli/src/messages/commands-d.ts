@@ -35,6 +35,16 @@ export const COMMANDS_D: readonly CommandDef[] = [
     json: '{ layouts: [{ type, source, fields }] }',
   },
   {
+    name: 'layout show',
+    summary: 'Print the fields of one slide type and a valid deck.md block to copy.',
+    description:
+      'Read this for each slide type you use instead of the whole layout reference. A trailing ? marks an optional field. An unknown type names the nearest one.',
+    args: [{ name: 'type', required: true, summary: 'Slide type, such as table or cards.' }],
+    options: [],
+    examples: ['pnyx layout show table'],
+    json: '{ type, fields: [{ name, required, shape }], block }',
+  },
+  {
     name: 'layout new',
     summary: 'Create a layout folder with layout.pnyx, layout.html and layout.css.',
     args: [{ name: 'name', required: true, summary: 'Layout name.' }],
@@ -70,7 +80,7 @@ export const COMMANDS_D: readonly CommandDef[] = [
         name: 'name',
         required: true,
         summary:
-          'One of config, deck, frontmatter, slide, theme, template, layout, marks, session, batch, settings.',
+          'One of config, deck, frontmatter, slide, theme, template, layout, marks, session, batch, settings, presenter-layout.',
       },
     ],
     options: [],
@@ -102,7 +112,7 @@ export const COMMANDS_D: readonly CommandDef[] = [
   },
   {
     name: 'mcp',
-    summary: 'Start the MCP server from @pnyx/mcp.',
+    summary: 'Start the MCP server from `@pnyx/mcp`.',
     description: 'Runs over stdio. Prints how to install the package when it is missing.',
     args: [],
     options: [],

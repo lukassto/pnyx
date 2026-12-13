@@ -20,7 +20,6 @@ const labels = JSON.stringify({ updated: ui('devUpdated'), reload: ui('devReload
 export const LIVE_JS = `(() => {
   const L = ${labels};
   const root = document.documentElement;
-  const es = new EventSource('${P.reload}');
   const host = document.createElement('div');
   host.setAttribute('role', 'status');
   host.style.cssText = 'position:fixed;right:16px;bottom:16px;z-index:2147483647;font:14px system-ui,sans-serif';
@@ -43,6 +42,8 @@ export const LIVE_JS = `(() => {
   let waiting = false;
   new MutationObserver(() => { if (waiting && !root.hasAttribute('${DIRTY}')) reload(); })
     .observe(root, { attributes: true, attributeFilter: ['${DIRTY}'] });
+  // The stream opens after the load event and once idle, so the tab stops showing that it loads.
+  const listen = (es) => {
   es.addEventListener('toast', (e) => { const m = JSON.parse(e.data); toast(m.text, m.bad); });
   es.addEventListener('reload', (e) => {
     if (root.hasAttribute('${DIRTY}')) {
@@ -53,5 +54,10 @@ export const LIVE_JS = `(() => {
     toast(JSON.parse(e.data).text, false);
     setTimeout(reload, ${CLI_DEFAULTS.clicker.reloadDelayMs});
   });
+  };
+  const open = () => listen(new EventSource('${P.reload}'));
+  const start = () => (window.requestIdleCallback ? requestIdleCallback(open, { timeout: 1000 }) : setTimeout(open, 0));
+  if (document.readyState === 'complete') start();
+  else addEventListener('load', start, { once: true });
 })();
 `;

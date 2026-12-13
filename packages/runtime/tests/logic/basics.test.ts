@@ -5,7 +5,7 @@ import { gateRepeat, repeatInterval } from '../../src/logic/repeat';
 import { stepsOf } from '../../src/logic/steps';
 import { mapKey, shouldIgnoreKey } from '../../src/logic/keys';
 import { navReduce } from '../../src/logic/nav';
-import { ASPECTS, fitStage } from '../../src/logic/stage';
+import { ASPECTS, chromeScale, fitStage } from '../../src/logic/stage';
 import { maxBuild, parseTransition } from '../../src/logic/hooks';
 
 const limits = { total: 4, steps: [0, 2, 0, 1] };
@@ -75,6 +75,29 @@ describe('stage fit', () => {
     expect(tall.scale).toBeCloseTo(500 / a.w);
     expect(tall.x).toBeCloseTo(0);
   });
+  it('covers the window when the canvas differs only by the rounding of its units', () => {
+    // A 1728 x 1117 window gets a 2560 x 1655 canvas: 1727.8 px wide when contained.
+    const contained = fitStage(1728, 1117, 2560, 1655);
+    expect(contained.x).toBeGreaterThan(0);
+    const covered = fitStage(1728, 1117, 2560, 1655, true);
+    expect(covered.scale * 2560).toBeGreaterThanOrEqual(1728);
+    expect(covered.scale * 1655).toBeGreaterThanOrEqual(1117);
+    expect(covered.x).toBeLessThanOrEqual(0);
+    expect(covered.y).toBeLessThanOrEqual(0);
+  });
+  it('still letterboxes a canvas of another shape when covering', () => {
+    const fit = fitStage(3840, 1440, 3456, 1440, true);
+    expect(fit.scale).toBeCloseTo(1);
+    expect(fit.x).toBeCloseTo(192);
+  });
+  it('grows the chrome with the window height, between 1 and 1.6', () => {
+    expect(chromeScale(900)).toBe(1);
+    expect(chromeScale(600)).toBe(1);
+    expect(chromeScale(1440)).toBeCloseTo(1.6);
+    expect(chromeScale(2160)).toBe(1.6);
+    expect(chromeScale(1117)).toBeGreaterThan(1.2);
+    expect(chromeScale(0)).toBe(1);
+  });
   it('returns zero for empty viewports', () => {
     expect(fitStage(0, 100, 1920, 1080).scale).toBe(0);
   });
@@ -99,8 +122,8 @@ describe('grid', () => {
 
 describe('mapKey', () => {
   it('maps clicker keys', () => {
-    expect(mapKey({ key: 'PageDown' }, 'deck')).toEqual({ t: 'nav', to: 'next' });
-    expect(mapKey({ key: 'PageUp' }, 'deck')).toEqual({ t: 'nav', to: 'prev' });
+    expect(mapKey({ key: 'PageDown' }, 'deck')).toEqual({ t: 'nav', to: 'next', via: 'page' });
+    expect(mapKey({ key: 'PageUp' }, 'deck')).toEqual({ t: 'nav', to: 'prev', via: 'page' });
     expect(mapKey({ key: '.' }, 'deck')).toEqual({ t: 'blackout', mode: 'black' });
     expect(mapKey({ key: 'F5' }, 'deck')).toEqual({ t: 'fullscreen' });
     expect(mapKey({ key: 'Escape' }, 'deck')).toEqual({ t: 'escape' });

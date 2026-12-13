@@ -31,7 +31,7 @@ describe('pnyx init', () => {
   it('says so when no agent is found', async () => {
     const r = await run(['init', '--yes']);
     expect(r.out).toContain('No supported agent found on PATH');
-    expect(r.out).toContain('pass  the MCP server starts and lists 8 tools');
+    expect(r.out).toContain('pass  the MCP server of this install starts and lists 8 tools');
     expect(r.code).toBe(0);
   });
   it('says in one line that a batch shim is not run and shows the command', async () => {
@@ -40,7 +40,7 @@ describe('pnyx init', () => {
       reply: () => ({ code: null, shim: true }),
     });
     expect(r.out).toContain(
-      '- Claude Code: not run: this agent is a Windows batch shim and pnyx does not start it. Run this in your own terminal: claude mcp add --scope user pnyx -- npx -y @pnyx/cli mcp',
+      '- Claude Code: not run: this agent is a Windows batch shim and pnyx does not start it. Run this in your own terminal: `claude mcp add --scope user pnyx -- npx -y @pnyx/cli mcp`',
     );
     expect(r.code).toBe(0);
   });

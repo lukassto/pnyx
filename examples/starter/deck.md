@@ -35,7 +35,10 @@ items:
 :::
 
 Notes:
-Six short parts. The slide types are the longest.
+Six short parts.
+[point 1] Start with the first line.
+The slide types are the longest.
+[point 3] Name this line when you get there.
 
 ---
 
@@ -47,6 +50,8 @@ kicker: Part one
 
 Notes:
 Set up the problem before the solution.
+[ask] Who here has tried to review a slide file in a pull request?
+[pause 5s]
 
 ---
 
@@ -57,6 +62,7 @@ text: A deck you can *diff*, review and generate is a deck you can trust.
 
 Notes:
 Slides in binary files cannot be reviewed. Text can.
+[do] Open deck.md next to the deck and show one changed line.
 
 ---
 
@@ -76,6 +82,8 @@ cards:
 
 Notes:
 Each idea answers a problem with slide tools you may know.
+[point 1] One file, then the other two in order.
+[point 3] Pause on safety, it raises questions.
 
 ---
 
@@ -284,6 +292,28 @@ Links may be https, mailto or relative.
 
 ---
 
+::: list
+id: before-you-present
+title: Before you present
+items:
+  - text: Validate the deck
+    description: Every problem comes with a fix hint.
+    icon: check
+  - text: Rehearse with the notes page
+    description: The timer shows how far ahead or behind you are.
+    icon: timer
+  - text: Keep one idea per slide
+    tone: accent
+  - text: Check the room
+    description: Test the projector and the clicker early.
+    icon: monitor
+:::
+
+Notes:
+A list slide fills the frame with three to eight points.
+
+---
+
 ::: qr
 id: try-it
 title: Try it
@@ -306,6 +336,60 @@ text: Open the page, then press U to come back to this slide.
 
 Notes:
 This slide is only an example: replace the address with your own demo, or delete the slide. The Open demo button opens a new window. Press U to open it from the keyboard.
+
+---
+
+::: scene
+id: how-a-build-flows
+title: How a build flows
+canvas:
+  w: 1600
+  h: 520
+layout: row
+nodes:
+  - id: write
+    shape: pill
+    label: deck.md
+  - id: check
+    shape: pill
+    label: Validate
+  - id: draw
+    shape: pill
+    label: Render
+  - id: show
+    shape: pill
+    label: Present
+edges:
+  - from: write
+    to: check
+  - from: check
+    to: draw
+  - from: draw
+    to: show
+  - id: back
+    from: show
+    to: write
+    route: arc-under
+    label: edit
+    dashed: true
+packets:
+  - id: change
+    path:
+      - write
+      - check
+      - draw
+      - show
+    trail: 3
+steps:
+  - caption: A change starts as text.
+  - highlight:
+      - draw
+    caption: The renderer draws the slides.
+summary: Text goes in, a checked and rendered deck comes out, and edits loop back.
+:::
+
+Notes:
+A scene draws boxes, lines and a moving dot from data, at the strict trust level. Press the arrow key to walk through its two steps.
 
 ---
 

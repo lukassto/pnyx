@@ -1,0 +1,15 @@
+:scope .pnx-slide{background:radial-gradient(ellipse 60% 50% at 92% -8%,color-mix(in srgb,var(--pnx-accent) 22%,transparent),transparent 70%),radial-gradient(ellipse 50% 45% at -6% 108%,color-mix(in srgb,var(--pnx-accent-alt) 16%,transparent),transparent 70%),var(--pnx-bg)}
+:scope .pnx-slide::before{content:"";position:absolute;inset:-12%;background:radial-gradient(ellipse 34% 30% at 18% 14%,color-mix(in srgb,var(--pnx-accent) 14%,transparent),transparent 70%);animation:breathe 16s ease-in-out infinite alternate;pointer-events:none}
+@keyframes breathe{from{opacity:.4;transform:scale(1)}to{opacity:.9;transform:scale(1.05)}}
+@media (prefers-reduced-motion:reduce){:scope .pnx-slide::before{animation:none}}
+:scope .pnx-heading{font-weight:300;letter-spacing:-.025em;line-height:1.16}
+:scope .pnx-heading strong{font-weight:800}
+:scope .pnx-hero{font-weight:300;letter-spacing:-.035em}
+:scope .pnx-hero strong{font-weight:800}
+:scope :is(.pnx-hero,.pnx-heading,.pnx-statement-text) em{background:linear-gradient(100deg,var(--pnx-accent),var(--pnx-accent-alt));-webkit-background-clip:text;background-clip:text;color:transparent}
+:scope .pnx-head{border-bottom:1px solid var(--pnx-line)}
+:scope .pnx-kicker{letter-spacing:.32em;color:var(--pnx-accent-alt)}
+:scope :is(.pnx-card,.pnx-side,.pnx-step){background:linear-gradient(170deg,color-mix(in srgb,var(--pnx-surface) 92%,transparent),color-mix(in srgb,var(--pnx-bg-alt) 80%,transparent));border:1px solid color-mix(in srgb,var(--pnx-accent) 30%,var(--pnx-line));box-shadow:0 0 0 1px color-mix(in srgb,var(--pnx-accent) 8%,transparent),0 24px 60px -36px color-mix(in srgb,var(--pnx-accent) 55%,transparent)}
+:scope :is(.pnx-card,.pnx-side)[data-tone="good"]{border-color:color-mix(in srgb,var(--pnx-good) 55%,transparent);box-shadow:0 0 42px -18px color-mix(in srgb,var(--pnx-good) 70%,transparent)}
+:scope :is(.pnx-card,.pnx-side)[data-tone="bad"]{border-color:color-mix(in srgb,var(--pnx-bad) 55%,transparent);box-shadow:0 0 42px -18px color-mix(in srgb,var(--pnx-bad) 70%,transparent)}
+:scope .pnx-value{background:linear-gradient(100deg,var(--pnx-accent),var(--pnx-accent-alt));-webkit-background-clip:text;background-clip:text;color:transparent;font-family:var(--pnx-font-mono)}

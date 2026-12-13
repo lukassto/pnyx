@@ -11,6 +11,8 @@ import type { MessageParams } from './format';
 export const HINTS = {
   removeOrSpell: 'Remove it or check the spelling.',
   didYouMean: 'Did you mean "{near}"?',
+  allowedHere: ' Allowed here: {keys}.',
+  allowedSlide: ' Fields of a {type} slide: {keys}, plus id, notes and the look fields.',
   belongsInside: '"{key}" belongs inside "{parent}", not next to "op". Put it there.',
   shape: ' It takes the keys {keys}. Example: {example}.',
 } as const;

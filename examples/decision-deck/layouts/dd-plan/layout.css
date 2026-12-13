@@ -1,0 +1,12 @@
+.timeline{position:relative;height:160px;margin:20px 0 40px}
+.phase{position:absolute;top:34px;height:122px;border-radius:14px;padding:18px 22px;font:720 27px/1.15 var(--disp);color:#05060a;overflow:hidden}
+.phase small{display:block;font:500 16px/1.3 var(--mono);opacity:.78;margin-top:6px}
+.weeks{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;font:400 16px/1 var(--mono);color:var(--mute)}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.metric{border:1px solid var(--line);border-radius:14px;padding:24px 28px;background:var(--panel);transition:border-color .3s,transform .3s var(--ease)}
+.metric:hover{border-color:var(--line2);transform:translateY(-4px)}
+.metric .lbl{font-size:16px}
+.metric b{display:block;font:760 44px/1.05 var(--disp);letter-spacing:-.03em;margin:10px 0 10px}
+.metric b span{font:inherit;color:inherit}
+.metric > span{font:400 20px/1.38 var(--disp);color:#b9bdc9}
+.metrics-wrap{position:relative}.metrics-gh{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);gap:22px}.metrics-gh .gh{border:2px dashed rgba(255,255,255,.1);border-radius:14px}.metrics{position:relative}

@@ -67,8 +67,26 @@ const TEMPLATES: Readonly<Record<string, Record<string, unknown>>> = {
       { label: 'Second link', url: 'https://example.com/two' },
     ],
   },
+  list: {
+    title: 'Three points',
+    items: [{ text: 'First point' }, { text: 'Second point' }, { text: 'Third point' }],
+  },
   qr: { title: 'Scan to open', url: 'https://example.com' },
   demo: { title: 'Live demo', app: 'Terminal', text: 'Say what to switch to.' },
+  scene: {
+    title: 'How it flows',
+    layout: 'row',
+    nodes: [
+      { id: 'start', label: 'Start' },
+      { id: 'work', label: 'Work' },
+      { id: 'done', label: 'Done' },
+    ],
+    edges: [
+      { from: 'start', to: 'work' },
+      { from: 'work', to: 'done' },
+    ],
+    packets: [{ id: 'dot', path: ['start', 'work', 'done'] }],
+  },
   closing: { title: 'Thank you', text: 'Questions are welcome' },
 };
 

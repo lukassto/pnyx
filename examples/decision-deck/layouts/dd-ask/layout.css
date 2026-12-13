@@ -1,0 +1,19 @@
+.seal{position:absolute;right:130px;top:270px;width:600px;height:600px}
+.seal .ring{stroke-dasharray:1600;stroke-dashoffset:1600}
+.seal.go .ring{animation:sealdraw 1.4s cubic-bezier(.7,0,.2,1) forwards}
+@keyframes sealdraw{to{stroke-dashoffset:0}}
+.seal .tick{stroke-dasharray:420;stroke-dashoffset:420}
+.seal.go .tick{animation:sealdraw 0.8s cubic-bezier(.6,0,.2,1) .9s forwards}
+.seal .ray{transform-box:fill-box;transform-origin:50% 50%;opacity:0}
+.seal.go .ray{animation:ray 1.2s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(1.4s + var(--k)*20ms)}
+@keyframes ray{0%{opacity:0;transform:translate(0,0) scale(.2)}30%{opacity:1}100%{opacity:0;transform:translate(var(--rx),var(--ry)) scale(1)}}
+.seal .stamp{opacity:0;transform-box:fill-box;transform-origin:50% 50%}
+.seal.go .stamp{animation:stamp .5s cubic-bezier(.3,1.5,.5,1) 1.5s forwards}
+@keyframes stamp{from{opacity:0;transform:scale(2.4) rotate(-14deg)}to{opacity:1;transform:scale(1) rotate(-8deg)}}
+.asklist{margin:34px 0 0;padding:0;list-style:none;max-width:1060px}
+.asklist li{display:grid;grid-template-columns:60px 1fr;gap:12px;font:400 31px/1.35 var(--disp);color:#cdd1db;padding:21px 0;border-top:1px solid var(--line)}
+.asklist li b{color:var(--ink)}
+.asklist .n{font:700 22px/1.4 var(--mono);color:var(--o2)}
+.dd-approve{margin-top:30px;font-size:20px;padding:16px 30px;border-color:var(--o2);color:var(--o2)}
+.shard{position:absolute;width:10px;height:26px;border-radius:3px;pointer-events:none}
+.ask-h{max-width:1100px}.ask-big{font-size:230px;margin:18px 0 6px}.asklist{counter-reset:li}.asklist li{counter-increment:li}.dd-n::before{content:counter(li,decimal-leading-zero)}.dd-approve{margin-top:30px;font-size:20px;padding:16px 30px;border-color:var(--o2);color:var(--o2)}

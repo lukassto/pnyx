@@ -24,6 +24,9 @@ css:
       mint: '#2dd4bf'
       mint-alt: '#34d399'
       ink-soft: '#111'
+      live-red: '#ff1f3d'
+      amber: '#f59e0b'
+      yellow: '#ffe14d'
     # Roles that look the same in every scheme.
     fixed:
       # The blank screens and the chips that stand for them.
@@ -46,6 +49,12 @@ css:
       pointer-halo: var(--pnx-chrome-tone-white)
       pointer-white-fill: var(--pnx-chrome-tone-white)
       pointer-white-halo: var(--pnx-chrome-tone-ink-soft)
+      # The badge of the speaker page's tab icon: loud, so the tab stands out among many. Running,
+      # paused, not started, and the ring that sets it off (white when the talk is over time).
+      live: var(--pnx-chrome-tone-live-red)
+      live-paused: var(--pnx-chrome-tone-amber)
+      live-idle: var(--pnx-chrome-tone-grey)
+      live-ring: var(--pnx-chrome-tone-white)
     # The deck variable that `auto` reads for each token. The scheme value is its fallback, so a page
     # without a deck theme still looks right.
     follow:
@@ -62,7 +71,7 @@ css:
       accent-alt: --pnx-accent-alt
     # The deck owns its accent, so these follow the deck even when the appearance is forced.
     followAlways: [accent, accent-alt]
-    # One value per scheme and token. To add a scheme, add a block here with all thirteen tokens and a
+    # One value per scheme and token. To add a scheme, add a block here with all eighteen tokens and a
     # selector in scripts/chrome-tokens.mjs. No stylesheet changes.
     schemes:
       # `auto` without deck colours, in a dark setting: the default of a page that has no theme.
@@ -80,6 +89,11 @@ css:
         accent-alt: var(--pnx-chrome-tone-mint-alt)
         shadow: '#000'
         overlay: rgb(0 0 0 / 0.5)
+        cue-do: '#60a5fa'
+        cue-ask: '#c084fc'
+        cue-point: '#fb923c'
+        cue-pause: '#fbbf24'
+        cue-demo: '#f472b6'
       light:
         bg: '#f5f6f8'
         bg-alt: '#eceef2'
@@ -94,6 +108,11 @@ css:
         accent-alt: var(--pnx-chrome-tone-mint-alt)
         shadow: '#000'
         overlay: rgb(0 0 0 / 0.5)
+        cue-do: '#1d4ed8'
+        cue-ask: '#7e22ce'
+        cue-point: '#c2410c'
+        cue-pause: '#a16207'
+        cue-demo: '#be185d'
       dark:
         bg: '#0f1114'
         bg-alt: '#16191e'
@@ -108,12 +127,152 @@ css:
         accent-alt: var(--pnx-chrome-tone-mint-alt)
         shadow: '#000'
         overlay: rgb(0 0 0 / 0.5)
+        cue-do: '#60a5fa'
+        cue-ask: '#c084fc'
+        cue-point: '#fb923c'
+        cue-pause: '#fbbf24'
+        cue-demo: '#f472b6'
+    # Skins of the speaker page: a full set of colours each, set by the `skin` setting on top of any
+    # appearance. Calm is the appearance itself and has no block. A skin never follows the deck.
+    skins:
+      studio:
+        bg: '#07080a'
+        bg-alt: '#0d0f13'
+        surface: '#121419'
+        text: '#f4f5f7'
+        muted: '#9aa0ab'
+        dim: '#5d636e'
+        border: '#22262e'
+        success: '#5eead4'
+        danger: '#ff5d73'
+        accent: '#ff7a1a'
+        accent-alt: '#ffb15c'
+        shadow: '#000'
+        overlay: rgb(0 0 0 / 0.6)
+        cue-do: '#7cc4ff'
+        cue-ask: '#d0a5ff'
+        cue-point: '#ffa35c'
+        cue-pause: '#ffd166'
+        cue-demo: '#ff8fc7'
+      contrast:
+        bg: '#000'
+        bg-alt: '#000'
+        surface: '#000'
+        text: '#fff'
+        muted: '#fff'
+        dim: '#d0d0d0'
+        border: '#fff'
+        success: '#00ff7f'
+        danger: '#ff4d4d'
+        accent: var(--pnx-chrome-tone-yellow)
+        accent-alt: var(--pnx-chrome-tone-yellow)
+        shadow: '#000'
+        overlay: rgb(0 0 0 / 0.8)
+        cue-do: '#66b3ff'
+        cue-ask: '#e0a3ff'
+        cue-point: '#ffa64d'
+        cue-pause: '#ffe14d'
+        cue-demo: '#ff8fd0'
+  # The speaker page interface. The generator writes these into packages/runtime/css/ui-tokens.css
+  # as `--pnx-ui-*` custom properties. A theme is a neutral ramp, two line strengths, three text
+  # levels, a shadow, a highlight and the lightness of the accent and the cues; every other colour
+  # of the interface is derived from these in the stylesheets. The deck page never reads them.
+  ui:
+    # Colours that look the same in every theme.
+    fixed:
+      danger: oklch(66% 0.2 25)
+      warn: oklch(78% 0.15 80)
+      idle: oklch(62% 0.01 265)
+      # The round thumb of a switch and a slider: white in both states and every theme.
+      knob: '#fff'
+      knob-ring: oklch(0% 0 0 / 0.18)
+      knob-shadow: oklch(0% 0 0 / 0.4)
+      knob-shadow-soft: oklch(0% 0 0 / 0.18)
+      track-on-ring: oklch(0% 0 0 / 0.12)
+      # Small labels drawn over slide thumbnails.
+      badge-bg: oklch(0% 0 0 / 0.55)
+      badge-ink: '#fff'
+      # The colour mixed into a primary button on hover.
+      lift: '#fff'
+      # The ring around marks and pins on a preview.
+      mark-ring: '#fff'
+      mark-shadow: oklch(0% 0 0 / 0.53)
+    themes:
+      graphite:
+        bg-0: oklch(15.5% 0.006 265)
+        bg-1: oklch(18.5% 0.007 265)
+        bg-2: oklch(22% 0.008 265)
+        bg-3: oklch(27% 0.009 265)
+        line-1: oklch(100% 0 0 / 0.07)
+        line-2: oklch(100% 0 0 / 0.13)
+        text-1: oklch(96% 0.004 265)
+        text-2: oklch(77% 0.008 265)
+        text-3: oklch(58% 0.01 265)
+        shadow: oklch(0% 0 0 / 0.5)
+        hi: oklch(100% 0 0 / 0.06)
+        slide-bg: oklch(12% 0.004 265)
+        accent-l: '0.7'
+        cue-l: '0.76'
+        scheme: dark
+      midnight:
+        bg-0: oklch(13.5% 0.03 262)
+        bg-1: oklch(17% 0.035 262)
+        bg-2: oklch(21% 0.04 262)
+        bg-3: oklch(26% 0.042 262)
+        line-1: oklch(85% 0.05 262 / 0.1)
+        line-2: oklch(85% 0.05 262 / 0.18)
+        text-1: oklch(96% 0.01 262)
+        text-2: oklch(77% 0.025 262)
+        text-3: oklch(60% 0.03 262)
+        shadow: oklch(5% 0.05 262 / 0.65)
+        hi: oklch(100% 0.02 262 / 0.07)
+        slide-bg: oklch(11% 0.03 262)
+        accent-l: '0.72'
+        cue-l: '0.78'
+        scheme: dark
+      paper:
+        bg-0: oklch(96.8% 0.003 250)
+        bg-1: oklch(100% 0 0)
+        bg-2: oklch(94.5% 0.004 250)
+        bg-3: oklch(91% 0.006 250)
+        line-1: oklch(0% 0 0 / 0.08)
+        line-2: oklch(0% 0 0 / 0.15)
+        text-1: oklch(21% 0.01 250)
+        text-2: oklch(42% 0.012 250)
+        text-3: oklch(58% 0.012 250)
+        shadow: oklch(30% 0.03 250 / 0.28)
+        hi: oklch(100% 0 0 / 0.8)
+        slide-bg: oklch(22% 0.01 250)
+        accent-l: '0.55'
+        cue-l: '0.5'
+        scheme: light
 
 shared:
-  # The stage at 1920 px wide. Render lays out on it and lint judges against it.
+  # Fixed frames for older projectors and fixed-format exports: 1920 design units wide, with the
+  # height of each shape. Render lays out on them and lint judges against them.
   stage:
     width: 1920
     heights: { '16:9': 1080, '16:10': 1200, '4:3': 1440 }
+    # The fill stage, the default, is the window: it takes the window's shape between `narrowest`
+    # and `widest` (width:height), and beyond them the theme background runs to the window edges.
+    # Layouts are sized in design units. `canvas` is the smallest canvas in units at typeScale 1: a
+    # wider window widens it, a taller window makes it taller, and typeScale divides it, so text
+    # grows with a higher typeScale. Each `density` sets typeScale and the inset of the content
+    # from every edge as a share of the stage width. `measure` caps a line of running text in em,
+    # `type` holds the heading sizes in units. Exports, print and the speaker preview use the
+    # window size `export` unless a size is given, and lint measures at each window of `lint`.
+    fill:
+      canvas: [2560, 1440]
+      narrowest: [4, 3]
+      widest: [12, 5]
+      density:
+        compact: { scale: 0.9, side: 0.015 }
+        comfortable: { scale: 1, side: 0.018 }
+        roomy: { scale: 1.25, side: 0.05 }
+      measure: 38
+      type: { hero: 96, statement: 92, title: 80 }
+      export: [2560, 1440]
+      lint: [[1440, 900], [1728, 1117], [2560, 1440], [3440, 1440], [390, 844]]
     # Safe area in px. The footer lives in the bottom margin.
     safe: { x: 96, top: 80, bottom: 80, footer: 56 }
 
@@ -147,13 +306,15 @@ render:
   # Fixed colours of surfaces that no theme restyles: the QR card is always dark on light so scanners read it.
   # `shade` and `shadeCool` tint the drop shadows (black, and a blue-black for the light theme).
   colour: { paper: '#fff', ink: '#000', shade: '#000', shadeCool: '#0f172a' }
-  # The pnyx mark in the corner of every slide, in px at 1920 wide.
+  # The pnyx mark in the corner of every slide, in px at 1920 wide: the logo and the word side by side,
+  # in the muted text colour of the theme, on the baseline of the slide number. On a fill stage every
+  # size grows with the canvas width (see `--pnx-k`), so the mark keeps its share of the slide.
   mark:
-    offset: { bottom: 20, top: 16 }
-    logoHeight: 36
-    gap: 4
-    fontSize: 20
-    opacity: 0.6
+    offset: { bottom: 26, top: 16 }
+    logoHeight: 34
+    gap: 12
+    fontSize: 24
+    opacity: 0.8
     # The highest z-index there is, so a slide stylesheet cannot cover the mark.
     zIndex: 2147483647
   themes:
@@ -176,7 +337,7 @@ render:
         bgAlt: '#F4F6F8'
         surface: '#F4F6F8'
         ink: '#0F172A'
-        muted: '#566274'
+        muted: '#4A5567'
         dim: '#8A94A3'
         accent: '#2563EB'
         accentAlt: '#7C3AED'
@@ -201,7 +362,7 @@ render:
         bgAlt: '#F4ECDD'
         surface: '#F2E9DA'
         ink: '#231A12'
-        muted: '#66564A'
+        muted: '#594A3F'
         dim: '#9A8A78'
         accent: '#A83E1A'
         accentAlt: '#2F5D50'
@@ -256,6 +417,31 @@ runtime:
     fixed: { yellow: '#facc15', blue: '#3b82f6', magenta: '#d4249c' }
   # Text colour on a typed marker colour: dark on light colours, light on dark ones.
   onColour: { dark: '#000', light: '#fff' }
+  # Colours the speaker page writes from code: the ink palette of the colour picker (the first four
+  # are the keys 1 to 4), the tab icon and the small previews of the themes in the settings.
+  ui:
+    ink:
+      [
+        '#ff4d4f',
+        '#ff8a3d',
+        '#ffc53d',
+        '#ff4fa3',
+        '#9b6bff',
+        '#4d8bff',
+        '#38c9e8',
+        '#ffffff',
+        '#111111',
+        '#8b8f9a',
+      ]
+    favicon:
+      { tile: '#1a1b21', mark: '#f4f4f6', idle: '#8b8f9a', warn: '#f0a73a', danger: '#ff5a4f' }
+    # Per theme: page, panel and line colour of the little preview card.
+    themePreview:
+      graphite: ['#1d1e24', '#2a2c34', '#ffffff30']
+      midnight: ['#10172b', '#1c2745', '#8fa6ff40']
+      paper: ['#f4f5f7', '#ffffff', '#00000020']
+    # Shapes drawn on colour previews: the outline of a pointer and the faint track of a bar.
+    preview: { outline: '#fff', track: '#ffffff22' }
 
 app:
   # Colours of the toast that the dev pages show after a rebuild.
@@ -289,6 +475,44 @@ cli:
   term:
     mint: { dark: [45, 212, 191], light: [15, 118, 110], i256: { dark: 43, light: 30 }, i16: 36 }
     warn: { dark: [229, 166, 30], light: [161, 98, 7], i256: { dark: 214, light: 130 }, i16: 33 }
+    error: { dark: [248, 113, 113], light: [185, 28, 28], i256: { dark: 203, light: 124 }, i16: 31 }
+  # The glyphs of the terminal output, and the ASCII stand-ins for terminals without Unicode (--ascii).
+  # `spinner` is read as single characters, `box` as the corners top left, top right, bottom left, bottom right.
+  glyphs:
+    unicode:
+      {
+        ok: '✓',
+        fail: '✗',
+        warn: '▲',
+        info: '●',
+        step: '◆',
+        done: '◇',
+        arrow: '➜',
+        pointer: '›',
+        dot: '·',
+        ellipsis: '…',
+        bar: '│',
+        rule: '─',
+        box: '╭╮╰╯',
+        spinner: '⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏',
+      }
+    ascii:
+      {
+        ok: '+',
+        fail: 'x',
+        warn: '!',
+        info: 'i',
+        step: '*',
+        done: 'o',
+        arrow: '>',
+        pointer: '>',
+        dot: '-',
+        ellipsis: '...',
+        bar: '|',
+        rule: '-',
+        box: '++++',
+        spinner: '|/-\',
+      }
 
 site:
   brandBackground: '#000000'

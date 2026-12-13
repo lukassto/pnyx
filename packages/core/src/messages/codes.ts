@@ -53,6 +53,7 @@ const EXTEND_CODES = [
   'E_TRUST_CONFIRM_REQUIRED',
   'E_TRUST_HTML_TAG',
   'E_TRUST_HTML_ATTR',
+  'E_TRUST_HTML_STYLE',
   'E_TRUST_HTML_LIMIT',
   'E_TRUST_CSS_REJECTED',
   'E_TRUST_CSS_LIMIT',
@@ -124,6 +125,38 @@ const MEDIA_CODES = [
   'E_TRUST_NET_CONFIG_IGNORED',
 ] as const;
 
+/** Codes of layers, slide numbers, motion and flows. */
+const DESIGN_CODES = [
+  'E_SCHEMA_LAYER_IMAGE',
+  'E_SCHEMA_LAYER_TYPE',
+  'E_SCHEMA_SLIDE_NUMBER_FORMAT',
+  'E_SCHEMA_STEPS_CYCLE_WORDS',
+  'E_SCHEMA_STEPS_DRIVE',
+  'E_SCHEMA_STEPS_TWO_DRIVERS',
+  'E_SCHEMA_STEPS_CYCLE_COMMAND',
+  'E_SCHEMA_STEPS_COMMAND_LINES',
+  'E_RENDER_LAYER_UNSAFE',
+  'E_RENDER_LAYER_STRONG',
+] as const;
+
+/** Codes of free mode, the owner's trust setting, and the `scene` slide type. */
+const OPEN_CODES = [
+  'E_TRUST_FREE_MODE',
+  'E_TRUST_CAPPED',
+  'E_TRUST_CONFIG_IGNORED',
+  'E_SCHEMA_SCENE_REF',
+  'E_SCHEMA_SCENE_DUPLICATE_ID',
+  'E_SCHEMA_SCENE_ROUTE',
+  'E_SCHEMA_SCENE_LAYOUT',
+  'E_SCHEMA_SCENE_DRIVE',
+  'E_SCHEMA_SCENE_STEP',
+  'E_LINT_SCENE_OUTSIDE_CANVAS',
+  'E_LINT_SCENE_NODE_OVERLAP',
+  'E_LINT_SCENE_EDGE_CROSSES',
+  'E_LINT_SCENE_LABEL_FIT',
+  'E_LINT_SCENE_MOTION_DENSITY',
+] as const;
+
 /** Every code an issue can carry. Codes are stable API for agents; message texts may change. */
 export const ISSUE_CODES = [
   // structure of deck.md
@@ -166,6 +199,9 @@ export const ISSUE_CODES = [
   'E_SCHEMA_CODE_TOO_MANY_LINES',
   'E_SCHEMA_CODE_LINE_TOO_LONG',
   'E_SCHEMA_HIGHLIGHT_OUT_OF_RANGE',
+  'E_SCHEMA_CALLOUT_LINES',
+  'E_SCHEMA_CALLOUT_OUT_OF_RANGE',
+  'E_SCHEMA_CODE_TOO_BIG',
   'E_SCHEMA_DUPLICATE_KEY',
   'E_SCHEMA_SCHEMA_INVALID',
   'E_SCHEMA_TOO_MANY_WORDS',
@@ -179,6 +215,10 @@ export const ISSUE_CODES = [
   'E_LINT_DUPLICATE_ID',
   'E_LINT_EMPTY_TEXT',
   'E_LINT_PLACEHOLDER_TEXT',
+  'E_LINT_NOTES_CUE_UNKNOWN',
+  'E_LINT_NOTES_CUE_EMPTY',
+  'E_LINT_NOTES_CUE_POINT_RANGE',
+  'E_LINT_NOTES_TOO_MANY_CUES',
   // browser lint, measured in a rendered deck by @pnyx/lint
   ...BROWSER_LINT_CODES,
   // operations
@@ -207,6 +247,8 @@ export const ISSUE_CODES = [
   ...VISUAL_CODES,
   ...MEDIA_CODES,
   ...FILE_CODES,
+  ...DESIGN_CODES,
+  ...OPEN_CODES,
 ] as const;
 
 /** Any code an issue can carry. */
@@ -217,6 +259,10 @@ export type ExtendCode = (typeof EXTEND_CODES)[number];
 export type VisualCode = (typeof VISUAL_CODES)[number];
 /** A code of the video and demo slides and the network opt-in. */
 export type MediaCode = (typeof MEDIA_CODES)[number];
+/** A code of layers, slide numbers, motion and flows. */
+export type DesignCode = (typeof DESIGN_CODES)[number];
+/** A code of free mode and the `scene` slide type. */
+export type OpenCode = (typeof OPEN_CODES)[number];
 /** A code of the `.pnyx` files. */
 export type FileCode = (typeof FILE_CODES)[number];
 

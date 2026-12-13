@@ -5,6 +5,20 @@ import { ruLook } from './ru-look';
 import { ruMedia } from './ru-media';
 import type { UiKey } from './en';
 import { ruFields } from './ru-fields';
+import { ruLayout } from './ru-layout';
+import { ruSpeaker } from './ru-speaker';
+import { ruUiLayoutsWin3 } from './ru-ui-layouts-win-3';
+import { ruUiLayoutsFiles } from './ru-ui-layouts-files';
+import { ruUiPalette } from './ru-ui-palette';
+import { ruUiSettings2 } from './ru-ui-settings-2';
+import { ruUiSettings } from './ru-ui-settings';
+import { ruUiLayoutsWin2 } from './ru-ui-layouts-win-2';
+import { ruUiLayoutsWin } from './ru-ui-layouts-win';
+import { ruUiTools } from './ru-ui-tools';
+import { ruUiLayouts } from './ru-ui-layouts';
+import { ruUiWork } from './ru-ui-work';
+import { ruUiBar } from './ru-ui-bar';
+import { ruUiKit } from './ru-ui-kit';
 import { ruPresenter } from './ru-presenter';
 
 export const ru: Record<UiKey, string> = {
@@ -39,7 +53,7 @@ export const ru: Record<UiKey, string> = {
   'key.laser': 'Лазерная указка',
   'key.pen': 'Перо',
   'key.highlighter': 'Маркер',
-  'key.eraser': 'Ластик',
+  'key.eraser': 'Ластик: штрихи и метки',
   'key.mark': 'Метки: щелчок ставит булавку, перетаскивание рисует рамку',
   'key.undo': 'Отменить последний штрих',
   'key.clear': 'Очистить этот слайд',
@@ -74,6 +88,12 @@ export const ru: Record<UiKey, string> = {
   'notes.end': 'Конец презентации',
   'notes.notes': 'Заметки',
   'notes.noNotes': 'Для этого слайда заметок нет.',
+  'cue.do': 'Сделать',
+  'cue.demo': 'Демо',
+  'cue.ask': 'Спросить',
+  'cue.point': 'Показать',
+  'cue.pause': 'Пауза',
+  'cue.time': 'Время',
   'notes.slides': 'Слайды',
   'notes.elapsed': 'Прошло',
   'notes.slideTime': 'Этот слайд',
@@ -116,4 +136,18 @@ export const ru: Record<UiKey, string> = {
   ...ruLook,
   ...ruMedia,
   ...ruFields,
+  ...ruLayout,
+  ...ruSpeaker,
+  ...ruUiLayoutsWin3,
+  ...ruUiLayoutsFiles,
+  ...ruUiPalette,
+  ...ruUiSettings2,
+  ...ruUiSettings,
+  ...ruUiLayoutsWin2,
+  ...ruUiLayoutsWin,
+  ...ruUiTools,
+  ...ruUiLayouts,
+  ...ruUiWork,
+  ...ruUiBar,
+  ...ruUiKit,
 };

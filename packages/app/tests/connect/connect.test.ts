@@ -15,6 +15,8 @@ const input = (over: Partial<ConnectInput> = {}): ConnectInput => ({
   yes: true,
   dryRun: false,
   remove: false,
+  write: false,
+  version: '0.2.0',
   preface: () => 'PLAN',
   ...over,
 });
@@ -25,6 +27,7 @@ function setup(o: FakeAgentsOptions = {}, confirm = true, interactive = true) {
   const base = makeDeps({}).deps;
   const deps = {
     agents,
+    clock: base.clock,
     system: { ...base.system, interactive: () => interactive },
     terminal: {
       confirm: (question: string, defaultYes?: boolean) => (
@@ -137,7 +140,7 @@ describe('connecting', () => {
     expect(agents.calls.map((c) => c.slice(0, 3).join(' '))).toContain('claude mcp add');
     expect(out.server).toEqual({ ok: true, toolCount: 8, detail: '' });
     expect(out.registered).toEqual([
-      { id: 'claude-code', label: 'Claude Code', registered: 'yes' },
+      { id: 'claude-code', label: 'Claude Code', registered: 'yes', file: null },
     ]);
   });
   it('lists, adds, then lists again, one command at a time and never through a shell', async () => {

@@ -11,9 +11,9 @@ export function renderRulesDoc(): string {
   const lines = [
     '# Lint rules',
     '',
-    `The browser lint renders every slide at ${THRESHOLDS.stage.width} by ${THRESHOLDS.stage.height} px in Chromium, measures it and judges the numbers in Node. Each rule has a stable id, an error code from the [error codes](error-codes.md) and tags: \`browser\` needs the measurements of a rendered page, \`deterministic\` needs only text and numbers, \`llm\` marks checks that need judgement. Findings carry the slide, a selector, the measured value and the limit.`,
+    `The browser lint renders every slide in Chromium, measures it and judges the numbers in Node. A deck on the fill stage, the default, is rendered at the windows ${THRESHOLDS.fillViewports.map(([w, h]) => `${w} x ${h}`).join(', ')}, a fixed frame at its own size. Each rule has a stable id, an error code from the [error codes](error-codes.md) and tags: \`browser\` needs the measurements of a rendered page, \`deterministic\` needs only text and numbers, \`llm\` marks checks that need judgement. Findings carry the slide, a selector, the measured value and the limit.`,
     '',
-    'See [how to lint a deck](../how-to/lint-a-deck.md) for the commands and [ADR 0024](../adr/0024-measure-in-browser-judge-in-node.md) for the design.',
+    'See [how to lint a deck](../how-to/lint-a-deck.md) for the commands and [design decisions](../explanation/design-decisions.md#lint-charts-and-diagrams) for the design.',
     '',
     'This page is generated from the rule table. Do not edit it by hand.',
     '',
@@ -21,8 +21,12 @@ export function renderRulesDoc(): string {
     '| --- | --- | --- | --- | --- | --- |',
     ...RULES.map(
       (r) =>
-        `| \`${r.id}\` | \`${r.code}\` | ${r.severity} | ${r.tags.join(', ')} | ${cell(`${r.summary} ${r.rationale}`)} | ${cell(r.fix)} |`,
+        `| \`${r.id}\` | \`${r.code}\` | ${r.severity} | ${r.tags.join(', ')} | ${cell(`${r.summary} ${r.rationale}`)} | ${cell([r.fix, ...Object.values(r.variants ?? {})].join(' '))} |`,
     ),
+    '',
+    '## Waivers',
+    '',
+    'A text block inside an element with `aria-hidden="true"` is decoration and is left out of the text rules, so a watermark, a quote mark or a page tag does not need a rule off. Nothing else is waived per element. A run can leave a rule out with the `skip` option of `lintDeck` (a list of rule ids), see [how to lint a deck](../how-to/lint-a-deck.md#read-a-finding). A finding about a short label, tag or header cell has a fix hint of its own, which follows the general one in the cell above.',
   ];
   return `${lines.join('\n')}\n`;
 }

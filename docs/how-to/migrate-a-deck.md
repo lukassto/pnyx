@@ -8,7 +8,7 @@ Older files keep working: every command reads them in memory. Migrate when you w
 pnyx migrate --check
 ```
 
-Exit code 1 and `E_CLI_MIGRATE_NEEDED` when at least one file is on an older format, 0 otherwise. It looks at `deck.md`, `pnyx.config.yaml`, `theme.pnyx`, `template.pnyx`, `layout.pnyx`, `<deck>.marks.pnyx` and every other `.pnyx` file. Pass a file or folder to look at less. While every file is on the first format version, there is nothing to upgrade and the command reports that.
+Exit code 3 and `E_CLI_MIGRATE_NEEDED` when at least one file is on an older format, 0 otherwise. It looks at `deck.md`, `pnyx.config.yaml`, `theme.pnyx`, `template.pnyx`, `layout.pnyx`, `<deck>.marks.pnyx` and every other `.pnyx` file. Pass a file or folder to look at less. When every file is on the current format, there is nothing to upgrade and the command says so.
 
 ## Look at the changes
 

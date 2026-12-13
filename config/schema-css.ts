@@ -29,9 +29,16 @@ export const SCHEME_TOKENS = [
   'accent-alt',
   'shadow',
   'overlay',
+  'cue-do',
+  'cue-ask',
+  'cue-point',
+  'cue-pause',
+  'cue-demo',
 ] as const;
-/** The tokens that the deck theme can supply, so `auto` follows the deck. */
-export const DECK_TOKENS = SCHEME_TOKENS.filter((key) => key !== 'shadow' && key !== 'overlay');
+/** The tokens that the deck theme can supply, so `auto` follows the deck. The cue colours are the chrome's own. */
+export const DECK_TOKENS = SCHEME_TOKENS.filter(
+  (key) => key !== 'shadow' && key !== 'overlay' && !key.startsWith('cue-'),
+);
 
 const schemeValues = z.strictObject(
   Object.fromEntries(SCHEME_TOKENS.map((key) => [key, cssValue])) as Record<
@@ -43,6 +50,31 @@ const follow = z.strictObject(
   Object.fromEntries(DECK_TOKENS.map((key) => [key, deckVar])) as Record<
     (typeof DECK_TOKENS)[number],
     typeof deckVar
+  >,
+);
+
+/** Every token a theme of the speaker page interface sets. A new theme needs exactly these. */
+export const UI_THEME_TOKENS = [
+  'bg-0',
+  'bg-1',
+  'bg-2',
+  'bg-3',
+  'line-1',
+  'line-2',
+  'text-1',
+  'text-2',
+  'text-3',
+  'shadow',
+  'hi',
+  'slide-bg',
+  'accent-l',
+  'cue-l',
+  'scheme',
+] as const;
+const uiTheme = z.strictObject(
+  Object.fromEntries(UI_THEME_TOKENS.map((key) => [key, cssValue])) as Record<
+    (typeof UI_THEME_TOKENS)[number],
+    typeof cssValue
   >,
 );
 
@@ -62,5 +94,12 @@ export const CssSchema = z.strictObject({
       light: schemeValues,
       dark: schemeValues,
     }),
+    // Skins of the speaker page: every scheme token, set on top of any appearance.
+    skins: z.record(tokenName, schemeValues),
+  }),
+  // The speaker page interface: fixed colours and one block per theme.
+  ui: z.strictObject({
+    fixed: z.record(tokenName, cssValue),
+    themes: z.strictObject({ graphite: uiTheme, midnight: uiTheme, paper: uiTheme }),
   }),
 });

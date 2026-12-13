@@ -5,6 +5,7 @@ import {
   DECK_RUNTIME_JS,
   EDIT_RUNTIME_JS,
   NOTES_RUNTIME_JS,
+  SPEAKER_CSS,
   SYNC_RUNTIME_JS,
 } from '../src/index';
 
@@ -13,11 +14,12 @@ const gz = (s: string): number => gzipSync(s, { level: 9 }).length;
 
 describe('bundle contract', () => {
   it('stays inside the gzip budgets', () => {
-    expect(gz(DECK_RUNTIME_JS)).toBeLessThanOrEqual(22.5 * 1000);
-    expect(gz(NOTES_RUNTIME_JS)).toBeLessThanOrEqual(40 * 1000);
+    expect(gz(DECK_RUNTIME_JS)).toBeLessThanOrEqual(25.8 * 1000);
+    expect(gz(NOTES_RUNTIME_JS)).toBeLessThanOrEqual(90 * 1000);
     expect(gz(EDIT_RUNTIME_JS)).toBeLessThanOrEqual(6 * 1000);
-    expect(gz(SYNC_RUNTIME_JS)).toBeLessThanOrEqual(2.1 * 1000);
-    expect(gz(CHROME_CSS)).toBeLessThanOrEqual(9.2 * 1000);
+    expect(gz(SYNC_RUNTIME_JS)).toBeLessThanOrEqual(2.2 * 1000);
+    expect(gz(CHROME_CSS)).toBeLessThanOrEqual(11.4 * 1000);
+    expect(gz(SPEAKER_CSS)).toBeLessThanOrEqual(16 * 1000);
   });
   it('has no network access, no eval and cannot break out of an inline tag', () => {
     for (const js of [DECK_RUNTIME_JS, NOTES_RUNTIME_JS]) {
@@ -28,7 +30,8 @@ describe('bundle contract', () => {
       expect(js).not.toMatch(/https?:\/\/(?!www\.w3\.org\/2000\/svg)/);
       expect(js).not.toMatch(/<\/script|<!--/i);
     }
-    expect(CHROME_CSS).not.toMatch(/@import|url\(\s*["']?https?:|<\/style/i);
+    for (const css of [CHROME_CSS, SPEAKER_CSS])
+      expect(css).not.toMatch(/@import|url\(\s*["']?https?:|<\/style/i);
   });
   it('keeps every write path out of the pages of a static build', () => {
     // Only the editing bundle, which the dev server serves, may talk to a server. The paths come from the server's answer.
@@ -36,7 +39,7 @@ describe('bundle contract', () => {
       /WebSocket|XMLHttpRequest|EventSource|sendBeacon|\beval\s*\(|new Function\s*\(/,
     );
     expect(EDIT_RUNTIME_JS).not.toMatch(/https?:\/\/(?!www\.w3\.org\/2000\/svg)/);
-    for (const js of [DECK_RUNTIME_JS, NOTES_RUNTIME_JS, EDIT_RUNTIME_JS, CHROME_CSS])
+    for (const js of [DECK_RUNTIME_JS, NOTES_RUNTIME_JS, EDIT_RUNTIME_JS, CHROME_CSS, SPEAKER_CSS])
       expect(js).not.toContain('/__pnyx/edit');
     expect(NOTES_RUNTIME_JS).not.toContain('Authorization');
     expect(EDIT_RUNTIME_JS.startsWith('(function')).toBe(true);

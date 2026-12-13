@@ -1,10 +1,11 @@
 ---
+import { href } from '../../config/site.ts';
 import { LINKS, SAFE } from '../../data/landing.ts';
 import Section from './Section.astro';
 ---
 
 <Section id="safe" eyebrow="Safe by construction" title="A deck is data, not code." lead="Decks come from agents and from templates written by others. A valid deck cannot add script, style or remote resources." layout="split">
-  <a slot="aside" class="text-link" href={LINKS.safeRendering}>Decision record on GitHub</a>
+  <a slot="aside" class="text-link" href={href(LINKS.threatModel)}>Read the threat model</a>
   <ul class="feat">
     {SAFE.map((p) => <li><b>{p.title}</b><span>{p.text}</span></li>)}
   </ul>

@@ -1,0 +1,13 @@
+:scope .pnx-frame{padding:0;display:block}
+:scope .tx-root{position:absolute;inset:0}
+:scope .tx-meta{display:none}
+:scope .left{position:absolute;left:7.5%;top:13%;width:44%}
+:scope .hd{margin-top:calc(var(--u)*1.6)}
+:scope .lead{margin-top:calc(var(--u)*2.6);max-width:25em;--i:2}
+:scope .bars{position:absolute;right:9%;bottom:12%;height:66%;width:32%;display:flex;gap:12%;align-items:flex-end;border-bottom:1.5px solid var(--ink)}
+:scope .bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;position:relative;--c:var(--ink)}
+:scope .bar.c-deep{--c:var(--deep)}:scope .bar.c-accent{--c:var(--accent)}:scope .bar.c-gold{--c:var(--gold)}
+:scope .bar .fill{width:100%;min-height:3px;background:var(--c)}
+:scope .bar .num{font-family:var(--serif);font-size:calc(var(--u)*5.4);line-height:1;margin-bottom:calc(var(--u)*.8);color:var(--c);--i:2}
+:scope .bar+.bar .num{--i:3}:scope .bar+.bar .cap{--i:4}
+:scope .bar .cap{position:absolute;top:100%;left:0;margin-top:calc(var(--u)*1);font-family:var(--sans);font-size:max(calc(11*var(--px)),calc(var(--u)*.8));letter-spacing:.08em;text-transform:uppercase;line-height:1.35;--i:3}

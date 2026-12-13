@@ -6,7 +6,7 @@ import type { KeyValueStore } from '../types';
 import { type Field, fieldValue, keyOfField } from './fields';
 import { type Look, LOOK_FIELDS, type LookId } from './look';
 import { oldKeyWrites } from './migrate';
-import { LOCAL_FIELDS, type Local, type LocalId } from './presenter';
+import { LOCAL_FIELDS, type LocalId } from './presenter';
 
 type Scope = 'global' | 'deck';
 
@@ -57,6 +57,23 @@ const text = (key: string, scope: Scope, max: number): Def<string> => ({
   format: (v) => v,
 });
 
+/** JSON of at most `max` characters, for arrangements. What it means is checked where it is read. */
+const json = (key: string, max: number): Def<string> => ({
+  key,
+  scope: 'global',
+  fallback: '',
+  parse: (raw) => {
+    if (raw.length > max) return null;
+    try {
+      const v: unknown = JSON.parse(raw);
+      return typeof v === 'object' && v !== null ? raw : null;
+    } catch {
+      return null;
+    }
+  },
+  format: (v) => v,
+});
+
 /** A table setting: stored as its own key, valid values and default come from its table row. */
 const fieldDef = (f: Field): Def<string> => ({
   key: keyOfField(f.id),
@@ -71,14 +88,12 @@ const fieldDefs = Object.fromEntries(
 ) as Record<LookId | LocalId, Def<string>>;
 
 /** The whole look as it stands in the settings, for the deck and the sync message. */
-/** The presenter settings of the table as they stand, for export. */
-export const localOf = (s: Pick<Settings, 'get'>): Local =>
-  Object.fromEntries(LOCAL_FIELDS.map((f) => [f.id, s.get(f.id)])) as Local;
-
 export const lookOf = (s: Pick<Settings, 'get'>): Look =>
   Object.fromEntries(LOOK_FIELDS.map((f) => [f.id, s.get(f.id)])) as Look;
 
 const { fontMin, fontMax, fontDefault } = DEFAULTS.notes;
+/** A layout tree has at most six panels in four levels, which stays far below this. */
+const TREE_CHARS = 4000;
 const flag = (key: string): Def<'on' | 'off'> => oneOf(key, 'deck', ['on', 'off'], 'on');
 
 /** The catalogue. Keys are the contract documented in the runtime reference. */
@@ -96,6 +111,14 @@ export const SETTINGS = {
   ...fieldDefs,
   motion: oneOf('motion', 'global', ['auto', 'on', 'off'], 'auto'),
   view: oneOf('view', 'global', ['', 'deck', 'presenter', 'split'], ''),
+  dock: json('layout-tree-v1', TREE_CHARS),
+  modeNotesFirst: json('mode-notes-first-v1', TREE_CHARS),
+  modeMark: json('mode-mark-v1', TREE_CHARS),
+  myLayouts: json('my-layouts-v1', TREE_CHARS * 8),
+  /** With layout files: the default layout and when each was used, which stay in the browser. */
+  layoutFiles: json('layout-files-v1', TREE_CHARS),
+  paletteRecent: json('palette-recent', TREE_CHARS),
+  minimized: json('minimized-v1', TREE_CHARS),
 } as const;
 
 export type SettingId = keyof typeof SETTINGS;
@@ -137,8 +160,19 @@ function guarded(storage: KeyValueStore | null) {
   };
 }
 
-/** The settings of one deck over a key-value store. A missing or failing store means defaults. */
-export function createSettings(storage: KeyValueStore | null, deckId: string): Settings {
+/**
+ * The settings of one deck over a key-value store. A missing or failing store means defaults.
+ * Two read-only layers sit around the store: `deckDefaults` come after a stored value and before
+ * the built-in default, `once` comes before a stored value and lasts until that setting is
+ * changed, so an address can show an arrangement without saving it.
+ */
+export function createSettings(
+  storage: KeyValueStore | null,
+  deckId: string,
+  deckDefaults: Readonly<Record<string, string>> = {},
+  once: Readonly<Record<string, string>> = {},
+): Settings {
+  const top = new Map(Object.entries(once));
   const listeners = new Set<(id: SettingId | null) => void>();
   const emit = (id: SettingId | null): void => listeners.forEach((fn) => fn(id));
   const keyOf = (id: SettingId): string => {
@@ -154,10 +188,12 @@ export function createSettings(storage: KeyValueStore | null, deckId: string): S
   for (const [k, v] of oldKeyWrites(safe.read, DEFAULTS.storagePrefix, keyOf)) safe.write(k, v);
   const get = <K extends SettingId>(id: K): ValueOf<K> => {
     const d = SETTINGS[id] as Def<ValueOf<K>>;
-    const raw = rawOf(id);
+    const raw = top.get(id) ?? rawOf(id) ?? deckDefaults[id] ?? null;
     return (raw === null ? null : d.parse(raw)) ?? d.fallback;
   };
   const write = (id: SettingId, raw: string | null, quiet = false): void => {
+    // A change belongs to the presenter from now on, so the one-off value of that setting is over.
+    top.delete(id);
     put(id, raw);
     if (!quiet) emit(id);
   };

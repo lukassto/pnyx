@@ -1,0 +1,14 @@
+pnyx: layout
+v: 1
+name: dd-spotlight
+title: "Spotlight number"
+description: "One large number with context and two cards."
+fields:
+  section: { type: text, required: true, max: 60 }
+  tag: { type: text, max: 80 }
+  heading: { type: text, required: true, max: 400 }
+  label: { type: text, max: 400 }
+  value: { type: text, max: 60 }
+  text: { type: markdown, max: 400 }
+  cards: { type: items, fields: [label, tone, text], maxItems: 2 }
+  source: { type: markdown, max: 400 }

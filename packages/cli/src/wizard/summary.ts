@@ -8,6 +8,7 @@ import type { WizardKey } from '../messages/wizard';
 import type { Style } from '../term/style';
 import { pad } from '../term/style';
 import { findAgent, launchArgv } from './agents';
+import { box } from '../term/blocks';
 import { gutter, hint } from './render-parts';
 import { lookLabel } from './step-look';
 import type { WizardResult } from './types';
@@ -35,7 +36,8 @@ export const requestLine = (text: string): string => {
 export function summaryLines(s: Style, r: WizardResult, launchable: boolean): string[] {
   const names = projectFiles(r).map(([n]) => n);
   const half = Math.ceil(names.length / 2);
-  const files = [names.slice(0, half).join(' · '), names.slice(half).join(' · ')];
+  const sep = ` ${s.g.dot} `;
+  const files = [names.slice(0, half).join(sep), names.slice(half).join(sep)];
   const agent = r.agent === undefined ? undefined : findAgent(r.agent);
   const starts = launchable && agent !== undefined && launchArgv(agent, '') !== null;
   const rows: [string, string][] = [
@@ -49,9 +51,11 @@ export function summaryLines(s: Style, r: WizardResult, launchable: boolean): st
     [wiz('sumCreates'), s.dim(files[0] ?? '')],
     ...(files[1] === '' ? [] : ([['', s.dim(files[1] ?? '')]] as [string, string][])),
   ];
+  const body = rows.map(([a, b]) => `${s.dim(pad(a, W.summaryPad))}${b}`);
   return [
-    `${gutter}${s.bold(wiz('summaryHead'))}`,
-    ...rows.map(([a, b]) => `${gutter}  ${s.dim(pad(a, W.summaryPad))}${b}`),
+    ...box({ s, width: W.maxCols - gutter.length }, body, wiz('summaryHead')).map(
+      (l) => `${gutter}${l}`,
+    ),
     '',
     hint(s, wiz(starts ? 'summaryHintStart' : 'summaryHintCreate')),
   ];

@@ -44,7 +44,7 @@ Field types are `text`, `markdown`, `list`, `items`, `image` and `icon`. `max` l
 
 ## How do I use it?
 
-```
+```markdown
 ::: custom
 layout: pillars
 data:
@@ -56,8 +56,51 @@ data:
 
 Data that the layout does not declare, or that breaks its limits, is an error with `E_TEMPLATE_DATA`.
 
+## Which limits apply?
+
+The schema sets hard limits so a layout cannot overflow. A file that breaks one fails with `E_FILE_PAYLOAD_INVALID`, which names the file and the field.
+
+| Where | Limit |
+| --- | --- |
+| `layout.pnyx`, the `fields` of one `items` field | At most 8 |
+| `layout.pnyx`, `max` of a field | 1 to 400 characters |
+| `layout.pnyx`, `maxItems` of a field | 1 to 12 items |
+| `layout.pnyx`, `title` | At most 40 characters |
+| `layout.pnyx`, `description` | At most 100 characters |
+| `data` of a `custom` slide | At most 24 fields, each key a lower-case name of up to 32 characters |
+| One text in `data` | 1 to 400 characters |
+| One list in `data` | At most 12 items |
+
+The same limits for `html` slides, and what the sanitizer removes, are in [trust levels](trust-levels.md#known-limits-of-html-slides).
+
 ## Can I replace a built-in slide type?
 
 Yes. A layout named `title`, `quote` or any other built-in type replaces it, and it gets the fields of that slide type as data. The order is project, then theme pack, then built-in. Replace one layout, keep the rest.
 
 Layouts do not overflow-check themselves. Check your own with `pnyx lint`, which treats them like built-in ones.
+
+## How does a layout fit every stage shape?
+
+On the [fill stage](../reference/stage.md#the-fill-stage) the canvas follows the window, and its size in design units changes with the window's shape and `typeScale`. Size the layout so that it works on every canvas:
+
+- Use `%`, `fr` and flex for widths, so columns and cards share whatever width the slide has.
+- Use px for type, gaps and padding. They stay in proportion, because the whole canvas is scaled to the window.
+- Cap running text with `max-width`, such as `max-width: 1500px` or `max-width: 40em`, so a line on a wide canvas stays readable.
+- Use the stage properties when a size has to follow the slide: `--pnx-stage-w` and `--pnx-stage-h` are the canvas size, `--pnx-u` is one hundredth of its height. On the fill stage `cqw` and `cqh` work as well.
+- Avoid `vw` and `vh`. They describe the browser window, not the slide, and differ in exports and previews.
+
+```css
+:scope .pillars {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(480px, 1fr));
+  gap: 32px;
+}
+:scope .pillar-text {
+  max-width: 40em;
+}
+:scope .pillar-icon {
+  height: calc(var(--pnx-u) * 8);
+}
+```
+
+The [stage reference](../reference/stage.md#sizes-for-layout-authors) lists the properties.

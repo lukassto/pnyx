@@ -10,7 +10,7 @@
     "url": "git+https://github.com/lukassto/pnyx.git",
     "directory": "packages/core"
   },
-  "homepage": "https://github.com/lukassto/pnyx#readme",
+  "homepage": "https://lukassto.github.io/pnyx/",
   "bugs": {
     "url": "https://github.com/lukassto/pnyx/issues"
   },
@@ -22,7 +22,11 @@
     "deck",
     "schema",
     "zod",
-    "agents"
+    "agents",
+    "markdown",
+    "html-slides",
+    "speaker-notes",
+    "ai-agent"
   ],
   "sideEffects": false,
   "files": [

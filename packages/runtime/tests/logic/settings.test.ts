@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { createSettings, motionOff } from '../../src/logic/settings';
-import { resetOps } from '../../src/notes/settings-reset';
 import { memoryStorage } from '../helpers/fakes';
 
 const make = () => {
@@ -39,21 +38,6 @@ describe('settings', () => {
     expect(s.get('penWidth')).toBe('normal');
     storage.map.set('pnyx:start-view', 'split');
     expect(s.get('startView')).toBe('split');
-  });
-  it('resets one setting and all, and undo restores them', () => {
-    const { s } = make();
-    s.set('font', 2);
-    s.set('pacing', 'off');
-    const ops = resetOps(s);
-    expect(ops.isDefault('font')).toBe(false);
-    const before = ops.reset('font');
-    expect(s.get('font')).toBe(1.5);
-    expect(before).toBe('2');
-    const all = ops.resetAll();
-    expect(s.get('pacing')).toBe('on');
-    ops.restore({ ...all, font: before ?? '' });
-    expect(s.get('pacing')).toBe('off');
-    expect(s.get('font')).toBe(2);
   });
   it('tells listeners about local and foreign changes', () => {
     const { storage, s } = make();

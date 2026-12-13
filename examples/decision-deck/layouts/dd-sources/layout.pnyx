@@ -1,0 +1,13 @@
+pnyx: layout
+v: 1
+name: dd-sources
+title: "Sources and method"
+description: "Numbered sources with an address line and a method note."
+fields:
+  section: { type: text, required: true, max: 60 }
+  tag: { type: text, max: 80 }
+  heading: { type: text, required: true, max: 400 }
+  items: { type: items, fields: [text, ref], maxItems: 9 }
+  mlabel: { type: text, max: 20 }
+  mtext: { type: markdown, max: 400 }
+  mref: { type: text, max: 400 }

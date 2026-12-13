@@ -12,7 +12,7 @@ export const WARM_EDITORIAL_CSS = `
 /* Source Serif 4 has a taller em box than the sans themes. At 1.08 its first line starts above the 80 px safe area. */
 [data-theme="warm-editorial"] .pnx-heading{line-height:1.14}
 [data-theme="warm-editorial"] :is(.pnx-step-num,.pnx-no,.pnx-when,.pnx-value){font-family:var(--pnx-font-heading);font-weight:600;letter-spacing:0;text-transform:none}
-[data-theme="warm-editorial"] .pnx-step-num{font-size:104px;line-height:1.1}
+[data-theme="warm-editorial"] .pnx-step-num{font-size:40px;line-height:1.1;color:var(--pnx-accent);background:transparent;box-shadow:inset 0 0 0 2px var(--pnx-accent)}
 [data-theme="warm-editorial"] .pnx-no{font-size:44px}
 [data-theme="warm-editorial"] .pnx-when{font-size:36px;font-style:italic}
 [data-theme="warm-editorial"] .pnx-head{border-bottom:var(--pnx-hair,1px) solid var(--pnx-ink);padding-bottom:24px}

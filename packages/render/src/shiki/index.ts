@@ -6,7 +6,8 @@ import { createJavaScriptRegexEngine } from 'shiki/engine/javascript';
 import type { BundledLanguage, ThemeRegistration } from 'shiki';
 import type { CodeToken, HighlightPort, TokenKind } from '../types';
 
-/** Marker colour to token kind. The last marker is the default colour, which is plain text. */
+/** Marker colour to token kind. The plain marker is the default colour, which is plain text. */
+const PLAIN = '#ff0008';
 const MARKERS: Readonly<Record<string, TokenKind | undefined>> = {
   '#ff0001': 'keyword',
   '#ff0002': 'string',
@@ -15,9 +16,14 @@ const MARKERS: Readonly<Record<string, TokenKind | undefined>> = {
   '#ff0005': 'function',
   '#ff0006': 'type',
   '#ff0007': 'punctuation',
-  '#ff0008': undefined,
+  [PLAIN]: undefined,
+  '#ff0009': 'key',
 };
 
+/**
+ * Scopes per marker. TextMate picks the most specific selector, so the YAML plain scalars below
+ * win over `string` and render as plain text: a manifest reads as accent keys and ink values.
+ */
 const SCOPES: readonly (readonly [string, string[]])[] = [
   ['#ff0001', ['keyword', 'storage', 'constant.language', 'keyword.control', 'variable.language']],
   ['#ff0002', ['string', 'string.quoted', 'markup.inline.raw', 'string.regexp']],
@@ -27,20 +33,19 @@ const SCOPES: readonly (readonly [string, string[]])[] = [
     '#ff0005',
     ['entity.name.function', 'support.function', 'meta.function-call', 'entity.name.command'],
   ],
+  ['#ff0006', ['entity.name.type', 'entity.name.class', 'support.type', 'support.class']],
+  ['#ff0007', ['punctuation', 'meta.brace', 'keyword.operator']],
+  [PLAIN, ['string.unquoted.plain.out.yaml', 'string.unquoted.plain.in.yaml']],
   [
-    '#ff0006',
+    '#ff0009',
     [
-      'entity.name.type',
-      'entity.name.class',
-      'support.type',
-      'support.class',
       'entity.name.tag',
       'entity.other.attribute-name',
       'meta.object-literal.key',
       'support.type.property-name',
+      'variable.other.property.yaml',
     ],
   ],
-  ['#ff0007', ['punctuation', 'meta.brace', 'keyword.operator']],
 ];
 
 /**
@@ -50,7 +55,7 @@ const SCOPES: readonly (readonly [string, string[]])[] = [
 export const MARKER_THEME: ThemeRegistration = {
   name: 'pnyx-markers',
   type: 'dark',
-  fg: '#ff0008',
+  fg: PLAIN,
   bg: '#000000',
   settings: SCOPES.map(([color, scope]) => ({ scope, settings: { foreground: color } })),
 };
@@ -72,17 +77,33 @@ export const DEFAULT_LANGUAGES: readonly BundledLanguage[] = [
   'diff',
   'toml',
   'tsx',
+  'dockerfile',
 ];
 
+/** Short names people write in fences, to the Shiki name of a default language. */
 const ALIASES: Readonly<Record<string, string>> = {
   ts: 'typescript',
+  mts: 'typescript',
+  cts: 'typescript',
   js: 'javascript',
+  mjs: 'javascript',
+  cjs: 'javascript',
+  jsx: 'tsx',
   sh: 'bash',
   shell: 'bash',
+  shellscript: 'bash',
   zsh: 'bash',
+  console: 'bash',
   py: 'python',
+  golang: 'go',
+  rs: 'rust',
   md: 'markdown',
+  htm: 'html',
   yml: 'yaml',
+  jsonc: 'json',
+  patch: 'diff',
+  docker: 'dockerfile',
+  containerfile: 'dockerfile',
 };
 
 /**
@@ -107,7 +128,7 @@ export async function createShikiHighlight(
     });
     return lines.map((line) =>
       line.map<CodeToken>((token) => {
-        const kind = MARKERS[(token.color ?? '#ff0008').toLowerCase()];
+        const kind = MARKERS[(token.color ?? PLAIN).toLowerCase()];
         return kind === undefined ? { text: token.content } : { text: token.content, kind };
       }),
     );

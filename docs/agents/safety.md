@@ -10,7 +10,7 @@ Everything that makes and checks a deck: `new`, `validate`, `lint`, `render`, `b
 - `pnyx update --check`, which asks the registry once and changes nothing.
 - `pnyx migrate --check` and `pnyx migrate --dry-run`.
 - `pnyx mcp config <client>` without `--output`, and `pnyx mcp config <client> --remove`, which only print.
-- `pnyx init --dry-run`, which only prints what it found and the commands.
+- `pnyx init --dry-run` and `pnyx skill install --dry-run`, which only print what they found and would do.
 
 ## What may an agent not run?
 
@@ -21,7 +21,8 @@ These change files outside the deck or change the tool itself. In an agent sessi
 | `pnyx update` without `--check` | The version of the tool is the person's decision. |
 | `pnyx migrate --write` | It rewrites files in bulk. |
 | `pnyx mcp config <client> --output` | It writes a client config. |
-| `pnyx init` without `--dry-run` | It runs the add command of each agent on the machine, which changes the agent's own settings. |
+| `pnyx init` without `--dry-run` | It runs the add command of each agent on the machine, or with `--write` edits the MCP config file of an agent, which changes the agent's own settings. |
+| `pnyx skill install` without `--dry-run` | It copies files into the skill folder of an agent. |
 | `pnyx present` | It opens a window on the person's screen. |
 
 Ask the person to run the command in their own terminal. What to say is in [denials](denials.md).
@@ -29,6 +30,10 @@ Ask the person to run the command in their own terminal. What to say is in [deni
 ## Who decides about network access?
 
 The person. A deck is data and cannot ask for network access: a `network` key in `deck.md` is an error. The hosts a deck may load content from come from `--accept-network`, `network.accept` in `pnyx.config.yaml` or `PNYX_ACCEPT_NETWORK`, all set by the owner of the machine. An agent writes `video` and `demo` slides, builds without the flag and, when the person wants the video to play inside the deck, tells them the command to run, for example `npx @pnyx/cli present --accept-network youtube`. The MCP tools have no setting for it. An agent must not add the flag to a script, a config file or a client config on its own. See [embed video and live demos](../how-to/embed-video-and-demos.md#how-do-i-allow-a-host).
+
+## Who decides about free mode?
+
+The person. Free mode lets every deck build at a higher trust level without a grant in the deck, see [trust levels](../how-to/trust-levels.md#how-do-i-turn-on-free-mode). In an agent session `--trust` is refused with `E_CLI_AGENT_SESSION`. When a design needs `extended`, ask the person once whether they want free mode, and tell them how to turn it on: `PNYX_TRUST=extended` in their shell profile or `trust: { default: extended }` in `pnyx.config.yaml`. Never set either yourself.
 
 ## Never touch
 
@@ -53,7 +58,7 @@ If one of these needs a change, describe it to the person and let them make it.
 | Goose | `GOOSE_TERMINAL` |
 | any agent | `AGENT`, `PNYX_AGENT_SESSION` |
 
-This is a second line of defence, not a boundary. The permission system of your client is the first line. A process can unset a marker, and a client that sets none is not detected. See [ADR 0045](../adr/0045-agent-session-guard.md).
+This is a second line of defence, not a boundary. The permission system of your client is the first line. A process can unset a marker, and a client that sets none is not detected.
 
 The person can run a guarded command from such a shell on purpose by setting `PNYX_ALLOW_IN_AGENT_SESSION=1`. An agent must never set it.
 

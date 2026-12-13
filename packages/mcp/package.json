@@ -1,7 +1,7 @@
 {
   "name": "@pnyx/mcp",
   "version": "0.2.0",
-  "description": "The pnyx MCP server: tools, resources and prompts for agents that make slide decks, over stdio.",
+  "description": "The pnyx MCP server: tools, resources and prompts for AI agents that make slide decks, over stdio.",
   "type": "module",
   "license": "MIT",
   "author": "Lukas Stoll",
@@ -10,7 +10,7 @@
     "url": "git+https://github.com/lukassto/pnyx.git",
     "directory": "packages/mcp"
   },
-  "homepage": "https://github.com/lukassto/pnyx#readme",
+  "homepage": "https://lukassto.github.io/pnyx/",
   "bugs": {
     "url": "https://github.com/lukassto/pnyx/issues"
   },
@@ -22,7 +22,11 @@
     "mcp",
     "model-context-protocol",
     "agents",
-    "ai"
+    "ai",
+    "html-slides",
+    "ai-agent",
+    "markdown",
+    "cli"
   ],
   "sideEffects": false,
   "mcpName": "io.github.lukassto/pnyx",

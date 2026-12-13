@@ -1,9 +1,3 @@
 {
-  "packages/core": "0.2.0",
-  "packages/render": "0.2.0",
-  "packages/app": "0.2.0",
-  "packages/cli": "0.2.0",
-  "packages/mcp": "0.2.0",
-  "packages/runtime": "0.2.0",
-  "packages/lint": "0.2.0"
+  ".": "0.2.0"
 }

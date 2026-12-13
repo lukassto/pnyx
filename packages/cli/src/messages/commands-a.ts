@@ -38,7 +38,7 @@ export const COMMANDS_A: readonly CommandDef[] = [
     name: 'validate',
     summary: 'Check a deck against the schema and the semantic rules.',
     description:
-      'Reports every problem with slide, field path, code and fix. Unknown fields are errors. A deck with schema errors is still checked for missing images, and each missing image is reported once for every slide that uses it.',
+      'Reads the deck and writes nothing. Reports every problem with slide, field path, code and fix. Unknown fields are errors. A deck with schema errors is still checked for missing images, and each missing image is reported once for every slide that uses it.',
     args: [DECK],
     options: [{ name: 'strict', type: 'boolean', summary: 'Treat warnings as errors.' }],
     examples: ['pnyx validate --json'],
@@ -146,6 +146,13 @@ export const COMMANDS_A: readonly CommandDef[] = [
         summary: `Window size in pixels. Default ${APP_DEFAULTS.present.window.width},${APP_DEFAULTS.present.window.height}. Chrome, Edge and Brave only.`,
       },
       {
+        name: 'layout',
+        type: 'string',
+        value: 'name',
+        summary:
+          'Arrangement of the speaker page for this run: notes-first, mark, balanced, stage, notes, preview, next or notes-only. It goes into the speaker page address as ?layout= and is not stored.',
+      },
+      {
         name: 'no-speaker',
         type: 'boolean',
         summary: 'Do not open the speaker page. Its URL is still printed.',
@@ -161,6 +168,7 @@ export const COMMANDS_A: readonly CommandDef[] = [
     ],
     examples: [
       'pnyx present',
+      'pnyx present --layout notes',
       'pnyx present --fullscreen --position 1920,0',
       'pnyx present --browser firefox --no-speaker',
     ],
@@ -187,7 +195,7 @@ export const COMMANDS_A: readonly CommandDef[] = [
     name: 'lint',
     summary: 'Check the deck and the rendered page.',
     description:
-      'Runs the deck checks and, when @pnyx/lint and Playwright are installed, the browser lint.',
+      'Runs the deck checks and, when `@pnyx/lint` and Playwright are installed, the browser lint. The page is rendered in memory: lint writes no file, neither the deck nor a build.',
     args: [DECK],
     options: [THEME],
     examples: ['pnyx lint --json'],
@@ -199,17 +207,48 @@ export const COMMANDS_A: readonly CommandDef[] = [
     args: [DECK],
     options: [
       { name: 'slide', type: 'string', value: 'id', summary: 'Render one slide by id.' },
+      {
+        name: 'slides',
+        type: 'string',
+        value: 'range',
+        summary: 'Render these slide numbers, such as 3, 2-5 or 1,3-5.',
+      },
+      {
+        name: 'size',
+        type: 'string',
+        value: 'WxH',
+        summary: 'Browser window of each image, such as 1280x720. Default the stage size.',
+      },
+      {
+        name: 'width',
+        type: 'string',
+        value: 'px',
+        summary: 'Window width alone; the height follows the deck aspect ratio.',
+      },
+      {
+        name: 'height',
+        type: 'string',
+        value: 'px',
+        summary: 'Window height alone; the width follows the deck aspect ratio.',
+      },
       { name: 'contact-sheet', type: 'boolean', summary: 'Also write contact-sheet.png.' },
+      {
+        name: 'step',
+        type: 'string',
+        value: 'n|last',
+        summary:
+          'Show this build step on every slide, or the last one. Default: step 0, before any build step.',
+      },
       {
         name: 'output',
         short: 'o',
         type: 'string',
         value: 'dir',
-        summary: 'Folder for the images. Default shots.',
+        summary: 'Folder for the images, inside the project folder. Default shots.',
       },
       THEME,
     ],
-    examples: ['pnyx render --contact-sheet'],
+    examples: ['pnyx render --contact-sheet', 'pnyx render --slides 1,3-5 --size 1280x720'],
     json: '{ files: [{ path, bytes }], contactSheet }',
   },
 ];

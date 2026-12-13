@@ -1,10 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Lukas Stoll
 // SPDX-License-Identifier: MIT
 
+import { DESIGN_MESSAGES } from './catalog-design';
 import { FILE_MESSAGES } from './catalog-file';
 import { LINT_MESSAGES } from './catalog-lint';
 import { EXTEND_MESSAGES } from './catalog-extend';
 import { MEDIA_MESSAGES } from './catalog-media';
+import { OPEN_MESSAGES } from './catalog-open';
 import { OTHER_MESSAGES } from './catalog-other';
 import { PARSE_MESSAGES } from './catalog-parse';
 import { SCHEMA_MESSAGES } from './catalog-schema';
@@ -29,4 +31,6 @@ export const CATALOG: Record<MessageKey, MessageEntry> = {
   ...LINT_MESSAGES,
   ...MEDIA_MESSAGES,
   ...FILE_MESSAGES,
+  ...DESIGN_MESSAGES,
+  ...OPEN_MESSAGES,
 };

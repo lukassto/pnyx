@@ -1,0 +1,276 @@
+/* Notes: spoken text in the normal text colour, cues as cards with their own colour and icon. */
+.pnx-ui-notes-body {
+  flex: 1;
+  overflow: auto;
+  padding: 18px 22px 40px;
+  scrollbar-gutter: stable;
+  font-size: calc(var(--pnx-notes-size) * var(--pnx-ui-scale));
+  line-height: 1.55;
+  letter-spacing: -0.011em;
+}
+.pnx-ui-notes-body .w {
+  max-width: 68ch;
+  margin: 0 auto;
+}
+.pnx-ui-notes-body .w > p,
+.pnx-ui-notes-body .w > ul,
+.pnx-ui-notes-body .w > ol {
+  margin-bottom: 0.8em;
+  color: var(--pnx-ui-text-1);
+}
+.pnx-ui-notes-body .w ul,
+.pnx-ui-notes-body .w ol {
+  padding-left: 1.2em;
+}
+.pnx-ui-notes-body code {
+  font-family: var(--pnx-ui-mono);
+  font-size: 0.86em;
+  padding: 0.05em 0.3em;
+  border-radius: 5px;
+  background: var(--pnx-ui-bg-2);
+}
+.pnx-ui-notes-body textarea {
+  width: 100%;
+  min-height: 55%;
+  resize: vertical;
+  background: var(--pnx-ui-bg-2);
+  border: 1px solid var(--pnx-ui-accent-line);
+  border-radius: 10px;
+  color: inherit;
+  font: inherit;
+  padding: 12px;
+  outline: 0;
+}
+.pnx-ui-fade-b {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 46px;
+  background: linear-gradient(transparent, var(--pnx-ui-bg-1));
+  pointer-events: none;
+}
+.pnx-ui-cue-card {
+  --cc: oklch(var(--pnx-ui-cue-l) var(--cc-c) var(--cc-h));
+  margin: 0.55em 0 0.85em;
+  border-radius: 12px;
+  background: color-mix(in oklch, var(--cc) 11%, var(--pnx-ui-bg-1));
+  border: 1px solid color-mix(in oklch, var(--cc) 28%, transparent);
+  border-left: 4px solid var(--cc);
+  padding: 0.55em 0.85em 0.6em;
+  font-size: 0.84em;
+  line-height: 1.45;
+}
+.pnx-ui-cue-card .lab {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  font: 700 0.74em/1 var(--pnx-ui-font);
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--cc);
+}
+.pnx-ui-cue-card .lab svg {
+  width: 1.15em;
+  height: 1.15em;
+  stroke-width: 1.9;
+}
+.pnx-ui-cue-card .lab b {
+  font-weight: 700;
+  margin-left: 0.15em;
+  padding: 0.2em 0.5em;
+  border-radius: 5px;
+  background: color-mix(in oklch, var(--cc) 18%, transparent);
+  letter-spacing: 0.04em;
+}
+.pnx-ui-cue-card .tx {
+  margin-top: 0.4em;
+  color: var(--pnx-ui-text-1);
+}
+.pnx-ui-cue-card.nt {
+  padding-bottom: 0.55em;
+}
+.pnx-ui-app.cues-line .pnx-ui-cue-card {
+  background: none;
+  border: 0;
+  border-left: 3px solid var(--cc);
+  border-radius: 0;
+  padding: 0.1em 0.8em;
+}
+.pnx-ui-app.cues-noicon .pnx-ui-cue-card .lab svg {
+  display: none;
+}
+/* Slide time chip in the notes head and the notes text size buttons. */
+.pnx-ui-slide-b {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: calc(24px * var(--pnx-ui-scale));
+  padding: 0 8px;
+  border-radius: 7px;
+  background: var(--pnx-ui-bg-2);
+  border: 1px solid var(--pnx-ui-line-1);
+  font: 600 var(--pnx-ui-text-sm) var(--pnx-ui-mono);
+  color: var(--pnx-ui-text-2);
+}
+.pnx-ui-slide-b:hover {
+  background: var(--pnx-ui-bg-3);
+  color: var(--pnx-ui-text-1);
+}
+.pnx-ui-slide-b .pnx-ui-i {
+  width: 13px;
+  height: 13px;
+}
+.pnx-ui-slide-b .setdot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--pnx-ui-accent);
+}
+.pnx-ui-fsz {
+  display: flex;
+  align-items: center;
+}
+.pnx-ui-fsz .fv {
+  height: calc(24px * var(--pnx-ui-scale));
+  min-width: 3.4ch;
+  padding: 0 4px;
+  border-radius: 6px;
+  font: 600 11px var(--pnx-ui-mono);
+  color: var(--pnx-ui-text-3);
+  text-align: center;
+}
+.pnx-ui-fsz .fv:hover {
+  background: var(--pnx-ui-bg-3);
+  color: var(--pnx-ui-text-1);
+}
+.pnx-ui-fsz .up {
+  font-size: 1.25em;
+}
+/* The marks list: the product's rows (done, pin, text, delete) in the page's look. */
+.pnx-ui-slist.marks .pnx-mhead {
+  margin: 0;
+  padding: 10px 14px 6px;
+}
+.pnx-ui-slist.marks .pnx-mlist {
+  gap: 0;
+}
+.pnx-ui-slist.marks .pnx-mrow {
+  gap: 10px;
+  min-height: 40px;
+  padding: 0 8px 0 14px;
+  border-radius: 0;
+  border-bottom: 1px solid var(--pnx-ui-line-1);
+}
+.pnx-ui-slist.marks .pnx-mrow:hover,
+.pnx-ui-slist.marks .pnx-mrow[data-hover] {
+  background: var(--pnx-ui-bg-2);
+}
+.pnx-ui-slist.marks .pnx-check {
+  accent-color: var(--pnx-ui-accent);
+}
+.pnx-ui-slist.marks .pnx-mmain {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border: 0;
+  background: transparent;
+  color: var(--pnx-ui-text-1);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.pnx-ui-slist.marks .pnx-pin-n {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  font: 700 11px var(--pnx-ui-font);
+  color: var(--pnx-ui-badge-ink);
+}
+.pnx-ui-slist.marks .pnx-chip-slide {
+  background: var(--pnx-ui-bg-3);
+  color: var(--pnx-ui-text-2);
+}
+.pnx-ui-slist.marks .pnx-mdel {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: calc(28px * var(--pnx-ui-scale));
+  height: calc(28px * var(--pnx-ui-scale));
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--pnx-ui-text-2);
+  cursor: pointer;
+}
+.pnx-ui-slist.marks .pnx-mdel:hover {
+  background: var(--pnx-ui-bg-3);
+  color: var(--pnx-ui-text-1);
+}
+.pnx-ui-slist.marks .pnx-empty {
+  padding: 18px 14px;
+  font-size: 12px;
+  color: var(--pnx-ui-text-3);
+}
+.pnx-ui-slist.marks .pnx-mtools {
+  margin: 0;
+  padding: 10px 14px;
+  border-top: 0;
+}
+/* The mark tool hint floats beside the toolbar, so the toolbar keeps its size. */
+.pnx-ui-dock .pnx-hint {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: min(520px, 90cqw);
+  z-index: 6;
+  background: var(--pnx-ui-glass);
+  backdrop-filter: blur(var(--pnx-ui-blur)) saturate(1.4);
+  box-shadow:
+    var(--pnx-ui-pop),
+    inset 0 1px 0 var(--pnx-ui-hi);
+  color: var(--pnx-ui-text-1);
+}
+.pnx-ui-dock .pnx-hint[hidden] {
+  display: none;
+}
+.pnx-ui-dock[data-pos='top'] .pnx-hint {
+  bottom: auto;
+  top: calc(100% + 8px);
+}
+.pnx-ui-dock .pnx-hint {
+  flex-wrap: wrap;
+  border-radius: 16px;
+  row-gap: 2px;
+}
+.pnx-ui-dock .pnx-hint-sub {
+  color: var(--pnx-ui-text-3);
+}
+.pnx-ui-dock .pnx-hint-cancel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 6px 0 10px;
+  border-radius: 999px;
+  color: var(--pnx-ui-text-2);
+  white-space: nowrap;
+}
+.pnx-ui-dock .pnx-hint-cancel:hover {
+  background: var(--pnx-ui-bg-3);
+  color: var(--pnx-ui-text-1);
+}
+.pnx-ui-dock .pnx-hint-cancel kbd {
+  font: 600 10px var(--pnx-ui-mono);
+  padding: 2px 5px;
+  border-radius: 5px;
+  background: var(--pnx-ui-bg-3);
+}
+.pnx-ui-dock .pnx-hint-state {
+  white-space: nowrap;
+}

@@ -1,0 +1,11 @@
+pnyx: layout
+v: 1
+name: dd-model
+title: "Live model"
+description: "Sliders, number fields and a column of live results."
+fields:
+  section: { type: text, required: true, max: 60 }
+  tag: { type: text, max: 80 }
+  heading: { type: text, required: true, max: 400 }
+  badge: { type: text, max: 40 }
+  kpis: { type: items, fields: [label, label2, value, kind], maxItems: 9 }

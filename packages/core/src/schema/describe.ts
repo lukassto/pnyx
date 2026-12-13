@@ -4,6 +4,7 @@
 import type { z } from 'zod';
 import { exampleOf } from './describe-example';
 import { defOf, shapeOf, unwrap } from './describe-shape';
+import { fieldRule } from './limit-lines';
 import { SlideSchema } from './slide';
 
 /** One field of a slide type: whether it is required and what it looks like. */
@@ -28,6 +29,14 @@ const EXAMPLE_FIXES: Readonly<Record<string, Readonly<Record<string, unknown>>>>
   video: { youtube: 'a1B2c3D4ecQ' },
   demo: { url: 'https://example.org' },
   diagram: { source: 'flowchart LR\n  A[Write] --> B[Build]' },
+  scene: {
+    layout: 'row',
+    nodes: [
+      { id: 'write', label: 'Write' },
+      { id: 'build', label: 'Build' },
+    ],
+    edges: [{ from: 'write', to: 'build' }],
+  },
   table: {
     columns: ['Option', 'Cost'],
     rows: [
@@ -35,6 +44,12 @@ const EXAMPLE_FIXES: Readonly<Record<string, Readonly<Record<string, unknown>>>>
       ['Large', '40'],
     ],
   },
+};
+
+/** The shape followed by the rule between fields, when the field has one. */
+const withRule = (type: string, name: string, shape: string): string => {
+  const rule = fieldRule(type, name);
+  return rule === undefined ? shape : `${shape}. ${rule}`;
 };
 
 const options = (): z.ZodType[] => defOf(SlideSchema).options ?? [];
@@ -67,7 +82,7 @@ export function describeSlideTypes(): SlideTypeDescription[] {
       fields: own.map(([name, schema]) => ({
         name,
         required: unwrap(schema) === schema,
-        shape: shapeOf(unwrap(schema)),
+        shape: withRule(type, name, shapeOf(unwrap(schema))),
       })),
       example: { ...sample, ...EXAMPLE_FIXES[type] },
     };

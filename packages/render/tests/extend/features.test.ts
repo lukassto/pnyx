@@ -69,7 +69,34 @@ describe('animation presets and builds', () => {
   });
 });
 
+describe('presets defined by project css', () => {
+  const body = (anim: string): string =>
+    `${HEAD()}::: html\ntitle: Raw\nhtml: |\n  <p data-anim="${anim}">Hi</p>\n:::\n`;
+  const codes = (anim: string, css?: string): string[] => {
+    const result = render(deckOf(body(anim)), css === undefined ? {} : { project: { css } });
+    return result.ok ? result.value.warnings.map((w) => w.code) : [];
+  };
+
+  it('does not warn when custom.css keyframes or a data-anim rule define the name', () => {
+    const css = '@keyframes wobble{0%{transform:none}100%{transform:rotate(2deg)}}';
+    expect(codes('wobble', css)).not.toContain('E_RENDER_ANIM_UNKNOWN');
+    expect(codes('shake', '[data-anim="shake"]{animation:none}')).not.toContain(
+      'E_RENDER_ANIM_UNKNOWN',
+    );
+  });
+
+  it('still warns when nothing defines the name', () => {
+    expect(codes('wobble', '.other{color:red}')).toContain('E_RENDER_ANIM_UNKNOWN');
+  });
+});
+
 describe('extended html slides', () => {
+  it('makes the html body the containing block of absolutely positioned content', () => {
+    const out = page(render(deckOf(`${HEAD()}::: html\ntitle: Raw\nhtml: "<p>Hi</p>"\n:::\n`)));
+    expect(out).toContain('class="pnx-html-body"');
+    expect(out).toMatch(/\.pnx-html \.pnx-html-body\{position:relative;/);
+  });
+
   const src = `${HEAD()}::: html\ntitle: Raw\nhtml: |\n  <div class="box" style="color:#fff;background:url(https://e.com/x)"><p onclick="x()">Hi <b>there</b></p><script>alert(1)</script></div>\n:::\n`;
 
   it('renders sanitized markup and warns about what was removed', () => {

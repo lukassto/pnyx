@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Lukas Stoll
 // SPDX-License-Identifier: MIT
 
+import { AGENT_CATALOG } from './catalog-agents';
 import { EXPORT_CATALOG } from './catalog-export';
 
 export interface MessageEntry {
@@ -15,8 +16,8 @@ export const APP_CATALOG = {
     fix: 'Check the path. Paths are relative to the project folder.',
   },
   E_FS_OUTSIDE_ROOT: {
-    message: 'The path "{path}" is outside the project folder.',
-    fix: 'Use a path inside {root}.',
+    message: 'The path "{path}" is outside the project folder, so nothing was read or written.',
+    fix: 'Use a folder inside the project ({root}), or run pnyx from a parent folder that holds both the deck and this path.',
   },
   E_FS_SYMLINK_ESCAPE: {
     message: 'The path "{path}" leads through a link to a place outside the project folder.',
@@ -51,7 +52,7 @@ export const APP_CATALOG = {
     fix: 'Run `npm install @cantoo/pdf-lib` or leave out those options.',
   },
   E_CLI_DEP_LINT: {
-    message: 'The browser lint needs the package @pnyx/lint, which is not installed.',
+    message: 'The browser lint needs the package `@pnyx/lint`, which is not installed.',
     fix: 'Run `npm install @pnyx/lint playwright-core`.',
   },
   E_CLI_DEP_MCP: {
@@ -78,6 +79,18 @@ export const APP_CATALOG = {
     message: 'There is no theme "{name}".',
     fix: 'Run `pnyx theme list` to see the themes.',
   },
+  E_THEME_IMPORT_UNSUPPORTED: {
+    message: '"{path}" is not an HTML page, so no theme can be read from it.',
+    fix: 'Pass the .html file of the deck or page. Screenshots and other files are not read, and no page is fetched from the network.',
+  },
+  E_THEME_IMPORT_EMPTY: {
+    message: 'Nothing usable was found in "{path}": no colours, no fonts and no background.',
+    fix: 'Check that the page sets its look in CSS, in a style element or a linked local stylesheet. Scripts are never run.',
+  },
+  E_THEME_IMPORT_TOO_LARGE: {
+    message: 'The page "{path}" is larger than {max} bytes.',
+    fix: 'Import a smaller page, or save the deck without embedded pictures.',
+  },
   E_CLI_NAME_INVALID: {
     message: 'The name "{name}" is not valid.',
     fix: 'Use lowercase letters, digits and hyphens, starting with a letter, 48 characters at most.',
@@ -85,6 +98,14 @@ export const APP_CATALOG = {
   E_CLI_RANGE_INVALID: {
     message: 'The range "{value}" is not valid.',
     fix: 'Use slide numbers such as 3, 2-5 or 1,4-6.',
+  },
+  E_CLI_RECIPE_NOT_FOUND: {
+    message: 'There is no recipe named "{name}".',
+    fix: 'Use one of: {known}. Run `pnyx recipes` to list them.',
+  },
+  E_CLI_SIZE_INVALID: {
+    message: 'The size "{value}" is not valid.',
+    fix: 'Use --size WIDTHxHEIGHT such as 1280x720, or --width and --height alone, each from {min} to {max} pixels.',
   },
   E_CLI_SLIDE_NOT_FOUND: {
     message: 'There is no slide with the id "{id}".',
@@ -171,6 +192,7 @@ export const APP_CATALOG = {
     message: 'The value "{value}" is not valid for {option}.',
     fix: '{expected}',
   },
+  ...AGENT_CATALOG,
   ...EXPORT_CATALOG,
 } as const satisfies Record<string, MessageEntry>;
 

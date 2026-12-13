@@ -28,20 +28,13 @@ describe('the documentation tree', () => {
     expect(llms).toContain('](docs/glossary.md)');
   });
 
-  it('lists every decision record in docs/README.md', () => {
-    const index = read('docs/README.md');
-    for (const page of allDocs.filter((p) => p.startsWith('docs/adr/'))) {
-      expect(index, page).toContain(`](${page.replace(/^docs\//, '')})`);
-    }
-  });
-
   it('has no wrong package names or licence wording that does not apply', () => {
     const files = [
       'README.md',
       'llms.txt',
       'AGENTS.md',
       'examples/README.md',
-      ...allDocs.filter((p) => !p.startsWith('docs/adr/')),
+      ...allDocs,
     ];
     const bad = [
       [/\bnpx -y pnyx\b|\bnpx pnyx\b|npm (i|install)( -g)? pnyx\b/, 'unscoped package name'],
@@ -59,14 +52,23 @@ describe('the documentation tree', () => {
 
 describe('README.md', () => {
   const readme = read('README.md');
-  it('is short and has no badge wall', () => {
-    expect(readme.split('\n').length).toBeLessThanOrEqual(90);
-    expect(readme).not.toMatch(/img\.shields\.io|badge/i);
+  it('is short and has a quiet link row instead of badge images', () => {
+    expect(readme.split('\n').length).toBeLessThanOrEqual(100);
+    expect(readme).not.toMatch(/img\.shields\.io|actions\/workflows\/[^"]*badge\.svg/);
+    expect(readme).toContain('https://lukassto.github.io/pnyx/');
+    expect(readme).toContain('https://www.npmjs.com/package/@pnyx/cli');
   });
   it('carries the pronunciation, the demo and the licence line', () => {
     expect(readme).toContain('pnyx (p-niks)');
     expect(readme).toContain('assets/agent-demo-static.png');
     expect(readme).toContain('open source under the [MIT License]');
+  });
+  it('shows the animated showcase, which stays a self-contained SVG', () => {
+    expect(readme).toContain('assets/readme-showcase.svg');
+    expect(existsSync(path.join(root, 'assets/readme-showcase.svg'))).toBe(true);
+    const svg = read('assets/readme-showcase.svg');
+    expect(svg).not.toContain('<script');
+    expect(svg.match(/https?:\/\/[^"'\s)]+/g)).toEqual(['http://www.w3.org/2000/svg']);
   });
   it('shows a quick start that names the scoped package', () => {
     expect(readme).toMatch(/npx @pnyx\/cli init/);

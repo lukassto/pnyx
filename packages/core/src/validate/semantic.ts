@@ -6,6 +6,8 @@ import { warningIssue } from '../issues/make';
 import type { Issue } from '../issues/types';
 import type { Deck } from '../model/deck';
 import { isVisiblyEmpty } from '../schema/primitives';
+import { flowWarnings } from './flow-warnings';
+import { cueIssues } from './notes-cues';
 import { mediaIssues } from './media';
 import { findPlaceholder } from './placeholder';
 
@@ -40,6 +42,10 @@ function* displayStrings(value: unknown, path: string): Generator<[string, strin
   }
 }
 
+/** An empty table header cell is the intended corner above a column of row labels, not a slip. */
+const isTableCorner = (type: string, path: string, text: string): boolean =>
+  type === 'table' && text === '' && /^columns\[\d+\]$/.test(path);
+
 /** Warnings that need the whole deck: missing notes, empty text, placeholder text, timing against duration. */
 export function semanticIssues(deck: Deck): Issue[] {
   const issues: Issue[] = [];
@@ -57,11 +63,14 @@ export function semanticIssues(deck: Deck): Issue[] {
         );
     };
     for (const [path, text] of displayStrings(slide, '')) {
+      if (isTableCorner(slide.type, path, text)) continue;
       if (isVisiblyEmpty(text))
         issues.push(warningIssue('E_LINT_EMPTY_TEXT', { field: path }, { slide: number, path }));
       else placeholder(path, text);
     }
     placeholder('notes', slide.notes);
+    issues.push(...flowWarnings(slide, number));
+    issues.push(...cueIssues(slide, number));
   });
   const planned = (deck.meta.duration ?? 0) * 60;
   const fallback = deck.meta.timing?.defaultSeconds ?? 0;

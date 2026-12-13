@@ -1,0 +1,21 @@
+.kick{font:500 19px/1 var(--mono);letter-spacing:.22em;color:var(--mute);text-transform:uppercase;margin:46px 0 34px}
+h1{margin:0;font:860 250px/.8 var(--disp);letter-spacing:-.07em}
+h1.l1{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:800;letter-spacing:-.05em;color:transparent;-webkit-text-stroke:3px var(--o1);filter:drop-shadow(0 0 22px color-mix(in srgb,var(--o1) 35%,transparent))}
+.or{font:italic 400 92px/1 var(--serif);color:var(--mute);margin:14px 0 8px 10px;letter-spacing:-.02em}
+h1.l3{color:var(--o2);text-shadow:0 0 60px color-mix(in srgb,var(--o2) 35%,transparent)}
+.sub{font:400 30px/1.4 var(--disp);color:#c6cad6;max-width:860px;margin-top:44px}
+.chips{display:flex;gap:14px;margin-top:36px}
+.chip{display:inline-flex;align-items:baseline;gap:10px;padding:12px 20px;border:1px solid var(--line2);border-radius:999px;font:500 20px/1 var(--mono);color:var(--mute);background:rgba(255,255,255,.03)}
+.chip b{color:var(--ink);font:700 26px/1 var(--disp)}
+.hint{position:absolute;bottom:56px;left:120px;font:400 17px/1 var(--mono);color:var(--dim);letter-spacing:.08em}
+.hint kbd,.kbd{display:inline-block;border:1px solid var(--line2);border-radius:5px;padding:3px 7px;color:var(--mute);font:500 14px/1 var(--mono)}
+.dd-titleart{position:absolute;right:60px;top:110px;width:860px;height:860px}
+.dd-px{position:absolute;right:60px;top:110px;width:860px;height:860px;pointer-events:none}
+.dd-px i{position:absolute;width:11px;height:9px;border-radius:2px;background:var(--o1);will-change:transform;animation:upload 9s cubic-bezier(.65,0,.25,1) infinite;animation-delay:var(--dl)}
+.dd-px i::after{content:"";position:absolute;inset:0;border-radius:2px;background:var(--o2);opacity:0;animation:pxc 9s cubic-bezier(.65,0,.25,1) infinite;animation-delay:inherit}
+@keyframes upload{0%,12%{transform:translate(0,0)}46%,70%{transform:translate(var(--tx),var(--ty))}100%{transform:translate(0,0)}}
+@keyframes pxc{0%,20%{opacity:0}40%,74%{opacity:1}92%,100%{opacity:0}}
+.dd-titleart .orbit{transform-origin:430px 300px;animation:spin 40s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.dd-titleart .beam{animation:beam 9s ease-in-out infinite}
+@keyframes beam{0%,15%,85%,100%{opacity:0}35%,60%{opacity:.9}}

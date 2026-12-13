@@ -27,8 +27,19 @@ const NAME = /^[a-z][a-z0-9-]{0,31}$/;
 const FRAMES = /^[a-z0-9%.,:;()\s{}-]*$/i;
 
 /** The animation attributes of a layout element, with the stagger from the design system. */
-export const anim = (name: string = DEFAULT_ANIMATION): Html =>
-  staticHtml(` data-anim="${name}" data-stagger="${RENDER_DEFAULTS.motion.staggerMs}"`);
+export const anim = (name: string = DEFAULT_ANIMATION, stagger?: number): Html =>
+  staticHtml(` data-anim="${name}" data-stagger="${stagger ?? RENDER_DEFAULTS.motion.staggerMs}"`);
+
+/**
+ * The entrance of one item that names its own preset (`animate` on a card or a step). `data-own`
+ * keeps the slide's `anim` and the theme's `enter` from replacing it. The name is a checked slug.
+ */
+export const ownAnim = (name: string | undefined, stagger?: number): Html =>
+  name === undefined || !NAME.test(name)
+    ? anim(DEFAULT_ANIMATION, stagger)
+    : staticHtml(
+        ` data-own data-anim="${name}" data-stagger="${stagger ?? RENDER_DEFAULTS.motion.staggerMs}"`,
+      );
 
 /** CSS for extra presets. Names and keyframe bodies are checked, anything else is dropped. */
 export function animationCss(extra: Readonly<Record<string, AnimationPreset>> = {}): string {

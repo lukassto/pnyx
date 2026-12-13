@@ -10,7 +10,7 @@ interface NotesData {
   readonly slides?: readonly {
     readonly id: string;
     readonly timingSec?: number;
-    readonly notesText?: string;
+    readonly spokenWords?: number;
   }[];
 }
 
@@ -51,18 +51,24 @@ export function measureSlide(
     visuals: slide.querySelectorAll(sel.visuals).length,
     presenter: Array.from(slide.querySelectorAll(sel.presenter)).map((el) => h.selOf(el, slide)),
     custom: h.customParts(slide, sel.custom, h),
-    notesWords: (record?.notesText ?? '').split(/\s+/).filter(Boolean).length,
+    notesWords: record?.spokenWords ?? 0,
     timingSec: record?.timingSec ?? 0,
   };
 }
 
-/** Every image of the slide with its natural and drawn size. */
+/**
+ * Every image of the slide with its natural and drawn size. Layer pictures are decoration behind
+ * the frame, like a background, so they are left out: they may reach the edges by design.
+ */
 export function imageBlocks(
   slide: Element,
   origin: DOMRect,
   h: Pick<Helpers, 'selOf' | 'boxOf'>,
 ): ImageBlock[] {
-  return Array.from(slide.querySelectorAll('img')).map((img) => {
+  const content = Array.from(slide.querySelectorAll('img')).filter(
+    (img) => img.closest('.pnx-layers') === null,
+  );
+  return content.map((img) => {
     const rect = img.getBoundingClientRect();
     return {
       sel: h.selOf(img, slide),

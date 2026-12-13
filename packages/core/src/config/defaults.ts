@@ -1,9 +1,13 @@
 // SPDX-FileCopyrightText: 2026 Lukas Stoll
 // SPDX-License-Identifier: MIT
 
+import { SLIDE_TRANSITIONS, TRANSITIONS } from './transitions';
+import { VISUAL_DEFAULTS } from './defaults-visuals';
+
 /**
- * The one place for every default value and limit. Schemas, validators and docs read from here,
- * so a limit changes in exactly one line. Limits exist so that layouts cannot overflow.
+ * The one place for every default value and limit (the visual ones live in `defaults-visuals.ts`).
+ * Schemas, validators and docs read from here, so a limit changes in exactly one line. Limits
+ * exist so that layouts cannot overflow.
  */
 export const DEFAULTS = {
   deck: {
@@ -18,6 +22,8 @@ export const DEFAULTS = {
   slide: {
     maxIdLength: 48,
     maxNotesLength: 4000,
+    /** Cue lines in the notes of one slide before a warning. */
+    maxNoteCues: 12,
     minTimingSeconds: 5,
     maxTimingSeconds: 3600,
     maxMarks: 6,
@@ -42,8 +48,17 @@ export const DEFAULTS = {
     url: 300,
     path: 200,
     code: 1200,
-    codeLines: 14,
-    codeLineLength: 60,
+    /** 28 lines fill a slide with no title at the smallest size; `fitCode` checks the rest. */
+    codeLines: 28,
+    codeLineLength: 80,
+    codeFilename: 40,
+    calloutTitle: 32,
+    calloutText: 90,
+    /** One line of a shell command on a step or a demo, and the lines a command may have. */
+    commandLine: 44,
+    commandLines: 3,
+    /** The short code line at the foot of a card. */
+    cardCode: 48,
     statValue: 6,
     alt: 160,
     templateValue: 200,
@@ -58,6 +73,8 @@ export const DEFAULTS = {
     cardHeading: 5,
     cardBody: 20,
     cardBodyWithFour: 8,
+    /** Body of a step on a ring (`flow: cycle`): the cards are smaller than in a row. */
+    stepCycleDescription: 10,
     compareItem: 10,
     stepLabel: 4,
     stepDescription: 14,
@@ -65,65 +82,35 @@ export const DEFAULTS = {
     caption: 20,
     closingHeadline: 6,
     agendaItem: 8,
+    listItem: 8,
+    listDescription: 14,
     short: 6,
+    calloutTitle: 4,
+    calloutText: 12,
   },
   items: {
-    cards: { min: 2, max: 4 },
+    cards: { min: 2, max: 6 },
+    /** From this many cards on, every body keeps to `words.cardBodyWithFour`. */
+    cardsDense: 4,
     compareItems: { min: 1, max: 5 },
     steps: { min: 3, max: 5 },
     tableColumns: { min: 2, max: 5 },
     tableRows: { min: 1, max: 6 },
+    /** Columns a table may highlight at once. */
+    tableHighlights: 2,
     timeline: { min: 4, max: 6 },
     agenda: { min: 3, max: 6 },
     images: { min: 1, max: 3 },
     links: { min: 2, max: 8 },
-    highlightLines: 14,
+    list: { min: 3, max: 8 },
+    /** From this many items on, a list slide sets its items in two columns. */
+    listTwoColumns: 6,
+    highlightLines: 28,
+    /** Callout cards next to a code listing, and line ranges per card. */
+    callouts: { max: 5, ranges: 4 },
   },
   /** Charts, diagrams, image frames, step highlighting and per-slide language. */
-  visuals: {
-    chart: {
-      kinds: ['bar', 'line', 'donut'],
-      maxLabels: 12,
-      maxSeries: 5,
-      /** Bars of all series together: more are too thin to read from a distance. */
-      maxBars: 24,
-      /** Segments of a donut: more than eight cannot be told apart or labelled directly. */
-      maxSegments: 8,
-      minLabels: 2,
-      labelLength: 18,
-      seriesName: 24,
-      unit: 8,
-      valueLength: 14,
-    },
-    diagram: {
-      maxSource: 1500,
-      maxLines: 60,
-      maxNodes: 40,
-      kinds: [
-        'flowchart',
-        'sequenceDiagram',
-        'stateDiagram-v2',
-        'erDiagram',
-        'classDiagram',
-        'gantt',
-        'journey',
-        'pie',
-        'quadrantChart',
-        'timeline',
-        'mindmap',
-      ],
-      /** Largest SVG that the sanitizer accepts from a diagram renderer, in characters. */
-      maxSvg: 400_000,
-      /** The sanitizer allows a deeper tree for diagrams than for authored HTML. */
-      maxSvgDepth: 40,
-    },
-    frames: ['none', 'browser', 'device', 'shadow', 'round'],
-    effects: ['none', 'duotone'],
-    /** Highlight steps of a code slide: `1-3|5|7-9` has three. */
-    maxHighlightSteps: 8,
-    maxIconName: 40,
-    maxLang: 35,
-  },
+  visuals: VISUAL_DEFAULTS,
   /** Video and demo slides. */
   media: {
     /** Seconds: ten hours is longer than any talk. */
@@ -143,12 +130,72 @@ export const DEFAULTS = {
       'bold-gradient',
       'mono-bw',
     ],
-    aspectRatios: ['16:9', '16:10', '4:3'],
+    /**
+     * `fill`, the default, takes the shape of the window within a range, see the fill stage in
+     * config/theme.yaml. The fixed shapes are for older projectors and fixed-format exports.
+     */
+    aspectRatios: ['fill', '16:9', '16:10', '4:3'],
+    /**
+     * Bounds of `typeScale` on the fill stage. Above the upper bound the design canvas would be
+     * smaller than the fixed frames the layouts are checked on.
+     */
+    typeScale: { min: 0.75, max: 1.333 },
+    /** Stage densities of the fill stage: each sets typeScale and the side margin. */
+    stageDensities: ['compact', 'comfortable', 'roomy'],
     maxColors: 24,
     maxFontFiles: 8,
     minScale: 0.6,
     maxScale: 1.6,
     maxLength: 64,
+  },
+  /** Layers, slide numbers, progress and motion: the design fields of themes and slides. */
+  design: {
+    maxLayers: 3,
+    layerPositions: [
+      'full',
+      'center',
+      'left',
+      'right',
+      'top',
+      'bottom',
+      'top-left',
+      'top-right',
+      'bottom-left',
+      'bottom-right',
+    ],
+    layerFades: ['none', 'left', 'right', 'top', 'bottom'],
+    /** Height of a placed layer as a share of the slide height, in percent. */
+    layerSize: { min: 10, max: 120, initial: 70 },
+    layerOpacity: { min: 0.02, max: 1, initial: 0.5 },
+    /** A full-bleed layer gets this scrim unless it names its own, so text on it stays legible. */
+    layerScrimFull: 0.55,
+    maxScrim: 0.9,
+    maxBlurPx: 40,
+    /** Slide types a layer list may name in `on`. */
+    maxLayerTypes: 8,
+    /** `on: content` means every slide type except these. */
+    nonContentTypes: ['title', 'section', 'closing'],
+    /** A layer this strong without a scrim behind text gets a warning. */
+    strongOpacity: 0.6,
+    strongScrim: 0.4,
+    /** Tokens of `brand.slideNumber`: `{n}` the slide, `{nn}` two digits, `{total}` the count. */
+    slideNumberTokens: ['n', 'nn', 'total'],
+    slideNumberDefault: '{n} / {total}',
+    maxSlideNumber: 24,
+    slideNumberPositions: ['bottom-right', 'bottom-left'],
+    progressStyles: ['bar', 'none'],
+    progressPositions: ['top', 'bottom'],
+    progressSize: { min: 2, max: 12 },
+    transitions: TRANSITIONS,
+    stagger: { min: 0, max: 300 },
+    duration: { min: 150, max: 1200 },
+    flows: ['line', 'cycle'],
+    arrows: ['chevron', 'line', 'curve', 'none'],
+    flowAnimations: ['none', 'sequence', 'pulse', 'travel'],
+    drives: ['click', 'auto'],
+    repeats: ['once', 'loop'],
+    /** Milliseconds each step stays lit with `drive: auto`. */
+    interval: { min: 800, max: 6000, initial: 2000 },
   },
   template: {
     maxVariables: 24,
@@ -179,7 +226,7 @@ export const DEFAULTS = {
   /** Extensibility: trust levels, per-slide look fields, custom slides, sanitizer and template limits. */
   extend: {
     trust: ['strict', 'extended', 'custom'],
-    transitions: ['fade', 'slide-left', 'slide-right', 'slide-up', 'slide-down', 'zoom', 'none'],
+    transitions: SLIDE_TRANSITIONS,
     densities: ['compact', 'normal', 'spacious'],
     aligns: ['left', 'center'],
     buildModes: ['none', 'items'],

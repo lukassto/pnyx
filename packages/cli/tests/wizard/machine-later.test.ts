@@ -11,7 +11,7 @@ const toLook = (over = {}, preset = {}) => press(make(over, preset), 'return', '
 describe('step 3: look', () => {
   it('lists Surprise me first, the six themes with a line each, then Describe it myself', () => {
     const s = screen(toLook());
-    expect(s).toContain('3/3  How should it look?');
+    expect(s).toContain('How should it look?  3/3');
     expect(s).toMatch(/› Surprise me\s+the agent decides \(default\)/);
     expect(THEME_LOOKS.map((x) => x.name)).toEqual(
       [...DEFAULTS.theme.builtIn].sort(
@@ -123,7 +123,7 @@ describe('summary and result', () => {
     const w = full();
     press(w, 'return');
     expect(w.phase).toBe('create');
-    expect(w.result()).toMatchObject({ dir: 'q3-review', aspect: '16:9', lang: 'en' });
+    expect(w.result()).toMatchObject({ dir: 'q3-review', aspect: 'fill', lang: 'en' });
   });
   it('skips questions that flags answered and shows them in the trail', () => {
     const w = make({}, { title: 'Given', request: 'Text' });

@@ -21,19 +21,6 @@ let work = '';
 const pnyx = (args: string[], cwd = work) =>
   spawnSync(process.execPath, [bin, ...args], { cwd, encoding: 'utf8' });
 const json = (r: { stdout: string }): unknown => JSON.parse(r.stdout);
-/** The template keeps sample sentences, which `build` refuses on purpose: write real ones, as a person would. */
-const writeRealText = (dir: string): void => {
-  const file = path.join(dir, 'deck.md');
-  writeFileSync(
-    file,
-    readFileSync(file, 'utf8')
-      .replace('The one thing to remember goes here.', 'A good talk leaves one idea behind.')
-      .replace('Explain the first idea in one line.', 'Start with the point to keep.')
-      .replace('Explain the second idea in one line.', 'Show one piece of evidence.')
-      .replace('Explain the third idea in one line.', 'End with the next step.'),
-  );
-};
-
 beforeAll(() => {
   // The real path, because the CLI sees the real path of its working folder (macOS /var is a link).
   work = realpathSync(mkdtempSync(path.join(tmpdir(), 'pnyx-e2e-')));
@@ -72,7 +59,6 @@ describe('new, validate, build on the built package', () => {
     expect(validate.status).toBe(0);
     expect((json(validate) as { data: { slides: unknown[] } }).data.slides).toHaveLength(5);
 
-    writeRealText(dir);
     const build = pnyx(['build', '--json', '--quiet'], dir);
     expect(build.status, build.stdout + build.stderr).toBe(0);
     // The browser lint runs when @pnyx/lint and Chromium are present, the gate is skipped otherwise.
@@ -119,7 +105,7 @@ describe('new, validate, build on the built package', () => {
     writeFileSync(
       file,
       readFileSync(file, 'utf8').replace(
-        'text: The one thing to remember goes here.',
+        'text: One idea per slide keeps the room with you.',
         'text: Hi\nbogus: 1',
       ),
     );

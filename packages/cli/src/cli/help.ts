@@ -26,20 +26,32 @@ function table(rows: readonly (readonly [string, string])[], indent = '  '): str
   return rows.map(([left, right]) => `${indent}${left.padEnd(width)}  ${right}`);
 }
 
-function commandHelp(def: CommandDef): string {
+/** How help looks: headings through `head`, and whether the root help starts with its title lines. */
+export interface HelpLook {
+  readonly head?: (text: string) => string;
+  readonly title?: boolean;
+}
+
+const plain = (text: string): string => text;
+
+function commandHelp(def: CommandDef, head: (text: string) => string): string {
   const lines = [
     def.summary,
     ...(def.description === undefined ? [] : ['', def.description]),
     '',
-    ui('helpUsage'),
+    head(ui('helpUsage')),
     `  ${usageLine(def)}`,
   ];
   if (def.args.length > 0)
-    lines.push('', ui('helpArguments'), ...table(def.args.map((a) => [argText(a), a.summary])));
+    lines.push(
+      '',
+      head(ui('helpArguments')),
+      ...table(def.args.map((a) => [argText(a), a.summary])),
+    );
   const options = [...def.options, ...GLOBAL_OPTIONS];
-  lines.push('', ui('helpOptions'), ...table(options.map((o) => [flag(o), o.summary])));
+  lines.push('', head(ui('helpOptions')), ...table(options.map((o) => [flag(o), o.summary])));
   if (def.examples.length > 0)
-    lines.push('', ui('helpExamples'), ...def.examples.map((e) => `  ${e}`));
+    lines.push('', head(ui('helpExamples')), ...def.examples.map((e) => `  ${e}`));
   return `${lines.join('\n')}\n`;
 }
 
@@ -65,25 +77,23 @@ function groupRows(heads: readonly string[]): [string, string][] {
   });
 }
 
-function rootHelp(version: string): string {
+function rootHelp(version: string, head: (text: string) => string, title: boolean): string {
   const lines = [
-    `${APP_DEFAULTS.bin} ${version}`,
-    ui('tagline'),
-    '',
-    ui('helpUsage'),
+    ...(title ? [head(`${APP_DEFAULTS.bin} ${version}`), ui('tagline'), ''] : []),
+    head(ui('helpUsage')),
     `  ${APP_DEFAULTS.bin} <command> [options]`,
     '',
-    ui('helpExamples'),
+    head(ui('helpExamples')),
     ...HELP_EXAMPLES.map((e) => `  ${e}`),
   ];
   for (const group of HELP_GROUPS)
-    lines.push('', ui(group.title), ...table(groupRows(group.heads)));
+    lines.push('', head(ui(group.title)), ...table(groupRows(group.heads)));
   lines.push(
     '',
-    ui('helpGlobal'),
+    head(ui('helpGlobal')),
     ...table(GLOBAL_OPTIONS.map((o) => [flag(o), o.summary])),
     '',
-    ui('helpEnv'),
+    head(ui('helpEnv')),
     ...table(ENV_VARS.map((v) => [v.name, v.summary])),
     '',
     ui('helpMore'),
@@ -91,8 +101,9 @@ function rootHelp(version: string): string {
   return `${lines.join('\n')}\n`;
 }
 
-export function helpFor(command: string | undefined, version: string): string {
-  if (command === undefined) return rootHelp(version);
+export function helpFor(command: string | undefined, version: string, look: HelpLook = {}): string {
+  const head = look.head ?? plain;
+  if (command === undefined) return rootHelp(version, head, look.title !== false);
   const def = COMMAND_TABLE.find((c) => c.name === command);
-  return def === undefined ? groupHelp(command) : commandHelp(def);
+  return def === undefined ? groupHelp(command) : commandHelp(def, head);
 }

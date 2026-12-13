@@ -23,6 +23,14 @@ const names = readdirSync(examplesDir, { withFileTypes: true })
   .map((e) => e.name)
   .sort();
 const hasBrowser = existsSync(chromium.executablePath());
+/**
+ * A design that breaks the size and contrast rules on purpose says so in its config, `lint: false`.
+ * The 3D journey does: its text sits on a city drawn behind the slides, with small type and scene labels.
+ */
+const lintOff = (name: string): boolean => {
+  const config = path.join(examplesDir, name, 'pnyx.config.yaml');
+  return existsSync(config) && /^lint:\s*false\s*$/m.test(readFileSync(config, 'utf8'));
+};
 let work = '';
 
 beforeAll(() => {
@@ -53,10 +61,27 @@ describe('examples', () => {
         'media',
         'showcase',
         'starter',
+        'space-journey',
         'talk-30min',
       ]),
     );
     for (const name of names) expect(readme, name).toContain(`\`${name}\``);
+  });
+
+  it('keeps the engine and the theme pack of space-journey equal to the world-journey template', () => {
+    const pack = path.join(root, 'packages/app/builtin-templates/world-journey');
+    const sample = path.join(examplesDir, 'space-journey');
+    for (const file of [
+      'scripts/engine.js',
+      'themes/journey/theme.pnyx',
+      'themes/journey/custom.css',
+      ...readdirSync(path.join(pack, 'themes/journey/layouts'), { recursive: true, encoding: 'utf8' })
+        .filter((f) => f.includes('.'))
+        .map((f) => `themes/journey/layouts/${f}`),
+    ])
+      expect(readFileSync(path.join(sample, file), 'utf8'), file).toBe(
+        readFileSync(path.join(pack, file), 'utf8'),
+      );
   });
 
   describe.each(names)('%s', (name) => {
@@ -87,15 +112,39 @@ describe('examples', () => {
       }
     });
 
-    it('builds and lints with the lint gate on', () => {
-      const build = run(name, 'build');
+    it('builds, and lints unless its config turns the lint off', () => {
+      // The lint below is the browser lint of the deck. The build gate would run it a second time,
+      // and a fill deck is measured at five windows, so the build leaves it out.
+      const build = run(name, 'build', '--no-lint');
       expect(build.status, build.stdout + build.stderr).toBe(0);
       expect(existsSync(path.join(work, name, 'dist/index.html'))).toBe(true);
       expect(existsSync(path.join(work, name, 'dist/notes.html'))).toBe(true);
-      if (hasBrowser) {
+      if (hasBrowser && !lintOff(name)) {
         const lint = run(name, 'lint');
         expect(lint.status, lint.stdout.slice(0, 2000)).toBe(0);
       }
-    });
+      // A fill deck is measured at five windows: about 20 s for atelier and starter on a laptop, so
+      // a CI runner that shares its two cores with the other browser tests gets room.
+    }, 120_000);
+  });
+});
+
+describe('the project templates', () => {
+  it('creates a deck from the decision template that validates and builds', () => {
+    const home = path.join(work, 'template-home');
+    cpSync(path.join(examplesDir, 'templates'), path.join(home, 'templates'), { recursive: true });
+    const cli = (cwd: string, ...args: string[]) =>
+      spawnSync(process.execPath, [bin, ...args, '--json'], { cwd, encoding: 'utf8' });
+    const made = cli(home, 'new', 'proj', '--template', 'decision-deck', '--title', 'Test', '--yes');
+    expect(made.status, made.stdout + made.stderr).toBe(0);
+    const proj = path.join(home, 'proj');
+    const valid = cli(proj, 'validate');
+    expect(valid.status, valid.stdout + valid.stderr).toBe(0);
+    expect((JSON.parse(valid.stdout) as { warnings: unknown[] }).warnings).toEqual([]);
+    const build = cli(proj, 'build');
+    expect(build.status, build.stdout + build.stderr).toBe(0);
+    const page = readFileSync(path.join(proj, 'dist/index.html'), 'utf8');
+    expect(page).toContain('window.DD_MODEL');
+    expect(page).not.toMatch(/new Function|eval\(/);
   });
 });

@@ -12,7 +12,7 @@ The `pnyx` command from `@pnyx/cli`. This page is generated from the command tab
 - Colour: `--color` forces it and `--no-color` removes it. Otherwise a non-empty `NO_COLOR` or `TERM=dumb` removes it, `FORCE_COLOR` or `CLICOLOR_FORCE` (not 0) forces it, and without those it is on when the stream is a terminal. Messages go to stderr, so that is the stream that counts.
 - Questions are asked only on a terminal. `--no-input` (or `PNYX_INPUT=false`), CI (`CI` is set) and agent sessions turn them off: the command then uses its defaults or fails with the flag that answers the question, such as `--yes`.
 - An unknown command, subcommand or option exits 2 and names the nearest one when it is within two edits. `pnyx help <command>` shows the help of a command. `pnyx` alone shows the logo and the commands.
-- The logo shows on `pnyx init`, `pnyx new` and `pnyx` with no arguments only, never with `--json`, `--quiet`, `--no-banner`, `PNYX_BANNER=false`, in CI, in an agent session, without a terminal, with `NO_COLOR` set (it then has no colour) or with `TERM=dumb`. It is animated the first time it runs on a machine and printed plain after that.
+- The banner shows on `pnyx init`, `pnyx new` and `pnyx` with no arguments only, at most once per run, never with `--json`, `--quiet`, `--no-banner`, `PNYX_BANNER=false`, in CI, in an agent session, without a terminal or with `TERM=dumb`. The first command in a terminal tab gets the three-row banner, later ones one line. `NO_COLOR`, `--no-animation` and `--ascii` print it without the short reveal. What else changes on a terminal, and what stays the same in a pipe, is in [terminal output](terminal-output.md).
 - `--verbose` or `PNYX_VERBOSE=1` prints stack traces of unexpected errors and the run time. Without it an unexpected error is one line with the address for a report. Ctrl+C prints `Interrupted.` and stops the command, a second Ctrl+C leaves at once.
 
 ## Exit codes
@@ -30,6 +30,7 @@ The `pnyx` command from `@pnyx/cli`. This page is generated from the command tab
 
 - [`new`](#new)
 - [`init`](#init)
+- [`skill install`](#skill-install)
 - [`validate`](#validate)
 - [`build`](#build)
 - [`dev`](#dev)
@@ -39,9 +40,9 @@ The `pnyx` command from `@pnyx/cli`. This page is generated from the command tab
 - [`render`](#render)
 - [`export pdf`](#export-pdf), [`export png`](#export-png), [`export notes`](#export-notes), [`export script`](#export-script), [`export handout`](#export-handout), [`export pptx`](#export-pptx), [`export bundle`](#export-bundle)
 - [`template list`](#template-list), [`template show`](#template-show), [`template save`](#template-save), [`template apply`](#template-apply)
-- [`theme list`](#theme-list), [`theme show`](#theme-show), [`theme apply`](#theme-apply), [`theme new`](#theme-new)
+- [`theme list`](#theme-list), [`theme show`](#theme-show), [`theme apply`](#theme-apply), [`theme new`](#theme-new), [`theme import`](#theme-import)
 - [`apply`](#apply)
-- [`layout list`](#layout-list), [`layout new`](#layout-new)
+- [`layout list`](#layout-list), [`layout show`](#layout-show), [`layout new`](#layout-new)
 - [`component new`](#component-new)
 - [`icons add`](#icons-add)
 - [`schema`](#schema)
@@ -51,6 +52,8 @@ The `pnyx` command from `@pnyx/cli`. This page is generated from the command tab
 - [`migrate`](#migrate)
 - [`completion`](#completion)
 - [`diff`](#diff)
+- [`recipes`](#recipes)
+- [`scene check`](#scene-check)
 
 ### new
 
@@ -74,7 +77,7 @@ pnyx new [name] [options]
 | `--agent <name>` | Start this agent in the new folder with the prompt: claude, codex, gemini, hermes or opencode. Default: no agent is started. |
 | `-y`, `--yes` | Accept every default and ask nothing. |
 | `--no-launch` | With --agent: do not start the agent, only print the command. |
-| `--template <name>` | Template to start from. Default: blank. |
+| `--template <name>` | Template to start from. Default: blank (a title and a closing slide). empty is one title slide and nothing else, talk is a short sample talk, world-journey is a flight through a 3D city with a script (trust custom). |
 | `--theme <name>` | Built-in theme for the deck, like --look <theme>. |
 | `--eject` | Copy the theme to theme.pnyx so you can edit it. |
 | `--force` | Replace existing files. |
@@ -91,7 +94,7 @@ pnyx new --title "Q3 review" --request @brief.md --look warm-editorial --agent c
 
 Connect the agents on this machine to pnyx. Run it once.
 
-One-time setup per machine. It finds the coding agents on PATH (Claude Code, Codex, Gemini CLI, Hermes, OpenCode, VS Code, Cursor, Copilot CLI, Amp, Kimi CLI, Qwen Code, Droid), shows the exact command it would run for each, asks once and then runs the add command of each agent itself. It never edits the settings or hook files of an agent. Where an agent has no documented, verified add command, it prints the snippet of `pnyx mcp config <id>` and says so. Afterwards it starts the pnyx MCP server, does the initialize and tools/list handshake and expects the eight tools, and asks every agent with a list command whether pnyx is registered. The same check runs in `pnyx doctor`. On Windows an agent installed with npm is a `.cmd` batch shim. pnyx never starts a `.cmd` or `.bat` file: init and doctor say in one line that the agent is a shim and show the command to run in your own terminal, and doctor marks the check as "cannot run, shim" without failing. The native installer of the agent usually provides an `.exe`, which starts directly. Running it again reports "already connected". No question is asked without a terminal, in CI or in an agent session unless --yes is given, and an agent session may only use --dry-run. Use `pnyx new` to create a deck.
+One-time setup per machine. It finds the coding agents on PATH (Claude Code, Codex, Gemini CLI, Hermes, OpenCode, VS Code, Cursor, Copilot CLI, Amp, Kimi CLI, Qwen Code, Droid), shows the exact command it would run for each, asks once and then runs the add command of each agent itself. It never runs an add command that asks questions. Where an agent has no documented, verified add command, it prints the snippet of `pnyx mcp config <id>` and says so, or, with --write or a yes in a terminal, edits the MCP config file of that agent: it shows the diff first, keeps a backup copy beside the file, changes only the pnyx entry, keeps every other key and comment, and refuses a file it cannot parse. With --write this also replaces the add command of an agent that has a documented file (Codex, Gemini CLI, Hermes, Cursor, Qwen Code). The agents are given `pnyx mcp` when a `pnyx` of this version is on PATH, otherwise `npx -y @pnyx/cli mcp`, which checks the npm registry at every start, so `npm install --global @pnyx/cli` is recommended. Afterwards it checks in three separate steps: the server of this install starts and lists the eight tools, the registered command itself starts as an MCP server and lists them, and every agent with a list command shows the entry. An agent with no list command is reported as not verified with the agent. It then offers to install the skill (--skill, --no-skill, see `pnyx skill install`) and the browser for render and lint (--with-browser: Playwright and Chromium, about 150 MB, only for a global install), and ends with the command that makes each agent load pnyx. The same check runs in `pnyx doctor`. On Windows an agent installed with npm is a `.cmd` batch shim. pnyx never starts a `.cmd` or `.bat` file: init and doctor say in one line that the agent is a shim and show the command to run in your own terminal, and doctor marks the check as "cannot run, shim" without failing. The native installer of the agent usually provides an `.exe`, which starts directly. Running it again reports "already connected". No question is asked without a terminal, in CI or in an agent session unless --yes is given, and an agent session may only use --dry-run. Use `pnyx new` to create a deck.
 
 ```text
 pnyx init [options]
@@ -102,22 +105,52 @@ pnyx init [options]
 | `--agent <id>` | Only this agent: claude-code, codex, gemini, hermes, opencode, vscode, cursor, copilot-cli, amp, kimi, qwen or droid. |
 | `-y`, `--yes` | Connect without asking, for a run without a terminal. |
 | `--dry-run` | Print what was found and the commands, change nothing. Allowed in an agent session. |
+| `--write` | Edit the MCP config file of every found agent that has a documented one, instead of running its add command. Shows the diff, keeps a backup, needs --yes or a yes in a terminal. |
+| `--skill` | Install the pnyx skill into the user skill folder of each found agent without asking. |
+| `--no-skill` | Do not offer the skill. |
+| `--with-browser` | Install playwright-core and Chromium (about 150 MB, into your Playwright cache) for render and lint. Runs npm only for a global install of pnyx, otherwise prints the commands. |
 | `--remove` | Disconnect: run the agent's own remove command, or print the steps by hand. |
 
-With `--json`, `data` is `{ mode, missing, plan: [{ id, label, command }], outcomes: [{ id, label, status, command, detail }], confirmed, asked, server: { ok, toolCount, detail }, registered: [{ id, label, registered }] }`.
+With `--json`, `data` is `{ mode, missing, plan: [{ id, label, command }], command: { line, source }, notes, outcomes: [{ id, label, status, command, detail, file, diff, backup }], confirmed, asked, server: { ok, toolCount, detail }, registeredCommand: { command, check }, registered: [{ id, label, registered, file }], skill: [{ id, label, status, path, detail }], browser: { status, detail }, reload: [{ id, label, command }] }`.
 
 ```sh
 pnyx init
 pnyx init --dry-run
 pnyx init --agent claude-code --yes
+pnyx init --write --skill
 pnyx init --remove
+```
+
+### skill install
+
+Copy the pnyx skill into the skill folder of an agent.
+
+The skill ships inside the npm package, so this needs no network and no clone of the repository. It copies the files into the skill folder that the agent documents: the user folder (such as ~/.claude/skills) for every project, or the project folder (such as .claude/skills). By default the project scope is used inside a pnyx project and the user scope elsewhere. A record file next to the skill holds the version and a hash. A folder that pnyx did not install, or that was edited since, is replaced only with --force. Running it again with the same skill changes nothing. An agent session may only use --dry-run. Claude Code can also install skill and server together with the plugin, see docs/how-to/use-with-agents.md.
+
+```text
+pnyx skill install [options]
+```
+
+| Option | Meaning |
+| --- | --- |
+| `--agent <name>` | The agent: an id of `pnyx mcp config`, or the command name such as claude. Required. |
+| `--scope <user\|project>` | user: the skill folder in your home folder. project: the folder in this project. |
+| `--force` | Replace a skill folder that pnyx did not install. |
+| `--dry-run` | Say what would be copied, change nothing. |
+
+With `--json`, `data` is `{ agent, label, scope, path, fileCount, status, hash }`.
+
+```sh
+pnyx skill install --agent claude-code
+pnyx skill install --agent codex --scope project
+pnyx skill install --agent claude --dry-run
 ```
 
 ### validate
 
 Check a deck against the schema and the semantic rules.
 
-Reports every problem with slide, field path, code and fix. Unknown fields are errors. A deck with schema errors is still checked for missing images, and each missing image is reported once for every slide that uses it.
+Reads the deck and writes nothing. Reports every problem with slide, field path, code and fix. Unknown fields are errors. A deck with schema errors is still checked for missing images, and each missing image is reported once for every slide that uses it.
 
 ```text
 pnyx validate [deck] [options]
@@ -157,8 +190,11 @@ pnyx build [deck] [options]
 | `--single-file` | One self-contained page per file. Env: `PNYX_SINGLE_FILE`. |
 | `--theme <name\|file>` | Built-in theme name or theme file path. Overrides the deck. Env: `PNYX_THEME`. |
 | `--no-lint` | Skip the lint gate: the browser lint and the check for sample text. Env: PNYX_LINT=false. Config: lint. |
+| `--aspect <shape>` | Stage shape: fill (the default, the slides fill the browser window), or 16:9, 16:10 and 4:3 for a fixed frame for older projectors or fixed-format exports. Overrides the deck, the theme and the config. |
+| `--scale <n>` | Text and layout size on the fill stage, 0.75 to 1.333. Default 1. Use 1.3 for a large room. Overrides the deck, the theme and the config. |
 | `--no-watermark` | Leave the pnyx mark out. Env: PNYX_WATERMARK=false. Config: watermark. |
 | `--accept-network <hosts>` | Hosts the deck may load content from: youtube, vimeo or exact origins such as https://example.org, separated by commas (plain http only for this computer). No wildcards. Default: none. Env: PNYX_ACCEPT_NETWORK. Config: network.accept (presets only, a project file may not name origins). |
+| `--trust <level>` | Free mode: build at this trust level, strict, extended or custom, without a grant in the deck, and cap a deck that asks for more. Fit, density and word limits become warnings above strict. Refused in an agent session. Env: PNYX_TRUST. Config: trust.default (strict or extended in a project file). |
 
 With `--json`, `data` is `{ output, files: [{ path, bytes }], lint, slideCount, network: { accepted, unused, blocked } }`.
 
@@ -189,8 +225,11 @@ pnyx dev [deck] [options]
 | `--no-lint` | Skip the browser lint on each rebuild. The deck checks still run. Env: PNYX_LINT=false. Config: lint. |
 | `-o`, `--output <dir>` | Folder for the build output. Default dist. Env: `PNYX_OUTPUT`. |
 | `--theme <name\|file>` | Built-in theme name or theme file path. Overrides the deck. Env: `PNYX_THEME`. |
+| `--aspect <shape>` | Stage shape: fill (the default, the slides fill the browser window), or 16:9, 16:10 and 4:3 for a fixed frame for older projectors or fixed-format exports. Overrides the deck, the theme and the config. |
+| `--scale <n>` | Text and layout size on the fill stage, 0.75 to 1.333. Default 1. Use 1.3 for a large room. Overrides the deck, the theme and the config. |
 | `--no-watermark` | Leave the pnyx mark out. Env: PNYX_WATERMARK=false. Config: watermark. |
 | `--accept-network <hosts>` | Hosts the deck may load content from: youtube, vimeo or exact origins such as https://example.org, separated by commas (plain http only for this computer). No wildcards. Default: none. Env: PNYX_ACCEPT_NETWORK. Config: network.accept (presets only, a project file may not name origins). |
+| `--trust <level>` | Free mode: build at this trust level, strict, extended or custom, without a grant in the deck, and cap a deck that asks for more. Fit, density and word limits become warnings above strict. Refused in an agent session. Env: PNYX_TRUST. Config: trust.default (strict or extended in a project file). |
 
 With `--json`, `data` is `{ deckUrl, presenterUrl, port }`.
 
@@ -222,17 +261,22 @@ pnyx present [deck] [options]
 | `--fullscreen` | Open the deck window fullscreen. Firefox uses its kiosk mode. |
 | `--position <x,y>` | Screen position of the window in pixels, for example 1920,0 for a second screen to the right. Chrome, Edge and Brave only. |
 | `--size <w,h>` | Window size in pixels. Default 1280,720. Chrome, Edge and Brave only. |
+| `--layout <name>` | Arrangement of the speaker page for this run: notes-first, mark, balanced, stage, notes, preview, next or notes-only. It goes into the speaker page address as ?layout= and is not stored. |
 | `--no-speaker` | Do not open the speaker page. Its URL is still printed. |
 | `--no-lint` | Skip the browser lint on each rebuild. The deck checks still run. Env: PNYX_LINT=false. Config: lint. |
 | `-o`, `--output <dir>` | Folder for the build output. Default dist. Env: `PNYX_OUTPUT`. |
 | `--theme <name\|file>` | Built-in theme name or theme file path. Overrides the deck. Env: `PNYX_THEME`. |
+| `--aspect <shape>` | Stage shape: fill (the default, the slides fill the browser window), or 16:9, 16:10 and 4:3 for a fixed frame for older projectors or fixed-format exports. Overrides the deck, the theme and the config. |
+| `--scale <n>` | Text and layout size on the fill stage, 0.75 to 1.333. Default 1. Use 1.3 for a large room. Overrides the deck, the theme and the config. |
 | `--no-watermark` | Leave the pnyx mark out. Env: PNYX_WATERMARK=false. Config: watermark. |
 | `--accept-network <hosts>` | Hosts the deck may load content from: youtube, vimeo or exact origins such as https://example.org, separated by commas (plain http only for this computer). No wildcards. Default: none. Env: PNYX_ACCEPT_NETWORK. Config: network.accept (presets only, a project file may not name origins). |
+| `--trust <level>` | Free mode: build at this trust level, strict, extended or custom, without a grant in the deck, and cap a deck that asks for more. Fit, density and word limits become warnings above strict. Refused in an agent session. Env: PNYX_TRUST. Config: trust.default (strict or extended in a project file). |
 
 With `--json`, `data` is `{ deckUrl, presenterUrl, port }`.
 
 ```sh
 pnyx present
+pnyx present --layout notes
 pnyx present --fullscreen --position 1920,0
 pnyx present --browser firefox --no-speaker
 ```
@@ -256,6 +300,7 @@ pnyx serve [dir] [options]
 | `--port <number>` | Port to listen on. Default 4173. Env: `PNYX_PORT`. |
 | `--lan` | Listen on the network. Anyone on it can load the deck. Env: `PNYX_LAN`. |
 | `--accept-network <hosts>` | Hosts the deck may load content from: youtube, vimeo or exact origins such as https://example.org, separated by commas (plain http only for this computer). No wildcards. Default: none. Env: PNYX_ACCEPT_NETWORK. Config: network.accept (presets only, a project file may not name origins). |
+| `--trust <level>` | Free mode: build at this trust level, strict, extended or custom, without a grant in the deck, and cap a deck that asks for more. Fit, density and word limits become warnings above strict. Refused in an agent session. Env: PNYX_TRUST. Config: trust.default (strict or extended in a project file). |
 
 With `--json`, `data` is `{ deckUrl, presenterUrl, clickerUrl, port, lan }`.
 
@@ -267,7 +312,7 @@ pnyx serve dist --lan
 
 Check the deck and the rendered page.
 
-Runs the deck checks and, when @pnyx/lint and Playwright are installed, the browser lint.
+Runs the deck checks and, when `@pnyx/lint` and Playwright are installed, the browser lint. The page is rendered in memory: lint writes no file, neither the deck nor a build.
 
 ```text
 pnyx lint [deck] [options]
@@ -280,8 +325,11 @@ pnyx lint [deck] [options]
 | Option | Meaning |
 | --- | --- |
 | `--theme <name\|file>` | Built-in theme name or theme file path. Overrides the deck. Env: `PNYX_THEME`. |
+| `--aspect <shape>` | Stage shape: fill (the default, the slides fill the browser window), or 16:9, 16:10 and 4:3 for a fixed frame for older projectors or fixed-format exports. Overrides the deck, the theme and the config. |
+| `--scale <n>` | Text and layout size on the fill stage, 0.75 to 1.333. Default 1. Use 1.3 for a large room. Overrides the deck, the theme and the config. |
 | `--no-watermark` | Leave the pnyx mark out. Env: PNYX_WATERMARK=false. Config: watermark. |
 | `--accept-network <hosts>` | Hosts the deck may load content from: youtube, vimeo or exact origins such as https://example.org, separated by commas (plain http only for this computer). No wildcards. Default: none. Env: PNYX_ACCEPT_NETWORK. Config: network.accept (presets only, a project file may not name origins). |
+| `--trust <level>` | Free mode: build at this trust level, strict, extended or custom, without a grant in the deck, and cap a deck that asks for more. Fit, density and word limits become warnings above strict. Refused in an agent session. Env: PNYX_TRUST. Config: trust.default (strict or extended in a project file). |
 
 With `--json`, `data` is `{ problems, browserLint }`.
 
@@ -304,15 +352,23 @@ pnyx render [deck] [options]
 | Option | Meaning |
 | --- | --- |
 | `--slide <id>` | Render one slide by id. |
+| `--slides <range>` | Render these slide numbers, such as 3, 2-5 or 1,3-5. |
+| `--size <WxH>` | Browser window of each image, such as 1280x720. Default the stage size. |
+| `--width <px>` | Window width alone; the height follows the deck aspect ratio. |
+| `--height <px>` | Window height alone; the width follows the deck aspect ratio. |
 | `--contact-sheet` | Also write contact-sheet.png. |
-| `-o`, `--output <dir>` | Folder for the images. Default shots. |
+| `--step <n\|last>` | Show this build step on every slide, or the last one. Default: step 0, before any build step. |
+| `-o`, `--output <dir>` | Folder for the images, inside the project folder. Default shots. |
 | `--theme <name\|file>` | Built-in theme name or theme file path. Overrides the deck. Env: `PNYX_THEME`. |
+| `--aspect <shape>` | Stage shape: fill (the default, the slides fill the browser window), or 16:9, 16:10 and 4:3 for a fixed frame for older projectors or fixed-format exports. Overrides the deck, the theme and the config. |
+| `--scale <n>` | Text and layout size on the fill stage, 0.75 to 1.333. Default 1. Use 1.3 for a large room. Overrides the deck, the theme and the config. |
 | `--no-watermark` | Leave the pnyx mark out. Env: PNYX_WATERMARK=false. Config: watermark. |
 
 With `--json`, `data` is `{ files: [{ path, bytes }], contactSheet }`.
 
 ```sh
 pnyx render --contact-sheet
+pnyx render --slides 1,3-5 --size 1280x720
 ```
 
 ### export pdf
@@ -337,6 +393,9 @@ pnyx export pdf [deck] [options]
 | `--notes` | Speaker notes as annotations. |
 | `--outline` | PDF outline from the slide titles. |
 | `--theme <name\|file>` | Built-in theme name or theme file path. Overrides the deck. Env: `PNYX_THEME`. |
+| `--aspect <shape>` | Stage shape: fill (the default, the slides fill the browser window), or 16:9, 16:10 and 4:3 for a fixed frame for older projectors or fixed-format exports. Overrides the deck, the theme and the config. |
+| `--scale <n>` | Text and layout size on the fill stage, 0.75 to 1.333. Default 1. Use 1.3 for a large room. Overrides the deck, the theme and the config. |
+| `--size <w,h>` | Window size the export renders at, such as 3440,1440. Default 2560,1440. A fixed frame keeps its own size. |
 | `--no-watermark` | Leave the pnyx mark out. Env: PNYX_WATERMARK=false. Config: watermark. |
 
 With `--json`, `data` is `{ file, pageCount, bytes }`.
@@ -362,6 +421,9 @@ pnyx export png [deck] [options]
 | `-o`, `--output <dir>` | Folder for the images. Default dist/png. |
 | `--slide <id>` | Export one slide by id. |
 | `--theme <name\|file>` | Built-in theme name or theme file path. Overrides the deck. Env: `PNYX_THEME`. |
+| `--aspect <shape>` | Stage shape: fill (the default, the slides fill the browser window), or 16:9, 16:10 and 4:3 for a fixed frame for older projectors or fixed-format exports. Overrides the deck, the theme and the config. |
+| `--scale <n>` | Text and layout size on the fill stage, 0.75 to 1.333. Default 1. Use 1.3 for a large room. Overrides the deck, the theme and the config. |
+| `--size <w,h>` | Window size the export renders at, such as 3440,1440. Default 2560,1440. A fixed frame keeps its own size. |
 | `--no-watermark` | Leave the pnyx mark out. Env: PNYX_WATERMARK=false. Config: watermark. |
 
 With `--json`, `data` is `{ files: [{ path, bytes }] }`.
@@ -577,6 +639,33 @@ With `--json`, `data` is `{ file }`.
 pnyx theme new brand --from clean-light
 ```
 
+### theme import
+
+Create a theme file from an existing HTML deck or page.
+
+Reads the page statically: its style elements, linked local stylesheets, custom properties, fonts, radius, gradients and a logo or picture. Scripts, event handlers, remote addresses and imports are counted and never used. The result is a theme pack that maps what fits and a report of what was taken, approximated and not mapped.
+
+```text
+pnyx theme import <file> [options]
+```
+
+| Argument | Meaning |
+| --- | --- |
+| `<file>` | The .html file to read. |
+
+| Option | Meaning |
+| --- | --- |
+| `--out <dir>` | Folder of the new theme pack. Default themes/<name>. |
+| `--name <slug>` | Name of the theme. Default: the file name. |
+| `--dry-run` | Print the report without writing any file. |
+| `--force` | Replace existing files. |
+
+With `--json`, `data` is `{ name, dir, file, dryRun, mode, theme, files: [{ path, bytes }], report: { items: [{ status, field, note }], ignored, counts } }`.
+
+```sh
+pnyx theme import reference/index.html --name house --dry-run
+```
+
 ### apply
 
 Apply a batch of operations to a deck.
@@ -616,6 +705,26 @@ With `--json`, `data` is `{ layouts: [{ type, source, fields }] }`.
 
 ```sh
 pnyx layout list --json
+```
+
+### layout show
+
+Print the fields of one slide type and a valid deck.md block to copy.
+
+Read this for each slide type you use instead of the whole layout reference. A trailing ? marks an optional field. An unknown type names the nearest one.
+
+```text
+pnyx layout show <type>
+```
+
+| Argument | Meaning |
+| --- | --- |
+| `<type>` | Slide type, such as table or cards. |
+
+With `--json`, `data` is `{ type, fields: [{ name, required, shape }], block }`.
+
+```sh
+pnyx layout show table
 ```
 
 ### layout new
@@ -697,7 +806,7 @@ pnyx schema <name>
 
 | Argument | Meaning |
 | --- | --- |
-| `<name>` | One of config, deck, frontmatter, slide, theme, template, layout, marks, session, batch, settings. |
+| `<name>` | One of config, deck, frontmatter, slide, theme, template, layout, marks, session, batch, settings, presenter-layout. |
 
 With `--json`, `data` is `{ name, schema }`.
 
@@ -730,7 +839,7 @@ pnyx doctor --update-check
 
 ### mcp
 
-Start the MCP server from @pnyx/mcp.
+Start the MCP server from `@pnyx/mcp`.
 
 Runs over stdio. Prints how to install the package when it is missing.
 
@@ -770,7 +879,7 @@ pnyx update --changelog
 
 Upgrade files with an older format version.
 
-Every command reads older formats in memory, so this is optional. With --write it shows a diff, keeps a backup <file>.bak-<UTC> next to each file, replaces the file atomically and asks first. A file with a newer format is refused. --check exits 1 when something needs upgrading. Refused in an agent session with --write.
+Every command reads older formats in memory, so this is optional. With --write it shows a diff, keeps a backup <file>.bak-<UTC> next to each file, replaces the file atomically and asks first. A file with a newer format is refused. --check exits 3 when something needs upgrading. Refused in an agent session with --write.
 
 ```text
 pnyx migrate [path] [options]
@@ -962,6 +1071,52 @@ pnyx diff HEAD:deck.md deck.md
 pnyx diff old/deck.md deck.md --visual --json
 ```
 
+### recipes
+
+List small ready slides or print one to copy into deck.md.
+
+Without a name it lists the recipes: a cycle, a branch with packets, a layered flow, a pipeline, a compare slider, a checklist, a typing terminal, counters and a glow background. With a name it prints the slide block, ready to paste and adapt. Every recipe builds without a geometry warning.
+
+```text
+pnyx recipes [name]
+```
+
+| Argument | Meaning |
+| --- | --- |
+| `[name]` | The recipe to print. |
+
+With `--json`, `data` is `{ recipes: [{ name, type, summary, source }] }`.
+
+```sh
+pnyx recipes
+pnyx recipes branch >> deck.md
+```
+
+### scene check
+
+Check the geometry of the scenes of a deck, without a browser.
+
+Reads the deck with the schema, then lays out every scene and reports nodes outside the canvas, nodes on top of each other, edges that pass through a node, labels wider than their node and too much motion at once. The findings are warnings and the exit code is 0, so it fits into a quick loop: change the scene, check, render.
+
+```text
+pnyx scene check [deck] [options]
+```
+
+| Argument | Meaning |
+| --- | --- |
+| `[deck]` | A deck.md file or a folder with deck.md. Default deck.md. |
+
+| Option | Meaning |
+| --- | --- |
+| `--slide <id>` | Check one slide by id. |
+
+With `--json`, `data` is `{ scenes: [{ id, slide, findings }] }`.
+
+```sh
+pnyx scene check --json
+pnyx scene check --slide one-round
+```
+
 ## Options for every command
 
 | Option | Meaning |
@@ -973,6 +1128,8 @@ pnyx diff old/deck.md deck.md --visual --json
 | `--color` | Force colour. Turn off with --no-color, NO_COLOR or TERM=dumb. |
 | `--no-input` | Never ask a question. A command that needs an answer fails with a hint. Env: `PNYX_INPUT=false`. |
 | `--no-banner` | Do not print the logo. Env: `PNYX_BANNER=false`. |
+| `--no-animation` | No spinners, no banner reveal, no lines that update in place. Env: `PNYX_ANIMATION=false`. |
+| `--ascii` | Draw with ASCII characters only, for terminals without Unicode. Env: `PNYX_ASCII=true`. |
 | `--cwd <dir>` | Run as if started in this folder. |
 | `--config <file>` | Config file. Default: found by walking up from the folder. |
 | `-h`, `--help` | Show help. |
@@ -988,6 +1145,8 @@ pnyx diff old/deck.md deck.md --visual --json
 | `deck` | string | Path of the deck file, relative to the config file. |
 | `output` | string | Folder for the build output. |
 | `theme` | string | Built-in theme name or a theme file path. Overrides the deck. |
+| `aspect` | string | Stage shape. Default fill: the slides fill the browser window. 16:9, 16:10 and 4:3 are for older projectors and fixed-format exports. Overrides the deck. |
+| `typeScale` | number | Text and layout size on the fill stage, 0.75 to 1.333. Default 1. Raise it to 1.3 for a large room. Overrides the deck. |
 | `singleFile` | boolean | Build one self-contained page. |
 | `author` | string | Author name for the metadata of exported PDF and PowerPoint files. |
 | `keywords` | array | Keywords for the metadata of exported PDF files. |
@@ -995,6 +1154,7 @@ pnyx diff old/deck.md deck.md --visual --json
 | `watermark` | boolean | Draw the pnyx mark on every slide. Default true. |
 | `lint` | boolean | Run the lint on build and dev. Default true. False is the same as --no-lint. |
 | `network.accept` | array | Hosts a deck may load content from: youtube, vimeo or exact origins such as https://example.org. A project config file may name the presets only. No wildcards. Default: none. |
+| `trust.default` | string | Free mode: the trust level every deck builds at without its own grant, and the highest one a deck may ask for. A project config file may set strict or extended only. Default: none, each deck uses its own trust field. |
 | `serve.port` | integer | Port of dev and serve. |
 | `serve.lan` | boolean | Listen on the network. Needs care. |
 | `export.withSteps` | boolean | One PDF page per build step. |
@@ -1013,6 +1173,7 @@ pnyx diff old/deck.md deck.md --visual --json
 | `PNYX_PORT` | `serve.port` | Port of dev and serve. |
 | `PNYX_WATERMARK` | `watermark` | Draw the pnyx mark. Set false to leave it out. |
 | `PNYX_ACCEPT_NETWORK` | `network.accept` | Hosts a deck may load content from, separated by commas. |
+| `PNYX_TRUST` | `trust.default` | Free mode: the trust level decks build at, and the most a deck may ask for. |
 | `PNYX_LAN` | `serve.lan` | Listen on the network. |
 
 ## Error codes of the CLI
@@ -1026,7 +1187,7 @@ Usage, config, missing tools and command failures.
 | `E_CLI_DEP_PLAYWRIGHT` | 4 | This command needs Playwright, which is not installed. | Run `npm install playwright-core` and `npx playwright install chromium`. |
 | `E_CLI_DEP_BROWSER` | 4 | Playwright could not start Chromium: {detail} | Run `npx playwright install chromium`. |
 | `E_CLI_DEP_PDFLIB` | 4 | PDF outline, notes and --with-steps need @cantoo/pdf-lib, which is not installed. | Run `npm install @cantoo/pdf-lib` or leave out those options. |
-| `E_CLI_DEP_LINT` | 4 | The browser lint needs the package @pnyx/lint, which is not installed. | Run `npm install @pnyx/lint playwright-core`. |
+| `E_CLI_DEP_LINT` | 4 | The browser lint needs the package `@pnyx/lint`, which is not installed. | Run `npm install @pnyx/lint playwright-core`. |
 | `E_CLI_DEP_MCP` | 4 | The MCP server is not installed. | Run `npm install @pnyx/mcp`, then `pnyx mcp` again. |
 | `E_CLI_LINT_FAILED` | 3 | The lint found {count} errors, so the build stopped. | Fix the errors listed above or pass --no-lint to build anyway. |
 | `E_CLI_BUILD_ASSET_MISSING` | 3 | The file "{path}" is referenced but missing. | Put the file at that path inside the deck folder. |
@@ -1035,6 +1196,8 @@ Usage, config, missing tools and command failures.
 | `E_CLI_THEME_NOT_FOUND` | 2 | There is no theme "{name}". | Run `pnyx theme list` to see the themes. |
 | `E_CLI_NAME_INVALID` | 2 | The name "{name}" is not valid. | Use lowercase letters, digits and hyphens, starting with a letter, 48 characters at most. |
 | `E_CLI_RANGE_INVALID` | 2 | The range "{value}" is not valid. | Use slide numbers such as 3, 2-5 or 1,4-6. |
+| `E_CLI_RECIPE_NOT_FOUND` | 2 | There is no recipe named "{name}". | Use one of: {known}. Run `pnyx recipes` to list them. |
+| `E_CLI_SIZE_INVALID` | 2 | The size "{value}" is not valid. | Use --size WIDTHxHEIGHT such as 1280x720, or --width and --height alone, each from {min} to {max} pixels. |
 | `E_CLI_SLIDE_NOT_FOUND` | 2 | There is no slide with the id "{id}". | Run `pnyx validate --json` to list the slide ids. |
 | `E_CLI_SERVE_PORT_IN_USE` | 1 | The port {port} is already in use. | Pass --port with another number. |
 | `E_CLI_SERVE_NO_BUILD` | 1 | There is nothing to serve in "{path}". | Run `pnyx build` first. |
@@ -1085,9 +1248,19 @@ File access, always confined to the project folder.
 | Code | Exit | Message | Fix |
 | --- | --- | --- | --- |
 | `E_FS_NOT_FOUND` | 1 | The file or folder "{path}" does not exist. | Check the path. Paths are relative to the project folder. |
-| `E_FS_OUTSIDE_ROOT` | 5 | The path "{path}" is outside the project folder. | Use a path inside {root}. |
+| `E_FS_OUTSIDE_ROOT` | 5 | The path "{path}" is outside the project folder, so nothing was read or written. | Use a folder inside the project ({root}), or run pnyx from a parent folder that holds both the deck and this path. |
 | `E_FS_SYMLINK_ESCAPE` | 5 | The path "{path}" leads through a link to a place outside the project folder. | Replace the link with a real file inside {root}. |
 | `E_FS_EXISTS` | 1 | "{path}" already exists. | Choose another name or pass --force to replace it. |
 | `E_FS_NOT_EMPTY` | 1 | The folder "{path}" is not empty. | Choose an empty folder or pass --force. |
 | `E_FS_TOO_LARGE` | 1 | The file "{path}" is larger than {max} bytes. | Use a smaller file. |
 | `E_FS_IO` | 1 | Could not access "{path}": {detail} | Check the permissions of the folder. |
+
+### Theme import errors
+
+Reasons `pnyx theme import` refuses a page.
+
+| Code | Exit | Message | Fix |
+| --- | --- | --- | --- |
+| `E_THEME_IMPORT_UNSUPPORTED` | 2 | "{path}" is not an HTML page, so no theme can be read from it. | Pass the .html file of the deck or page. Screenshots and other files are not read, and no page is fetched from the network. |
+| `E_THEME_IMPORT_EMPTY` | 3 | Nothing usable was found in "{path}": no colours, no fonts and no background. | Check that the page sets its look in CSS, in a style element or a linked local stylesheet. Scripts are never run. |
+| `E_THEME_IMPORT_TOO_LARGE` | 3 | The page "{path}" is larger than {max} bytes. | Import a smaller page, or save the deck without embedded pictures. |

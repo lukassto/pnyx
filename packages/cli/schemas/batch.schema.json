@@ -184,12 +184,21 @@
                         "type": "string",
                         "enum": [
                           "fade",
+                          "slide",
+                          "rise",
+                          "zoom",
+                          "wipe",
+                          "iris",
+                          "diag",
+                          "scan",
+                          "flip",
+                          "glitch",
+                          "morph",
+                          "none",
                           "slide-left",
                           "slide-right",
                           "slide-up",
-                          "slide-down",
-                          "zoom",
-                          "none"
+                          "slide-down"
                         ]
                       },
                       "anim": {
@@ -209,6 +218,104 @@
                         "enum": [
                           "this",
                           "following"
+                        ]
+                      },
+                      "layers": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "const": "none"
+                          },
+                          {
+                            "minItems": 1,
+                            "maxItems": 3,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "image": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 200
+                                },
+                                "position": {
+                                  "type": "string",
+                                  "enum": [
+                                    "full",
+                                    "center",
+                                    "left",
+                                    "right",
+                                    "top",
+                                    "bottom",
+                                    "top-left",
+                                    "top-right",
+                                    "bottom-left",
+                                    "bottom-right"
+                                  ]
+                                },
+                                "size": {
+                                  "type": "number",
+                                  "minimum": 10,
+                                  "maximum": 120
+                                },
+                                "opacity": {
+                                  "type": "number",
+                                  "minimum": 0.02,
+                                  "maximum": 1
+                                },
+                                "fade": {
+                                  "type": "string",
+                                  "enum": [
+                                    "none",
+                                    "left",
+                                    "right",
+                                    "top",
+                                    "bottom"
+                                  ]
+                                },
+                                "blur": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 40
+                                },
+                                "scrim": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 0.9
+                                },
+                                "on": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "all",
+                                        "content"
+                                      ]
+                                    },
+                                    {
+                                      "type": "string",
+                                      "minLength": 2,
+                                      "maxLength": 12
+                                    },
+                                    {
+                                      "minItems": 1,
+                                      "maxItems": 8,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string",
+                                        "minLength": 2,
+                                        "maxLength": 12
+                                      }
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "image"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
                         ]
                       }
                     },
@@ -375,12 +482,21 @@
                         "type": "string",
                         "enum": [
                           "fade",
+                          "slide",
+                          "rise",
+                          "zoom",
+                          "wipe",
+                          "iris",
+                          "diag",
+                          "scan",
+                          "flip",
+                          "glitch",
+                          "morph",
+                          "none",
                           "slide-left",
                           "slide-right",
                           "slide-up",
-                          "slide-down",
-                          "zoom",
-                          "none"
+                          "slide-down"
                         ]
                       },
                       "anim": {
@@ -400,6 +516,104 @@
                         "enum": [
                           "this",
                           "following"
+                        ]
+                      },
+                      "layers": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "const": "none"
+                          },
+                          {
+                            "minItems": 1,
+                            "maxItems": 3,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "image": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 200
+                                },
+                                "position": {
+                                  "type": "string",
+                                  "enum": [
+                                    "full",
+                                    "center",
+                                    "left",
+                                    "right",
+                                    "top",
+                                    "bottom",
+                                    "top-left",
+                                    "top-right",
+                                    "bottom-left",
+                                    "bottom-right"
+                                  ]
+                                },
+                                "size": {
+                                  "type": "number",
+                                  "minimum": 10,
+                                  "maximum": 120
+                                },
+                                "opacity": {
+                                  "type": "number",
+                                  "minimum": 0.02,
+                                  "maximum": 1
+                                },
+                                "fade": {
+                                  "type": "string",
+                                  "enum": [
+                                    "none",
+                                    "left",
+                                    "right",
+                                    "top",
+                                    "bottom"
+                                  ]
+                                },
+                                "blur": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 40
+                                },
+                                "scrim": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 0.9
+                                },
+                                "on": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "all",
+                                        "content"
+                                      ]
+                                    },
+                                    {
+                                      "type": "string",
+                                      "minLength": 2,
+                                      "maxLength": 12
+                                    },
+                                    {
+                                      "minItems": 1,
+                                      "maxItems": 8,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string",
+                                        "minLength": 2,
+                                        "maxLength": 12
+                                      }
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "image"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
                         ]
                       }
                     },
@@ -566,12 +780,21 @@
                         "type": "string",
                         "enum": [
                           "fade",
+                          "slide",
+                          "rise",
+                          "zoom",
+                          "wipe",
+                          "iris",
+                          "diag",
+                          "scan",
+                          "flip",
+                          "glitch",
+                          "morph",
+                          "none",
                           "slide-left",
                           "slide-right",
                           "slide-up",
-                          "slide-down",
-                          "zoom",
-                          "none"
+                          "slide-down"
                         ]
                       },
                       "anim": {
@@ -591,6 +814,104 @@
                         "enum": [
                           "this",
                           "following"
+                        ]
+                      },
+                      "layers": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "const": "none"
+                          },
+                          {
+                            "minItems": 1,
+                            "maxItems": 3,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "image": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 200
+                                },
+                                "position": {
+                                  "type": "string",
+                                  "enum": [
+                                    "full",
+                                    "center",
+                                    "left",
+                                    "right",
+                                    "top",
+                                    "bottom",
+                                    "top-left",
+                                    "top-right",
+                                    "bottom-left",
+                                    "bottom-right"
+                                  ]
+                                },
+                                "size": {
+                                  "type": "number",
+                                  "minimum": 10,
+                                  "maximum": 120
+                                },
+                                "opacity": {
+                                  "type": "number",
+                                  "minimum": 0.02,
+                                  "maximum": 1
+                                },
+                                "fade": {
+                                  "type": "string",
+                                  "enum": [
+                                    "none",
+                                    "left",
+                                    "right",
+                                    "top",
+                                    "bottom"
+                                  ]
+                                },
+                                "blur": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 40
+                                },
+                                "scrim": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 0.9
+                                },
+                                "on": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "all",
+                                        "content"
+                                      ]
+                                    },
+                                    {
+                                      "type": "string",
+                                      "minLength": 2,
+                                      "maxLength": 12
+                                    },
+                                    {
+                                      "minItems": 1,
+                                      "maxItems": 8,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string",
+                                        "minLength": 2,
+                                        "maxLength": 12
+                                      }
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "image"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
                         ]
                       }
                     },
@@ -752,12 +1073,21 @@
                         "type": "string",
                         "enum": [
                           "fade",
+                          "slide",
+                          "rise",
+                          "zoom",
+                          "wipe",
+                          "iris",
+                          "diag",
+                          "scan",
+                          "flip",
+                          "glitch",
+                          "morph",
+                          "none",
                           "slide-left",
                           "slide-right",
                           "slide-up",
-                          "slide-down",
-                          "zoom",
-                          "none"
+                          "slide-down"
                         ]
                       },
                       "anim": {
@@ -777,6 +1107,104 @@
                         "enum": [
                           "this",
                           "following"
+                        ]
+                      },
+                      "layers": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "const": "none"
+                          },
+                          {
+                            "minItems": 1,
+                            "maxItems": 3,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "image": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 200
+                                },
+                                "position": {
+                                  "type": "string",
+                                  "enum": [
+                                    "full",
+                                    "center",
+                                    "left",
+                                    "right",
+                                    "top",
+                                    "bottom",
+                                    "top-left",
+                                    "top-right",
+                                    "bottom-left",
+                                    "bottom-right"
+                                  ]
+                                },
+                                "size": {
+                                  "type": "number",
+                                  "minimum": 10,
+                                  "maximum": 120
+                                },
+                                "opacity": {
+                                  "type": "number",
+                                  "minimum": 0.02,
+                                  "maximum": 1
+                                },
+                                "fade": {
+                                  "type": "string",
+                                  "enum": [
+                                    "none",
+                                    "left",
+                                    "right",
+                                    "top",
+                                    "bottom"
+                                  ]
+                                },
+                                "blur": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 40
+                                },
+                                "scrim": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 0.9
+                                },
+                                "on": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "all",
+                                        "content"
+                                      ]
+                                    },
+                                    {
+                                      "type": "string",
+                                      "minLength": 2,
+                                      "maxLength": 12
+                                    },
+                                    {
+                                      "minItems": 1,
+                                      "maxItems": 8,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string",
+                                        "minLength": 2,
+                                        "maxLength": 12
+                                      }
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "image"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
                         ]
                       }
                     },
@@ -943,12 +1371,21 @@
                         "type": "string",
                         "enum": [
                           "fade",
+                          "slide",
+                          "rise",
+                          "zoom",
+                          "wipe",
+                          "iris",
+                          "diag",
+                          "scan",
+                          "flip",
+                          "glitch",
+                          "morph",
+                          "none",
                           "slide-left",
                           "slide-right",
                           "slide-up",
-                          "slide-down",
-                          "zoom",
-                          "none"
+                          "slide-down"
                         ]
                       },
                       "anim": {
@@ -968,6 +1405,104 @@
                         "enum": [
                           "this",
                           "following"
+                        ]
+                      },
+                      "layers": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "const": "none"
+                          },
+                          {
+                            "minItems": 1,
+                            "maxItems": 3,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "image": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 200
+                                },
+                                "position": {
+                                  "type": "string",
+                                  "enum": [
+                                    "full",
+                                    "center",
+                                    "left",
+                                    "right",
+                                    "top",
+                                    "bottom",
+                                    "top-left",
+                                    "top-right",
+                                    "bottom-left",
+                                    "bottom-right"
+                                  ]
+                                },
+                                "size": {
+                                  "type": "number",
+                                  "minimum": 10,
+                                  "maximum": 120
+                                },
+                                "opacity": {
+                                  "type": "number",
+                                  "minimum": 0.02,
+                                  "maximum": 1
+                                },
+                                "fade": {
+                                  "type": "string",
+                                  "enum": [
+                                    "none",
+                                    "left",
+                                    "right",
+                                    "top",
+                                    "bottom"
+                                  ]
+                                },
+                                "blur": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 40
+                                },
+                                "scrim": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 0.9
+                                },
+                                "on": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "all",
+                                        "content"
+                                      ]
+                                    },
+                                    {
+                                      "type": "string",
+                                      "minLength": 2,
+                                      "maxLength": 12
+                                    },
+                                    {
+                                      "minItems": 1,
+                                      "maxItems": 8,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string",
+                                        "minLength": 2,
+                                        "maxLength": 12
+                                      }
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "image"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
                         ]
                       }
                     },
@@ -997,7 +1532,7 @@
                       },
                       "cards": {
                         "minItems": 2,
-                        "maxItems": 4,
+                        "maxItems": 6,
                         "type": "array",
                         "items": {
                           "type": "object",
@@ -1045,6 +1580,16 @@
                                 "alt"
                               ],
                               "additionalProperties": false
+                            },
+                            "code": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 48
+                            },
+                            "animate": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 48
                             }
                           },
                           "required": [
@@ -1053,6 +1598,9 @@
                           ],
                           "additionalProperties": false
                         }
+                      },
+                      "numbered": {
+                        "type": "boolean"
                       },
                       "lang": {
                         "type": "string",
@@ -1184,12 +1732,21 @@
                         "type": "string",
                         "enum": [
                           "fade",
+                          "slide",
+                          "rise",
+                          "zoom",
+                          "wipe",
+                          "iris",
+                          "diag",
+                          "scan",
+                          "flip",
+                          "glitch",
+                          "morph",
+                          "none",
                           "slide-left",
                           "slide-right",
                           "slide-up",
-                          "slide-down",
-                          "zoom",
-                          "none"
+                          "slide-down"
                         ]
                       },
                       "anim": {
@@ -1209,6 +1766,104 @@
                         "enum": [
                           "this",
                           "following"
+                        ]
+                      },
+                      "layers": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "const": "none"
+                          },
+                          {
+                            "minItems": 1,
+                            "maxItems": 3,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "image": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 200
+                                },
+                                "position": {
+                                  "type": "string",
+                                  "enum": [
+                                    "full",
+                                    "center",
+                                    "left",
+                                    "right",
+                                    "top",
+                                    "bottom",
+                                    "top-left",
+                                    "top-right",
+                                    "bottom-left",
+                                    "bottom-right"
+                                  ]
+                                },
+                                "size": {
+                                  "type": "number",
+                                  "minimum": 10,
+                                  "maximum": 120
+                                },
+                                "opacity": {
+                                  "type": "number",
+                                  "minimum": 0.02,
+                                  "maximum": 1
+                                },
+                                "fade": {
+                                  "type": "string",
+                                  "enum": [
+                                    "none",
+                                    "left",
+                                    "right",
+                                    "top",
+                                    "bottom"
+                                  ]
+                                },
+                                "blur": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 40
+                                },
+                                "scrim": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 0.9
+                                },
+                                "on": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "all",
+                                        "content"
+                                      ]
+                                    },
+                                    {
+                                      "type": "string",
+                                      "minLength": 2,
+                                      "maxLength": 12
+                                    },
+                                    {
+                                      "minItems": 1,
+                                      "maxItems": 8,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string",
+                                        "minLength": 2,
+                                        "maxLength": 12
+                                      }
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "image"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
                         ]
                       }
                     },
@@ -1433,12 +2088,21 @@
                         "type": "string",
                         "enum": [
                           "fade",
+                          "slide",
+                          "rise",
+                          "zoom",
+                          "wipe",
+                          "iris",
+                          "diag",
+                          "scan",
+                          "flip",
+                          "glitch",
+                          "morph",
+                          "none",
                           "slide-left",
                           "slide-right",
                           "slide-up",
-                          "slide-down",
-                          "zoom",
-                          "none"
+                          "slide-down"
                         ]
                       },
                       "anim": {
@@ -1458,6 +2122,104 @@
                         "enum": [
                           "this",
                           "following"
+                        ]
+                      },
+                      "layers": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "const": "none"
+                          },
+                          {
+                            "minItems": 1,
+                            "maxItems": 3,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "image": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 200
+                                },
+                                "position": {
+                                  "type": "string",
+                                  "enum": [
+                                    "full",
+                                    "center",
+                                    "left",
+                                    "right",
+                                    "top",
+                                    "bottom",
+                                    "top-left",
+                                    "top-right",
+                                    "bottom-left",
+                                    "bottom-right"
+                                  ]
+                                },
+                                "size": {
+                                  "type": "number",
+                                  "minimum": 10,
+                                  "maximum": 120
+                                },
+                                "opacity": {
+                                  "type": "number",
+                                  "minimum": 0.02,
+                                  "maximum": 1
+                                },
+                                "fade": {
+                                  "type": "string",
+                                  "enum": [
+                                    "none",
+                                    "left",
+                                    "right",
+                                    "top",
+                                    "bottom"
+                                  ]
+                                },
+                                "blur": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 40
+                                },
+                                "scrim": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 0.9
+                                },
+                                "on": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "all",
+                                        "content"
+                                      ]
+                                    },
+                                    {
+                                      "type": "string",
+                                      "minLength": 2,
+                                      "maxLength": 12
+                                    },
+                                    {
+                                      "minItems": 1,
+                                      "maxItems": 8,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string",
+                                        "minLength": 2,
+                                        "maxLength": 12
+                                      }
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "image"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
                         ]
                       }
                     },
@@ -1501,6 +2263,16 @@
                               "type": "string",
                               "minLength": 1,
                               "maxLength": 100
+                            },
+                            "command": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 135
+                            },
+                            "animate": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 48
                             }
                           },
                           "required": [
@@ -1509,8 +2281,57 @@
                           "additionalProperties": false
                         }
                       },
+                      "caption": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 120
+                      },
                       "loop": {
                         "type": "boolean"
+                      },
+                      "flow": {
+                        "type": "string",
+                        "enum": [
+                          "line",
+                          "cycle"
+                        ]
+                      },
+                      "arrows": {
+                        "type": "string",
+                        "enum": [
+                          "chevron",
+                          "line",
+                          "curve",
+                          "none"
+                        ]
+                      },
+                      "animate": {
+                        "type": "string",
+                        "enum": [
+                          "none",
+                          "sequence",
+                          "pulse",
+                          "travel"
+                        ]
+                      },
+                      "drive": {
+                        "type": "string",
+                        "enum": [
+                          "click",
+                          "auto"
+                        ]
+                      },
+                      "interval": {
+                        "type": "integer",
+                        "minimum": 800,
+                        "maximum": 6000
+                      },
+                      "repeat": {
+                        "type": "string",
+                        "enum": [
+                          "once",
+                          "loop"
+                        ]
                       },
                       "lang": {
                         "type": "string",
@@ -1642,12 +2463,21 @@
                         "type": "string",
                         "enum": [
                           "fade",
+                          "slide",
+                          "rise",
+                          "zoom",
+                          "wipe",
+                          "iris",
+                          "diag",
+                          "scan",
+                          "flip",
+                          "glitch",
+                          "morph",
+                          "none",
                           "slide-left",
                           "slide-right",
                           "slide-up",
-                          "slide-down",
-                          "zoom",
-                          "none"
+                          "slide-down"
                         ]
                       },
                       "anim": {
@@ -1667,6 +2497,104 @@
                         "enum": [
                           "this",
                           "following"
+                        ]
+                      },
+                      "layers": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "const": "none"
+                          },
+                          {
+                            "minItems": 1,
+                            "maxItems": 3,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "image": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 200
+                                },
+                                "position": {
+                                  "type": "string",
+                                  "enum": [
+                                    "full",
+                                    "center",
+                                    "left",
+                                    "right",
+                                    "top",
+                                    "bottom",
+                                    "top-left",
+                                    "top-right",
+                                    "bottom-left",
+                                    "bottom-right"
+                                  ]
+                                },
+                                "size": {
+                                  "type": "number",
+                                  "minimum": 10,
+                                  "maximum": 120
+                                },
+                                "opacity": {
+                                  "type": "number",
+                                  "minimum": 0.02,
+                                  "maximum": 1
+                                },
+                                "fade": {
+                                  "type": "string",
+                                  "enum": [
+                                    "none",
+                                    "left",
+                                    "right",
+                                    "top",
+                                    "bottom"
+                                  ]
+                                },
+                                "blur": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 40
+                                },
+                                "scrim": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 0.9
+                                },
+                                "on": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "all",
+                                        "content"
+                                      ]
+                                    },
+                                    {
+                                      "type": "string",
+                                      "minLength": 2,
+                                      "maxLength": 12
+                                    },
+                                    {
+                                      "minItems": 1,
+                                      "maxItems": 8,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string",
+                                        "minLength": 2,
+                                        "maxLength": 12
+                                      }
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "image"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
                         ]
                       }
                     },
@@ -1699,7 +2627,7 @@
                         "type": "array",
                         "items": {
                           "type": "string",
-                          "minLength": 1,
+                          "minLength": 0,
                           "maxLength": 40
                         }
                       },
@@ -1717,9 +2645,23 @@
                         }
                       },
                       "highlight": {
-                        "type": "integer",
-                        "minimum": 1,
-                        "maximum": 5
+                        "anyOf": [
+                          {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 5
+                          },
+                          {
+                            "minItems": 1,
+                            "maxItems": 2,
+                            "type": "array",
+                            "items": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 5
+                            }
+                          }
+                        ]
                       },
                       "lang": {
                         "type": "string",
@@ -1851,12 +2793,21 @@
                         "type": "string",
                         "enum": [
                           "fade",
+                          "slide",
+                          "rise",
+                          "zoom",
+                          "wipe",
+                          "iris",
+                          "diag",
+                          "scan",
+                          "flip",
+                          "glitch",
+                          "morph",
+                          "none",
                           "slide-left",
                           "slide-right",
                           "slide-up",
-                          "slide-down",
-                          "zoom",
-                          "none"
+                          "slide-down"
                         ]
                       },
                       "anim": {
@@ -1876,6 +2827,104 @@
                         "enum": [
                           "this",
                           "following"
+                        ]
+                      },
+                      "layers": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "const": "none"
+                          },
+                          {
+                            "minItems": 1,
+                            "maxItems": 3,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "image": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 200
+                                },
+                                "position": {
+                                  "type": "string",
+                                  "enum": [
+                                    "full",
+                                    "center",
+                                    "left",
+                                    "right",
+                                    "top",
+                                    "bottom",
+                                    "top-left",
+                                    "top-right",
+                                    "bottom-left",
+                                    "bottom-right"
+                                  ]
+                                },
+                                "size": {
+                                  "type": "number",
+                                  "minimum": 10,
+                                  "maximum": 120
+                                },
+                                "opacity": {
+                                  "type": "number",
+                                  "minimum": 0.02,
+                                  "maximum": 1
+                                },
+                                "fade": {
+                                  "type": "string",
+                                  "enum": [
+                                    "none",
+                                    "left",
+                                    "right",
+                                    "top",
+                                    "bottom"
+                                  ]
+                                },
+                                "blur": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 40
+                                },
+                                "scrim": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 0.9
+                                },
+                                "on": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "all",
+                                        "content"
+                                      ]
+                                    },
+                                    {
+                                      "type": "string",
+                                      "minLength": 2,
+                                      "maxLength": 12
+                                    },
+                                    {
+                                      "minItems": 1,
+                                      "maxItems": 8,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string",
+                                        "minLength": 2,
+                                        "maxLength": 12
+                                      }
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "image"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
                         ]
                       }
                     },
@@ -2063,12 +3112,21 @@
                         "type": "string",
                         "enum": [
                           "fade",
+                          "slide",
+                          "rise",
+                          "zoom",
+                          "wipe",
+                          "iris",
+                          "diag",
+                          "scan",
+                          "flip",
+                          "glitch",
+                          "morph",
+                          "none",
                           "slide-left",
                           "slide-right",
                           "slide-up",
-                          "slide-down",
-                          "zoom",
-                          "none"
+                          "slide-down"
                         ]
                       },
                       "anim": {
@@ -2088,6 +3146,104 @@
                         "enum": [
                           "this",
                           "following"
+                        ]
+                      },
+                      "layers": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "const": "none"
+                          },
+                          {
+                            "minItems": 1,
+                            "maxItems": 3,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "image": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 200
+                                },
+                                "position": {
+                                  "type": "string",
+                                  "enum": [
+                                    "full",
+                                    "center",
+                                    "left",
+                                    "right",
+                                    "top",
+                                    "bottom",
+                                    "top-left",
+                                    "top-right",
+                                    "bottom-left",
+                                    "bottom-right"
+                                  ]
+                                },
+                                "size": {
+                                  "type": "number",
+                                  "minimum": 10,
+                                  "maximum": 120
+                                },
+                                "opacity": {
+                                  "type": "number",
+                                  "minimum": 0.02,
+                                  "maximum": 1
+                                },
+                                "fade": {
+                                  "type": "string",
+                                  "enum": [
+                                    "none",
+                                    "left",
+                                    "right",
+                                    "top",
+                                    "bottom"
+                                  ]
+                                },
+                                "blur": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 40
+                                },
+                                "scrim": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 0.9
+                                },
+                                "on": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "all",
+                                        "content"
+                                      ]
+                                    },
+                                    {
+                                      "type": "string",
+                                      "minLength": 2,
+                                      "maxLength": 12
+                                    },
+                                    {
+                                      "minItems": 1,
+                                      "maxItems": 8,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string",
+                                        "minLength": 2,
+                                        "maxLength": 12
+                                      }
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "image"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
                         ]
                       }
                     },
@@ -2254,12 +3410,21 @@
                         "type": "string",
                         "enum": [
                           "fade",
+                          "slide",
+                          "rise",
+                          "zoom",
+                          "wipe",
+                          "iris",
+                          "diag",
+                          "scan",
+                          "flip",
+                          "glitch",
+                          "morph",
+                          "none",
                           "slide-left",
                           "slide-right",
                           "slide-up",
-                          "slide-down",
-                          "zoom",
-                          "none"
+                          "slide-down"
                         ]
                       },
                       "anim": {
@@ -2279,6 +3444,104 @@
                         "enum": [
                           "this",
                           "following"
+                        ]
+                      },
+                      "layers": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "const": "none"
+                          },
+                          {
+                            "minItems": 1,
+                            "maxItems": 3,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "image": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 200
+                                },
+                                "position": {
+                                  "type": "string",
+                                  "enum": [
+                                    "full",
+                                    "center",
+                                    "left",
+                                    "right",
+                                    "top",
+                                    "bottom",
+                                    "top-left",
+                                    "top-right",
+                                    "bottom-left",
+                                    "bottom-right"
+                                  ]
+                                },
+                                "size": {
+                                  "type": "number",
+                                  "minimum": 10,
+                                  "maximum": 120
+                                },
+                                "opacity": {
+                                  "type": "number",
+                                  "minimum": 0.02,
+                                  "maximum": 1
+                                },
+                                "fade": {
+                                  "type": "string",
+                                  "enum": [
+                                    "none",
+                                    "left",
+                                    "right",
+                                    "top",
+                                    "bottom"
+                                  ]
+                                },
+                                "blur": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 40
+                                },
+                                "scrim": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 0.9
+                                },
+                                "on": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "all",
+                                        "content"
+                                      ]
+                                    },
+                                    {
+                                      "type": "string",
+                                      "minLength": 2,
+                                      "maxLength": 12
+                                    },
+                                    {
+                                      "minItems": 1,
+                                      "maxItems": 8,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string",
+                                        "minLength": 2,
+                                        "maxLength": 12
+                                      }
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "image"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
                         ]
                       }
                     },
@@ -2309,6 +3572,11 @@
                         "type": "string",
                         "pattern": "^[a-z0-9][a-z0-9+#.-]{0,19}$"
                       },
+                      "filename": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 40
+                      },
                       "code": {
                         "type": "string",
                         "minLength": 1,
@@ -2322,7 +3590,7 @@
                       "highlight": {
                         "anyOf": [
                           {
-                            "maxItems": 14,
+                            "maxItems": 28,
                             "type": "array",
                             "items": {
                               "type": "integer",
@@ -2336,6 +3604,37 @@
                             "maxLength": 60
                           }
                         ]
+                      },
+                      "callouts": {
+                        "minItems": 1,
+                        "maxItems": 5,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "lines": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 30
+                            },
+                            "title": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 32
+                            },
+                            "text": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 90
+                            }
+                          },
+                          "required": [
+                            "lines",
+                            "title",
+                            "text"
+                          ],
+                          "additionalProperties": false
+                        }
                       },
                       "lang": {
                         "type": "string",
@@ -2467,12 +3766,21 @@
                         "type": "string",
                         "enum": [
                           "fade",
+                          "slide",
+                          "rise",
+                          "zoom",
+                          "wipe",
+                          "iris",
+                          "diag",
+                          "scan",
+                          "flip",
+                          "glitch",
+                          "morph",
+                          "none",
                           "slide-left",
                           "slide-right",
                           "slide-up",
-                          "slide-down",
-                          "zoom",
-                          "none"
+                          "slide-down"
                         ]
                       },
                       "anim": {
@@ -2492,6 +3800,104 @@
                         "enum": [
                           "this",
                           "following"
+                        ]
+                      },
+                      "layers": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "const": "none"
+                          },
+                          {
+                            "minItems": 1,
+                            "maxItems": 3,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "image": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 200
+                                },
+                                "position": {
+                                  "type": "string",
+                                  "enum": [
+                                    "full",
+                                    "center",
+                                    "left",
+                                    "right",
+                                    "top",
+                                    "bottom",
+                                    "top-left",
+                                    "top-right",
+                                    "bottom-left",
+                                    "bottom-right"
+                                  ]
+                                },
+                                "size": {
+                                  "type": "number",
+                                  "minimum": 10,
+                                  "maximum": 120
+                                },
+                                "opacity": {
+                                  "type": "number",
+                                  "minimum": 0.02,
+                                  "maximum": 1
+                                },
+                                "fade": {
+                                  "type": "string",
+                                  "enum": [
+                                    "none",
+                                    "left",
+                                    "right",
+                                    "top",
+                                    "bottom"
+                                  ]
+                                },
+                                "blur": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 40
+                                },
+                                "scrim": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 0.9
+                                },
+                                "on": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "all",
+                                        "content"
+                                      ]
+                                    },
+                                    {
+                                      "type": "string",
+                                      "minLength": 2,
+                                      "maxLength": 12
+                                    },
+                                    {
+                                      "minItems": 1,
+                                      "maxItems": 8,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string",
+                                        "minLength": 2,
+                                        "maxLength": 12
+                                      }
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "image"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
                         ]
                       }
                     },
@@ -2713,12 +4119,21 @@
                         "type": "string",
                         "enum": [
                           "fade",
+                          "slide",
+                          "rise",
+                          "zoom",
+                          "wipe",
+                          "iris",
+                          "diag",
+                          "scan",
+                          "flip",
+                          "glitch",
+                          "morph",
+                          "none",
                           "slide-left",
                           "slide-right",
                           "slide-up",
-                          "slide-down",
-                          "zoom",
-                          "none"
+                          "slide-down"
                         ]
                       },
                       "anim": {
@@ -2738,6 +4153,104 @@
                         "enum": [
                           "this",
                           "following"
+                        ]
+                      },
+                      "layers": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "const": "none"
+                          },
+                          {
+                            "minItems": 1,
+                            "maxItems": 3,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "image": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 200
+                                },
+                                "position": {
+                                  "type": "string",
+                                  "enum": [
+                                    "full",
+                                    "center",
+                                    "left",
+                                    "right",
+                                    "top",
+                                    "bottom",
+                                    "top-left",
+                                    "top-right",
+                                    "bottom-left",
+                                    "bottom-right"
+                                  ]
+                                },
+                                "size": {
+                                  "type": "number",
+                                  "minimum": 10,
+                                  "maximum": 120
+                                },
+                                "opacity": {
+                                  "type": "number",
+                                  "minimum": 0.02,
+                                  "maximum": 1
+                                },
+                                "fade": {
+                                  "type": "string",
+                                  "enum": [
+                                    "none",
+                                    "left",
+                                    "right",
+                                    "top",
+                                    "bottom"
+                                  ]
+                                },
+                                "blur": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 40
+                                },
+                                "scrim": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 0.9
+                                },
+                                "on": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "all",
+                                        "content"
+                                      ]
+                                    },
+                                    {
+                                      "type": "string",
+                                      "minLength": 2,
+                                      "maxLength": 12
+                                    },
+                                    {
+                                      "minItems": 1,
+                                      "maxItems": 8,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string",
+                                        "minLength": 2,
+                                        "maxLength": 12
+                                      }
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "image"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
                         ]
                       }
                     },
@@ -2986,12 +4499,21 @@
                         "type": "string",
                         "enum": [
                           "fade",
+                          "slide",
+                          "rise",
+                          "zoom",
+                          "wipe",
+                          "iris",
+                          "diag",
+                          "scan",
+                          "flip",
+                          "glitch",
+                          "morph",
+                          "none",
                           "slide-left",
                           "slide-right",
                           "slide-up",
-                          "slide-down",
-                          "zoom",
-                          "none"
+                          "slide-down"
                         ]
                       },
                       "anim": {
@@ -3011,6 +4533,104 @@
                         "enum": [
                           "this",
                           "following"
+                        ]
+                      },
+                      "layers": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "const": "none"
+                          },
+                          {
+                            "minItems": 1,
+                            "maxItems": 3,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "image": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 200
+                                },
+                                "position": {
+                                  "type": "string",
+                                  "enum": [
+                                    "full",
+                                    "center",
+                                    "left",
+                                    "right",
+                                    "top",
+                                    "bottom",
+                                    "top-left",
+                                    "top-right",
+                                    "bottom-left",
+                                    "bottom-right"
+                                  ]
+                                },
+                                "size": {
+                                  "type": "number",
+                                  "minimum": 10,
+                                  "maximum": 120
+                                },
+                                "opacity": {
+                                  "type": "number",
+                                  "minimum": 0.02,
+                                  "maximum": 1
+                                },
+                                "fade": {
+                                  "type": "string",
+                                  "enum": [
+                                    "none",
+                                    "left",
+                                    "right",
+                                    "top",
+                                    "bottom"
+                                  ]
+                                },
+                                "blur": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 40
+                                },
+                                "scrim": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 0.9
+                                },
+                                "on": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "all",
+                                        "content"
+                                      ]
+                                    },
+                                    {
+                                      "type": "string",
+                                      "minLength": 2,
+                                      "maxLength": 12
+                                    },
+                                    {
+                                      "minItems": 1,
+                                      "maxItems": 8,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string",
+                                        "minLength": 2,
+                                        "maxLength": 12
+                                      }
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "image"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
                         ]
                       }
                     },
@@ -3179,12 +4799,21 @@
                         "type": "string",
                         "enum": [
                           "fade",
+                          "slide",
+                          "rise",
+                          "zoom",
+                          "wipe",
+                          "iris",
+                          "diag",
+                          "scan",
+                          "flip",
+                          "glitch",
+                          "morph",
+                          "none",
                           "slide-left",
                           "slide-right",
                           "slide-up",
-                          "slide-down",
-                          "zoom",
-                          "none"
+                          "slide-down"
                         ]
                       },
                       "anim": {
@@ -3204,6 +4833,104 @@
                         "enum": [
                           "this",
                           "following"
+                        ]
+                      },
+                      "layers": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "const": "none"
+                          },
+                          {
+                            "minItems": 1,
+                            "maxItems": 3,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "image": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 200
+                                },
+                                "position": {
+                                  "type": "string",
+                                  "enum": [
+                                    "full",
+                                    "center",
+                                    "left",
+                                    "right",
+                                    "top",
+                                    "bottom",
+                                    "top-left",
+                                    "top-right",
+                                    "bottom-left",
+                                    "bottom-right"
+                                  ]
+                                },
+                                "size": {
+                                  "type": "number",
+                                  "minimum": 10,
+                                  "maximum": 120
+                                },
+                                "opacity": {
+                                  "type": "number",
+                                  "minimum": 0.02,
+                                  "maximum": 1
+                                },
+                                "fade": {
+                                  "type": "string",
+                                  "enum": [
+                                    "none",
+                                    "left",
+                                    "right",
+                                    "top",
+                                    "bottom"
+                                  ]
+                                },
+                                "blur": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 40
+                                },
+                                "scrim": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 0.9
+                                },
+                                "on": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "all",
+                                        "content"
+                                      ]
+                                    },
+                                    {
+                                      "type": "string",
+                                      "minLength": 2,
+                                      "maxLength": 12
+                                    },
+                                    {
+                                      "minItems": 1,
+                                      "maxItems": 8,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string",
+                                        "minLength": 2,
+                                        "maxLength": 12
+                                      }
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "image"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
                         ]
                       }
                     },
@@ -3390,12 +5117,21 @@
                         "type": "string",
                         "enum": [
                           "fade",
+                          "slide",
+                          "rise",
+                          "zoom",
+                          "wipe",
+                          "iris",
+                          "diag",
+                          "scan",
+                          "flip",
+                          "glitch",
+                          "morph",
+                          "none",
                           "slide-left",
                           "slide-right",
                           "slide-up",
-                          "slide-down",
-                          "zoom",
-                          "none"
+                          "slide-down"
                         ]
                       },
                       "anim": {
@@ -3416,11 +5152,435 @@
                           "this",
                           "following"
                         ]
+                      },
+                      "layers": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "const": "none"
+                          },
+                          {
+                            "minItems": 1,
+                            "maxItems": 3,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "image": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 200
+                                },
+                                "position": {
+                                  "type": "string",
+                                  "enum": [
+                                    "full",
+                                    "center",
+                                    "left",
+                                    "right",
+                                    "top",
+                                    "bottom",
+                                    "top-left",
+                                    "top-right",
+                                    "bottom-left",
+                                    "bottom-right"
+                                  ]
+                                },
+                                "size": {
+                                  "type": "number",
+                                  "minimum": 10,
+                                  "maximum": 120
+                                },
+                                "opacity": {
+                                  "type": "number",
+                                  "minimum": 0.02,
+                                  "maximum": 1
+                                },
+                                "fade": {
+                                  "type": "string",
+                                  "enum": [
+                                    "none",
+                                    "left",
+                                    "right",
+                                    "top",
+                                    "bottom"
+                                  ]
+                                },
+                                "blur": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 40
+                                },
+                                "scrim": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 0.9
+                                },
+                                "on": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "all",
+                                        "content"
+                                      ]
+                                    },
+                                    {
+                                      "type": "string",
+                                      "minLength": 2,
+                                      "maxLength": 12
+                                    },
+                                    {
+                                      "minItems": 1,
+                                      "maxItems": 8,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string",
+                                        "minLength": 2,
+                                        "maxLength": 12
+                                      }
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "image"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        ]
                       }
                     },
                     "required": [
                       "type",
                       "links"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "const": "list"
+                      },
+                      "id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 48
+                      },
+                      "title": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 80
+                      },
+                      "items": {
+                        "minItems": 3,
+                        "maxItems": 8,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "text": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 80
+                            },
+                            "description": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 100
+                            },
+                            "icon": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 24
+                            },
+                            "tone": {
+                              "type": "string",
+                              "enum": [
+                                "neutral",
+                                "accent",
+                                "good",
+                                "bad"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "text"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "lang": {
+                        "type": "string",
+                        "minLength": 2,
+                        "maxLength": 35
+                      },
+                      "notes": {
+                        "type": "string",
+                        "maxLength": 4000
+                      },
+                      "timing": {
+                        "type": "integer",
+                        "minimum": 5,
+                        "maximum": 3600
+                      },
+                      "pointer": {
+                        "type": "object",
+                        "properties": {
+                          "x": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1
+                          },
+                          "y": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1
+                          }
+                        },
+                        "required": [
+                          "x",
+                          "y"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "marks": {
+                        "maxItems": 6,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "x": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1
+                            },
+                            "y": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1
+                            },
+                            "w": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1
+                            },
+                            "h": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1
+                            },
+                            "label": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 24
+                            }
+                          },
+                          "required": [
+                            "x",
+                            "y",
+                            "w",
+                            "h"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "class": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 40
+                      },
+                      "style": {
+                        "type": "object",
+                        "properties": {
+                          "accent": {
+                            "type": "string",
+                            "maxLength": 64
+                          },
+                          "bg": {
+                            "type": "string",
+                            "maxLength": 64
+                          },
+                          "ink": {
+                            "type": "string",
+                            "maxLength": 64
+                          },
+                          "muted": {
+                            "type": "string",
+                            "maxLength": 64
+                          },
+                          "surface": {
+                            "type": "string",
+                            "maxLength": 64
+                          },
+                          "align": {
+                            "type": "string",
+                            "enum": [
+                              "left",
+                              "center"
+                            ]
+                          },
+                          "density": {
+                            "type": "string",
+                            "enum": [
+                              "compact",
+                              "normal",
+                              "spacious"
+                            ]
+                          }
+                        },
+                        "additionalProperties": false
+                      },
+                      "background": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                      },
+                      "transition": {
+                        "type": "string",
+                        "enum": [
+                          "fade",
+                          "slide",
+                          "rise",
+                          "zoom",
+                          "wipe",
+                          "iris",
+                          "diag",
+                          "scan",
+                          "flip",
+                          "glitch",
+                          "morph",
+                          "none",
+                          "slide-left",
+                          "slide-right",
+                          "slide-up",
+                          "slide-down"
+                        ]
+                      },
+                      "anim": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 48
+                      },
+                      "build": {
+                        "type": "string",
+                        "enum": [
+                          "none",
+                          "items"
+                        ]
+                      },
+                      "applies": {
+                        "type": "string",
+                        "enum": [
+                          "this",
+                          "following"
+                        ]
+                      },
+                      "layers": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "const": "none"
+                          },
+                          {
+                            "minItems": 1,
+                            "maxItems": 3,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "image": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 200
+                                },
+                                "position": {
+                                  "type": "string",
+                                  "enum": [
+                                    "full",
+                                    "center",
+                                    "left",
+                                    "right",
+                                    "top",
+                                    "bottom",
+                                    "top-left",
+                                    "top-right",
+                                    "bottom-left",
+                                    "bottom-right"
+                                  ]
+                                },
+                                "size": {
+                                  "type": "number",
+                                  "minimum": 10,
+                                  "maximum": 120
+                                },
+                                "opacity": {
+                                  "type": "number",
+                                  "minimum": 0.02,
+                                  "maximum": 1
+                                },
+                                "fade": {
+                                  "type": "string",
+                                  "enum": [
+                                    "none",
+                                    "left",
+                                    "right",
+                                    "top",
+                                    "bottom"
+                                  ]
+                                },
+                                "blur": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 40
+                                },
+                                "scrim": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 0.9
+                                },
+                                "on": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "all",
+                                        "content"
+                                      ]
+                                    },
+                                    {
+                                      "type": "string",
+                                      "minLength": 2,
+                                      "maxLength": 12
+                                    },
+                                    {
+                                      "minItems": 1,
+                                      "maxItems": 8,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string",
+                                        "minLength": 2,
+                                        "maxLength": 12
+                                      }
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "image"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "type",
+                      "items"
                     ],
                     "additionalProperties": false
                   },
@@ -3581,12 +5741,21 @@
                         "type": "string",
                         "enum": [
                           "fade",
+                          "slide",
+                          "rise",
+                          "zoom",
+                          "wipe",
+                          "iris",
+                          "diag",
+                          "scan",
+                          "flip",
+                          "glitch",
+                          "morph",
+                          "none",
                           "slide-left",
                           "slide-right",
                           "slide-up",
-                          "slide-down",
-                          "zoom",
-                          "none"
+                          "slide-down"
                         ]
                       },
                       "anim": {
@@ -3606,6 +5775,104 @@
                         "enum": [
                           "this",
                           "following"
+                        ]
+                      },
+                      "layers": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "const": "none"
+                          },
+                          {
+                            "minItems": 1,
+                            "maxItems": 3,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "image": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 200
+                                },
+                                "position": {
+                                  "type": "string",
+                                  "enum": [
+                                    "full",
+                                    "center",
+                                    "left",
+                                    "right",
+                                    "top",
+                                    "bottom",
+                                    "top-left",
+                                    "top-right",
+                                    "bottom-left",
+                                    "bottom-right"
+                                  ]
+                                },
+                                "size": {
+                                  "type": "number",
+                                  "minimum": 10,
+                                  "maximum": 120
+                                },
+                                "opacity": {
+                                  "type": "number",
+                                  "minimum": 0.02,
+                                  "maximum": 1
+                                },
+                                "fade": {
+                                  "type": "string",
+                                  "enum": [
+                                    "none",
+                                    "left",
+                                    "right",
+                                    "top",
+                                    "bottom"
+                                  ]
+                                },
+                                "blur": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 40
+                                },
+                                "scrim": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 0.9
+                                },
+                                "on": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "all",
+                                        "content"
+                                      ]
+                                    },
+                                    {
+                                      "type": "string",
+                                      "minLength": 2,
+                                      "maxLength": 12
+                                    },
+                                    {
+                                      "minItems": 1,
+                                      "maxItems": 8,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string",
+                                        "minLength": 2,
+                                        "maxLength": 12
+                                      }
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "image"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
                         ]
                       }
                     },
@@ -3828,12 +6095,21 @@
                         "type": "string",
                         "enum": [
                           "fade",
+                          "slide",
+                          "rise",
+                          "zoom",
+                          "wipe",
+                          "iris",
+                          "diag",
+                          "scan",
+                          "flip",
+                          "glitch",
+                          "morph",
+                          "none",
                           "slide-left",
                           "slide-right",
                           "slide-up",
-                          "slide-down",
-                          "zoom",
-                          "none"
+                          "slide-down"
                         ]
                       },
                       "anim": {
@@ -3853,6 +6129,104 @@
                         "enum": [
                           "this",
                           "following"
+                        ]
+                      },
+                      "layers": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "const": "none"
+                          },
+                          {
+                            "minItems": 1,
+                            "maxItems": 3,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "image": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 200
+                                },
+                                "position": {
+                                  "type": "string",
+                                  "enum": [
+                                    "full",
+                                    "center",
+                                    "left",
+                                    "right",
+                                    "top",
+                                    "bottom",
+                                    "top-left",
+                                    "top-right",
+                                    "bottom-left",
+                                    "bottom-right"
+                                  ]
+                                },
+                                "size": {
+                                  "type": "number",
+                                  "minimum": 10,
+                                  "maximum": 120
+                                },
+                                "opacity": {
+                                  "type": "number",
+                                  "minimum": 0.02,
+                                  "maximum": 1
+                                },
+                                "fade": {
+                                  "type": "string",
+                                  "enum": [
+                                    "none",
+                                    "left",
+                                    "right",
+                                    "top",
+                                    "bottom"
+                                  ]
+                                },
+                                "blur": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 40
+                                },
+                                "scrim": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 0.9
+                                },
+                                "on": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "all",
+                                        "content"
+                                      ]
+                                    },
+                                    {
+                                      "type": "string",
+                                      "minLength": 2,
+                                      "maxLength": 12
+                                    },
+                                    {
+                                      "minItems": 1,
+                                      "maxItems": 8,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string",
+                                        "minLength": 2,
+                                        "maxLength": 12
+                                      }
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "image"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
                         ]
                       }
                     },
@@ -3904,6 +6278,11 @@
                         "type": "string",
                         "minLength": 1,
                         "maxLength": 160
+                      },
+                      "command": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 135
                       },
                       "qr": {
                         "type": "boolean"
@@ -4038,12 +6417,21 @@
                         "type": "string",
                         "enum": [
                           "fade",
+                          "slide",
+                          "rise",
+                          "zoom",
+                          "wipe",
+                          "iris",
+                          "diag",
+                          "scan",
+                          "flip",
+                          "glitch",
+                          "morph",
+                          "none",
                           "slide-left",
                           "slide-right",
                           "slide-up",
-                          "slide-down",
-                          "zoom",
-                          "none"
+                          "slide-down"
                         ]
                       },
                       "anim": {
@@ -4064,10 +6452,991 @@
                           "this",
                           "following"
                         ]
+                      },
+                      "layers": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "const": "none"
+                          },
+                          {
+                            "minItems": 1,
+                            "maxItems": 3,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "image": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 200
+                                },
+                                "position": {
+                                  "type": "string",
+                                  "enum": [
+                                    "full",
+                                    "center",
+                                    "left",
+                                    "right",
+                                    "top",
+                                    "bottom",
+                                    "top-left",
+                                    "top-right",
+                                    "bottom-left",
+                                    "bottom-right"
+                                  ]
+                                },
+                                "size": {
+                                  "type": "number",
+                                  "minimum": 10,
+                                  "maximum": 120
+                                },
+                                "opacity": {
+                                  "type": "number",
+                                  "minimum": 0.02,
+                                  "maximum": 1
+                                },
+                                "fade": {
+                                  "type": "string",
+                                  "enum": [
+                                    "none",
+                                    "left",
+                                    "right",
+                                    "top",
+                                    "bottom"
+                                  ]
+                                },
+                                "blur": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 40
+                                },
+                                "scrim": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 0.9
+                                },
+                                "on": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "all",
+                                        "content"
+                                      ]
+                                    },
+                                    {
+                                      "type": "string",
+                                      "minLength": 2,
+                                      "maxLength": 12
+                                    },
+                                    {
+                                      "minItems": 1,
+                                      "maxItems": 8,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string",
+                                        "minLength": 2,
+                                        "maxLength": 12
+                                      }
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "image"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        ]
                       }
                     },
                     "required": [
                       "type"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "const": "scene"
+                      },
+                      "id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 48
+                      },
+                      "title": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 80
+                      },
+                      "caption": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 160
+                      },
+                      "canvas": {
+                        "type": "object",
+                        "properties": {
+                          "w": {
+                            "type": "integer",
+                            "minimum": 400,
+                            "maximum": 2000
+                          },
+                          "h": {
+                            "type": "integer",
+                            "minimum": 200,
+                            "maximum": 1200
+                          }
+                        },
+                        "required": [
+                          "w",
+                          "h"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "layout": {
+                        "type": "string",
+                        "enum": [
+                          "free",
+                          "row",
+                          "ring",
+                          "grid",
+                          "lanes"
+                        ]
+                      },
+                      "lanes": {
+                        "minItems": 1,
+                        "maxItems": 5,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 32
+                            },
+                            "label": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 60
+                            },
+                            "tone": {
+                              "type": "string",
+                              "enum": [
+                                "accent",
+                                "accent-alt",
+                                "good",
+                                "bad",
+                                "muted",
+                                "ink"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "label"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "nodes": {
+                        "minItems": 1,
+                        "maxItems": 24,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 32
+                            },
+                            "shape": {
+                              "type": "string",
+                              "enum": [
+                                "rect",
+                                "pill",
+                                "circle",
+                                "diamond",
+                                "label",
+                                "image",
+                                "slider"
+                              ]
+                            },
+                            "label": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 60
+                            },
+                            "sub": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 100
+                            },
+                            "number": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 4
+                            },
+                            "image": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 200
+                            },
+                            "alt": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 160
+                            },
+                            "at": {
+                              "type": "array",
+                              "prefixItems": [
+                                {
+                                  "type": "number",
+                                  "minimum": -200,
+                                  "maximum": 2200
+                                },
+                                {
+                                  "type": "number",
+                                  "minimum": -200,
+                                  "maximum": 2200
+                                }
+                              ],
+                              "items": false,
+                              "minItems": 2,
+                              "maxItems": 2
+                            },
+                            "size": {
+                              "type": "array",
+                              "prefixItems": [
+                                {
+                                  "type": "number",
+                                  "minimum": 16,
+                                  "maximum": 1400
+                                },
+                                {
+                                  "type": "number",
+                                  "minimum": 16,
+                                  "maximum": 1400
+                                }
+                              ],
+                              "items": false,
+                              "minItems": 2,
+                              "maxItems": 2
+                            },
+                            "lane": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 32
+                            },
+                            "tone": {
+                              "type": "string",
+                              "enum": [
+                                "accent",
+                                "accent-alt",
+                                "good",
+                                "bad",
+                                "muted",
+                                "ink"
+                              ]
+                            },
+                            "style": {
+                              "type": "string",
+                              "enum": [
+                                "solid",
+                                "outline",
+                                "dashed",
+                                "ghost"
+                              ]
+                            },
+                            "enter": {
+                              "type": "string",
+                              "enum": [
+                                "pop",
+                                "fade",
+                                "rise",
+                                "draw",
+                                "none"
+                              ]
+                            },
+                            "idle": {
+                              "type": "string",
+                              "enum": [
+                                "none",
+                                "pulse",
+                                "halo",
+                                "breathe"
+                              ]
+                            },
+                            "effect": {
+                              "type": "object",
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "enum": [
+                                    "type",
+                                    "scramble",
+                                    "count"
+                                  ]
+                                },
+                                "ms": {
+                                  "type": "integer",
+                                  "minimum": 200,
+                                  "maximum": 4000
+                                }
+                              },
+                              "required": [
+                                "kind"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "morph": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 32
+                            },
+                            "before": {
+                              "type": "object",
+                              "properties": {
+                                "label": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 60
+                                },
+                                "image": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 200
+                                }
+                              },
+                              "required": [
+                                "label"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "after": {
+                              "type": "object",
+                              "properties": {
+                                "label": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 60
+                                },
+                                "image": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 200
+                                }
+                              },
+                              "required": [
+                                "label"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "value": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 100
+                            }
+                          },
+                          "required": [
+                            "id"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "edges": {
+                        "maxItems": 32,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 32
+                            },
+                            "from": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 32
+                            },
+                            "to": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 32
+                            },
+                            "route": {
+                              "type": "string",
+                              "enum": [
+                                "line",
+                                "orthogonal",
+                                "curve",
+                                "arc-over",
+                                "arc-under"
+                              ]
+                            },
+                            "via": {
+                              "maxItems": 4,
+                              "type": "array",
+                              "items": {
+                                "type": "array",
+                                "prefixItems": [
+                                  {
+                                    "type": "number",
+                                    "minimum": -200,
+                                    "maximum": 2200
+                                  },
+                                  {
+                                    "type": "number",
+                                    "minimum": -200,
+                                    "maximum": 2200
+                                  }
+                                ],
+                                "items": false,
+                                "minItems": 2,
+                                "maxItems": 2
+                              }
+                            },
+                            "arrow": {
+                              "type": "string",
+                              "enum": [
+                                "end",
+                                "start",
+                                "both",
+                                "none"
+                              ]
+                            },
+                            "tone": {
+                              "type": "string",
+                              "enum": [
+                                "accent",
+                                "accent-alt",
+                                "good",
+                                "bad",
+                                "muted",
+                                "ink"
+                              ]
+                            },
+                            "label": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 60
+                            },
+                            "dashed": {
+                              "type": "boolean"
+                            },
+                            "flow": {
+                              "type": "boolean"
+                            },
+                            "draw": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "from",
+                            "to"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "groups": {
+                        "maxItems": 6,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 32
+                            },
+                            "label": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 60
+                            },
+                            "nodes": {
+                              "minItems": 1,
+                              "maxItems": 24,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 32
+                              }
+                            },
+                            "tone": {
+                              "type": "string",
+                              "enum": [
+                                "accent",
+                                "accent-alt",
+                                "good",
+                                "bad",
+                                "muted",
+                                "ink"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "nodes"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "packets": {
+                        "maxItems": 4,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 32
+                            },
+                            "path": {
+                              "minItems": 2,
+                              "maxItems": 12,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 32
+                              }
+                            },
+                            "alt": {
+                              "minItems": 2,
+                              "maxItems": 12,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 32
+                              }
+                            },
+                            "mode": {
+                              "type": "string",
+                              "enum": [
+                                "loop",
+                                "once",
+                                "alternate"
+                              ]
+                            },
+                            "speed": {
+                              "type": "number",
+                              "minimum": 40,
+                              "maximum": 1200
+                            },
+                            "dwell": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 3000
+                            },
+                            "count": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 4
+                            },
+                            "trail": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 6
+                            },
+                            "tone": {
+                              "type": "string",
+                              "enum": [
+                                "accent",
+                                "accent-alt",
+                                "good",
+                                "bad",
+                                "muted",
+                                "ink"
+                              ]
+                            },
+                            "lights": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "path"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "steps": {
+                        "maxItems": 12,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "show": {
+                              "minItems": 1,
+                              "maxItems": 56,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 32
+                              }
+                            },
+                            "hide": {
+                              "minItems": 1,
+                              "maxItems": 56,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 32
+                              }
+                            },
+                            "highlight": {
+                              "minItems": 1,
+                              "maxItems": 56,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 32
+                              }
+                            },
+                            "play": {
+                              "minItems": 1,
+                              "maxItems": 4,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 32
+                              }
+                            },
+                            "caption": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 160
+                            },
+                            "slider": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 100
+                            }
+                          },
+                          "additionalProperties": false
+                        }
+                      },
+                      "drive": {
+                        "type": "string",
+                        "enum": [
+                          "click",
+                          "auto"
+                        ]
+                      },
+                      "interval": {
+                        "type": "integer",
+                        "minimum": 800,
+                        "maximum": 8000
+                      },
+                      "repeat": {
+                        "type": "string",
+                        "enum": [
+                          "once",
+                          "loop"
+                        ]
+                      },
+                      "summary": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                      },
+                      "export": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "const": "final"
+                          },
+                          {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 12
+                          }
+                        ]
+                      },
+                      "lang": {
+                        "type": "string",
+                        "minLength": 2,
+                        "maxLength": 35
+                      },
+                      "notes": {
+                        "type": "string",
+                        "maxLength": 4000
+                      },
+                      "timing": {
+                        "type": "integer",
+                        "minimum": 5,
+                        "maximum": 3600
+                      },
+                      "pointer": {
+                        "type": "object",
+                        "properties": {
+                          "x": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1
+                          },
+                          "y": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1
+                          }
+                        },
+                        "required": [
+                          "x",
+                          "y"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "marks": {
+                        "maxItems": 6,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "x": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1
+                            },
+                            "y": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1
+                            },
+                            "w": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1
+                            },
+                            "h": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1
+                            },
+                            "label": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 24
+                            }
+                          },
+                          "required": [
+                            "x",
+                            "y",
+                            "w",
+                            "h"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "class": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 40
+                      },
+                      "style": {
+                        "type": "object",
+                        "properties": {
+                          "accent": {
+                            "type": "string",
+                            "maxLength": 64
+                          },
+                          "bg": {
+                            "type": "string",
+                            "maxLength": 64
+                          },
+                          "ink": {
+                            "type": "string",
+                            "maxLength": 64
+                          },
+                          "muted": {
+                            "type": "string",
+                            "maxLength": 64
+                          },
+                          "surface": {
+                            "type": "string",
+                            "maxLength": 64
+                          },
+                          "align": {
+                            "type": "string",
+                            "enum": [
+                              "left",
+                              "center"
+                            ]
+                          },
+                          "density": {
+                            "type": "string",
+                            "enum": [
+                              "compact",
+                              "normal",
+                              "spacious"
+                            ]
+                          }
+                        },
+                        "additionalProperties": false
+                      },
+                      "background": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                      },
+                      "transition": {
+                        "type": "string",
+                        "enum": [
+                          "fade",
+                          "slide",
+                          "rise",
+                          "zoom",
+                          "wipe",
+                          "iris",
+                          "diag",
+                          "scan",
+                          "flip",
+                          "glitch",
+                          "morph",
+                          "none",
+                          "slide-left",
+                          "slide-right",
+                          "slide-up",
+                          "slide-down"
+                        ]
+                      },
+                      "anim": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 48
+                      },
+                      "build": {
+                        "type": "string",
+                        "enum": [
+                          "none",
+                          "items"
+                        ]
+                      },
+                      "applies": {
+                        "type": "string",
+                        "enum": [
+                          "this",
+                          "following"
+                        ]
+                      },
+                      "layers": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "const": "none"
+                          },
+                          {
+                            "minItems": 1,
+                            "maxItems": 3,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "image": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 200
+                                },
+                                "position": {
+                                  "type": "string",
+                                  "enum": [
+                                    "full",
+                                    "center",
+                                    "left",
+                                    "right",
+                                    "top",
+                                    "bottom",
+                                    "top-left",
+                                    "top-right",
+                                    "bottom-left",
+                                    "bottom-right"
+                                  ]
+                                },
+                                "size": {
+                                  "type": "number",
+                                  "minimum": 10,
+                                  "maximum": 120
+                                },
+                                "opacity": {
+                                  "type": "number",
+                                  "minimum": 0.02,
+                                  "maximum": 1
+                                },
+                                "fade": {
+                                  "type": "string",
+                                  "enum": [
+                                    "none",
+                                    "left",
+                                    "right",
+                                    "top",
+                                    "bottom"
+                                  ]
+                                },
+                                "blur": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 40
+                                },
+                                "scrim": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 0.9
+                                },
+                                "on": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "all",
+                                        "content"
+                                      ]
+                                    },
+                                    {
+                                      "type": "string",
+                                      "minLength": 2,
+                                      "maxLength": 12
+                                    },
+                                    {
+                                      "minItems": 1,
+                                      "maxItems": 8,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string",
+                                        "minLength": 2,
+                                        "maxLength": 12
+                                      }
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "image"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "type",
+                      "nodes"
                     ],
                     "additionalProperties": false
                   },
@@ -4231,12 +7600,21 @@
                         "type": "string",
                         "enum": [
                           "fade",
+                          "slide",
+                          "rise",
+                          "zoom",
+                          "wipe",
+                          "iris",
+                          "diag",
+                          "scan",
+                          "flip",
+                          "glitch",
+                          "morph",
+                          "none",
                           "slide-left",
                           "slide-right",
                           "slide-up",
-                          "slide-down",
-                          "zoom",
-                          "none"
+                          "slide-down"
                         ]
                       },
                       "anim": {
@@ -4256,6 +7634,104 @@
                         "enum": [
                           "this",
                           "following"
+                        ]
+                      },
+                      "layers": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "const": "none"
+                          },
+                          {
+                            "minItems": 1,
+                            "maxItems": 3,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "image": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 200
+                                },
+                                "position": {
+                                  "type": "string",
+                                  "enum": [
+                                    "full",
+                                    "center",
+                                    "left",
+                                    "right",
+                                    "top",
+                                    "bottom",
+                                    "top-left",
+                                    "top-right",
+                                    "bottom-left",
+                                    "bottom-right"
+                                  ]
+                                },
+                                "size": {
+                                  "type": "number",
+                                  "minimum": 10,
+                                  "maximum": 120
+                                },
+                                "opacity": {
+                                  "type": "number",
+                                  "minimum": 0.02,
+                                  "maximum": 1
+                                },
+                                "fade": {
+                                  "type": "string",
+                                  "enum": [
+                                    "none",
+                                    "left",
+                                    "right",
+                                    "top",
+                                    "bottom"
+                                  ]
+                                },
+                                "blur": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 40
+                                },
+                                "scrim": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 0.9
+                                },
+                                "on": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "all",
+                                        "content"
+                                      ]
+                                    },
+                                    {
+                                      "type": "string",
+                                      "minLength": 2,
+                                      "maxLength": 12
+                                    },
+                                    {
+                                      "minItems": 1,
+                                      "maxItems": 8,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string",
+                                        "minLength": 2,
+                                        "maxLength": 12
+                                      }
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "image"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
                         ]
                       }
                     },
@@ -4417,12 +7893,21 @@
                         "type": "string",
                         "enum": [
                           "fade",
+                          "slide",
+                          "rise",
+                          "zoom",
+                          "wipe",
+                          "iris",
+                          "diag",
+                          "scan",
+                          "flip",
+                          "glitch",
+                          "morph",
+                          "none",
                           "slide-left",
                           "slide-right",
                           "slide-up",
-                          "slide-down",
-                          "zoom",
-                          "none"
+                          "slide-down"
                         ]
                       },
                       "anim": {
@@ -4442,6 +7927,104 @@
                         "enum": [
                           "this",
                           "following"
+                        ]
+                      },
+                      "layers": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "const": "none"
+                          },
+                          {
+                            "minItems": 1,
+                            "maxItems": 3,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "image": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 200
+                                },
+                                "position": {
+                                  "type": "string",
+                                  "enum": [
+                                    "full",
+                                    "center",
+                                    "left",
+                                    "right",
+                                    "top",
+                                    "bottom",
+                                    "top-left",
+                                    "top-right",
+                                    "bottom-left",
+                                    "bottom-right"
+                                  ]
+                                },
+                                "size": {
+                                  "type": "number",
+                                  "minimum": 10,
+                                  "maximum": 120
+                                },
+                                "opacity": {
+                                  "type": "number",
+                                  "minimum": 0.02,
+                                  "maximum": 1
+                                },
+                                "fade": {
+                                  "type": "string",
+                                  "enum": [
+                                    "none",
+                                    "left",
+                                    "right",
+                                    "top",
+                                    "bottom"
+                                  ]
+                                },
+                                "blur": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 40
+                                },
+                                "scrim": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 0.9
+                                },
+                                "on": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "all",
+                                        "content"
+                                      ]
+                                    },
+                                    {
+                                      "type": "string",
+                                      "minLength": 2,
+                                      "maxLength": 12
+                                    },
+                                    {
+                                      "minItems": 1,
+                                      "maxItems": 8,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string",
+                                        "minLength": 2,
+                                        "maxLength": 12
+                                      }
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "image"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
                         ]
                       }
                     },
@@ -4639,12 +8222,21 @@
                         "type": "string",
                         "enum": [
                           "fade",
+                          "slide",
+                          "rise",
+                          "zoom",
+                          "wipe",
+                          "iris",
+                          "diag",
+                          "scan",
+                          "flip",
+                          "glitch",
+                          "morph",
+                          "none",
                           "slide-left",
                           "slide-right",
                           "slide-up",
-                          "slide-down",
-                          "zoom",
-                          "none"
+                          "slide-down"
                         ]
                       },
                       "anim": {
@@ -4664,6 +8256,104 @@
                         "enum": [
                           "this",
                           "following"
+                        ]
+                      },
+                      "layers": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "const": "none"
+                          },
+                          {
+                            "minItems": 1,
+                            "maxItems": 3,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "image": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 200
+                                },
+                                "position": {
+                                  "type": "string",
+                                  "enum": [
+                                    "full",
+                                    "center",
+                                    "left",
+                                    "right",
+                                    "top",
+                                    "bottom",
+                                    "top-left",
+                                    "top-right",
+                                    "bottom-left",
+                                    "bottom-right"
+                                  ]
+                                },
+                                "size": {
+                                  "type": "number",
+                                  "minimum": 10,
+                                  "maximum": 120
+                                },
+                                "opacity": {
+                                  "type": "number",
+                                  "minimum": 0.02,
+                                  "maximum": 1
+                                },
+                                "fade": {
+                                  "type": "string",
+                                  "enum": [
+                                    "none",
+                                    "left",
+                                    "right",
+                                    "top",
+                                    "bottom"
+                                  ]
+                                },
+                                "blur": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 40
+                                },
+                                "scrim": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 0.9
+                                },
+                                "on": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "all",
+                                        "content"
+                                      ]
+                                    },
+                                    {
+                                      "type": "string",
+                                      "minLength": 2,
+                                      "maxLength": 12
+                                    },
+                                    {
+                                      "minItems": 1,
+                                      "maxItems": 8,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string",
+                                        "minLength": 2,
+                                        "maxLength": 12
+                                      }
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "image"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
                         ]
                       }
                     },

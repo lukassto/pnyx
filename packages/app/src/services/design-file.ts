@@ -21,6 +21,7 @@ export async function readDesign<K extends DesignKind>(
 ): Promise<Res<DesignTypes[K]>> {
   const text = await fs.readText(path);
   if (!text.ok) return text;
-  const parsed = parsePnyxFile(text.value, kind);
-  return parsed.ok ? ok(parsed.value.payload as DesignTypes[K]) : fail(asProblems(parsed.error));
+  const parsed = parsePnyxFile(text.value, kind, path);
+  if (parsed.ok) return ok(parsed.value.payload as DesignTypes[K]);
+  return fail(asProblems(parsed.error).map((p) => ({ ...p, file: p.file ?? path })));
 }

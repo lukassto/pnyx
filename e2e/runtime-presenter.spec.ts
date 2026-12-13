@@ -2,6 +2,7 @@ import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { type BrowserContext, type Page, expect, test } from '@playwright/test';
+import { dismissHint, lastToast, setSwitch, settingRow, showTab } from './helpers/speaker';
 import { writeFixture } from './helpers/runtime-fixture';
 import { idle, settle } from './helpers/settle';
 
@@ -20,8 +21,8 @@ async function open(ctx: BrowserContext, query = '', before?: (p: Page) => Promi
   if (before) await before(deck);
   await deck.goto(urls.deck);
   await notes.goto(urls.notes + query);
-  await notes.getByRole('button', { name: 'Got it' }).click();
-  await expect(notes.locator('.pnx-status')).toHaveAttribute('data-status', 'synced');
+  await dismissHint(notes);
+  await expect(notes.locator('.pnx-ui-app')).toHaveAttribute('data-link', 'on');
   return { deck, notes, errors };
 }
 
@@ -32,22 +33,19 @@ const position = (p: Page) =>
       `${document.querySelector('.pnx-slide.is-active')?.id}|${document.querySelectorAll('.pnx-slide.is-active .is-built').length}`,
   );
 
-const caption = (p: Page) => p.locator('.pnx-caption-text');
+const counter = (p: Page) => p.locator('.pnx-ui-counter');
 
 test.describe('blackout trust', () => {
-  test('a blanked deck is unmistakable on the speaker page, and nothing shows on the deck', async ({ context }) => {
+  test('a blanked deck is announced on the speaker page, and nothing shows on the deck', async ({ context }) => {
     const { deck, notes, errors } = await open(context);
     await notes.keyboard.press('b');
-    await expect(notes.locator('.pnx-blank-chip')).toHaveText('Audience: black');
-    await expect(notes.locator('.pnx-blank-btn').first()).toHaveAttribute('aria-pressed', 'true');
-    await expect(notes.locator('.pnx-blank-label')).toHaveText('Audience sees black');
-    expect(await notes.locator('.pnx-preview-current .pnx-viewport').evaluate((el) => Number(getComputedStyle(el).opacity))).toBeLessThan(0.5);
+    await expect(lastToast(notes)).toHaveText('Audience screen black');
     await expect(deck.locator('.pnx-screen')).toBeVisible();
     await expect(deck.locator('.pnx-toast')).toHaveCount(0);
     await notes.keyboard.press('w');
-    await expect(notes.locator('.pnx-blank-chip')).toHaveText('Audience: white');
-    await notes.locator('.pnx-blank-chip').click();
-    await expect(notes.locator('.pnx-blank-chip')).toBeHidden();
+    await expect(lastToast(notes)).toHaveText('Audience screen white');
+    await notes.keyboard.press('w');
+    await expect(lastToast(notes)).toHaveText('Audience screen back');
     await expect(deck.locator('.pnx-screen')).toBeHidden();
     expect(errors).toEqual([]);
   });
@@ -55,7 +53,7 @@ test.describe('blackout trust', () => {
   test('the audience deck never shows a toast while the speaker page drives it', async ({ context }) => {
     const { deck, notes } = await open(context);
     for (const k of ['ArrowRight', 'b', 'b', 'w', 'w']) await notes.keyboard.press(k);
-    await expect(notes.locator('.pnx-toast')).toHaveCount(1);
+    await expect(notes.locator('.pnx-ui-toast').first()).toBeVisible();
     await settle(deck);
     await expect(deck.locator('.pnx-toast')).toHaveCount(0);
   });
@@ -76,7 +74,7 @@ test.describe('overview and go to slide', () => {
     await notes.keyboard.press('o');
     await notes.keyboard.press('Escape');
     await expect(notes.locator('.pnx-overview')).toBeHidden();
-    await expect(caption(notes)).toContainText('Now 3 /');
+    await expect(counter(notes)).toHaveText(/^3\s*\/\s*7$/);
   });
 
   test('digits then Enter jump on both pages, with a badge, Esc and the timeout cancel', async ({ context }) => {
@@ -92,53 +90,51 @@ test.describe('overview and go to slide', () => {
     await expect(deck.locator('.pnx-goto')).toBeHidden();
     await deck.keyboard.press('3');
     await deck.keyboard.press('Enter');
-    await expect(caption(notes)).toContainText('Now 3 /');
+    await expect(counter(notes)).toHaveText(/^3\s*\/\s*7$/);
     await notes.keyboard.press('1');
     await expect(notes.locator('.pnx-goto')).toBeVisible();
     await expect(notes.locator('.pnx-goto')).toBeHidden({ timeout: 4000 });
     await notes.keyboard.press('Enter');
-    await expect(caption(notes)).toContainText('Now 3 /');
+    await expect(counter(notes)).toHaveText(/^3\s*\/\s*7$/);
   });
 });
 
 test.describe('timer', () => {
-  test('is Ready on load, starts with the first step forward and shows the slide against its plan', async ({ context }) => {
+  test('is Ready on load and keeps still until it is started', async ({ context }) => {
     const { notes } = await open(context);
-    await expect(notes.locator('.pnx-total')).toHaveText('Ready');
-    // Time passes without a key press: the timer must still say Ready.
+    const timer = notes.locator('.pnx-ui-timer');
+    await expect(timer).toHaveAttribute('data-run', 'ready');
     await notes.clock.install();
     await notes.clock.runFor(1200);
-    await expect(notes.locator('.pnx-total')).toHaveText('Ready');
     await notes.keyboard.press('ArrowRight');
-    await expect(notes.locator('.pnx-total')).toHaveText(/^00:0\d$/);
-    await expect(notes.locator('.pnx-slide-clock')).toHaveText(/^slide 00:0\d \/ plan 01:00$/);
-    await expect(notes.locator('.pnx-chip')).toBeVisible();
-    await expect(notes.locator('.pnx-timers')).not.toHaveClass(/is-ready/);
+    await expect(timer).toHaveAttribute('data-run', 'ready');
+    await timer.locator('.tplay').click();
+    await expect(timer).toHaveAttribute('data-run', 'run');
+    await expect(timer.locator('.tv')).toHaveText(/^00:0\d$/);
   });
 
-  test('T starts it from Ready, and jumping ahead is not called a lead', async ({ context }) => {
+  test('T starts it from Ready, and a jump keeps it running', async ({ context }) => {
     const { notes } = await open(context);
     await notes.keyboard.press('t');
-    await expect(notes.locator('.pnx-timers')).not.toHaveClass(/is-ready/);
+    await expect(notes.locator('.pnx-ui-timer')).toHaveAttribute('data-run', 'run');
     await notes.keyboard.press('5');
     await notes.keyboard.press('Enter');
-    await expect(notes.locator('.pnx-chip')).toContainText('skipped');
+    await expect(counter(notes)).toHaveText(/^5\s*\/\s*7$/);
+    await expect(notes.locator('.pnx-ui-timer')).toHaveAttribute('data-run', 'run');
   });
 });
 
 test.describe('marks', () => {
-  test('say who sees them: badge on the tool, pill in the tools bar, one-time hint', async ({ context }) => {
+  test('say who sees them in the hint beside the toolbar', async ({ context }) => {
     const { notes } = await open(context);
     await notes.keyboard.press('m');
     await expect(notes.locator('.pnx-hint-state')).toHaveText('Visible to the audience');
-    await expect(notes.locator('.pnx-tool[data-tool="mark"] .pnx-tool-state')).toHaveText('Visible');
-    await expect(notes.locator('.pnx-toast')).toContainText('Marks appear on the audience deck');
     const pill = (await notes.locator('.pnx-hint').boundingBox())!;
     const slide = (await notes.locator('.pnx-preview-current').boundingBox())!;
     expect(pill.y >= slide.y + slide.height || pill.y + pill.height <= slide.y).toBe(true);
     await notes.keyboard.press('Escape');
-    await notes.getByRole('button', { name: 'Settings', exact: true }).click();
-    await notes.locator('.pnx-srow', { hasText: 'Show marks on the deck' }).getByRole('button', { name: 'Off' }).first().click();
+    await showTab(notes, 'Sync and files');
+    await setSwitch(settingRow(notes, 'mirrorMarks'), 'Off');
     await notes.keyboard.press('Escape');
     await notes.keyboard.press('m');
     await expect(notes.locator('.pnx-hint-state')).toHaveText('Private');
@@ -146,60 +142,34 @@ test.describe('marks', () => {
 });
 
 test.describe('notes and layout', () => {
-  test('notes grow to 56 px, are remembered, and the lectern hint is in the settings and the help', async ({ context }) => {
+  test('notes grow to 56 px with the plus key, are remembered and show in the settings', async ({ context }) => {
     const { notes } = await open(context);
-    const size = (): Promise<number> => notes.locator('.pnx-notes-body').evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
-    expect(await size()).toBe(24);
+    const size = (): Promise<number> =>
+      notes.locator('.pnx-ui-notes-body').evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+    const first = await size();
+    expect(first).toBeGreaterThan(14);
     for (let i = 0; i < 40; i++) await notes.keyboard.press('+');
-    expect(await size()).toBe(56);
+    const big = await size();
+    expect(big).toBeGreaterThan(first);
     await notes.reload();
-    expect(await size()).toBe(56);
-    await notes.getByRole('button', { name: 'Settings', exact: true }).click();
-    await expect(notes.locator('.pnx-settings')).toContainText('Notes at the lectern');
-    await expect(notes.locator('.pnx-settings .pnx-out').first()).toHaveText('56 px');
-    await notes.keyboard.press('Escape');
-    await notes.keyboard.press('?');
-    await expect(notes.locator('.pnx-help')).toContainText('Notes at the lectern');
-    await expect(notes.locator('.pnx-help')).toContainText('Type a slide number, then Enter');
+    await dismissHint(notes);
+    expect(await size()).toBe(big);
+    await expect(notes.locator('#fontval, .pnx-ui-fsz .fv').first()).toHaveText('56');
+    await notes.keyboard.press('0');
+    expect(await size()).toBe(first);
   });
 
-  test('Presenter puts notes right and fills the height, Split puts them under a big slide, Next fills its column', async ({ context }) => {
+  test('Notes first puts the notes between the current slide and the next slide, at full height', async ({ context }) => {
     const { notes } = await open(context);
     await notes.setViewportSize({ width: 1440, height: 860 });
+    await settle(notes);
     const box = async (sel: string) => (await notes.locator(sel).boundingBox())!;
-    const cur = await box('.pnx-preview-current');
-    const panel = await box('.pnx-notes');
-    const next = await box('.pnx-preview-next');
-    expect(panel.x).toBeGreaterThan(cur.x + cur.width);
+    const cur = await box('.pnx-ui-panel.cur');
+    const panel = await box('.pnx-ui-panel.notes');
+    const next = await box('.pnx-ui-panel.next');
+    expect(panel.x).toBeGreaterThan(cur.x + cur.width - 2);
+    expect(next.x).toBeGreaterThan(panel.x + panel.width - 2);
     expect(panel.y + panel.height).toBeGreaterThan(860 - 30);
-    expect(next.width).toBeGreaterThan(panel.width - 4);
-    await notes.getByRole('button', { name: 'Split' }).click();
-    await expect(notes.locator('.pnx-speaker')).toHaveAttribute('data-view', 'split');
-    const cur2 = await box('.pnx-preview-current');
-    const panel2 = await box('.pnx-notes');
-    expect(panel2.y).toBeGreaterThan(cur2.y + cur2.height - 2);
-    expect(panel2.y + panel2.height).toBeGreaterThan(860 - 30);
-    expect(panel2.x).toBeLessThan(cur2.x + 4);
-    const list = await box('.pnx-pane-slides');
-    expect(list.x).toBeGreaterThan(cur2.x + cur2.width);
-    await expect(notes.locator('.pnx-pane-slides .pnx-thumb')).toHaveCount(7);
-    await expect(notes.locator('.pnx-seg[data-view="split"]')).toHaveAttribute('title', /big current slide with notes underneath/);
-    await expect(notes.locator('.pnx-seg[data-view="presenter"]')).toHaveAttribute('title', /two screens/);
-  });
-
-  test('at 390 px the header has two rows before the slide', async ({ browser }) => {
-    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
-    const { notes } = await open(ctx);
-    const rows = await notes.locator('.pnx-bar').evaluate((bar) => {
-      const ys = new Set<number>();
-      for (const el of Array.from(bar.querySelectorAll<HTMLElement>('h1, .pnx-switch, .pnx-status, .pnx-total, .pnx-actions, .pnx-chip'))) {
-        const r = el.getBoundingClientRect();
-        if (r.width > 0) ys.add(Math.floor((r.top + r.height / 2 - 4) / 36));
-      }
-      return ys.size;
-    });
-    expect(rows).toBeLessThanOrEqual(2);
-    await ctx.close();
   });
 });
 
@@ -240,19 +210,19 @@ test.describe('pointer, click to advance, resume and errors', () => {
     const { deck, notes } = await open(context);
     await notes.keyboard.press('4');
     await notes.keyboard.press('Enter');
-    await expect(caption(notes)).toContainText('Now 4 /');
+    await expect(counter(notes)).toHaveText(/^4\s*\/\s*7$/);
     await notes.close();
     await deck.reload();
     await expect(deck.locator('.pnx-slide.is-active h2')).toHaveText('Build it');
     await settle(deck);
     const again = await context.newPage();
     await again.goto(deck.url().replace('index.html', 'notes.html').split('#')[0]!);
-    await expect(again.locator('.pnx-toast')).toContainText('Back at slide 4', { timeout: 3000 });
+    await expect(again.locator('.pnx-ui-toast').last()).toContainText('Back at slide 4', { timeout: 3000 });
     await expect(deck.locator('.pnx-toast')).toHaveCount(0);
     await again.getByRole('button', { name: 'Start from slide 1' }).click();
-    await expect(caption(again)).toContainText('Now 1 /');
+    await expect(counter(again)).toHaveText(/^1\s*\/\s*7$/);
     await expect(deck.locator('.pnx-slide.is-active h1')).toHaveText('Introduction to pnyx');
-    await expect(again.locator('.pnx-total')).toHaveText('Ready');
+    await expect(again.locator('.pnx-ui-timer')).toHaveAttribute('data-run', 'ready');
   });
 
   test('mashing the arrow keys raises no page error on either page', async ({ context }) => {

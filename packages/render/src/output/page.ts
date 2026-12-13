@@ -23,10 +23,14 @@ export interface PageInput {
   /** Content of `<meta name="generator">`, such as `pnyx 0.1.0`. */
   readonly generator: string;
   readonly aspect: string;
+  /** `data-stage-density` of a fill stage, left out for the default. */
+  readonly density?: string | undefined;
   readonly scheme: 'primary' | 'alt';
   readonly print: boolean;
   readonly liveReload: boolean;
   readonly css: { readonly href: string } | { readonly inline: string };
+  /** A page-only stylesheet, inlined after the shared CSS. The speaker page carries its interface here. */
+  readonly pageCss?: string;
   readonly data: PageData;
   readonly body: Html;
   readonly script: Script;
@@ -70,18 +74,25 @@ export function buildPage(input: PageInput): { html: string; script: string | un
     media: input.media === true,
     frameSrc: input.frameSrc ?? [],
   });
+  const inline = (code: string): string =>
+    `<style>${code.replace(/<\/(style)/gi, '<\\/$1')}</style>`;
   const css =
     'href' in input.css
       ? `<link rel="stylesheet" href="${esc(input.css.href)}">`
-      : `<style>${input.css.inline.replace(/<\/(style)/gi, '<\\/$1')}</style>`;
+      : inline(input.css.inline);
+  const pageCss = input.pageCss === undefined ? [] : [inline(input.pageCss)];
   const script =
     inlineCode === undefined
       ? `<script src="${esc(input.script.src ?? '')}"></script>`
       : `<script>${inlineCode}</script>`;
   const classes = input.print ? ' class="pnx-print pnx-static"' : '';
+  const density =
+    input.density === undefined || input.density === 'comfortable'
+      ? ''
+      : ` data-stage-density="${esc(input.density)}"`;
   const html = [
     '<!doctype html>',
-    `<html lang="${esc(input.lang)}" data-theme="${esc(input.theme)}" data-aspect="${esc(input.aspect)}" data-scheme="${input.scheme}"${classes}>`,
+    `<html lang="${esc(input.lang)}" data-theme="${esc(input.theme)}" data-aspect="${esc(input.aspect)}"${density} data-scheme="${input.scheme}"${classes}>`,
     '<head>',
     '<meta charset="utf-8">',
     '<meta name="viewport" content="width=device-width,initial-scale=1">',
@@ -91,6 +102,7 @@ export function buildPage(input: PageInput): { html: string; script: string | un
     `<title>${esc(input.title)}</title>`,
     ...brandHead(input.brand),
     css,
+    ...pageCss,
     '</head>',
     '<body>',
     input.body,

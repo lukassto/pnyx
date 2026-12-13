@@ -26,7 +26,9 @@ function toFinding(rule: Rule, found: Finding, slideIds: readonly string[]): Lin
     ...(found.slide === undefined ? {} : { slide: found.slide }),
   };
   const severity = found.severity ?? rule.severity;
-  const issue = (severity === 'error' ? errorIssue : warningIssue)(rule.code, params, where);
+  const made = (severity === 'error' ? errorIssue : warningIssue)(rule.code, params, where);
+  const variantFix = found.variant === undefined ? undefined : rule.variants?.[found.variant];
+  const issue = variantFix === undefined ? made : { ...made, fix: variantFix };
   const slideId = found.slide === undefined ? undefined : slideIds[found.slide - 1];
   return {
     ...issue,

@@ -1,0 +1,14 @@
+pnyx: layout
+v: 1
+name: stop
+fields:
+  kicker: { type: text, max: 80 }
+  title: { type: markdown, required: true, max: 120 }
+  badge: { type: text, max: 24 }
+  side: { type: text, max: 8 }
+  blocks: { type: items, fields: [text, step], maxItems: 4 }
+  num: { type: text, max: 12 }
+  unit: { type: text, max: 12 }
+  caption: { type: text, max: 120 }
+  numStep: { type: text, max: 2 }
+  facts: { type: items, fields: [value, unit, label, step], maxItems: 4 }

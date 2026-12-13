@@ -39,10 +39,13 @@ export function createMarkStore(ctx: Ctx, exporter: MarkExport): MarkStore {
         // Marks stay in the sync state while the page is open.
       }
     }
-    const file = JSON.stringify(exporter.file());
-    if (dev?.hasMarks === true && file !== sent) {
+    const marks = exporter.file();
+    const file = JSON.stringify(marks);
+    // A page that opens without marks has nothing to write; the first mark or a removal writes.
+    const nothing = sent === '' && marks.marks.length === 0;
+    if (dev?.hasMarks === true && file !== sent && !nothing) {
       sent = file;
-      void dev.postMarks(exporter.file());
+      void dev.postMarks(marks);
     }
   };
   return {

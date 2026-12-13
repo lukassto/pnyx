@@ -5,7 +5,7 @@ import { fail, ok } from '@pnyx/core';
 import type { Problem, Res } from '../errors';
 import { hasProblemErrors } from '../errors';
 import type { ServiceDeps } from '../ports';
-import { loadAssets, loadDeck, referencedPaths } from './deck';
+import { loadAssets, loadDeck, referencedPaths, themeFiles } from './deck';
 import { loadExtensionFiles, loadPack } from './project-files';
 import { DEFAULT_THEME, isBuiltinTheme } from './theme-load';
 import { join } from '../paths';
@@ -41,20 +41,19 @@ export async function checkDeckFiles(
   const { deck, dir, file } = loaded.value;
   const issues: Problem[] = [...loaded.value.warnings];
   const themeSpec = deck.meta.theme;
-  let logo: string | undefined;
+  let fromTheme: string[] = [];
   if (themeSpec !== undefined && !isBuiltinTheme(themeSpec)) {
     const loadedPack = await loadPack(deps.fs, join(dir, themeSpec));
     if (loadedPack.ok) {
       issues.push(...loadedPack.value.problems);
       const { pack } = loadedPack.value;
-      const themeLogo = pack.theme.brand?.logo;
-      // A logo that the pack ships is checked by the pack, any other is a file of the deck.
-      if (themeLogo !== undefined && pack.assets?.[themeLogo] === undefined) logo = themeLogo;
+      // A file that the pack ships is checked by the pack, any other is a file of the deck.
+      fromTheme = themeFiles(pack.theme).filter((path) => pack.assets?.[path] === undefined);
     } else issues.push(...loadedPack.error);
   }
   const project = await loadExtensionFiles(deps.fs, dir, { scripts: false });
   issues.push(...project.problems);
-  const assets = await loadAssets(deps.fs, dir, referencedPaths(deck, logo), deck);
+  const assets = await loadAssets(deps.fs, dir, referencedPaths(deck, fromTheme), deck);
   if (!assets.ok) issues.push(...assets.error);
   const blocked = input.strict ? issues.length > 0 : hasProblemErrors(issues);
   if (blocked) return fail(issues);

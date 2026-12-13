@@ -113,7 +113,7 @@ function trailOf(bound: readonly Bound[], cur: number, answers: Answers, style: 
     .filter((b) => b.step.id !== 'folder')
     .map((b) => {
       const label = wiz(b.step.label).padEnd(CLI_DEFAULTS.wizard.labelPad);
-      return `${gutter}${style.mint('✓')} ${style.dim(label)}${trailValue(b.step.id, answers, style)}`;
+      return `${gutter}${style.mint(style.g.done)} ${style.dim(label)}${trailValue(b.step.id, answers, style)}`;
     });
 }
 

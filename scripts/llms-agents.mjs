@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Lukas Stoll
 // SPDX-License-Identifier: MIT
-// Writes llms-agents.txt, the one file an agent reads to make decks: the skill, the MCP tools and the
-// error codes it meets. It is built from the generated references, so it cannot drift from them.
+// Writes llms-agents.txt, the one file an agent reads to make decks: the skill, the slide types and
+// the MCP tools. Error codes stay out: every error arrives with its own fix, so listing them all
+// here only costs context. It is built from the generated references, so it cannot drift from them.
 // `--check` fails when the file differs. Run `pnpm docs:generate` after the references changed.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -30,26 +31,10 @@ function tools(text) {
   return lines.join('\n');
 }
 
-/** Codes an agent meets while writing a deck: one line each with the fix. Browser lint codes stay out. */
-function codes(text) {
-  const wanted =
-    /^(E_SCHEMA_|E_OP_|E_TRUST_|E_THEME_|E_PARSE_|E_MCP_|E_LINT_(MISSING_NOTES|DUPLICATE_ID|EMPTY_TEXT|PLACEHOLDER_TEXT|TIMING))/;
-  return text
-    .split('\n')
-    .filter((line) => /^\| `E_/.test(line))
-    .map((line) =>
-      line.split(' | ').map((cell) => cell.replace(/^\| | \|$/g, '').replace(/`/g, '')),
-    )
-    .filter(([code]) => wanted.test(code))
-    .map(([code, message, fix]) => `- ${code}: ${message}${fix ? ` Fix: ${fix}` : ''}`)
-    .join('\n');
-}
-
 const mcp = read('docs/reference/mcp-tools.md');
-const mcpCodes = mcp.slice(mcp.indexOf('## MCP server errors'));
 const text = `# pnyx for agents
 
-> Make slide decks as structured data. One \`deck.md\` becomes a self-contained HTML deck and a synced speaker-notes page. This file holds the skill, the MCP tools and the error codes. Generated: do not edit it by hand, run \`pnpm docs:generate\`. Full docs: llms.txt.
+> Make slide decks as structured data. One \`deck.md\` becomes a self-contained HTML deck and a synced speaker-notes page. This file holds the skill, every slide type and the MCP tools. With a shell, the skill alone is enough: \`pnyx layout show <type>\` prints one type on demand. Every error carries its fix; the full list is docs/reference/error-codes.md. Generated: do not edit it by hand, run \`pnpm docs:generate\`. Full docs: llms.txt.
 
 ## Skill
 
@@ -65,11 +50,6 @@ ${body(read('skills/pnyx/reference/layouts.md'))
 ## MCP tools
 
 ${tools(mcp)}
-
-## Error codes
-
-${codes(read('docs/reference/error-codes.md'))}
-${codes(mcpCodes)}
 `;
 
 if (process.argv.includes('--check')) {

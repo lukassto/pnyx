@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 import type { LogPort, PathApi, ServeDeps } from '@pnyx/app';
+import type { HostTty } from '../term/term';
 import type { WizardPorts } from '../wizard/node-ports';
 
 export interface FoundConfig {
@@ -35,8 +36,10 @@ export interface Host {
   stderr(text: string): void;
   /** Raw bytes on stdout, for `-o -` of a PDF. */
   stdoutBytes(bytes: Uint8Array): void;
-  /** Milliseconds, for `--verbose`. */
+  /** Milliseconds, for `--verbose` and the run times. */
   now(): number;
+  /** The terminal, for colour, spinners, links and keys. Absent: plain output, as in a pipe. */
+  readonly tty?: HostTty | undefined;
   /** Whether the folder exists, for `--cwd`. */
   isDirectory(path: string): Promise<boolean>;
   /** Walks up from `start` to find the config file, or reads the given file. */

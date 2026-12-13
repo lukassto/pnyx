@@ -1,0 +1,11 @@
+<div class="tx-root tx-cards tx-dark{{#if tone}} tx-{{tone}}{{/if}}">
+<span class="tx-meta tx-t-{{transition}}"><b>{{chapter}}</b></span>
+{{#if veilVertical}}<div class="veil" style="background:linear-gradient(180deg,rgba({{veilVertical}},.55),rgba({{veilVertical}},.1) 45%,rgba({{veilVertical}},.55))"></div>{{/if}}
+<div class="top">
+<div class="kicker fade">{{kicker}}</div>
+<h2 class="hd">{{#each heading}}<span class="rise"><span>{{{md this}}}</span></span>{{/each}}</h2>
+</div>
+<div class="grid">
+{{#each cards}}<article class="card glow" data-build="{{@number}}"><span class="no"></span><span class="ic">{{icon icon}}</span><h3>{{{md title}}}</h3><p>{{{md text}}}</p></article>{{/each}}
+</div>
+</div>

@@ -1,0 +1,15 @@
+<div class="tx-root tx-chapter tx-dark{{#if tone}} tx-{{tone}}{{/if}}">
+<span class="tx-meta tx-t-{{transition}}"><b>{{chapter}}</b></span>
+{{#if veilLeft}}<div class="veil" style="background:linear-gradient(100deg,rgba({{veilLeft}},.88) 0%,rgba({{veilLeft}},.62) 42%,rgba({{veilLeft}},.08) 78%)"></div>{{/if}}
+{{#if veilVertical}}<div class="veil" style="background:linear-gradient(180deg,rgba({{veilVertical}},.55),rgba({{veilVertical}},.1) 45%,rgba({{veilVertical}},.55))"></div>{{/if}}
+{{#if veilSide}}<div class="veil" style="background:linear-gradient(90deg,rgba({{veilSide}},.9),rgba({{veilSide}},.7) 55%,rgba({{veilSide}},.35))"></div>{{/if}}
+{{#if numeral}}<div class="chapnum fade">{{numeral}}</div>{{/if}}
+{{#if ripples}}<div class="tx-ripples"></div>{{/if}}
+<div class="left{{#if high}} high{{/if}}">
+<div class="kicker fade">{{kicker}}</div>
+<h2 class="hd tx-sz-xl">{{#each heading}}<span class="rise"><span>{{{md this}}}</span></span>{{/each}}</h2>
+{{#if subtitle}}<p class="h-m sub">{{#each subtitle}}<span class="rise"><span>{{{md this}}}</span></span>{{/each}}</p>{{/if}}
+<p class="lead fade">{{{md lead}}}</p>
+</div>
+{{#if icon}}<span class="ic {{iconPos}} tx-focal">{{icon icon}}</span>{{/if}}
+</div>

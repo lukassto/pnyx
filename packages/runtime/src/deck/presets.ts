@@ -29,16 +29,38 @@ export function preparePresets(stage: HTMLElement): void {
 }
 
 const NUMBER = /-?\d[\d.]*/;
-const easeOutCubic = (p: number): number => 1 - (1 - p) ** 3;
+const EASINGS: Readonly<Record<string, (p: number) => number>> = {
+  linear: (p) => p,
+  'ease-in': (p) => p ** 3,
+  'ease-in-out': (p) => (p < 0.5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2),
+  'ease-out': (p) => 1 - (1 - p) ** 3,
+};
+const decimalsOf = (n: string): number => (n.split('.')[1] ?? '').length;
+
+/** What the author wrote for a scripted preset: the start value and the easing of a count-up. */
+interface PresetOptions {
+  readonly from: string | null;
+  readonly ease: string | null;
+}
 
 /** The text at progress `p` (0 to 1) for one scripted preset, or null when it cannot run on `full`. */
-function textAt(name: 'typewriter' | 'count-up', full: string): ((p: number) => string) | null {
+function textAt(
+  name: 'typewriter' | 'count-up',
+  full: string,
+  options: PresetOptions,
+): ((p: number) => string) | null {
   if (name === 'typewriter') return (p) => full.slice(0, Math.ceil(full.length * p));
   const found = NUMBER.exec(full)?.[0];
   if (found === undefined) return null;
   const target = Number(found);
-  const decimals = (found.split('.')[1] ?? '').length;
-  return (p) => full.replace(found, (target * easeOutCubic(p)).toFixed(decimals));
+  const start = options.from !== null && Number.isFinite(Number(options.from)) ? options.from : '0';
+  const decimals = Math.max(decimalsOf(found), decimalsOf(start));
+  const ease = EASINGS[options.ease ?? ''] ?? EASINGS['ease-out'];
+  return (p) =>
+    full.replace(
+      found,
+      (Number(start) + (target - Number(start)) * (ease?.(p) ?? p)).toFixed(decimals),
+    );
 }
 
 /** Runs the animations that need script: typewriter and count-up. Everything else is CSS. */
@@ -49,7 +71,10 @@ export function createPresetRunner(win: Win): (el: HTMLElement) => void {
     if (name !== 'typewriter' && name !== 'count-up') return;
     cancels.get(el)?.();
     const full = el.dataset.pnxText ?? (el.dataset.pnxText = el.textContent ?? '');
-    const text = textAt(name, full);
+    const text = textAt(name, full, {
+      from: el.getAttribute('data-from'),
+      ease: el.getAttribute('data-ease'),
+    });
     if (text === null) return;
     const ms = Number(el.getAttribute('data-duration')) || DEFAULTS.presetMs;
     const t0 = win.performance.now();

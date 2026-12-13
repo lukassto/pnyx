@@ -36,3 +36,20 @@ export function nextNumber(marks: readonly Pick<Mark, 'n'>[]): number {
 /** Whether a drag from a to b is long enough to be a box and not a shaky click. */
 export const isDrag = (a: readonly [number, number], b: readonly [number, number]): boolean =>
   Math.hypot(b[0] - a[0], b[1] - a[1]) >= DEFAULTS.markMinDrag;
+
+/** How near a pin the eraser has to come, as a share of the slide width. */
+const PIN_REACH = 0.03;
+
+/** The marks the eraser touches at a point: a pin near it, or a box around it. Coordinates are 0 to 1. */
+export function marksAt<
+  M extends { kind: 'pin' | 'box'; x: number; y: number; x2: number; y2: number },
+>(marks: readonly M[], x: number, y: number): M[] {
+  return marks.filter((m) =>
+    m.kind === 'pin'
+      ? Math.hypot(m.x - x, m.y - y) <= PIN_REACH
+      : x >= Math.min(m.x, m.x2) &&
+        x <= Math.max(m.x, m.x2) &&
+        y >= Math.min(m.y, m.y2) &&
+        y <= Math.max(m.y, m.y2),
+  );
+}

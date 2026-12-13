@@ -1,0 +1,12 @@
+pnyx: layout
+v: 1
+name: statement
+title: Statement
+description: "One large sentence whose last full stop becomes the dot of the dot transition."
+fields:
+  chapter: { type: text, max: 40 }
+  transition: { type: text, max: 20 }
+  tone: { type: text, max: 6 }
+  kicker: { type: text, max: 80 }
+  heading: { type: list, maxItems: 4, max: 60 }
+  lead: { type: markdown, max: 300 }

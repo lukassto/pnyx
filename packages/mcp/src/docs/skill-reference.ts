@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Lukas Stoll
 // SPDX-License-Identifier: MIT
 
-import { DEFAULTS, SLIDE_TYPES, describeSlideTypes } from '@pnyx/core';
+import { CUE_KINDS, DEFAULTS, SLIDE_TYPES, describeSlideTypes } from '@pnyx/core';
 import { BUILTIN_LAYOUTS, BUILTIN_THEMES, createLayoutRegistry } from '@pnyx/render';
 import { JUDGEMENT_PATTERNS, LAYOUT_GUIDE, THEME_GUIDE } from '../messages/guide';
 
@@ -42,7 +42,7 @@ export function layoutsMd(): string {
     '',
     NOTE,
     '',
-    `A deck has at most ${DEFAULTS.deck.maxSlides} slides. Every slide has an \`id\`, \`notes\` and a \`type\`. Call \`deck_catalog\` or \`pnyx layout list --json\` for project layouts and the exact fields.`,
+    `A deck has at most ${DEFAULTS.deck.maxSlides} slides. Every slide has an \`id\`, \`notes\` and a \`type\`. Read only the types you use: \`pnyx layout show <type>\` prints one type as a deck.md block, \`deck_catalog\` returns them over MCP, \`pnyx layout list --json\` adds project layouts.`,
     '',
     'Text has a character limit and a word limit, and both apply. A statement of 30 words fails the word limit even when it is short in characters.',
     '',
@@ -53,6 +53,8 @@ export function layoutsMd(): string {
     '## Field shapes and examples',
     '',
     'A trailing `?` marks an optional field. Every example is a valid slide. Put `notes` inside the slide object.',
+    '',
+    `Notes may hold cue lines for what the speaker does, one line each after the sentence it belongs to: ${CUE_KINDS.map((kind) => `\`[${kind}]\``).join(', ')}. \`[point N]\` takes the number of an item of the slide, \`[pause]\` and \`[time]\` take a duration such as \`5s\` or \`2m\`.`,
     '',
     ...shapes,
     'Raw `html` and `custom` slides need trust level `extended`, see [trust levels](trust-levels.md).',

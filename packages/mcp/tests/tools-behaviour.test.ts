@@ -189,7 +189,19 @@ describe('deck_render', () => {
     const types = (result.content as { type: string }[]).map((c) => c.type);
     expect(types.filter((t) => t === 'image')).toHaveLength(2);
     expect(textOf(result)).toContain('slide 2 (point)');
-    expect(fake.calls).toContain('shots:all');
+    // Only the named slides are drawn, not the whole deck.
+    expect(fake.calls).toContain('shots:opening+point');
+  });
+
+  it('passes the window size to the renderer and refuses one out of range', async () => {
+    const fake = createFake();
+    let seen: unknown;
+    const shots = fake.services.shots.bind(fake.services);
+    fake.services.shots = (input) => ((seen = input.viewport), shots(input));
+    await call(fake, 'deck_render', { slides: ['point'], width: 1280 });
+    expect(seen).toEqual({ width: 1280 });
+    const tooBig = await call(createFake(), 'deck_render', { slides: ['point'], width: 99999 });
+    expect(tooBig.isError).toBe(true);
   });
 
   it('renders only the one slide when one is named', async () => {

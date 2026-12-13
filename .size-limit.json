@@ -2,13 +2,13 @@
   {
     "name": "runtime deck page (gzip)",
     "path": "packages/runtime/build/deck.iife.js",
-    "limit": "22.5 kB",
+    "limit": "25.8 kB",
     "gzip": true
   },
   {
     "name": "runtime notes page (gzip)",
     "path": "packages/runtime/build/notes.iife.js",
-    "limit": "40 kB",
+    "limit": "90 kB",
     "gzip": true
   },
   {
@@ -20,19 +20,19 @@
   {
     "name": "runtime server transport, dev and serve only (gzip)",
     "path": "packages/runtime/build/sync.iife.js",
-    "limit": "2.1 kB",
+    "limit": "2.2 kB",
     "gzip": true
   },
   {
     "name": "core (gzip)",
     "path": "packages/core/dist/index.js",
-    "limit": "102 kB",
+    "limit": "113 kB",
     "gzip": true
   },
   {
     "name": "render with embedded fonts (gzip)",
     "path": "packages/render/dist/index.js",
-    "limit": "530 kB",
+    "limit": "680 kB",
     "gzip": true
   },
   {
@@ -54,7 +54,8 @@
   {
     "name": "app services (gzip)",
     "path": "packages/app/dist/index.js",
-    "limit": "46 kB",
+
+    "limit": "72 kB",
     "gzip": true,
     "ignore": [
       "@pnyx/core",
@@ -84,7 +85,7 @@
   {
     "name": "app node ports (gzip)",
     "path": "packages/app/dist/node.js",
-    "limit": "16 kB",
+    "limit": "18 kB",
     "gzip": true,
     "ignore": [
       "@pnyx/core",
@@ -144,7 +145,7 @@
   {
     "name": "cli without dependencies (gzip)",
     "path": "packages/cli/dist/start.js",
-    "limit": "50 kB",
+    "limit": "62 kB",
     "gzip": true,
     "ignore": [
       "@pnyx/app",

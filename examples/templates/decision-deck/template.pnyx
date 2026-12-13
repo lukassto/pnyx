@@ -1,0 +1,8 @@
+pnyx: template
+v: 1
+name: decision-deck
+title: Decision deck
+description: "A management decision deck with a live model, a what-if switch, charts and a closing ask. Needs trust: custom and builds with lint off."
+deck: deck.md
+variables:
+  - { key: title, label: Deck title, type: text, default: Decision deck }

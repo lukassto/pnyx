@@ -36,7 +36,7 @@ export const COMMANDS_E: readonly CommandDef[] = [
     name: 'migrate',
     summary: 'Upgrade files with an older format version.',
     description:
-      'Every command reads older formats in memory, so this is optional. With --write it shows a diff, keeps a backup <file>.bak-<UTC> next to each file, replaces the file atomically and asks first. A file with a newer format is refused. --check exits 1 when something needs upgrading. Refused in an agent session with --write.',
+      'Every command reads older formats in memory, so this is optional. With --write it shows a diff, keeps a backup <file>.bak-<UTC> next to each file, replaces the file atomically and asks first. A file with a newer format is refused. --check exits 3 when something needs upgrading. Refused in an agent session with --write.',
     args: [
       {
         name: 'path',

@@ -3,7 +3,7 @@ v: 1
 name: blueprint
 label: Blueprint
 mode: dark
-aspect: 16:9
+aspect: fill
 colors:
   bg: "#0A1B3D"
   bgAlt: "#0F2550"

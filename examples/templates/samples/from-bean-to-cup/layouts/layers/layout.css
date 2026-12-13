@@ -1,0 +1,18 @@
+:scope .pnx-frame{padding:0;display:block}
+:scope .tx-root{position:absolute;inset:0}
+:scope .tx-meta{display:none}
+:scope .layer{position:absolute;left:-6%;top:0;width:125%;height:100%;pointer-events:none}
+:scope .layer svg{display:block;width:100%;height:100%}
+:scope .layer path{stroke:none}
+:scope .r1,:scope .r2{-webkit-mask-image:linear-gradient(180deg,#000 45%,rgba(0,0,0,.2));mask-image:linear-gradient(180deg,#000 45%,rgba(0,0,0,.2))}
+:scope .r1 path{fill:color-mix(in srgb,var(--deep) 22%,var(--sky))}
+:scope .r2 path{fill:color-mix(in srgb,var(--deep) 42%,var(--sky))}
+:scope .r3 path{fill:color-mix(in srgb,var(--deep) 64%,var(--sky))}
+:scope .r4 path{fill:color-mix(in srgb,var(--deep) 88%,var(--sky))}
+:scope .mist{position:absolute;left:-20%;width:140%;height:14%;pointer-events:none;background:radial-gradient(ellipse at center,color-mix(in srgb,var(--paper) 70%,transparent),color-mix(in srgb,var(--paper) 25%,transparent) 40%,transparent 68%);animation:drift 22s ease-in-out infinite alternate}
+:scope .m1{top:58%}:scope .m2{top:72%;animation-duration:30s;animation-direction:alternate-reverse}
+:scope .left{position:absolute;left:7.5%;top:10%;width:56%}
+:scope .hd{margin-top:calc(var(--u)*1.4);color:var(--ink)}
+:scope .lead{margin-top:calc(var(--u)*2);max-width:29em;--i:2}
+:scope .birds{position:absolute;left:62%;top:16%;width:calc(var(--u)*9);height:calc(var(--u)*9);color:var(--ink2);animation:float 9s ease-in-out infinite;display:block}
+:scope .birds .pnx-ico{width:100%;height:100%;stroke-width:.7}

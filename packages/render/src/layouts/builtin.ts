@@ -12,7 +12,9 @@ import { demoLayout } from './demo';
 import { diagramLayout } from './diagram';
 import { imageLayout } from './image';
 import { linksLayout } from './links';
+import { listLayout } from './list';
 import { qrLayout } from './qr';
+import { sceneLayout } from './scene';
 import { quoteLayout } from './quote';
 import { sectionLayout } from './section';
 import { statLayout } from './stat';
@@ -23,7 +25,7 @@ import { timelineLayout } from './timeline';
 import { titleLayout } from './title';
 import { videoLayout } from './video';
 
-/** The twenty slide types as layouts. Projects and themes can override any of them. */
+/** The built-in slide types as layouts. Projects and themes can override any of them. */
 export const BUILTIN_LAYOUTS: readonly Layout[] = [
   titleLayout,
   agendaLayout,
@@ -41,8 +43,10 @@ export const BUILTIN_LAYOUTS: readonly Layout[] = [
   chartLayout,
   diagramLayout,
   linksLayout,
+  listLayout,
   qrLayout,
   videoLayout,
   demoLayout,
+  sceneLayout,
   closingLayout,
 ];

@@ -22,8 +22,8 @@ lang: en
 id: loop
 title: The loop
 source: |
-  flowchart LR
-    A[deck.md] --> B[index.html]
+  sequenceDiagram
+    A->>B: index.html
 caption: One step
 :::
 

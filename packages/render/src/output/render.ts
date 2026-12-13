@@ -3,7 +3,6 @@
 
 import { fail, hasErrors, networkIssues, ok, planNetwork, warningIssue } from '@pnyx/core';
 import type { Issue, NetworkPlan, Result } from '@pnyx/core';
-import { RENDER_DEFAULTS } from '../config/defaults';
 import { buildDeckCss } from '../css/index';
 import { diagramRequests } from '../diagram/request';
 import type { DiagramRequest } from '../diagram/types';
@@ -27,7 +26,10 @@ import { createLayoutContext } from './layout-context';
 import { buildPages } from './pages';
 import { prepare, usesVideo } from './prepare';
 import type { Prepared } from './prepare';
+import { speakerFonts } from './speaker-fonts';
 import { renderSlides } from './slides';
+import { layoutStage, stageFor } from './stage';
+import type { AspectName, Stage } from './stage';
 import type { RenderedSlides } from './slides';
 
 /** Layouts of this render: project, theme and built-in, with the html layout only when used. */
@@ -40,11 +42,6 @@ function layoutRegistryFor(input: RenderInput, ext: Prepared['ext']): LayoutRegi
     theme: ext.theme,
     builtin,
   });
-}
-
-interface Stage {
-  readonly w: number;
-  readonly h: number;
 }
 
 /** Problems found before any slide renders. */
@@ -86,7 +83,7 @@ function renderDeckSlides(
   const ctx = createLayoutContext({
     input,
     lang: deck.meta.lang,
-    stage,
+    stage: layoutStage(stage),
     icons: input.icons ?? ext.icons ?? DEFAULT_ICONS,
     images,
     videos: prepared.videos,
@@ -130,7 +127,10 @@ function pageDataFor(
       layouts: record.layouts,
       scripts: record.scripts,
     },
-    aspect: stage,
+    aspect:
+      stage.fill === undefined
+        ? { w: stage.w, h: stage.h }
+        : { w: stage.w, h: stage.h, fill: stage.fill },
     themeName: theme.name,
     scheme: (theme.theme.mode === 'dark') !== (options.scheme === 'alt') ? 'dark' : 'light',
     ui: uiMessages(deck.meta.lang),
@@ -181,13 +181,24 @@ function networkFor(
   return { plan: { ...planNetwork(input.deck, []), invalid: asked.invalid }, refused: [refused] };
 }
 
+/** The stage of a render. An explicit typeScale wins over a density, a density over the theme's typeScale. */
+function stageOf(input: RenderInput, aspect: AspectName): Stage {
+  const meta = input.deck.meta;
+  const options = input.options ?? {};
+  const typeScale =
+    options.typeScale ??
+    meta.typeScale ??
+    (meta.density === undefined ? input.theme.theme.typeScale : undefined);
+  return stageFor(aspect, { size: options.size, typeScale, density: meta.density });
+}
+
 /** Turns a deck and a resolved theme into the files of the static deck and notes pages. */
 export function renderDeck(input: RenderInput): Result<RenderOutput, Issue[]> {
   const { deck, theme } = input;
   const options = input.options ?? {};
   const single = options.singleFile === true;
-  const aspectName = options.aspect ?? theme.theme.aspect;
-  const stage = { w: RENDER_DEFAULTS.stage.width, h: RENDER_DEFAULTS.stage.heights[aspectName] };
+  const aspectName = options.aspect ?? deck.meta.aspect ?? theme.theme.aspect;
+  const stage = stageOf(input, aspectName);
 
   const prepared = prepare(input, single);
   const { images, ext } = prepared;
@@ -211,14 +222,16 @@ export function renderDeck(input: RenderInput): Result<RenderOutput, Issue[]> {
   const css = `${buildDeckCss(theme, {
     fonts: single ? 'inline' : 'files',
     aspect: aspectName,
+    stage,
     layouts: registry,
-    extra: extraCss(sections, rendered.backgrounds, ext.css),
+    extra: extraCss(sections, rendered.backgrounds, ext.css, rendered.css),
   })}\n${CHROME_CSS}`;
   const pages = buildPages({
     lang: deck.meta.lang,
     theme: theme.name,
     aspect: aspectName,
     stage,
+    density: stage.density,
     scheme: options.scheme ?? 'primary',
     print: options.print === true,
     liveReload: options.liveReload === true,
@@ -228,10 +241,12 @@ export function renderDeck(input: RenderInput): Result<RenderOutput, Issue[]> {
     css,
     sections,
     speakerSections: speakerSections(input, prepared, requests, stage, registry, rendered, plan),
+    speakerFonts: speakerFonts(theme.fonts),
     extraScripts: ext.scripts,
     singleFile: single,
     assetBase: options.assetBase,
     brand: schemeColors(theme.theme, options.scheme ?? 'primary'),
+    transition: theme.theme.motion?.transition,
   });
   return ok({
     files: collectFiles({
@@ -239,7 +254,7 @@ export function renderDeck(input: RenderInput): Result<RenderOutput, Issue[]> {
       css,
       deckJs: DECK_RUNTIME_JS,
       notesJs: NOTES_RUNTIME_JS,
-      fonts: theme.fonts,
+      fonts: [...theme.fonts, ...speakerFonts(theme.fonts)],
       singleFile: single,
     }),
     entry: 'index.html',
@@ -247,7 +262,7 @@ export function renderDeck(input: RenderInput): Result<RenderOutput, Issue[]> {
     warnings: [
       ...preRenderWarnings(input, prepared, requests),
       ...rendered.warnings,
-      ...unknownPresets(sections, ext),
+      ...unknownPresets(sections, css),
       ...noticed.filter((issue) => issue.severity !== 'error'),
     ],
     network: {

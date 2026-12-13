@@ -4,12 +4,12 @@
 import { fill } from '@pnyx/app';
 import type { Params } from '@pnyx/app';
 
-/** Texts of the logo banner. The tagline is one constant, shown dim next to the wordmark. */
+/** Texts of the banner. The tagline is one constant, shown dim under the name. */
 const BANNER = {
+  name: '{name} {version}',
   tagline: 'agent-made slide decks, synced speaker page',
-  /** Short form beside the compact mark. */
+  /** Short form for a narrow terminal. */
   taglineShort: 'agent-made slide decks',
-  compactName: 'pnyx {version}',
 } as const;
 
 export type BannerKey = keyof typeof BANNER;

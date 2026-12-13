@@ -30,7 +30,7 @@ pnyx has no telemetry. Neither the CLI, the MCP server nor a generated deck send
 
 ## What we do not claim
 
-Safe rendering limits what a deck can do. It does not make the content of a deck true. The [safe rendering decision](docs/adr/0009-safe-rendering.md) lists what is covered.
+Safe rendering limits what a deck can do. It does not make the content of a deck true. The [threat model](docs/explanation/threat-model.md) lists what is covered.
 
 ## Supported versions
 

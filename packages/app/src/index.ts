@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // Entry point `@pnyx/app`: the services behind the CLI and the MCP server, over ports. Nothing here reads `process` or prints.
 export { APP_DEFAULTS } from './config/defaults';
+export { SKILL_DEFAULTS } from './config/connect-defaults';
 export { planLines, serverFailText } from './connect/render';
 export type { Status } from './connect/types';
 export { failWith, makeProblem, problem } from './errors';
@@ -27,6 +28,9 @@ export type {
   FsPort,
   GitPort,
   HandoutLayout,
+  LayoutFilesPort,
+  LayoutHandlers,
+  LayoutScope,
   LintPort,
   LogPort,
   MarkingPort,
@@ -49,6 +53,7 @@ export type {
   WindowLauncherPort,
 } from './ports';
 export type { RegistryPort } from './ports-serve';
+export type { TrustPort } from './ports-trust';
 export { agentSessionOf, refuseInAgentSession } from './services/agent-session';
 export { applyBatchService, applyOperationsService } from './services/apply';
 export type {
@@ -61,10 +66,16 @@ export { buildService } from './services/build';
 export type { BuildInput, BuildOutput } from './services/build';
 export { connectService } from './services/connect';
 export type { ConnectOutput } from './services/connect';
+export { initExtrasService } from './services/init-extras';
+export type { BrowserRun, ExtraMode, ExtrasOutput, SkillRun } from './services/init-extras';
+export { skillInstallService } from './services/skill-install';
+export type { SkillInstallOutput } from './services/skill-install';
+export { skillClients } from './clients/skill-dirs';
+export type { SkillScope } from './clients/skill-dirs';
 export { loadDeck } from './services/deck';
 export type { LoadedDeck } from './services/deck';
 export { devService } from './services/dev';
-export type { DevInput } from './services/dev';
+export type { BuildEvent, DevInput } from './services/dev';
 export { diffService } from './services/diff-decks';
 export type { DiffOutput, DiffRequest } from './services/diff-decks';
 export { splitGitSpec } from './services/diff-source';
@@ -85,6 +96,10 @@ export type { InitInput, InitOutput } from './services/init';
 export { lintService } from './services/lint';
 export type { LintOutput } from './services/lint';
 export { createAccept } from './services/accept';
+export { createTrust, relaxForFreeMode } from './services/trust';
+export { listRecipes, recipeOf, sceneCheckService } from './services/recipes';
+export type { SceneReport } from './services/recipes';
+export type { Recipe } from './services/recipes-data';
 export { createMarking } from './services/marking';
 export type { MarkingSettings } from './services/marking';
 export { mcpConfigService } from './services/mcp-config';
@@ -92,6 +107,7 @@ export { migrateService } from './services/migrate';
 export type { MigrateMode } from './services/migrate';
 export { scanProject } from './services/scan';
 export { BROWSER_CHOICES } from './present/browsers';
+export { PRESENT_LAYOUTS } from './present/layouts';
 export type { BrowserChoice } from './present/browsers';
 export type { WindowRequest } from './present/plan';
 export { presentService } from './services/present';
@@ -102,10 +118,16 @@ export { renderImagesService } from './services/render-images';
 export type { RenderImagesInput, RenderImagesOutput } from './services/render-images';
 export { shotsService } from './services/shots';
 export type { ShotsInput, ShotsOutput } from './services/shots';
+export { parseViewport, VIEWPORT_LIMITS } from './services/viewport';
+export { layoutShow } from './services/layout-show';
+export type { LayoutDetail } from './services/layout-show';
+export type { Viewport } from './services/viewport';
 export { STDOUT_PATH, captureStdout } from './services/stdout-capture';
 export { templateApply, templateList, templateSave, templateShow } from './services/template';
 export { listTemplates } from './services/template-store';
 export { themeApply, themeList, themeNew, themeShow } from './services/theme';
+export { themeImport } from './services/theme-import/index';
+export type { ThemeImportInput, ThemeImportResult } from './services/theme-import/index';
 export { updateService } from './services/update';
 export { validateService } from './services/validate';
 export type { SlideSummary, ValidateOutput } from './services/validate';

@@ -8,11 +8,16 @@ import type { ServiceDeps } from '../ports';
 import { loadDeck } from './deck';
 import { shotsService } from './shots';
 import { APP_DEFAULTS } from '../config/defaults';
+import type { Viewport } from './viewport';
 
 export interface RenderImagesInput {
   readonly deck: string | undefined;
   /** One slide id, or all slides when absent. */
   readonly slide: string | undefined;
+  /** Several slide ids, rendered alone instead of the whole deck. */
+  readonly ids?: readonly string[] | undefined;
+  /** Browser window of each image. Default the stage size of the deck. */
+  readonly viewport?: Viewport | undefined;
   readonly contactSheet: boolean;
   /** Scratch folder below the root for the files of one call. It is removed after. */
   readonly tempDir: string;
@@ -43,6 +48,8 @@ export async function renderImagesService(
       output: join(work, 'output'),
       dir: join(work, APP_DEFAULTS.files.shotsDir),
       slide: input.slide,
+      ids: input.ids,
+      viewport: input.viewport,
       contactSheet: input.contactSheet,
     });
     if (!shots.ok) return shots;

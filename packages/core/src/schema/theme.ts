@@ -3,6 +3,7 @@
 
 import { z } from 'zod';
 import { DEFAULTS } from '../config/defaults';
+import { checkLayerOn, layerList, themeMotion, themeNumberFields } from './design';
 import { inline, localRef, slug } from './primitives';
 import { SLIDE_TYPES } from './slide';
 import { color, fontName, length } from './values';
@@ -63,7 +64,13 @@ export const ThemeSchema = z.strictObject({
   name: slug,
   label: inline(DEFAULTS.text.label).optional(),
   mode: z.enum(['light', 'dark']),
-  aspect: z.enum(DEFAULTS.theme.aspectRatios).default('16:9'),
+  aspect: z.enum(DEFAULTS.theme.aspectRatios).default('fill'),
+  /** Text and layout size on the fill stage, 1 by default. A deck's `density` or `typeScale` wins. */
+  typeScale: z
+    .number()
+    .min(DEFAULTS.theme.typeScale.min)
+    .max(DEFAULTS.theme.typeScale.max)
+    .optional(),
   colors: z.strictObject(colorShape),
   colorsAlt: z.strictObject(colorShape).partial().optional(),
   fonts: z.strictObject({ body: role, heading: role, mono: role }),
@@ -76,9 +83,17 @@ export const ThemeSchema = z.strictObject({
       logo: localRef.optional(),
       logoPosition: z.enum(['top-left', 'top-right', 'bottom-left', 'bottom-right']).optional(),
       footer: inline(DEFAULTS.text.meta).optional(),
+      ...themeNumberFields,
     })
     .optional(),
   layouts: z.strictObject(layoutShape).optional(),
+  /** Pictures behind the content of every slide, filtered by slide type with `on`. */
+  layers: layerList
+    .superRefine((value, ctx) => {
+      checkLayerOn(value, SLIDE_TYPES, ctx);
+    })
+    .optional(),
+  motion: themeMotion.optional(),
 });
 
 /** A theme: colours, fonts and the aspect ratio. */

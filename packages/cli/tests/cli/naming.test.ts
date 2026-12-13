@@ -16,9 +16,9 @@ describe('naming conventions of the public surface', () => {
     expect(mixed).toEqual([]);
   });
 
-  it('keeps `--write` a boolean of migrate only and names the path of mcp config `--output`', () => {
+  it('keeps `--write` a boolean of init and migrate only and names the path of mcp config `--output`', () => {
     const writers = COMMAND_TABLE.filter((d) => d.options.some((o) => o.name === 'write'));
-    expect(writers.map((d) => d.name)).toEqual(['migrate']);
+    expect(writers.map((d) => d.name)).toEqual(['init', 'migrate']);
     const config = COMMAND_TABLE.find((d) => d.name === 'mcp config');
     expect(config?.options.find((o) => o.name === 'output')).toMatchObject({ short: 'o' });
   });
