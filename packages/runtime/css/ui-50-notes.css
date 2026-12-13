@@ -147,3 +147,130 @@
 .pnx-ui-fsz .up {
   font-size: 1.25em;
 }
+/* The marks list: the product's rows (done, pin, text, delete) in the page's look. */
+.pnx-ui-slist.marks .pnx-mhead {
+  margin: 0;
+  padding: 10px 14px 6px;
+}
+.pnx-ui-slist.marks .pnx-mlist {
+  gap: 0;
+}
+.pnx-ui-slist.marks .pnx-mrow {
+  gap: 10px;
+  min-height: 40px;
+  padding: 0 8px 0 14px;
+  border-radius: 0;
+  border-bottom: 1px solid var(--pnx-ui-line-1);
+}
+.pnx-ui-slist.marks .pnx-mrow:hover,
+.pnx-ui-slist.marks .pnx-mrow[data-hover] {
+  background: var(--pnx-ui-bg-2);
+}
+.pnx-ui-slist.marks .pnx-check {
+  accent-color: var(--pnx-ui-accent);
+}
+.pnx-ui-slist.marks .pnx-mmain {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border: 0;
+  background: transparent;
+  color: var(--pnx-ui-text-1);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.pnx-ui-slist.marks .pnx-pin-n {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  font: 700 11px var(--pnx-ui-font);
+  color: var(--pnx-ui-badge-ink);
+}
+.pnx-ui-slist.marks .pnx-chip-slide {
+  background: var(--pnx-ui-bg-3);
+  color: var(--pnx-ui-text-2);
+}
+.pnx-ui-slist.marks .pnx-mdel {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: calc(28px * var(--pnx-ui-scale));
+  height: calc(28px * var(--pnx-ui-scale));
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--pnx-ui-text-2);
+  cursor: pointer;
+}
+.pnx-ui-slist.marks .pnx-mdel:hover {
+  background: var(--pnx-ui-bg-3);
+  color: var(--pnx-ui-text-1);
+}
+.pnx-ui-slist.marks .pnx-empty {
+  padding: 18px 14px;
+  font-size: 12px;
+  color: var(--pnx-ui-text-3);
+}
+.pnx-ui-slist.marks .pnx-mtools {
+  margin: 0;
+  padding: 10px 14px;
+  border-top: 0;
+}
+/* The mark tool hint floats beside the toolbar, so the toolbar keeps its size. */
+.pnx-ui-dock .pnx-hint {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: min(520px, 90cqw);
+  z-index: 6;
+  background: var(--pnx-ui-glass);
+  backdrop-filter: blur(var(--pnx-ui-blur)) saturate(1.4);
+  box-shadow:
+    var(--pnx-ui-pop),
+    inset 0 1px 0 var(--pnx-ui-hi);
+  color: var(--pnx-ui-text-1);
+}
+.pnx-ui-dock .pnx-hint[hidden] {
+  display: none;
+}
+.pnx-ui-dock[data-pos='top'] .pnx-hint {
+  bottom: auto;
+  top: calc(100% + 8px);
+}
+.pnx-ui-dock .pnx-hint {
+  flex-wrap: wrap;
+  border-radius: 16px;
+  row-gap: 2px;
+}
+.pnx-ui-dock .pnx-hint-sub {
+  color: var(--pnx-ui-text-3);
+}
+.pnx-ui-dock .pnx-hint-cancel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 6px 0 10px;
+  border-radius: 999px;
+  color: var(--pnx-ui-text-2);
+  white-space: nowrap;
+}
+.pnx-ui-dock .pnx-hint-cancel:hover {
+  background: var(--pnx-ui-bg-3);
+  color: var(--pnx-ui-text-1);
+}
+.pnx-ui-dock .pnx-hint-cancel kbd {
+  font: 600 10px var(--pnx-ui-mono);
+  padding: 2px 5px;
+  border-radius: 5px;
+  background: var(--pnx-ui-bg-3);
+}
+.pnx-ui-dock .pnx-hint-state {
+  white-space: nowrap;
+}

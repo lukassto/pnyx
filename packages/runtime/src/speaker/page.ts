@@ -75,6 +75,7 @@ export function assemblePage(m: Mounted, edit: () => void) {
     bindDocking(ui, model, work),
     bindHeads(ui, model, work, { font: notes.font, budget: (a) => budgetPopover(ui, a) }),
     bindDockDrag(ui, panels.dock, dock.build),
+    dock.stop,
     model.subscribe(() => {
       work.render();
       bar.b?.render();

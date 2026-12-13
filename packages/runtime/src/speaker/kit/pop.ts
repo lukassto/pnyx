@@ -102,8 +102,10 @@ export function createPops(kit: Kit): Pops {
   };
   const menu = (anchor: Element, items: readonly MenuItem[], o: PopOptions = {}): Pop => {
     const box = el(doc, 'div', { class: 'pnx-ui-menu' });
-    const api = open(anchor, box, { ...o, cls: 'menu-pop' });
-    box.append(...items.map((it) => menuRow(it, api.close)));
+    // The rows are in the box before it opens, so the popover is placed by its real height.
+    let api: Pop | null = null;
+    box.append(...items.map((it) => menuRow(it, () => api?.close())));
+    api = open(anchor, box, { ...o, cls: 'menu-pop' });
     return api;
   };
   const down = (e: Event): void => {
