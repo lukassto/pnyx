@@ -9,11 +9,14 @@ export interface DemoChip {
   readonly el: HTMLElement;
   /** Show the chip while the deck page has a demo open. */
   readonly paint: (open: boolean) => void;
+  /** Stop following the session. */
+  readonly stop: () => void;
 }
 
 /**
  * The chip shows while the deck page has a demo open, and a click closes the demo. The speaker
- * page never opens a frame or a window itself: it reads and writes the shared flag only.
+ * page never opens a frame or a window itself: it reads and writes the shared flag only. The chip
+ * follows the session on its own, so nothing else that redraws the page can keep it stale.
  */
 export function createDemoChip(ui: Ui): DemoChip {
   const { doc, t, session } = ui;
@@ -28,11 +31,12 @@ export function createDemoChip(ui: Ui): DemoChip {
     },
     t('media.demoOpen'),
   );
-  chip.hidden = true;
-  return {
-    el: chip,
-    paint: (open) => {
-      chip.hidden = !open;
-    },
+  const paint = (open: boolean): void => {
+    chip.hidden = !open;
   };
+  paint(session.state().demo.v);
+  const stop = session.on((e) => {
+    if (e.t === 'state') paint(session.state().demo.v);
+  });
+  return { el: chip, paint, stop };
 }

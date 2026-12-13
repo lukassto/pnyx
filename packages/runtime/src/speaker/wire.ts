@@ -51,8 +51,6 @@ function createRender(p: Page, live: LiveState): (force?: boolean) => void {
   let shown = -1;
   let shownStep = -1;
   const blank = el(ui.doc, 'div', { class: 'pnx-ui-blank' });
-  const demo = createDemoChip(ui);
-  p.current.viewport.append(demo.el);
   const paintBlank = (b: Blackout): void => {
     if (b === 'none') return void blank.remove();
     blank.dataset.mode = b;
@@ -88,7 +86,6 @@ function createRender(p: Page, live: LiveState): (force?: boolean) => void {
     p.current.show(slide, step);
     p.current.overlay.render(s, slide, { marks: live.pinsOn });
     paintBlank(s.blackout.v);
-    demo.paint(s.demo.v);
     p.marks.marksUi.render();
     p.marks.store.touch();
     p.bar.paint();
@@ -133,6 +130,8 @@ export function wireSpeaker(
     leave();
     render();
   });
+  const demo = createDemoChip(ui);
+  p.current.viewport.append(demo.el);
   const cursor = createCursor(env, p.current.overlay.el, ui.data.aspect);
   const ro = new env.win.ResizeObserver(() => {
     if (applyFit(kit.app, prefs.get('displaySize'))) p.work.render();
@@ -156,6 +155,7 @@ export function wireSpeaker(
     stopPrefs,
     stopSettings,
     stopSession,
+    demo.stop,
     () => ro.disconnect(),
   ];
   return {
