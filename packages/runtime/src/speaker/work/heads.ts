@@ -59,7 +59,9 @@ export function bindHeads(ui: Ui, model: LayoutModel, work: Work, ports: HeadPor
       icon: 'rail',
       run: () => railArea(ui, model, work, panel.closest('.pnx-ui-area')),
     });
-    ui.pops.menu(b, items, { align: 'end' });
+    // The More button is hidden while the head is wide; the menu then hangs from the head itself.
+    const anchor = b.getClientRects().length ? b : (panel.querySelector('.ph') ?? b);
+    ui.pops.menu(anchor, items, { align: 'end' });
   };
   const click = (e: Event): void => {
     const b = (e.target as Element).closest<HTMLElement>('[data-act]');

@@ -186,7 +186,7 @@ describe('colour picker', () => {
         onChange: (v, commit) => changes.push([v, commit]),
       },
     );
-    const hex = p.el.querySelector<HTMLInputElement>('.hex')!;
+    const hex = p.el.querySelector<HTMLInputElement>('.pnx-ui-hex')!;
     hex.value = '#00ff00';
     hex.dispatchEvent(new Event('input'));
     expect(changes.at(-1)).toEqual(['#00ff00', false]);

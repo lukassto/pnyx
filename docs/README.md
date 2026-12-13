@@ -91,6 +91,7 @@ Maintain:
 - [Licensing](explanation/licensing.md)
 - [About the name](explanation/about-the-name.md)
 - [How speaker note cues work](explanation/notes-cues.md)
+- [How the speaker page is built](explanation/speaker-page-modules.md)
 - [Glossary](glossary.md)
 
 ## For agents

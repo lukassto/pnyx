@@ -62,7 +62,7 @@ export function openColourPicker(d: PickerDeps, anchor: Element, o: PickerOption
   let cur: Oklch = { ...before };
   const recents = d.recent.get(o.recentKey);
   const cmp = el(doc, 'div', { class: 'cmp' });
-  const hex = el(doc, 'input', { class: 'hex', spellcheck: 'false', maxlength: 7 });
+  const hex = el(doc, 'input', { class: 'pnx-ui-hex', spellcheck: 'false', maxlength: 7 });
   const pv = el(doc, 'div', { class: 'pv' });
   const body = el(doc, 'div');
   const draw = (keepHex = false): void => {

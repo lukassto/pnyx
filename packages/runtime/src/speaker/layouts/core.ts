@@ -95,6 +95,7 @@ export function createCore(p: CorePorts): Core {
     touch(e.id);
     prefs.set('dock', e.dock ?? ENV_SPEAKER_PREFS_DOCK);
     model.commit(e.tree, key, t('ui.lw.applied', { name: nameOf(e) }));
+    if (e.miss.length) toast(t('ui.lw.missToast', { name: nameOf(e), list: e.miss.join(', ') }));
   };
   const reset = (): void => {
     const d = entries().find((e) => e.def && e.scope !== 'other');

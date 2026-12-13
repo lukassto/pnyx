@@ -6,6 +6,7 @@ import { enMedia } from './en-media';
 import { enFields } from './en-fields';
 import { enLayout } from './en-layout';
 import { enSpeaker } from './en-speaker';
+import { enUiLayoutsWin3 } from './en-ui-layouts-win-3';
 import { enUiPalette } from './en-ui-palette';
 import { enUiSettings2 } from './en-ui-settings-2';
 import { enUiSettings } from './en-ui-settings';
@@ -136,6 +137,7 @@ export const en = {
   ...enFields,
   ...enLayout,
   ...enSpeaker,
+  ...enUiLayoutsWin3,
   ...enUiPalette,
   ...enUiSettings2,
   ...enUiSettings,

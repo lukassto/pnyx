@@ -12,6 +12,7 @@ import { bindDraw } from '../notes/draw';
 import type { DevApi } from '../notes/host';
 import { leaveGuard, smoothingOf } from '../notes/slide-leave';
 import { el } from './kit/dom';
+import { animatesNow } from './logic/motion';
 import type { PrefId } from './logic/prefs';
 import type { Page } from './page';
 import { applyFit, applyLook } from './theme';
@@ -41,13 +42,6 @@ const LOOK_PREFS: readonly PrefId[] = [
   'cueIcons',
   'cues',
 ];
-
-/** Whether motion is on: the setting, or the system preference when it is automatic. */
-function motionOn(p: Page): boolean {
-  const m = p.ui.settings.get('motion');
-  if (m !== 'auto') return m === 'on';
-  return !p.ui.env.win.matchMedia('(prefers-reduced-motion: reduce)').matches;
-}
 
 /** The repaint after a state event. The slide-bound parts only redraw when the slide changed. */
 function createRender(p: Page, live: LiveState): (force?: boolean) => void {
@@ -107,7 +101,7 @@ export function wireSpeaker(
   const { env, session, settings, prefs, kit } = ui;
   const render = createRender(p, live);
   const look = (): void =>
-    applyLook(env, kit.app, prefs.all(), prefs.get('notesSize'), motionOn(p));
+    applyLook(env, kit.app, prefs.all(), prefs.get('notesSize'), animatesNow(p.ui));
   const sendLook = (): void => session.look(lookOf(settings));
   look();
   const stopPrefs = prefs.subscribe((id) => {
