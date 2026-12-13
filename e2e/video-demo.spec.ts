@@ -104,6 +104,9 @@ test('U opens the demo and returns to the same slide, and the speaker page shows
   // The link carries the token of the sync server in its fragment, so it is opened as it is and the slide is chosen afterwards.
   await deck.goto(links.deck);
   await expect(deck.locator('.pnx-slide.is-active')).toHaveCount(1);
+  // Both pages join the server after their load event. A key pressed before the deck page has
+  // joined opens the demo only locally, and the first answer from the speaker page closes it again.
+  await expect(notes.locator('.pnx-ui-status')).toContainText('Live');
   await deck.evaluate((id) => {
     window.location.hash = id;
   }, 'live-dashboard');
