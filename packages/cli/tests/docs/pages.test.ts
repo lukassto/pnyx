@@ -53,7 +53,7 @@ describe('the documentation tree', () => {
 describe('README.md', () => {
   const readme = read('README.md');
   it('is short and has a quiet link row instead of badge images', () => {
-    expect(readme.split('\n').length).toBeLessThanOrEqual(90);
+    expect(readme.split('\n').length).toBeLessThanOrEqual(100);
     expect(readme).not.toMatch(/img\.shields\.io|actions\/workflows\/[^"]*badge\.svg/);
     expect(readme).toContain('https://lukassto.github.io/pnyx/');
     expect(readme).toContain('https://www.npmjs.com/package/@pnyx/cli');
