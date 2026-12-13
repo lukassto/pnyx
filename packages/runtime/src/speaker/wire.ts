@@ -60,7 +60,6 @@ function createRender(p: Page, live: LiveState): (force?: boolean) => void {
   const moved = (from: number, slide: number, step: number): void => {
     if (from >= 0 && from !== slide && ui.prefs.get('clearOnChange'))
       for (const m of visibleMarks(session.state(), from)) session.removeMark(m.id);
-    live.dev?.stopTextEdit();
     if (live.dev?.editing() === true) live.dev.slideChanged();
     else p.notes.paint();
     writeStore(
