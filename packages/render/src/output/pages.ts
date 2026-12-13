@@ -4,6 +4,8 @@
 import { RENDER_DEFAULTS } from '../config/defaults';
 import { html, join, text } from '../html/safe';
 import type { Html } from '../html/safe';
+import { speakerFontCss } from './speaker-fonts';
+import type { ResolvedFont } from '../types';
 import { DECK_RUNTIME_JS, NOTES_RUNTIME_JS, SPEAKER_CSS } from '../runtime/bridge';
 import type { BrandColors } from './brand-head';
 import type { PageData } from './data';
@@ -31,6 +33,8 @@ export interface PagesInput {
   readonly sections: readonly Html[];
   /** The slides of the speaker page: posters and labels instead of players. */
   readonly speakerSections: readonly Html[];
+  /** Built-in fonts the speaker page interface needs and the deck CSS does not already embed. */
+  readonly speakerFonts: readonly ResolvedFont[];
   readonly extraScripts: readonly string[];
   readonly singleFile: boolean;
   readonly assetBase: string | undefined;
@@ -80,7 +84,7 @@ export function buildPages(input: PagesInput): { deckHtml: string; notesHtml: st
     body: notesBody,
     // The speaker page frames nothing, so it does not carry the hosts of the deck page.
     data: { ...data, network: { hosts: [] } },
-    pageCss: SPEAKER_CSS,
+    pageCss: `${speakerFontCss(input.speakerFonts, { singleFile, base })}${SPEAKER_CSS}`,
     script: singleFile ? { code: NOTES_RUNTIME_JS } : { src: `${base}notes.js` },
   });
   return { deckHtml: deck.html, notesHtml: notes.html };

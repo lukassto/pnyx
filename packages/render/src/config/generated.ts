@@ -5,6 +5,8 @@
 
 export const ENV_NAMES = { css: 'deck.css', deckJs: 'deck.js', notesJs: 'notes.js' } as const;
 
+export const ENV_SPEAKER_FONTS = ['Inter', 'JetBrains Mono'] as const;
+
 export const ENV_FILES = {
   deck: 'deck.md',
   outputDir: 'dist',

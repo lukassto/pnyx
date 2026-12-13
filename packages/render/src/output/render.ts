@@ -26,6 +26,7 @@ import { createLayoutContext } from './layout-context';
 import { buildPages } from './pages';
 import { prepare, usesVideo } from './prepare';
 import type { Prepared } from './prepare';
+import { speakerFonts } from './speaker-fonts';
 import { renderSlides } from './slides';
 import { layoutStage, stageFor } from './stage';
 import type { AspectName, Stage } from './stage';
@@ -240,6 +241,7 @@ export function renderDeck(input: RenderInput): Result<RenderOutput, Issue[]> {
     css,
     sections,
     speakerSections: speakerSections(input, prepared, requests, stage, registry, rendered, plan),
+    speakerFonts: speakerFonts(theme.fonts),
     extraScripts: ext.scripts,
     singleFile: single,
     assetBase: options.assetBase,
@@ -252,7 +254,7 @@ export function renderDeck(input: RenderInput): Result<RenderOutput, Issue[]> {
       css,
       deckJs: DECK_RUNTIME_JS,
       notesJs: NOTES_RUNTIME_JS,
-      fonts: theme.fonts,
+      fonts: [...theme.fonts, ...speakerFonts(theme.fonts)],
       singleFile: single,
     }),
     entry: 'index.html',

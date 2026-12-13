@@ -12,7 +12,8 @@ const fromManifest = (id: string): ResolvedFont | undefined => {
   return meta === undefined ? undefined : { ...meta };
 };
 
-const byFamily = (family: string): ResolvedFont | undefined => {
+/** The built-in font of a family, or undefined. */
+export const byFamily = (family: string): ResolvedFont | undefined => {
   const meta = FONT_MANIFEST.find((font) => font.family === family);
   return meta === undefined ? undefined : { ...meta };
 };
