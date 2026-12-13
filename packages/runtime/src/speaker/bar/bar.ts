@@ -6,6 +6,7 @@ import { sortable } from '../kit/sortable';
 import { type ClockInput, mmss, paceOf } from '../logic/clock';
 import { type BarZones, DEFAULT_PREFS } from '../logic/prefs';
 import type { Ui } from '../ui';
+import { installKeyStart } from './keystart';
 import { paintBudget, paintProgress } from './budget';
 import { type BarItem, type BarPorts, barItems, layoutIcon, paintLayChip } from './items';
 import { clockFormat, paintTimer } from './timer';
@@ -93,8 +94,19 @@ export function createBar(ui: Ui, ports: BarPorts): Bar {
   const fit = (): void => {
     fitBar(bar, prefs.get('statusLabel'), arranging());
   };
+  let prevRun = talk.run();
+  let prevIdx = talk.idx();
   const paint = (): void => {
     const c: ClockInput = talk.clock();
+    if (
+      prevRun === 'ready' &&
+      c.run === 'run' &&
+      c.idx !== prevIdx &&
+      prefs.get('timerStart') === 'advance'
+    )
+      ui.toast(t('ui.timer.startedAdvance'));
+    prevRun = c.run;
+    prevIdx = c.idx;
     const tm = bar.querySelector<HTMLElement>('.pnx-ui-timer');
     if (tm) paintTimer(ui, tm, c, clock);
     const pc = bar.querySelector<HTMLElement>('.pnx-ui-pace');
@@ -184,6 +196,7 @@ export function createBar(ui: Ui, ports: BarPorts): Bar {
       ui.set('bar', next);
     },
   });
+  const stopKey = installKeyStart(ui);
   const ro = new kit.env.win.ResizeObserver(fit);
   ro.observe(bar);
   return {
@@ -195,6 +208,7 @@ export function createBar(ui: Ui, ports: BarPorts): Bar {
     items: () => items,
     stop: () => {
       stopSort();
+      stopKey();
       ro.disconnect();
     },
   };
