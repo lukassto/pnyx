@@ -146,3 +146,80 @@ describe('docking keeps the tree valid', () => {
     );
   });
 });
+
+/** The tree without its ratios, to compare arrangements by shape. */
+function shape(n: Node): unknown {
+  return isSplit(n) ? { dir: n.dir, parts: n.parts.map((p) => shape(p.node)) } : n.area;
+}
+
+describe('the Notes left arrangement is reachable by dragging', () => {
+  it('takes four drops from a preset and ends in the shape of the preset', () => {
+    const drops: [Panel, Drop][] = [
+      ['current', { z: 'top', anchor: 'next' }],
+      ['slides', { z: 'right', anchor: 'next' }],
+      ['notes', { z: 'page-left' }],
+      ['marks', { z: 'center', anchor: 'notes' }],
+    ];
+    let tree: Node = PRESETS.mark!;
+    for (const [id, d] of drops) tree = dropPanel(tree, id, d) ?? tree;
+    expect(shape(tree)).toEqual(shape(PRESETS['notes-left']!));
+  });
+
+  it('puts the notes in a full height column on the left with one drop at the page edge', () => {
+    for (const [id, t] of Object.entries(PRESETS)) {
+      if (!panelsIn(t).includes('notes') || id === 'notes-only') continue;
+      const moved = dropPanel(t, 'notes', { z: 'page-left' })!;
+      expect(moved).toMatchObject({ dir: 'row' });
+      expect(isSplit(moved) && moved.parts[0]).toMatchObject({
+        ratio: 30,
+        node: { area: ['notes'] },
+      });
+    }
+  });
+});
+
+describe('the other tree operations keep the tree valid', () => {
+  const index = fc.nat(5);
+  it('evens out, resizes and prunes without breaking the sums', () => {
+    fc.assert(
+      fc.property(
+        preset,
+        index,
+        fc.array(fc.double({ min: 1, max: 90, noNaN: true }), { maxLength: 4 }),
+        (p, i, ratios) => {
+          const t = PRESETS[p]!;
+          const e = evenOut(t, '', i);
+          expect(sumsOk(e)).toBe(true);
+          expect(sorted(e)).toEqual(sorted(t));
+          const sum = ratios.reduce((a, b) => a + b, 0);
+          if (isSplit(t) && ratios.length === t.parts.length && sum > 0)
+            expect(
+              sumsOk(
+                withRatios(
+                  t,
+                  '',
+                  ratios.map((r) => (r * 100) / sum),
+                ),
+              ),
+            ).toBe(true);
+          const kept = prune(t, (id) => id !== PANELS[i % PANELS.length]);
+          if (kept) expect(sumsOk(kept)).toBe(true);
+        },
+      ),
+      { numRuns: 300 },
+    );
+  });
+
+  it('survives a trip through storage after any run of drops', () => {
+    fc.assert(
+      fc.property(preset, fc.array(fc.tuple(panel, panel, zone), { maxLength: 8 }), (p, moves) => {
+        let tree: Node = PRESETS[p]!;
+        for (const [id, anchor, z] of moves)
+          tree =
+            dropPanel(tree, id, z.startsWith('page-') ? ({ z } as Drop) : { z, anchor }) ?? tree;
+        expect(readNode(JSON.parse(JSON.stringify(tree)))).toEqual(tree);
+      }),
+      { numRuns: 200 },
+    );
+  });
+});

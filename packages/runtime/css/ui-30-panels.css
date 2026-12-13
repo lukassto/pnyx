@@ -75,6 +75,9 @@
   align-items: center;
   gap: 2px;
 }
+.pnx-ui-panel > .ph .hintc.nextname {
+  margin-left: 6px;
+}
 .pnx-ui-panel > .ph .hintc + .sp {
   margin-left: 0;
 }

@@ -65,6 +65,7 @@ Two readers use these docs. If you are an agent that makes decks, start with the
 - [Licensing](docs/explanation/licensing.md): MIT for everyone, and what to expect from the pnyx mark.
 - [About the name](docs/explanation/about-the-name.md)
 - [How speaker note cues work](docs/explanation/notes-cues.md): why a cue is a bracketed line.
+- [How the speaker page is built](docs/explanation/speaker-page-modules.md): the modules, the start-up order, the state and the limits of the speaker page.
 - [Glossary](docs/glossary.md): one term per concept.
 
 ## Examples
