@@ -33,3 +33,6 @@ packages/cli/tests/golden
 .claude-plugin/plugin.json
 gemini-extension.json
 mcpb/manifest.json
+
+# The template folders that ship with the package are files for new projects, not package source.
+packages/app/builtin-templates

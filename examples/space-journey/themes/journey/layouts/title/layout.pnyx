@@ -1,0 +1,9 @@
+pnyx: layout
+v: 1
+name: title
+fields:
+  title: { type: text, required: true, max: 24 }
+  subtitle: { type: text, max: 160 }
+  kicker: { type: text, max: 80 }
+  author: { type: text, max: 60 }
+  date: { type: text, max: 24 }

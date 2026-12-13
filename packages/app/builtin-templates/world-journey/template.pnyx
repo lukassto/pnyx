@@ -1,0 +1,11 @@
+pnyx: template
+v: 1
+name: world-journey
+title: 3D journey
+description: A flight through a procedural 3D city, one stop per idea. Needs trust custom.
+deck: deck.md
+variables:
+  - key: title
+    label: Deck title
+    type: text
+    default: My journey
