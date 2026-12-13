@@ -7,13 +7,23 @@ import {
   ENV_SPEAKER_PREFS_RECENT_LAYOUTS,
 } from '../../config/generated';
 import type { Translate } from '../../dom/data';
-import { type MyLayouts, readLayouts, writeLayouts } from '../../logic/my-layouts';
+import type { MyLayouts } from '../../logic/my-layouts';
 import type { Settings } from '../../logic/settings';
 import type { ShowToast } from '../kit/toast';
 import type { PrefStore } from '../logic/prefs-store';
 import { PANELS, type Node, type Panel, mirror, panelsIn, prune } from '../logic/tree';
 import type { LayoutModel } from '../work/model';
-import { type Entry, dirtyOf, entriesOf, keyOf, noteRecent } from './logic';
+import {
+  type Entry,
+  type Scope,
+  dirtyOf,
+  entriesOf,
+  filePath,
+  keyOf,
+  noteRecent,
+  slug,
+} from './logic';
+import { type LayoutStore, createLayoutStore } from './store';
 
 /** What the layouts need from the page, kept small so tests can build it. */
 export interface CorePorts {
@@ -26,12 +36,17 @@ export interface CorePorts {
   readonly newId: () => string;
   /** The deck the page shows: project layouts belong to it. */
   readonly project: { readonly id: string; readonly name: string };
+  /** Where the saved layouts live. Absent: the browser storage of `settings`. */
+  readonly store?: LayoutStore;
 }
 
 /** Reading the layouts and moving between them. */
 export interface Core {
   readonly p: CorePorts;
+  readonly store: LayoutStore;
   readonly list: () => MyLayouts;
+  /** The file a layout of a scope is written to, as shown to the presenter. */
+  readonly pathFor: (scope: Scope, name: string) => string;
   readonly write: (l: MyLayouts) => void;
   readonly entries: () => Entry[];
   readonly entry: (key: string) => Entry | undefined;
@@ -59,9 +74,11 @@ const SHOW_SHARE = 20;
 // eslint-disable-next-line max-lines-per-function -- the commands share the ports and read each other.
 export function createCore(p: CorePorts): Core {
   const { prefs, settings, model, toast, t } = p;
-  const list = (): MyLayouts => readLayouts(settings.get('myLayouts'));
+  const store =
+    p.store ?? createLayoutStore({ settings, project: p.project, failed: () => undefined });
+  const list = (): MyLayouts => store.list();
   const write = (l: MyLayouts): void => {
-    settings.set('myLayouts', writeLayouts(l));
+    store.write(l);
   };
   const entries = (): Entry[] => entriesOf(list(), p.project.id);
   const entry = (key: string): Entry | undefined => entries().find((e) => e.key === key);
@@ -154,7 +171,12 @@ export function createCore(p: CorePorts): Core {
   };
   return {
     p,
+    store,
     list,
+    pathFor: (scope, name) => {
+      const dir = scope === 'user' || scope === 'project' ? store.dir(scope) : null;
+      return dir === null ? filePath(scope, name) : `${dir}${slug(name)}.pnyx`;
+    },
     write,
     entries,
     entry,

@@ -48,6 +48,7 @@ Present:
 
 - [Present with the speaker page](how-to/present.md)
 - [Present in a window of its own](how-to/present-in-a-window.md)
+- [Save presenter layouts as files](how-to/save-presenter-layouts.md)
 - [Mark up slides](how-to/mark-up-slides.md)
 
 Export:

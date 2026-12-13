@@ -20,6 +20,7 @@ function boot(): void {
     const text = createSlideEdit(host.ctx, dev, host.preview);
     host.attach({
       hasMarks: dev.hasMarks,
+      layouts: dev.layouts ?? null,
       postMarks: (file) => dev.postMarks(file),
       toggleEdit: edit.toggle,
       editing: edit.editing,

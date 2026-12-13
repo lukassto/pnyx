@@ -22,11 +22,20 @@ export function generatedDocs(): GeneratedDoc[] {
       path: 'packages/cli/pnyx.config.schema.json',
       content: `${JSON.stringify(configJsonSchema(), null, 2)}\n`,
     },
-    ...(['marks', 'session', 'batch', 'settings', 'theme', 'template', 'layout'] as const).map(
-      (kind) => ({
-        path: `packages/cli/schemas/${kind}.schema.json`,
-        content: `${JSON.stringify(generateJsonSchemas()[kind], null, 2)}\n`,
-      }),
-    ),
+    ...(
+      [
+        'marks',
+        'session',
+        'batch',
+        'settings',
+        'theme',
+        'template',
+        'layout',
+        'presenter-layout',
+      ] as const
+    ).map((kind) => ({
+      path: `packages/cli/schemas/${kind}.schema.json`,
+      content: `${JSON.stringify(generateJsonSchemas()[kind], null, 2)}\n`,
+    })),
   ];
 }

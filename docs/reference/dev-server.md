@@ -18,7 +18,7 @@ Static files are served from the build folder only. A path that leaves the folde
 
 | Path | Method | Token | Mode | Purpose |
 | --- | --- | --- | --- | --- |
-| `/__pnyx/capabilities` | GET | no | both | `{ "edit": "/__pnyx/edit" \| null, "marks": "/__pnyx/marks" \| null }`. `edit` and `marks` are `null` in `pnyx serve`. The answer never contains the token. |
+| `/__pnyx/capabilities` | GET | no | both | `{ "edit": "/__pnyx/edit" \| null, "marks": "/__pnyx/marks" \| null, "layouts": "/__pnyx/layouts" \| null }`. All three are `null` in `pnyx serve`. The answer never contains the token. |
 | `/__pnyx/events` | GET | yes | both | Server-sent events that relay commands. The token may also be given as `?token=`, because `EventSource` cannot set headers. |
 | `/__pnyx/command` | POST | yes | both | One sync message (a JSON object, see [sync protocol](sync-protocol.md)), relayed to every subscriber of `/__pnyx/events`. Answer 204. |
 | `/__pnyx/clicker` | GET | no | both | The phone clicker page. It reads the token from its URL fragment. |
@@ -29,6 +29,7 @@ Static files are served from the build folder only. A path that leaves the folde
 | `/__pnyx/edit.js` | GET | no | dev | The editing script of the speaker page. |
 | `/__pnyx/edit` | GET, POST | yes | dev | Read the notes of a slide, change one field. |
 | `/__pnyx/marks` | POST | yes | dev | Save the marks of the presenter page. |
+| `/__pnyx/layouts` | GET, POST | yes | dev | List and change the presenter layout files. This machine only. |
 
 A method that an internal path does not serve gives 404 or 405, and an unknown path below `/__pnyx/` gives 404. The endpoints `/__pnyx/dirty` and `/__pnyx/slide` do not exist.
 
@@ -59,6 +60,28 @@ Errors:
 - `404` when the slide id does not exist. `401` for a wrong token. `415`, `413` and `400` for the body checks above and for a body that does not match the shape.
 
 `POST /__pnyx/marks` takes `{ "v": 1, "deck": "<deck id>", "title"?, "marks": [...] }` with at most 500 marks of kind `pin`, `box` or `idea`, and answers `200 { "file": "<deck>.marks.pnyx" }`. The server wraps the payload in the [`.pnyx` container](pnyx-files.md) of kind `marks`. A mark whose `slideId` the deck does not have gives 404.
+
+## Presenter layouts
+
+The speaker page saves its layouts as [`.pnyx` files](pnyx-files.md) of kind `presenter-layout` in two folders:
+
+- `user`: `presenter-layouts/` below the per-user config folder, `$XDG_CONFIG_HOME/pnyx/presenter-layouts/` (`~/.config/pnyx/presenter-layouts/` when it is not set, `%APPDATA%\pnyx\presenter-layouts\` on Windows). Every deck sees these.
+- `project`: `presenter-layouts/` next to `deck.md`. Only this deck sees these, and they can be committed with it.
+
+The endpoint reaches these two folders and nothing else: a layout of another project is not readable through it. The watcher ignores `presenter-layouts/`, so saving a layout does not rebuild the deck or reload the speaker page. Besides the token, the endpoint answers only clients on this machine, like the speaker page itself, and it refuses another Host or Origin as every endpoint does.
+
+`GET /__pnyx/layouts` answers `{ "dirs", "items", "invalid" }`. `dirs` names the two folders as shown to the presenter (the home folder as `~`, `user` is `null` without a home folder). `items` holds each readable file as `{ "scope", "file", "layout" }`, `layout` being its payload. `invalid` lists the files that could not be read with the error code, for example `E_FILE_PAYLOAD_INVALID` or `E_FS_TOO_LARGE`. At most 100 files per folder are read, each at most 32 KiB.
+
+`POST /__pnyx/layouts` takes one change. `file` is a plain file name, lower-case letters, digits and dashes and `.pnyx` (`talk.pnyx`), never a path:
+
+| `op` | Body | Does |
+| --- | --- | --- |
+| `write` | `{ "scope", "file", "layout", "replace"? }` | Checks `layout` against the schema of the kind and writes the file in its canonical form, beside the target and renamed into place. Without `replace: true` an existing file gives `409`. |
+| `rename` | `{ "scope", "file", "to" }` | Gives the file another name in its folder. |
+| `move` | `{ "scope", "file", "to": "user" \| "project" }` | Moves the file to the other folder under the same name. |
+| `delete` | `{ "scope", "file" }` | Removes the file. |
+
+Each answers `200 { "scope", "file" }` with where the file is now. Errors: `400` for a body of another shape (also any name that is not a plain file name), `404 { "error": "not-found" }` for a missing file and `{ "error": "no-folder" }` without a user folder, `409 { "error": "exists" }` when the target name is taken (rename and move never overwrite), `413` for a layout over 32 KiB, `422 { "error": "invalid", "errors": [...] }` when the layout breaks the schema, `401` for a wrong token and `403` for a client on another machine.
 
 ## What `pnyx dev` reports and opens
 

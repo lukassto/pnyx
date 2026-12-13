@@ -7,6 +7,7 @@ import { enFields } from './en-fields';
 import { enLayout } from './en-layout';
 import { enSpeaker } from './en-speaker';
 import { enUiLayoutsWin3 } from './en-ui-layouts-win-3';
+import { enUiLayoutsFiles } from './en-ui-layouts-files';
 import { enUiPalette } from './en-ui-palette';
 import { enUiSettings2 } from './en-ui-settings-2';
 import { enUiSettings } from './en-ui-settings';
@@ -138,6 +139,7 @@ export const en = {
   ...enLayout,
   ...enSpeaker,
   ...enUiLayoutsWin3,
+  ...enUiLayoutsFiles,
   ...enUiPalette,
   ...enUiSettings2,
   ...enUiSettings,

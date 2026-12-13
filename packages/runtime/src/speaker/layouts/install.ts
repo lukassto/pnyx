@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Lukas Stoll
 // SPDX-License-Identifier: MIT
 
+import type { LayoutFiles } from '../../logic/layout-files';
 import type { PrefId } from '../logic/prefs';
 import type { Ui } from '../ui';
 import type { LayoutModel } from '../work/model';
@@ -10,6 +11,8 @@ import { canSaveOver, createEdits } from './edit';
 import { laySwitcher } from './switcher';
 import { type ViewId } from './tabs';
 import { createLayoutWindow } from './window';
+import { migrateNow } from './migrate';
+import { storeOf } from './store';
 
 /** What the layouts need besides the Ui. */
 export interface LayoutsDeps {
@@ -30,6 +33,8 @@ export interface LayoutsApi {
   readonly revert: () => void;
   readonly restorePanels: () => void;
   readonly applyPreset: (id: string) => void;
+  /** Use the layout files of the dev server from now on, and offer to move browser layouts there. */
+  readonly useFiles: (files: LayoutFiles) => void;
   readonly stop: () => void;
 }
 
@@ -81,6 +86,7 @@ export function installLayouts(ui: Ui, deps: LayoutsDeps): LayoutsApi {
     now: () => ui.env.clock.now(),
     newId: () => `l${ui.env.randomId()}`,
     project: { id: ui.data.deckId, name: ui.data.title },
+    store: storeOf(ui),
   });
   const x: Lx = { ui, core, edits: createEdits(core) };
   const win = createLayoutWindow(x, deps.view ?? {});
@@ -102,6 +108,7 @@ export function installLayouts(ui: Ui, deps: LayoutsDeps): LayoutsApi {
     ui.settings.subscribe((id) => {
       if (id === 'myLayouts' || id === null) changed();
     }),
+    core.store.subscribe(changed),
     bindKeys(ui, core),
   ];
   return {
@@ -116,6 +123,15 @@ export function installLayouts(ui: Ui, deps: LayoutsDeps): LayoutsApi {
     revert: core.revert,
     restorePanels: core.restorePanels,
     applyPreset: core.applyPreset,
+    useFiles: (files) => {
+      void core.store.attach(files).then((ok) => {
+        const n = ok ? core.store.pending().length : 0;
+        if (n)
+          ui.toast(ui.t('ui.lw.files.pending', { n }), {
+            action: { label: ui.t('ui.lw.files.migrate'), run: () => migrateNow(x) },
+          });
+      });
+    },
     stop: () => {
       for (const s of stops) s();
     },

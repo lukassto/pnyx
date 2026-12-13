@@ -20,8 +20,12 @@ export interface CardHost {
 }
 
 /** The file a saved layout is shown to live in. */
-export const pathOf = (e: Entry): string =>
-  filePath(e.scope, e.name ?? '', e.meta?.projectName ?? '');
+export const pathOf = (e: Entry): string => {
+  const real = e.item?.meta?.path;
+  return typeof real === 'string' && real !== ''
+    ? real
+    : filePath(e.scope, e.name ?? '', e.meta?.projectName ?? '');
+};
 
 /** The details popover of a layout: where it lives, its panels, and what can be done with it. */
 function layDetails(x: Lx, h: CardHost, e: Entry, anchor: Element): void {

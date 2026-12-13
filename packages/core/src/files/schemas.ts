@@ -67,3 +67,6 @@ export const BatchPayload = BatchSchema;
 export const ThemePayload = ThemeSchema;
 export const TemplatePayload = TemplateSchema;
 export const LayoutPayload = LayoutDefSchema;
+
+/** A presenter layout of the speaker page, see docs/reference/pnyx-files.md. */
+export { PresenterLayoutPayload } from './presenter-layout';

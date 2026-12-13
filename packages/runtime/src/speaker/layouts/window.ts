@@ -1,13 +1,13 @@
 // SPDX-FileCopyrightText: 2026 Lukas Stoll
 // SPDX-License-Identifier: MIT
 
-import { writeLayouts } from '../../logic/my-layouts';
 import { writePnyx } from '../../logic/pnyx-file';
 import { seg } from '../kit/controls';
 import { el, ibtn, icon } from '../kit/dom';
 import type { IconName } from '../kit/icon-data';
 import type { Lx } from './acts';
 import { type CardHost, pathOf } from './cards';
+import { payloadOf } from './files';
 import type { Entry } from './logic';
 import { slug } from './logic';
 import { type LayoutsView, type ViewId, layoutsTab, panelsTab, viewTab } from './tabs';
@@ -28,15 +28,12 @@ export interface LayoutWindow {
   readonly render: () => void;
 }
 
-/** Download one layout as a `.pnyx` file, the way the settings export writes layouts. */
+/** Download one layout as a `.pnyx` file of kind `presenter-layout`, as the dev server writes it. */
 function download(x: Lx, e: Entry): void {
   const { env, doc } = x.ui;
   const item = x.core.list().items.find((i) => i.id === e.id);
   if (!item) return;
-  const text = writePnyx(
-    'layouts',
-    JSON.parse(writeLayouts({ items: [item], default: null })) as Record<string, unknown>,
-  );
+  const text = writePnyx('presenter-layout', payloadOf(item));
   const url = env.win.URL.createObjectURL(new Blob([text], { type: 'application/json' }));
   el(doc, 'a', { href: url, download: `${slug(item.name)}.pnyx` }).click();
   env.clock.after(REVOKE_MS, () => {

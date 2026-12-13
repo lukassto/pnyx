@@ -115,6 +115,8 @@ export const SETTINGS = {
   modeNotesFirst: json('mode-notes-first-v1', TREE_CHARS),
   modeMark: json('mode-mark-v1', TREE_CHARS),
   myLayouts: json('my-layouts-v1', TREE_CHARS * 8),
+  /** With layout files: the default layout and when each was used, which stay in the browser. */
+  layoutFiles: json('layout-files-v1', TREE_CHARS),
   paletteRecent: json('palette-recent', TREE_CHARS),
   minimized: json('minimized-v1', TREE_CHARS),
 } as const;

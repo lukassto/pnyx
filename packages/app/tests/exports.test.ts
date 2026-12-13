@@ -117,6 +117,7 @@ describe('entry points', () => {
         "finding",
         "makeDeps",
         "memoryFs",
+        "memoryLayoutFiles",
         "report",
         "syntheticFormats",
       ]

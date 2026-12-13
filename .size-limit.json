@@ -55,7 +55,7 @@
     "name": "app services (gzip)",
     "path": "packages/app/dist/index.js",
 
-    "limit": "71.5 kB",
+    "limit": "72 kB",
     "gzip": true,
     "ignore": [
       "@pnyx/core",

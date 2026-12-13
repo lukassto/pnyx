@@ -85,6 +85,17 @@ describe('detecting pnyx dev', () => {
       baseHash: 'h1',
     });
     expect(await dev.postMarks({ v: 1, deck: 'd', title: 't', marks: [] })).toBe(true);
+    expect(dev.layouts).toBeNull();
+  });
+  it('makes the layout files client when the server names a layout endpoint', async () => {
+    const h = http({
+      '/__pnyx/capabilities': () => json({ edit: '/__pnyx/edit', layouts: '/__pnyx/layouts' }),
+      '/__pnyx/layouts': () => json({ dirs: { user: null, project: './p/' }, items: [] }),
+    });
+    const dev = (await detectDev(withLive({ http: h.fn }), 'frag'))!;
+    expect((await dev.layouts?.list())?.dirs.project).toBe('./p/');
+    const get = h.calls.at(-1)!;
+    expect((get.init?.headers as Record<string, string>).Authorization).toBe('Bearer frag');
   });
   it('ignores a token in the answer: only the address fragment gives one', async () => {
     const h = http({

@@ -980,6 +980,11 @@
               "minLength": 1,
               "maxLength": 80
             },
+            "presenterLayoutsDir": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
             "skillDirs": {
               "type": "array",
               "items": {
@@ -1010,6 +1015,7 @@
             "customScript",
             "scriptsDir",
             "diagramCache",
+            "presenterLayoutsDir",
             "skillDirs"
           ],
           "additionalProperties": false
@@ -1311,9 +1317,14 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 80
+            },
+            "layouts": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
             }
           },
-          "required": ["edit", "marks", "reload", "sync", "clicker", "clickerData"],
+          "required": ["edit", "marks", "reload", "sync", "clicker", "clickerData", "layouts"],
           "additionalProperties": false
         },
         "browser": {

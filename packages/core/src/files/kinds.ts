@@ -6,6 +6,7 @@ import {
   BatchPayload,
   LayoutPayload,
   MarksPayload,
+  PresenterLayoutPayload,
   SessionPayload,
   SettingsPayload,
   TemplatePayload,
@@ -21,6 +22,7 @@ export const FILE_KINDS = [
   'theme',
   'template',
   'layout',
+  'presenter-layout',
 ] as const;
 /** One entry of `FILE_KINDS`. */
 export type FileKind = (typeof FILE_KINDS)[number];
@@ -69,6 +71,11 @@ export const KINDS: Readonly<Record<FileKind, KindDef>> = {
     ...yaml,
     schema: LayoutPayload,
     order: ['name', 'title', 'description', 'fields', 'anim'],
+  },
+  'presenter-layout': {
+    ...json,
+    schema: PresenterLayoutPayload,
+    order: ['name', 'id', 'tree', 'dock', 'tags', 'modified'],
   },
 };
 
