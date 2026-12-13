@@ -24,6 +24,7 @@ export const RENDER_DEFAULTS = {
   stage: {
     width: LOOK_STAGE.width,
     heights: LOOK_STAGE.heights,
+    fill: LOOK_STAGE.fill,
     safe: LOOK_STAGE.safe,
     grid: LOOK_GRID,
     spacing: LOOK_SPACING,

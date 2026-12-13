@@ -13,7 +13,16 @@ import {
 } from '@pnyx/app';
 import type { BuildEvent, DevInput, Res, ServeInfo, WindowRequest } from '@pnyx/app';
 import { CLI_DEFAULTS } from '../../config/defaults';
-import { choiceFlag, deckPath, outputDir, pairFlag, pathFlag, portFlag, say } from '../common';
+import {
+  choiceFlag,
+  deckPath,
+  outputDir,
+  pairFlag,
+  pathFlag,
+  portFlag,
+  say,
+  stageFlags,
+} from '../common';
 import { createDevScreen } from '../../screen/dev-screen';
 import type { DevScreen } from '../../screen/dev-screen';
 import type { Key } from '../../wizard/types';
@@ -88,10 +97,13 @@ function devInput(ctx: CommandContext, open: boolean, screen?: DevScreen): Res<D
   if (!port.ok) return port;
   const host = choiceFlag(ctx, 'host', CLI_DEFAULTS.hosts, APP_DEFAULTS.server.host);
   if (!host.ok) return host;
+  const stage = stageFlags(ctx);
+  if (!stage.ok) return stage;
   return ok({
     deck: deck.value,
     output: output.value,
     theme: ctx.str('theme') ?? ctx.settings.theme,
+    ...stage.value,
     port: port.value,
     host: host.value,
     open,

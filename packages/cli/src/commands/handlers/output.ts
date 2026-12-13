@@ -15,7 +15,16 @@ import {
   shotsService,
   STDOUT_PATH,
 } from '@pnyx/app';
-import { deckPath, intFlag, outputDir, pathFlag, richOf, say, wantsStdout } from '../common';
+import {
+  deckPath,
+  intFlag,
+  outputDir,
+  pathFlag,
+  richOf,
+  say,
+  stageFlags,
+  wantsStdout,
+} from '../common';
 import type { CommandContext, Handler } from '../types';
 
 const deckOf = (ctx: CommandContext): string => {
@@ -26,10 +35,13 @@ const deckOf = (ctx: CommandContext): string => {
 export const lint: Handler = async (ctx) => {
   const deck = deckPath(ctx);
   if (!deck.ok) return deck;
+  const stage = stageFlags(ctx);
+  if (!stage.ok) return stage;
   const result = await lintService(ctx.deps, {
     deck: deck.value,
     output: outputDir(ctx, deck.value),
     theme: ctx.str('theme') ?? ctx.settings.theme,
+    ...stage.value,
   });
   if (!result.ok) return fail(result.error);
   const v = result.value;
@@ -71,10 +83,14 @@ export const render: Handler = async (ctx) => {
   const step = stepFlag(ctx);
   if (!step.ok) return step;
   if (!viewport.ok) return viewport;
+  // `--size` of `render` is the browser window of each image, so it is not the stage flag.
+  const stage = stageFlags(ctx, false);
+  if (!stage.ok) return stage;
   const result = await shotsService(ctx.deps, {
     deck: deck.value,
     output: outputDir(ctx, deck.value),
     theme: ctx.str('theme') ?? ctx.settings.theme,
+    ...stage.value,
     slide: ctx.str('slide'),
     slides: ctx.str('slides'),
     viewport: viewport.value,
@@ -106,6 +122,8 @@ export const exportPdf: Handler = async (ctx) => {
     : pathFlag(ctx, 'output', join(outputDir(ctx, deckOf(ctx)), APP_DEFAULTS.files.pdf));
   if (!deck.ok) return deck;
   if (!file.ok) return file;
+  const stage = stageFlags(ctx);
+  if (!stage.ok) return stage;
   // With `--output -` the PDF is captured from the file port, so stdout stays free of progress text.
   const capture = captureStdout(ctx.deps.fs);
   const result = await exportPdfService(
@@ -114,6 +132,7 @@ export const exportPdf: Handler = async (ctx) => {
       deck: deck.value,
       output: outputDir(ctx, deck.value),
       theme: ctx.str('theme') ?? ctx.settings.theme,
+      ...stage.value,
       file: file.value,
       withSteps: ctx.flag('with-steps') || ctx.settings.withSteps,
       range: ctx.str('range'),
@@ -148,10 +167,13 @@ export const exportPng: Handler = async (ctx) => {
   const dir = pathFlag(ctx, 'output', join(outputDir(ctx, deckOf(ctx)), 'png'));
   if (!deck.ok) return deck;
   if (!dir.ok) return dir;
+  const stage = stageFlags(ctx);
+  if (!stage.ok) return stage;
   const result = await shotsService(ctx.deps, {
     deck: deck.value,
     output: outputDir(ctx, deck.value),
     theme: ctx.str('theme') ?? ctx.settings.theme,
+    ...stage.value,
     slide: ctx.str('slide'),
     contactSheet: false,
     dir: dir.value,

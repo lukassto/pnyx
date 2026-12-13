@@ -45,7 +45,7 @@ v: 1
 name: midnight
 label: Midnight
 mode: dark
-aspect: 16:9
+aspect: fill
 colors:
   bg: "#101820"
   bgAlt: "#16222e"

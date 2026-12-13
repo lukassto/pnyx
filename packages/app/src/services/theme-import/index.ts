@@ -171,7 +171,7 @@ async function composeTheme(
     name,
     label: name,
     mode: palette.mode,
-    aspect: '16:9',
+    aspect: 'fill',
     colors: palette.colors,
     ...assembleFonts(look.fonts, report),
     scale: { title: 1, body: 1 },

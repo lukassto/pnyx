@@ -4,7 +4,7 @@ Generated from the schema and the render data. Do not edit by hand, run `pnpm --
 
 Dark and calm with a teal glow. The default. Good for technical talks and product overviews.
 
-Mode: dark. Aspect ratio: 16:9. Fonts: Geist for headings, Geist for text, Geist Mono for code.
+Mode: dark. Aspect ratio: fill. Fonts: Geist for headings, Geist for text, Geist Mono for code.
 
 Set it with `setTheme` (needs the person's agreement) or `theme: cyan-mint` in the frontmatter.
 

@@ -12,7 +12,7 @@ export const WIZARD_DEFAULTS = {
   freeDirTries: 20,
   defaultDir: ENV_WIZARD.defaultDir,
   defaultTitle: 'Untitled talk',
-  aspect: '16:9',
+  aspect: 'fill',
   /** Starter deck: short, so an agent can rewrite it. `--template talk` gives the longer skeleton. */
   starter: 'blank',
   indent: '  ',

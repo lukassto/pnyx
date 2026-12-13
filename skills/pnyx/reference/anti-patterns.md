@@ -27,7 +27,7 @@ Each pattern has a tag. `lint` is found from the deck text alone (`deck_validate
 | `overflow` | `E_LINT_OVERFLOW` | error | Content is larger than the slide frame. | Split the slide, shorten the text or move detail into the notes. Never shrink the type. |
 | `safe-area` | `E_LINT_OUTSIDE_SAFE_AREA` | error | Text or an image reaches into the slide margin. | Shorten the content so it stays inside the safe area. |
 | `overlap` | `E_LINT_TEXT_OVERLAP` | error | Two text blocks cover each other. | Shorten the text or split the slide. |
-| `min-font-size` | `E_LINT_FONT_TOO_SMALL` | error | Text is smaller than 22 px, or a sentence of body text is smaller than 32 px. | Shorten the text instead of shrinking it, or split the slide. |
+| `min-font-size` | `E_LINT_FONT_TOO_SMALL` | error | Text is smaller than the legible minimum, or a sentence of body text is smaller than the body minimum. | Shorten the text instead of shrinking it, or split the slide. |
 | `contrast` | `E_LINT_LOW_CONTRAST` | error | Text has too little contrast against what is behind it. | Use a theme colour with more contrast or put the text on a plain surface. |
 | `orphan` | `E_LINT_ORPHAN_WORD` | warning | The last line of a wrapped block has a single word. | Rephrase the text so the last line has at least two words. |
 | `title-wraps` | `E_LINT_TITLE_WRAPS` | warning | The title wraps to four lines or more. | Shorten the title. |

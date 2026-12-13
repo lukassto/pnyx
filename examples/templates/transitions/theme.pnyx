@@ -3,7 +3,7 @@ v: 1
 name: transitions
 label: Transitions
 mode: light
-aspect: 16:9
+aspect: fill
 colors:
   bg: "#F2EBDD"
   bgAlt: "#E8DDC8"

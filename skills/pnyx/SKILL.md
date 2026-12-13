@@ -57,5 +57,6 @@ With a shell, run the CLI as `npx -y @pnyx/cli` (written `pnyx` below). Without 
 - `reference/media-and-motion.md`: video, demos, network hosts and animation.
 - `reference/creative.md`: a creative deck, open steps, scenes and free mode.
 - `reference/themes/<name>.md` and `reference/import-theme.md`: picking or importing a look.
+- `reference/stage.md`: the stage shape, `aspect` and the export size.
 - `reference/troubleshooting.md`: a command that fails.
 - `reference/anti-patterns.md`, `reference/prompts.md`, `reference/layouts.md` (every type at once).

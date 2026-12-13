@@ -26,7 +26,20 @@ export interface TbData {
   readonly deckId: string;
   readonly title: string;
   readonly lang: string;
-  readonly aspect: { readonly w: number; readonly h: number };
+  /**
+   * The stage size. A `fill` stage carries `fill`, the range it follows the window in, and its
+   * `w` and `h` are the size of exports and the speaker preview.
+   */
+  readonly aspect: {
+    readonly w: number;
+    readonly h: number;
+    readonly fill?: {
+      readonly w: number;
+      readonly h: number;
+      readonly min: number;
+      readonly max: number;
+    };
+  };
   readonly durationSec: number;
   readonly theme: { readonly name: string; readonly scheme: 'light' | 'dark' };
   readonly slides: readonly TbSlide[];

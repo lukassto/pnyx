@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Lukas Stoll
 // SPDX-License-Identifier: MIT
 
-import { THRESHOLDS } from '../config/thresholds';
+import { stageLimits, THRESHOLDS } from '../config/thresholds';
 import type { Rule, TextBlock } from '../types';
 import { contentTexts, finding, perSlide } from './finding';
 import { round } from './geometry';
@@ -16,22 +16,24 @@ export const minFont: Rule = {
   code: 'E_LINT_FONT_TOO_SMALL',
   severity: 'error',
   tags: ['browser'],
-  summary: 'Text is smaller than 22 px, or a sentence of body text is smaller than 32 px.',
+  summary:
+    'Text is smaller than the legible minimum, or a sentence of body text is smaller than the body minimum.',
   rationale:
-    'The stage is 1920 px wide and is shown from a distance. Below 22 px nothing is legible, body text needs 32 px.',
+    'On the fill stage the minimum is 1.4 percent of the stage height for any text and 2 percent for body text. A fixed frame for older projectors is seen from a distance and needs 22 px and 32 px on its 1920 px canvas.',
   fix: 'Shorten the text instead of shrinking it, or split the slide.',
   variants: {
     label:
       'Set the label to at least 22 px, or remove it. A label that is only decoration can carry aria-hidden="true", which the lint skips.',
   },
-  check: (m) =>
-    perSlide(m, (slide) =>
+  check: (m) => {
+    const L = stageLimits(m.stage);
+    return perSlide(m, (slide) =>
       contentTexts(slide).flatMap((t) => {
-        if (t.fontSize < T.font.min - 0.01)
+        if (t.fontSize < L.fontMin - 0.01)
           return [
             finding(slide, t.sel, {
               measured: round(t.fontSize),
-              limit: T.font.min,
+              limit: L.fontMin,
               ...(isShort(t) ? { variant: 'label' } : {}),
             }),
           ];
@@ -39,18 +41,19 @@ export const minFont: Rule = {
           t.role === 'body' &&
           !t.code &&
           t.words >= T.font.bodyMinWords &&
-          t.fontSize < T.font.bodyMin - 0.01
+          t.fontSize < L.bodyMin - 0.01
         )
           return [
             finding(slide, t.sel, {
               measured: round(t.fontSize),
-              limit: T.font.bodyMin,
+              limit: L.bodyMin,
               severity: 'warning',
             }),
           ];
         return [];
       }),
-    ),
+    );
+  },
 };
 
 export const orphan: Rule = {

@@ -26,13 +26,19 @@
       ]
     },
     "aspect": {
-      "default": "16:9",
+      "default": "fill",
       "type": "string",
       "enum": [
+        "fill",
         "16:9",
         "16:10",
         "4:3"
       ]
+    },
+    "typeScale": {
+      "type": "number",
+      "minimum": 0.75,
+      "maximum": 1.333
     },
     "colors": {
       "type": "object",

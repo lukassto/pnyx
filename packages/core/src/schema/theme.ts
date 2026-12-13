@@ -64,7 +64,13 @@ export const ThemeSchema = z.strictObject({
   name: slug,
   label: inline(DEFAULTS.text.label).optional(),
   mode: z.enum(['light', 'dark']),
-  aspect: z.enum(DEFAULTS.theme.aspectRatios).default('16:9'),
+  aspect: z.enum(DEFAULTS.theme.aspectRatios).default('fill'),
+  /** Text and layout size on the fill stage, 1 by default. A deck's `density` or `typeScale` wins. */
+  typeScale: z
+    .number()
+    .min(DEFAULTS.theme.typeScale.min)
+    .max(DEFAULTS.theme.typeScale.max)
+    .optional(),
   colors: z.strictObject(colorShape),
   colorsAlt: z.strictObject(colorShape).partial().optional(),
   fonts: z.strictObject({ body: role, heading: role, mono: role }),

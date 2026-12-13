@@ -9,6 +9,7 @@ import { sha256, toHex } from '../csp/sha256';
 import { notesHtml } from './notes-html';
 import { slideTitle } from './slide';
 import type { Identity } from './identity';
+import type { Stage } from './stage';
 
 interface SlideData {
   id: string;
@@ -36,7 +37,8 @@ export interface PageData {
   deckId: string;
   title: string;
   lang: string;
-  aspect: { w: number; h: number };
+  /** The stage size, and for a `fill` stage the range it follows the window in. */
+  aspect: Stage;
   durationSec: number;
   theme: { name: string; scheme: 'light' | 'dark' };
   slides: SlideData[];
@@ -88,7 +90,7 @@ function timings(deck: Deck): number[] {
 /** What `buildPageData` reads. */
 export interface DataInput {
   deck: Deck;
-  aspect: { w: number; h: number };
+  aspect: Stage;
   themeName: string;
   scheme: 'light' | 'dark';
   ui: Record<string, string>;

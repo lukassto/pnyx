@@ -9,7 +9,7 @@ export const MONO_BW: Theme = {
   name: 'mono-bw',
   label: 'Mono black and white',
   mode: 'dark',
-  aspect: '16:9',
+  aspect: 'fill',
   colors: LOOK_THEMES['mono-bw'].colors,
   fonts: {
     body: { family: 'Inter', fallback: 'sans-serif', cyrillicFallback: 'Manrope' },

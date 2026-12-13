@@ -36,7 +36,9 @@
 | `print` | `false` | Marks the page for static print: all slides stacked, no animation (`class="pnx-print pnx-static"`). |
 | `assetBase` | `assets/` | URL prefix of the stylesheet and scripts in the pages. |
 | `liveReload` | `false` | Allows `connect-src 'self'` so the dev server can push reloads. |
-| `aspect` | the theme | `16:9`, `16:10` or `4:3`. |
+| `aspect` | the deck, then the theme (`fill`) | `fill`, `16:9`, `16:10` or `4:3`, see the [stage reference](stage.md). |
+| `typeScale` | the deck, then the theme | Text and layout size on a `fill` stage, 0.75 to 1.333. |
+| `size` | `{ w: 2560, h: 1440 }` | The window size a `fill` deck exports and prints at. The stage becomes the canvas of that window. A fixed shape ignores it. |
 | `scheme` | `primary` | `alt` selects the `colorsAlt` colours of the theme. |
 | `watermark` | `true` | `false` leaves the pnyx mark out. No key or licence is needed. |
 | `network` | none | `{ accept }`: the hosts the owner accepts a deck to load content from, as the presets `youtube` and `vimeo` or exact origins. An invalid entry is the error `E_TRUST_NET_HOST_INVALID`. The deck page policy gets `frame-src` with the accepted hosts that a slide uses, the referrer meta tag and nothing else. The output has `network: { accepted, unused, blocked }`. Without an accepted host a video slide is a poster with a link and a demo in `embed` mode is the window button. The CLI flag, the environment variable and the config key are in the [CLI reference](cli.md#config-file), the rules in [format](format.md#network). |
@@ -59,7 +61,7 @@ Every slide section ends with a `div.pnx-watermark[data-pnx-watermark]`: the log
 
 Single-file mode writes only the two pages. Images are not part of the output in multi-file mode: pages refer to the deck-relative path, and the CLI copies the files. In single-file mode they become data URIs.
 
-Both pages contain `<script type="application/json" id="pnx-data">` with `v` (the page data version), `deckId`, `title`, `lang`, `aspect` (stage size), `durationSec`, `theme` (`name`, `scheme`), `slides`, `ui` (the interface strings in the deck language), `trust`, `watermark`, `network` and `generator`. A slide has `id`, `index`, `type`, `title` (plain), `timingSec`, `notesHtml` (safe HTML), `notesText`, `spokenWords` (the words of the notes without the cue lines), and where they apply `steps` (build steps), `pointer`, `marks`, and for a demo slide `demo` (`window` or `embed`) and `demoUrl`. The deck id is the first 12 hex digits of the SHA-256 of the title and the slide ids. Slides without a timing share the rest of the planned duration, or use `timing.defaultSeconds`. The page ids `pnx-data`, `pnx-slides` and `pnx-notes-root` are reserved, and slide ids always start with `s-`.
+Both pages contain `<script type="application/json" id="pnx-data">` with `v` (the page data version), `deckId`, `title`, `lang`, `aspect` (stage size `w` and `h`, plus `fill` with the base canvas `w`, `h` and the shape range `min`, `max` for a `fill` stage), `durationSec`, `theme` (`name`, `scheme`), `slides`, `ui` (the interface strings in the deck language), `trust`, `watermark`, `network` and `generator`. A slide has `id`, `index`, `type`, `title` (plain), `timingSec`, `notesHtml` (safe HTML), `notesText`, `spokenWords` (the words of the notes without the cue lines), and where they apply `steps` (build steps), `pointer`, `marks`, and for a demo slide `demo` (`window` or `embed`) and `demoUrl`. The deck id is the first 12 hex digits of the SHA-256 of the title and the slide ids. Slides without a timing share the rest of the planned duration, or use `timing.defaultSeconds`. The page ids `pnx-data`, `pnx-slides` and `pnx-notes-root` are reserved, and slide ids always start with `s-`.
 
 ## Issues
 
