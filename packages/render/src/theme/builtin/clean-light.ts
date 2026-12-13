@@ -9,7 +9,7 @@ export const CLEAN_LIGHT: Theme = {
   name: 'clean-light',
   label: 'Clean light',
   mode: 'light',
-  aspect: '16:9',
+  aspect: 'fill',
   colors: LOOK_THEMES['clean-light'].colors,
   colorsAlt: LOOK_THEMES['clean-light'].colorsAlt,
   fonts: {

@@ -3,7 +3,7 @@ v: 1
 name: atelier
 label: Atelier
 mode: dark
-aspect: 16:9
+aspect: fill
 colors:
   bg: "#0A0F24"
   bgAlt: "#0F1631"

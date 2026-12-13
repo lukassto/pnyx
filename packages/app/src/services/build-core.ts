@@ -24,6 +24,12 @@ export interface BuildRequest {
   readonly print?: boolean;
   /** False renders in memory only, for checks that must leave the project untouched. */
   readonly write?: boolean;
+  /** Overrides the stage shape of the deck and the theme, from `--aspect`. */
+  readonly aspect?: RenderOptions['aspect'] | undefined;
+  /** The window size a `fill` deck exports at, from `--size`. */
+  readonly size?: RenderOptions['size'] | undefined;
+  /** Text and layout size on the fill stage, from `--scale` or the config. */
+  readonly typeScale?: number | undefined;
 }
 
 export interface BuiltDeck {
@@ -91,6 +97,9 @@ const renderOptions = (
   singleFile: request.singleFile,
   ...(request.liveReload === true ? { liveReload: true } : {}),
   ...(request.print === true ? { print: true } : {}),
+  ...(request.aspect === undefined ? {} : { aspect: request.aspect }),
+  ...(request.size === undefined ? {} : { size: request.size }),
+  ...(request.typeScale === undefined ? {} : { typeScale: request.typeScale }),
 });
 
 /** Draws the diagrams first, in a browser, because rendering itself stays synchronous and pure. */

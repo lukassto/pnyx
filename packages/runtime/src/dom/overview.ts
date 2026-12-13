@@ -9,6 +9,7 @@ import type { Env } from './env';
 import { h, setVar } from './h';
 import { createModalScope } from './modal';
 import { buildThumbs, markCurrent } from './thumbs';
+import { canvasOf } from '../logic/stage';
 
 /** The grid of all slides. */
 export interface Overview {
@@ -54,10 +55,11 @@ export function createOverview(
     'aria-label': t('deck.overview'),
   });
   const modal = createModalScope(env, el);
-  const aspect = data.aspect.w / data.aspect.h;
+  const canvas = canvasOf(data.aspect);
+  const aspect = canvas.w / canvas.h;
   // The stage CSS falls back to 1920x1080, so the thumbnails inherit the deck's own size as the main stage has it.
-  setVar(el, '--pnx-w', data.aspect.w);
-  setVar(el, '--pnx-h', data.aspect.h);
+  setVar(el, '--pnx-w', canvas.w);
+  setVar(el, '--pnx-h', canvas.h);
   let selected = 0;
   let cols = 1;
   let pageRows = 1;
@@ -78,7 +80,7 @@ export function createOverview(
     pageRows = g.pageRows;
     setVar(el, '--pnx-cols', g.cols);
     setVar(el, '--pnx-thumb-w', `${g.cellW}px`);
-    setVar(el, '--pnx-thumb-scale', g.cellW / data.aspect.w);
+    setVar(el, '--pnx-thumb-scale', g.cellW / canvas.w);
   };
   // The grid is sized from the viewport, so a resize or zoom while it is open must lay it out again.
   env.win.addEventListener('resize', layout);

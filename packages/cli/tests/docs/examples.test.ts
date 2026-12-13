@@ -113,7 +113,9 @@ describe('examples', () => {
     });
 
     it('builds, and lints unless its config turns the lint off', () => {
-      const build = run(name, 'build');
+      // The lint below is the browser lint of the deck. The build gate would run it a second time,
+      // and a fill deck is measured at five windows, so the build leaves it out.
+      const build = run(name, 'build', '--no-lint');
       expect(build.status, build.stdout + build.stderr).toBe(0);
       expect(existsSync(path.join(work, name, 'dist/index.html'))).toBe(true);
       expect(existsSync(path.join(work, name, 'dist/notes.html'))).toBe(true);
@@ -121,7 +123,9 @@ describe('examples', () => {
         const lint = run(name, 'lint');
         expect(lint.status, lint.stdout.slice(0, 2000)).toBe(0);
       }
-    });
+      // A fill deck is measured at five windows: about 20 s for atelier and starter on a laptop, so
+      // a CI runner that shares its two cores with the other browser tests gets room.
+    }, 120_000);
   });
 });
 

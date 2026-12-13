@@ -44,7 +44,7 @@ describe('auto-fit', () => {
     expect(presetCss(new Set(['stagger']))).toContain(
       '.pnx-print [data-anim="stagger"]>*{opacity:1!important',
     );
-    expect(printCss('16:9')).toContain(
+    expect(printCss({ w: 1920, h: 1080 })).toContain(
       '[data-anim="stagger"]>*{animation:none!important;opacity:1!important}',
     );
   });

@@ -123,7 +123,7 @@ describe('summary and result', () => {
     const w = full();
     press(w, 'return');
     expect(w.phase).toBe('create');
-    expect(w.result()).toMatchObject({ dir: 'q3-review', aspect: '16:9', lang: 'en' });
+    expect(w.result()).toMatchObject({ dir: 'q3-review', aspect: 'fill', lang: 'en' });
   });
   it('skips questions that flags answered and shows them in the trail', () => {
     const w = make({}, { title: 'Given', request: 'Text' });

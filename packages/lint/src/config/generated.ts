@@ -8,5 +8,25 @@ export const ENV_PAGES = { deck: 'index.html', notes: 'notes.html' } as const;
 export const LOOK_STAGE = {
   width: 1920,
   heights: { '16:9': 1080, '16:10': 1200, '4:3': 1440 },
+  fill: {
+    canvas: [2560, 1440],
+    narrowest: [4, 3],
+    widest: [12, 5],
+    density: {
+      compact: { scale: 0.9, side: 0.015 },
+      comfortable: { scale: 1, side: 0.018 },
+      roomy: { scale: 1.25, side: 0.05 },
+    },
+    measure: 38,
+    type: { hero: 96, statement: 92, title: 80 },
+    export: [2560, 1440],
+    lint: [
+      [1440, 900],
+      [1728, 1117],
+      [2560, 1440],
+      [3440, 1440],
+      [390, 844],
+    ],
+  },
   safe: { x: 96, top: 80, bottom: 80, footer: 56 },
 } as const;

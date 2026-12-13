@@ -241,7 +241,7 @@ describe('flags', () => {
       look: { kind: 'surprise' },
       agent: undefined,
       lang: 'en',
-      aspect: '16:9',
+      aspect: 'fill',
     });
     const given = resultFromFlags({ ...a, dir: 'talk' }, { ...facts, dirState: () => 'nonempty' });
     expect(given.dir).toBe('talk');

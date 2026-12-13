@@ -3,9 +3,9 @@
 
 import { checkDiagramSource, parseFlow } from '@pnyx/core';
 import type { Deck, Slide } from '@pnyx/core';
-import { RENDER_DEFAULTS } from '../config/defaults';
 import { sha256, toHex } from '../csp/sha256';
 import type { RenderOptions, ResolvedTheme } from '../types';
+import { layoutStage, stageFor } from '../output/stage';
 import type { DiagramRequest, DiagramTokens } from './types';
 
 const RESERVED = { base: 218, title: 170, caption: 80 };
@@ -59,7 +59,7 @@ export function diagramRequests(
   theme: ResolvedTheme,
   options: Pick<RenderOptions, 'aspect' | 'scheme'> = {},
 ): DiagramRequest[] {
-  const height = RENDER_DEFAULTS.stage.heights[options.aspect ?? theme.theme.aspect];
+  const height = layoutStage(stageFor(options.aspect ?? deck.meta.aspect ?? theme.theme.aspect)).h;
   const colours = tokens(theme, options.scheme === 'alt');
   const fonts = theme.fonts.map((f) => ({ family: f.family, data: f.data, weights: f.weights }));
   return deck.slides.flatMap((slide) => {
