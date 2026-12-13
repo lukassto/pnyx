@@ -44,7 +44,9 @@ function broken(): RenderOutput {
   return { ...base, files };
 }
 
-describe('lint in Chromium', () => {
+// Each slide is photographed once, about 0.2 s on a laptop. The starter has 21 slides on a canvas of
+// 2560 units, and a CI runner that shares two cores with the other browser tests needs ten times that.
+describe('lint in Chromium', { timeout: 150_000 }, () => {
   it('finds no error in the starter deck', async () => {
     // One window keeps the run short; the examples test lints the starter at every reference window.
     const result = await lint.lintDeck(starter(), {
